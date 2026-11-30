@@ -33,7 +33,7 @@ export const GUIDES: Guide[] = [
     title: 'About Us',
     description: 'Who we are, why we built Pairwise, and why it’s free.',
     date: '2026-11-26',
-    body: `I'm Cecil. In 2019, I talked my then-girlfriend, Arianna, into couples matching with me. As a former math major, I worked out how to build our list so that, at best, we would match closer together, and at worst, neither of us would do worse than if we had matched separately. We matched at two of our favorite programs within driving distance (Johns Hopkins plastic surgery and Penn dermatology), and today we're married with a kid. Our full story is in [Give Med School Love a Chance](${LOVE}).
+    body: `I'm Cecil. In 2019, I talked my then-girlfriend, Arianna, into couples matching with me. As a former math major, I worked out how to build our list so that, at best, we would match closer together, and at worst, neither of us would match lower on our lists than if we had matched separately. We matched at two of our favorite programs within driving distance (Johns Hopkins plastic surgery and Penn dermatology), and today we're married with a kid. Our full story is in [Give Med School Love a Chance](${LOVE}).
 
 Building that list by hand took dozens of hours, an Excel simulator and at least a dozen resubmissions. Since then, I've helped many other med school couples navigate the Match. Pairwise turns what I learned into a tool that makes the process efficient and accurate. For the nerdy details, see [A Technical Guide to the Couples Match](${TECHNICAL}).
 
@@ -49,14 +49,14 @@ This is the first Match cycle with Pairwise, so expect some bumpy starts. If you
     title: 'How to Use Pairwise',
     description: 'The manual for Pairwise: every screen, from setup to a list ready for R3.',
     date: '2026-11-26',
-    body: `This is the manual for Pairwise: what each screen does and how to get the most from it. It might help to keep this page open in a separate window while you use the app, and look up each screen as you reach it.
+    body: `This is the manual for Pairwise: what each screen does and how to get the most from it. It might help to keep this page open in a separate window while you use the app.
 
 ## 1. Setup
 
 Setup is done once for each applicant.
 
-- **About you.** Your name (shown to your partner), your match (the Main Residency Match or a fellowship match), your match year and your specialty. You and your partner must be in the same match. If you are dual-applying in the same match, just pick either one (this does not restrict the programs you can add to your list).
-- **Invite your partner.** Send an invite to their email, or copy an invite link and send it yourself. They must sign in with the exact address you used. Sending a new invite or link cancels the previous one. You can start choosing programs while you wait for them.
+- **About you.** Your name (shown to your partner), your match (the Main Residency Match or a fellowship match), your match year and your specialty. You and your partner must be in the same match cycle. If you are dual-applying to two specialties, just pick either one (this does not restrict the programs you can add to your list).
+- **Invite your partner.** Send an invite to their email. They must sign in with the exact address you used. Sending a new invite or link cancels the previous one. You can start choosing programs while you wait for them.
 
 ### Couple settings
 
@@ -65,8 +65,8 @@ These are shared by both of you, and you can change them any time from **Edit se
 | Setting | Options |
 | --- | --- |
 | Answering "this or that" | **Together:** you answer each question as a couple. **Separately:** you each answer, and disagreements go to a discussion queue. |
-| What your partner sees | **Everything:** you both see each other's programs and tiers. **Private tiers:** your tiers still shape the list, but your partner doesn't see them. |
-| How far is "close"? | The miles for **Together** (or same metro), **Commutable** and **Drivable**. Anything beyond drivable counts as **Apart**. |
+| Sharing lists | **Everything:** you both see each other's programs, ranks and tiers. **Private tiers:** your tiers determine the list, but your partner doesn't see them. |
+| How far is "close"? | The miles for **Together** (or same metro), **Commutable** and **Drivable**. Together means the same metro area or within 30 miles; Commutable, up to 75 miles, close enough to commute; Drivable, up to 250 miles, a weekend drive. Anything farther counts as **Apart**. |
 
 ## 2. Programs
 
