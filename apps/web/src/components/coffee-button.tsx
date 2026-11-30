@@ -26,6 +26,7 @@ export function FloatingCoffee({ onClose, docked = false }: { onClose: () => voi
     <div
       role="complementary"
       aria-label={`Support ${BRAND.name}`}
+      data-floating
       className={cn(
         'glass glass-strong pointer-events-auto flex items-center gap-3 rounded-[20px] py-2.5 pr-2 pl-3.5 print:hidden',
         !docked && 'fixed right-4 bottom-4 z-40 sm:right-6 sm:bottom-6',
@@ -52,7 +53,7 @@ export function FloatingCoffee({ onClose, docked = false }: { onClose: () => voi
 /** Bottom-right column for floating cards: the first child sits on top. */
 export function FloatingStack({ children }: { children: ReactNode }) {
   return (
-    <div className="pointer-events-none fixed inset-x-4 bottom-16 z-40 flex flex-col items-end gap-3 sm:inset-x-auto sm:right-6 sm:bottom-6 print:hidden">
+    <div data-floating className="pointer-events-none fixed inset-x-4 bottom-16 z-40 flex flex-col items-end gap-3 sm:inset-x-auto sm:right-6 sm:bottom-6 print:hidden">
       {children}
     </div>
   );
