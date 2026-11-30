@@ -3,12 +3,14 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { AppShell } from '@/components/app-shell';
 import { HeaderLink } from '@/components/header-link';
+import { HelpPanel } from '@/components/help-panel';
 import { Live } from '@/components/live';
 import { Logo } from '@/components/logo';
 import { ProgressRail } from '@/components/progress-rail';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { displayName, requireContext } from '@/lib/context';
 import { versionLabel } from '@/lib/lists';
+import { helpByPage } from '@/lib/help';
 import { createClient } from '@/lib/supabase/server';
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
@@ -57,6 +59,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
               <History className="h-5 w-5" aria-hidden />
             </HeaderLink>
           ) : null}
+          <HelpPanel pages={helpByPage()} />
           <Link
             href="/guides"
             title="Guides"

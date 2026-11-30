@@ -1029,3 +1029,17 @@ option was taken. Newest phases are at the bottom.
      animation (`components/merge-backdrop.tsx`, `lib/merge-animation.ts`) is no longer shown
      but is kept, with its tests, in case it comes back. The warm-up intro is now just its
      heading, one paragraph and Start.
+
+142. **Landing page v2** (`app/page.tsx`, `components/landing/*`, globals.css `.lp-*`). From the
+     Landing v2 design board. The hero has a symbolic animation beside it (`ShuffleStack`): a
+     stack of pairs where, every 3 s, two random pairs are half-pulled out, one is marked
+     Preferred, and the list reshuffles, carrying on from the last order. The couples panel
+     works an example (`PairReorder`): Maya's and Jordan's individual lists, then all six pairs
+     in individual-preference order, reordered first by Maya's dependency, then by Jordan's.
+     The engine panel is always dark, its four steps on a track that fills as it scrolls into
+     view (2 × 2 on phones). In the theme panel, tapping one of the 16 tiles shows that look on
+     the whole page without saving it; leaving the page or "Back to your look" restores the
+     saved one. The logo's circles drift together once on load, a trust line sits under the
+     hero buttons, and the panels are spaced closer instead of one per screen. All animation is
+     decorative (aria-hidden, with the final list given to screen readers) and holds still
+     with reduced motion.
