@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { BRAND } from '@/brand';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
+import { useFooterLift } from '@/lib/use-footer-lift';
 
 /**
  * A link to Buy Me a Coffee, drawn as one of our own pills. Their widget
@@ -22,10 +23,13 @@ export function CoffeeButton({ variant = 'secondary', className }: { variant?: '
  * right; inside a `FloatingStack` it sits on top of the other floating notices.
  */
 export function FloatingCoffee({ onClose, docked = false }: { onClose: () => void; docked?: boolean }) {
+  const lift = useFooterLift();
   return (
     <div
       role="complementary"
       aria-label={`Support ${BRAND.name}`}
+      data-floating
+      style={docked ? undefined : { marginBottom: lift }}
       className={cn(
         'glass glass-strong pointer-events-auto flex items-center gap-3 rounded-[20px] py-2.5 pr-2 pl-3.5 print:hidden',
         !docked && 'fixed right-4 bottom-4 z-40 sm:right-6 sm:bottom-6',
@@ -51,8 +55,9 @@ export function FloatingCoffee({ onClose, docked = false }: { onClose: () => voi
 
 /** Bottom-right column for floating cards: the first child sits on top. */
 export function FloatingStack({ children }: { children: ReactNode }) {
+  const lift = useFooterLift();
   return (
-    <div className="pointer-events-none fixed inset-x-4 bottom-16 z-40 flex flex-col items-end gap-3 sm:inset-x-auto sm:right-6 sm:bottom-6 print:hidden">
+    <div data-floating style={{ marginBottom: lift }} className="pointer-events-none fixed inset-x-4 bottom-16 z-40 flex flex-col items-end gap-3 sm:inset-x-auto sm:right-6 sm:bottom-6 print:hidden">
       {children}
     </div>
   );

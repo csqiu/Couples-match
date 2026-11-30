@@ -755,6 +755,12 @@ body:has(.print-route) .backdrop { display: none; }
 .guide ul, .guide ol { padding-left: 1.4em; }
 .guide ul { list-style: disc; }
 .guide ol { list-style: decimal; }
+/* The in-app help panel: the same guide styles, sized for a narrow side panel. */
+.guide-compact { font-size: 0.9375rem; line-height: 1.6; }
+.guide-compact > * + * { margin-top: 0.85em; }
+.guide-compact h3 { margin-top: 1.4em; font-size: 1.05rem; }
+.guide-compact table { display: block; overflow-x: auto; font-size: 0.875rem; }
+.guide h2[id], .guide h3[id] { scroll-margin-top: 1.5rem; }
 .guide li + li { margin-top: 0.4em; }
 .guide li::marker { color: var(--muted); }
 .guide blockquote { border-left: 4px solid var(--partner-1); background: var(--accent-soft); border-radius: 0 16px 16px 0; padding: 0.9em 1.2em; }
