@@ -18,9 +18,9 @@ const CAPTION: Record<Phase, string> = {
   move: 'The list reorders to match',
   settle: 'The list reorders to match',
 };
-/** When each phase starts within a 10 s round, in ms. */
-const TIMELINE: [Phase, number][] = [['rest', 0], ['pull', 1200], ['pick', 3000], ['move', 4400], ['settle', 6000]];
-const ROUND_MS = 10000;
+/** When each phase starts within a 3 s round, in ms. */
+const TIMELINE: [Phase, number][] = [['rest', 0], ['pull', 360], ['pick', 900], ['move', 1320], ['settle', 1800]];
+const ROUND_MS = 3000;
 
 /** Two random positions 2 to 5 apart; the lower one (worse rank) is preferred and moves up. */
 function pickPair(n: number): [number, number] {
