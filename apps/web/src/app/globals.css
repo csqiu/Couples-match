@@ -831,9 +831,6 @@ body:has(.landing-swirl) .site-footer { background: var(--glass-strong); backdro
   @keyframes landing-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-32px); } }
 }
 @supports not (animation-timeline: view()) { .landing-float { animation: none; } }
-.landing-cue i { position: relative; width: 18px; height: 28px; border: 1.5px solid currentColor; border-radius: 10px; }
-.landing-cue i::after { content: ""; position: absolute; left: 50%; top: 6px; width: 3px; height: 6px; margin-left: -1.5px; border-radius: 2px; background: currentColor; animation: landing-wheel 1.6s ease-in-out infinite; }
-@keyframes landing-wheel { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(8px); } }
 
 /* The logo's two circles drift together once, on the landing page. */
 .logo-mark-meet::before { animation: logo-meet-l 1.1s cubic-bezier(0.6, 0, 0.2, 1) 0.3s both; }
@@ -902,7 +899,7 @@ body:has(.landing-swirl) .site-footer { background: var(--glass-strong); backdro
 @supports not (animation-timeline: view()) { .lp-track::after { animation: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .landing-swirl .orbit, .landing-swirl i, .landing-float, .landing-cue i::after, .logo-mark-meet::before, .logo-mark-meet::after, .lp-track::after { animation: none !important; }
+  .landing-swirl .orbit, .landing-swirl i, .landing-float, .logo-mark-meet::before, .logo-mark-meet::after, .lp-track::after { animation: none !important; }
   .lp-card { transition: none; }
   .lp-xr, .lp-xr .n i, .lp-xr .tag, .lp-cap > span { animation: none !important; }
   .lp-xr .n .c, .lp-xr .tag, .lp-cap .k2 { opacity: 1; }
