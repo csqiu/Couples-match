@@ -5,7 +5,7 @@ import { CSS } from '@dnd-kit/utilities';
 import type { CoupleData, StoredSettings } from '@pairwise/db';
 import { useDroppable } from '@dnd-kit/core';
 import { NRMP_RULES, type MatchType } from '@pairwise/engine';
-import { ArrowDownUp, CircleAlert, CircleCheck, Crosshair, Download, FlaskConical, GripVertical, History, Lock, Map as MapIcon, Plus, Printer, Save, Search, TriangleAlert, Undo2, X } from 'lucide-react';
+import { ArrowDownUp, CircleAlert, CircleCheck, Crosshair, Download, FlaskConical, GripVertical, History, ListFilter, Lock, Map as MapIcon, Plus, Printer, Save, Search, TriangleAlert, Undo2, X } from 'lucide-react';
 import Link from 'next/link';
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { EngineError } from '@/components/engine-error';
@@ -20,9 +20,11 @@ import { useToast } from '@/components/ui/toast';
 import { cn } from '@/lib/cn';
 import { toCsv } from '@/lib/csv-export';
 import { checklistFor, DEFAULT_LIST_ORDER, feesFor, RANK_LIMIT, type AvailablePair, type FinalList, type ListOrder, type ListRow, type MoveResult } from '@/lib/final-list';
+import type { BatchItem } from '@/lib/batch-filter';
 import { holdsFor, indexTies, type Holds } from '@/lib/list-ties';
 import { useEngine, useFinalList } from '@/lib/use-analysis';
-import { addDragPin, releaseHeldPrograms, removePin, saveVersion, setIncluded, setListLength, setListOrder, setNoMatchUnlocked } from './actions';
+import { addDragPin, putBackOnList, releaseHeldPrograms, removeFromList, removePin, saveVersion, setIncluded, setListLength, setListOrder, setNoMatchUnlocked } from './actions';
+import { BatchPanel } from './batch-panel';
 import { Brackets, HoldsText } from './brackets';
 import { allReachable, simulate, SimulatorPanel, type RowReach, type Scenario } from './simulator';
 
@@ -49,13 +51,14 @@ export function ListView({
 }) {
   const [localPins, setLocalPins] = useState<CoupleData['pins']>([]);
   // List settings changed here, shown at once (the server copy catches up on revalidate).
-  const [local, setLocal] = useState<{ included?: string[]; unlocked?: boolean; length?: number; order?: ListOrder }>({});
+  const [local, setLocal] = useState<{ included?: string[]; removed?: string[]; unlocked?: boolean; length?: number; order?: ListOrder }>({});
   const stored = (data.couple.settings ?? {}) as StoredSettings;
   const settings = useMemo<StoredSettings>(
     () => ({
       ...stored,
       listLength: local.length ?? stored.listLength ?? storedLength,
       includedPairs: local.included ?? stored.includedPairs ?? [],
+      removedPairs: local.removed ?? stored.removedPairs ?? [],
       noMatchUnlocked: local.unlocked ?? !!stored.noMatchUnlocked,
       listOrder: local.order ?? stored.listOrder ?? DEFAULT_LIST_ORDER,
     }),
@@ -132,6 +135,68 @@ export function ListView({
   const n = result?.length ?? 0; // rows that count (first RANK_LIMIT)
   const over = Math.max(0, rows.length - RANK_LIMIT);
   const fees = useMemo(() => (result ? feesFor(result.rows, n) : null), [result, n]);
+  // "Filter and edit": batch removal from the list, or putting pairs back.
+  const [batch, setBatch] = useState(false);
+  const batchItems = useMemo<BatchItem[]>(() => {
+    if (!result) return [];
+    const held = new Set(result.held ? [...result.held.programs[0], ...result.held.programs[1]].map((p) => p.id) : []);
+    const heldPair = (pair: AvailablePair) => held.has(pair.sides[0].id) || held.has(pair.sides[1].id);
+    return [
+      ...rows.filter((r) => r.band !== 'no_match').map((r): BatchItem => ({ pairId: r.pairId, pair: r.pair, distanceMi: r.distanceMi, rank: r.rank, status: r.added ? 'added' : 'on' })),
+      ...result.available.map((a): BatchItem => ({
+        pairId: a.pairId,
+        pair: a.pair,
+        distanceMi: a.distanceMi,
+        rank: null,
+        status: a.removed ? 'removed' : heldPair(a) ? 'held' : 'cut',
+      })),
+    ];
+  }, [result, rows]);
+
+  async function batchRemove(items: BatchItem[], undoable = true) {
+    if (!result) return;
+    const remove = items.filter((i) => i.status === 'on').map((i) => i.pairId);
+    const unInclude = items.filter((i) => i.status === 'added').map((i) => i.pairId);
+    const before = { target: result.target, removed: settings.removedPairs ?? [], included: settings.includedPairs ?? [] };
+    const length = Math.max(1, result.target - remove.length);
+    // Shown at once; the server copy catches up.
+    setLocal((l) => ({
+      ...l,
+      removed: [...new Set([...before.removed, ...remove])],
+      included: before.included.filter((id) => !unInclude.includes(id) && !remove.includes(id)),
+      length,
+    }));
+    const res = await tracked(removeFromList({ remove, unInclude, length }));
+    if (res.error) return toast({ message: `Couldn’t save: ${res.error}` });
+    if (!undoable) return;
+    toast({
+      message: `Took ${items.length} pair${items.length === 1 ? '' : 's'} off the list.`,
+      action: {
+        label: 'Undo',
+        onClick: async () => {
+          setLocal((l) => ({ ...l, removed: before.removed, included: before.included, length: before.target }));
+          const back = await tracked(putBackOnList({ restore: remove, include: unInclude, length: before.target }));
+          if (back.error) toast({ message: `Couldn’t undo: ${back.error}` });
+        },
+      },
+    });
+  }
+
+  async function batchPutBack(items: BatchItem[]) {
+    if (!result) return;
+    const restore = items.filter((i) => i.status === 'removed').map((i) => i.pairId);
+    const include = items.filter((i) => i.status !== 'removed').map((i) => i.pairId);
+    const length = Math.min(RANK_LIMIT, result.target + restore.length);
+    setLocal((l) => ({
+      ...l,
+      removed: (settings.removedPairs ?? []).filter((id) => !restore.includes(id)),
+      included: [...new Set([...(settings.includedPairs ?? []), ...include])],
+      length,
+    }));
+    const res = await tracked(putBackOnList({ restore, include, length }));
+    toast({ message: res.error ? `Couldn’t save: ${res.error}` : `Added ${items.length} pair${items.length === 1 ? '' : 's'} to your list.` });
+  }
+
   // "Try an outcome": the programs each partner could get into, and where the couple would match.
   const [scenario, setScenario] = useState<Scenario | null>(null);
   const simRows = useMemo(() => rows.slice(0, n), [rows, n]);
@@ -289,6 +354,9 @@ export function ListView({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" aria-pressed={batch} onClick={() => setBatch(!batch)} data-testid="batch-toggle">
+            <ListFilter className="h-4 w-4" aria-hidden /> Filter and edit
+          </Button>
           <Button variant="secondary" aria-pressed={!!scenario} onClick={() => setScenario(scenario ? null : allReachable(result.programs))}>
             <FlaskConical className="h-4 w-4" aria-hidden /> Try an outcome
           </Button>
@@ -315,6 +383,17 @@ export function ListView({
           </Link>
         </div>
       </div>
+
+      {batch ? (
+        <BatchPanel
+          items={batchItems}
+          programs={result.programs}
+          names={names}
+          onRemove={(items) => batchRemove(items)}
+          onPutBack={batchPutBack}
+          onClose={() => setBatch(false)}
+        />
+      ) : null}
 
       {scenario ? (
         <SimulatorPanel programs={result.programs} names={names} rows={simRows} scenario={scenario} onChange={setScenario} onClose={() => setScenario(null)} />
@@ -451,7 +530,12 @@ export function ListView({
               }}
             />
           ) : null}
-          <AvailablePanel pairs={result.available} names={names} onAdd={(id) => void includePair(id, true).then(() => toast({ message: 'Added to your list.' }))} />
+          <AvailablePanel
+            pairs={result.available}
+            names={names}
+            // Same as "Put back" in Filter and edit: a pair you removed gets its room back.
+            onAdd={(ids) => batchPutBack(batchItems.filter((i) => ids.includes(i.pairId)))}
+          />
 
           {fees ? (
             <Card className="p-4 sm:p-4" data-testid="fees">
@@ -739,9 +823,14 @@ function HeldNotice({ held, names, onRelease }: { held: NonNullable<FinalList['h
 
 const PANEL_SHOWN = 50;
 
-/** "Not on your list": every pair where both match that isn't on the list, searchable, draggable onto it. */
-function AvailablePanel({ pairs, names, onAdd }: { pairs: AvailablePair[]; names: [string, string]; onAdd: (pairId: string) => void }) {
+/**
+ * "Not on your list": every pair where both match that isn't on the list, searchable,
+ * draggable onto it, or added one at a time or several at once.
+ */
+function AvailablePanel({ pairs, names, onAdd }: { pairs: AvailablePair[]; names: [string, string]; onAdd: (pairIds: string[]) => Promise<void> }) {
   const [q, setQ] = useState('');
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [busy, setBusy] = useState(false);
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const hits = words.length
     ? pairs.filter((p) => {
@@ -749,46 +838,116 @@ function AvailablePanel({ pairs, names, onAdd }: { pairs: AvailablePair[]; names
         return words.every((w) => text.includes(w));
       })
     : pairs;
+  // Only pairs still here count (one added elsewhere drops out of the selection).
+  const chosen = pairs.filter((p) => picked.has(p.pairId));
+  const allHit = hits.length > 0 && hits.every((p) => picked.has(p.pairId));
+  const toggle = (id: string) =>
+    setPicked((s) => {
+      const n = new Set(s);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  async function add(ids: string[]) {
+    setBusy(true);
+    await onAdd(ids);
+    setBusy(false);
+    setPicked((s) => new Set([...s].filter((id) => !ids.includes(id))));
+  }
   return (
     <Card className="p-4 sm:p-4" data-testid="available">
       <h2 className="small-title">Not on your list</h2>
       <p className="mt-0.5 text-xs text-muted">
-        {pairs.length} other pair{pairs.length === 1 ? '' : 's'}, best first. Drag one onto the list, or add it.
+        {pairs.length} other pair{pairs.length === 1 ? '' : 's'}, best first. Drag one onto the list, add it, or tick several and add them together.
       </p>
       <div className="relative mt-2">
         <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
         <Input aria-label="Search pairs not on your list" placeholder="Search programs or cities" value={q} onChange={(e) => setQ(e.target.value)} className="pl-9" />
       </div>
-      <ul className="mt-2 flex max-h-96 flex-col gap-1 overflow-y-auto pr-1">
+      {hits.length ? (
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+          <label className="flex min-h-9 items-center gap-2 px-1 text-xs font-medium text-muted">
+            <input
+              type="checkbox"
+              className="h-4 w-4 accent-[var(--action)]"
+              checked={allHit}
+              ref={(el) => {
+                if (el) el.indeterminate = !allHit && hits.some((p) => picked.has(p.pairId));
+              }}
+              onChange={() =>
+                setPicked((s) => {
+                  const n = new Set(s);
+                  for (const p of hits) {
+                    if (allHit) n.delete(p.pairId);
+                    else n.add(p.pairId);
+                  }
+                  return n;
+                })
+              }
+            />
+            Select all {hits.length}
+            {words.length ? ' found' : ''}
+          </label>
+          <Button size="sm" disabled={!chosen.length || busy} onClick={() => void add(chosen.map((p) => p.pairId))} data-testid="add-selected">
+            <Plus className="h-4 w-4" aria-hidden /> {busy ? 'Adding…' : `Add ${chosen.length || ''} to the list`}
+          </Button>
+        </div>
+      ) : null}
+      <ul className="mt-1 flex max-h-96 flex-col gap-1 overflow-y-auto pr-1">
         {hits.slice(0, PANEL_SHOWN).map((p) => (
-          <AvailableItem key={p.pairId} pair={p} names={names} onAdd={() => onAdd(p.pairId)} />
+          <AvailableItem key={p.pairId} pair={p} names={names} checked={picked.has(p.pairId)} onCheck={() => toggle(p.pairId)} onAdd={() => void add([p.pairId])} />
         ))}
         {hits.length === 0 ? <li className="px-1 py-2 text-xs text-muted">{pairs.length ? 'No pairs match that search.' : 'Every pair is already on your list.'}</li> : null}
       </ul>
-      {hits.length > PANEL_SHOWN ? <p className="mt-1 text-xs text-muted">Showing {PANEL_SHOWN} of {hits.length}. Search to narrow it down.</p> : null}
+      {hits.length > PANEL_SHOWN ? (
+        <p className="mt-1 text-xs text-muted">
+          Showing {PANEL_SHOWN} of {hits.length}. Search to narrow it down{chosen.length ? '; “Select all” includes the ones not shown' : ''}.
+        </p>
+      ) : null}
     </Card>
   );
 }
 
-function AvailableItem({ pair, names, onAdd }: { pair: AvailablePair; names: [string, string]; onAdd: () => void }) {
+function AvailableItem({
+  pair,
+  names,
+  checked,
+  onCheck,
+  onAdd,
+}: {
+  pair: AvailablePair;
+  names: [string, string];
+  checked: boolean;
+  onCheck: () => void;
+  onAdd: () => void;
+}) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: `avail:${pair.pairId}` });
   const label = `${names[0]}: ${pair.sides[0].name}; ${names[1]}: ${pair.sides[1].name}`;
   return (
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform) }}
-      className={cn('glass-row flex items-center gap-1 rounded-[12px] px-1 py-1', isDragging && 'relative z-20 border-action bg-surface shadow-glass')}
+      className={cn(
+        'glass-row flex items-center gap-1 rounded-[12px] px-1 py-1',
+        checked && 'border-action bg-action-soft',
+        isDragging && 'relative z-20 border-action bg-surface shadow-glass',
+      )}
     >
+      <input type="checkbox" className="ml-1 h-4 w-4 shrink-0 accent-[var(--action)]" checked={checked} onChange={onCheck} aria-label={`Select ${label}`} />
       <button
         {...attributes}
         {...listeners}
-        className="flex min-h-9 min-w-7 cursor-grab touch-none items-center justify-center rounded-[10px] text-muted hover:bg-glass-strong"
+        className="flex min-h-9 min-w-6 cursor-grab touch-none items-center justify-center rounded-[10px] text-muted hover:bg-glass-strong"
         aria-label={`Drag onto the list: ${label}`}
       >
         <GripVertical className="h-4 w-4" aria-hidden />
       </button>
-      <PairNames pair={pair.pair} className="flex-1" />
-      <BandBadge band={pair.band} bandLabel={pair.bandLabel} distanceMi={pair.distanceMi} compact />
+      <span className="min-w-0 flex-1">
+        <PairNames pair={pair.pair} />
+        {pair.removed ? <span className="block text-[11px] text-muted">removed by you</span> : null}
+      </span>
+      {/* Just the distance: the sidebar is narrow, and a band label leaves the names no room. */}
+      <BandBadge band={pair.band} bandLabel={pair.bandLabel} distanceMi={pair.distanceMi} compact="always" />
       <button
         onClick={onAdd}
         className="flex min-h-9 min-w-9 items-center justify-center rounded-[10px] text-muted hover:bg-glass-strong hover:text-text"

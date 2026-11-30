@@ -164,4 +164,17 @@ describe('final list', () => {
     // Without the setting, everything is back.
     expect(computeFinalList(couple(), opts).held).toBeNull();
   });
+
+  it('batch edit: removed pairs stay off (marked removed) and no other pair moves up when the length drops with them', () => {
+    const base = computeFinalList(couple(), opts);
+    const matched = base.rows.filter((r) => r.band !== 'no_match');
+    const gone = [matched[0].pairId, matched[2].pairId];
+    const list = computeFinalList(couple({ settings: { removedPairs: gone, listLength: base.target - 2 } }), opts);
+    expect(list.rows.some((r) => gone.includes(r.pairId))).toBe(false);
+    expect(list.rows).toHaveLength(base.rows.length - 2);
+    expect(list.available.filter((a) => a.removed).map((a) => a.pairId).sort()).toEqual([...gone].sort());
+    // Put back with room made for them: the original list again.
+    const back = computeFinalList(couple({ settings: { removedPairs: [], listLength: base.target } }), opts);
+    expect(back.rows.map((r) => r.pairId)).toEqual(base.rows.map((r) => r.pairId));
+  });
 });
