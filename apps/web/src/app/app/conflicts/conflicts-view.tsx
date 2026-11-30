@@ -168,7 +168,6 @@ export function ConflictsView({
                             names={names}
                             hideTierOf={hideTierOf}
                             map={false}
-                            badge="corner"
                             action={
                               <Button className="w-full" disabled={!!pending} onClick={() => choose(c, side)}>
                                 <Check className="h-4 w-4" aria-hidden /> Choose this pair

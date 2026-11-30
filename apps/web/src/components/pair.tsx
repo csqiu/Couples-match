@@ -271,7 +271,6 @@ export function PairLarge({
   highlight,
   tag,
   map = true,
-  badge = 'connector',
   className,
 }: {
   pair: PairView;
@@ -283,11 +282,8 @@ export function PairLarge({
   /** A label in the top corner ("You picked this", "Cecil picked this"). */
   tag?: ReactNode;
   map?: boolean;
-  /** Where the distance badge goes: on the dashed line between the partners, or in the top right corner. */
-  badge?: 'connector' | 'corner';
   className?: string;
 }) {
-  const band = <BandBadge band={pair.band} bandLabel={pair.bandLabel} distanceMi={pair.distanceMi} />;
   const points = pair.sides.flatMap((s) => (s && s.lat != null && s.lon != null ? [{ lat: s.lat, lon: s.lon }] : []));
   return (
     <div className={cn('glass glass-strong flex flex-col overflow-hidden', highlight && 'ring-2 ring-action/40', className)}>
@@ -296,19 +292,17 @@ export function PairLarge({
       ) : null}
       <div className="flex flex-1 flex-col gap-2 p-4 sm:p-5">
         {tag ? <div className="flex justify-end">{tag}</div> : null}
-        {/* On a phone the corner badge gets its own row, so it doesn't squeeze the names. */}
-        {badge === 'corner' ? <div className="-mb-1 flex justify-end sm:hidden">{band}</div> : null}
         {pair.sides.map((side, k) => (
           <div key={k} className="flex flex-col gap-2">
             {k === 1 ? (
               <div className="flex items-center gap-2 pl-3">
                 <span className="h-6 border-l-2 border-dashed border-border" aria-hidden />
-                {badge === 'connector' ? band : null}
+                <BandBadge band={pair.band} bandLabel={pair.bandLabel} distanceMi={pair.distanceMi} />
               </div>
             ) : null}
             <div className="flex items-start gap-3">
               <Avatar name={names[k]} slot={k === 0 ? 1 : 2} className="mt-0.5" />
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0">
                 <p className={cn('eyebrow', PARTNER_EYEBROW[k])}>{eyebrow(names[k], side, hideTierOf !== k)}</p>
                 {side ? (
                   <>
@@ -320,7 +314,6 @@ export function PairLarge({
                   <p className="mt-1 font-display text-lg font-semibold text-warn">No Match</p>
                 )}
               </div>
-              {badge === 'corner' && k === 0 ? <div className="hidden shrink-0 sm:block">{band}</div> : null}
             </div>
           </div>
         ))}
