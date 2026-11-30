@@ -13,6 +13,7 @@ import { PairDetails, PairMedium, PairNames, ProgramChip, WhyText } from '@/comp
 import { BAND_ROW, BandBadge } from '@/components/proximity';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { FloatingCoffee, FloatingStack } from '@/components/coffee-button';
+import { useFooterLift } from '@/lib/use-footer-lift';
 import { Card } from '@/components/ui/card';
 import { Field, Input } from '@/components/ui/field';
 import { Switch } from '@/components/ui/switch';
@@ -106,6 +107,7 @@ export function ListView({
   const [versionNote, setVersionNote] = useState('');
   const [saving, setSaving] = useState(false);
   const [coffee, setCoffee] = useState(false); // the coffee button, floated after a CSV export
+  const footerLift = useFooterLift(); // keeps the over-limit badge above the footer
 
   /**
    * The order shown while a move is being checked, saved and recalculated (bug log #20). Without
@@ -630,6 +632,7 @@ export function ListView({
         <div
           role="status"
           data-testid="over-limit"
+          style={{ marginBottom: footerLift }}
           className="fixed bottom-4 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-warn bg-warn-soft px-3 py-2 text-xs font-medium text-warn shadow-glass sm:px-4 sm:text-sm"
         >
           <TriangleAlert className="h-4 w-4" aria-hidden />
