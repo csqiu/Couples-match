@@ -65,7 +65,7 @@ Here is what a couples list let us do: On my own, Johns Hopkins was my top choic
 
 We made sure that we had all combinations of our programs in relative rank order (including the possibilities of one of us not matching), so that we wouldn't end up any worse than matching as individual applicants.
 
-You can imagine that, for every possibility of where Arianna might end up, the rank list of my programs was different. There was also the question of how to encode the *reverse* dependencies, where Arianna’s preferences change based on where I could end up. Doing this manually on our list of 300 program combinations got messy very quickly. It took us dozens of hours, an Excel simulator and at least a dozen list resubmissions to get it right. It totally consumed our pre-match vacation abroad, which was supposed to be stress-free. Since then, I've helped many other med school couples navigate the Match. Pairwise is the tool that I wish we had.
+You can imagine that, for every possibility of where Arianna might end up, the rank list of my programs was different. There was also the question of how to encode the *reverse* dependencies, where Arianna’s preferences change based on where I could end up. Doing this manually on our list of 300 program combinations got messy very quickly. Pairwise is the tool that I wish we had.
 
 ## Couples matching is no worse than individual matching
 
@@ -89,17 +89,17 @@ Whatever programs turn out to be within reach, each of you then ends up somewher
 
 OK, so couples matching can adapt your preferences to your partner, *and* you can create a safety net so it's not worse than matching as an individual. Why do I need Pairwise?
 
-Creating your optimal list is hard. It's humanly impossible to make every comparison between your programs. Imagine sorting up to 300 items where every comparison requires you to envision your future together (or apart). It's exhausting and error-prone, and we are all susceptible to inconsistency in our preferences.
+Creating your optimal list is hard. Imagine sorting up to 300 items where every comparison requires you to envision your future together (or apart). It's exhausting and error-prone, and we are all susceptible to inconsistency in our preferences.
 
-Pairwise isn't simply a model that sorts your combinations by a composite score of distance and rank.
+Unlike other couples matching tools out there, Pairwise isn't simply a model that sorts your combinations by a composite score of distance and rank.
 
-The key insight behind Pairwise: not all comparisons need to be made by you. **The core engine of Pairwise prioritizes the most important this-or-that comparisons that affect your match outcome.** The rest can be inferred from your tiered rank list and how important proximity is to you (learned from your comparisons). The more you answer, the more accurate your rank list will be. But in most cases just a few dozen comparisons will get you more than 95% of the way there.
+The key insight behind Pairwise: you don't need to make every possible comparison to get to your list. **The core engine of Pairwise prioritizes the most important this-or-that comparisons that affect your match outcome.** The rest can be inferred from your tiered rank list and how important proximity is to you (learned from your comparisons). The more you answer, the more accurate your rank list will be. But in most cases just a few dozen comparisons will get you more than 95% of the way there.
 
 If you have some program preferences that you want to specify, Pairwise lets you set them.
 
 If you and your partner disagree, Pairwise will flag it.
 
-If you gave conflicting responses (A > B > C > A), Pairwise will flag that too. Either way, it helps the two of you talk through the comparisons that actually matter.
+If you gave conflicting responses (A > B > C > A), Pairwise will flag that too. It helps you and your partner spend time discussing the comparisons that are hardest to make.
 
 Pairwise also lets you simulate your match outcomes to make sure your list truly reflects what you want. For more details, see [How to Use Pairwise](${HOW_TO_USE}).
 
