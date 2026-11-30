@@ -74,7 +74,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
                 <li className="inline-flex items-center gap-[7px]"><Lock className="h-[15px] w-[15px] text-text/75" aria-hidden />Your lists are shared only with your partner</li>
               </ul>
             </div>
-            <ShuffleStack className="landing-float" />
+            <ShuffleStack className="landing-float max-sm:hidden" />
           </main>
           <span className="landing-cue eyebrow inline-flex items-center gap-2 self-center text-muted md:self-start" aria-hidden>
             <i />
