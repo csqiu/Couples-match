@@ -1032,7 +1032,7 @@ option was taken. Newest phases are at the bottom.
 
 142. **Landing page v2** (`app/page.tsx`, `components/landing/*`, globals.css `.lp-*`). From the
      Landing v2 design board. The hero has a symbolic animation beside it (`ShuffleStack`): a
-     stack of pairs where, every 5 s, two random pairs are half-pulled out, one is marked
+     stack of pairs where, every 3 s, two random pairs are half-pulled out, one is marked
      Preferred, and the list reshuffles, carrying on from the last order. The couples panel
      works an example (`PairReorder`): Maya's and Jordan's individual lists, then all six pairs
      in individual-preference order, reordered first by Maya's dependency, then by Jordan's.
