@@ -4,7 +4,8 @@ import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, v
 import { CSS } from '@dnd-kit/utilities';
 import { ChevronDown, ChevronUp, GripVertical } from 'lucide-react';
 import { useId, useMemo, useState } from 'react';
-import { PairChip, PairTile } from '@/components/pair';
+import { PairChip, PairNames } from '@/components/pair';
+import { BandBadge } from '@/components/proximity';
 import { Button } from '@/components/ui/button';
 import type { LinkView, PairView } from '@/lib/analysis';
 import { cn } from '@/lib/cn';
@@ -67,7 +68,14 @@ export function CycleRanker({
               const v = views.get(id);
               return (
                 <SortRow key={id} id={id} index={i} count={order.length} disabled={disabled} onMove={move}>
-                  {v ? <PairTile pair={v.pair} className="flex-1" /> : <span className="flex-1 text-sm text-muted">A pair no longer on your lists</span>}
+                  {v ? (
+                    <span className="flex min-w-0 flex-1 items-center gap-2 rounded-[14px] border border-border bg-surface px-2.5 py-2 sm:gap-3 sm:px-3">
+                      <PairNames pair={v.pair} className="flex-1" />
+                      <BandBadge band={v.pair.band} bandLabel={v.pair.bandLabel} distanceMi={v.pair.distanceMi} compact />
+                    </span>
+                  ) : (
+                    <span className="flex-1 text-sm text-muted">A pair no longer on your lists</span>
+                  )}
                 </SortRow>
               );
             })}
@@ -119,14 +127,14 @@ function SortRow({
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={cn('glass-row flex items-center gap-2 px-2 py-2', isDragging && 'relative z-10 border-action bg-surface shadow-glass')}
+      className={cn('glass-row flex items-center gap-1 px-1.5 py-2 sm:gap-2 sm:px-2', isDragging && 'relative z-10 border-action bg-surface shadow-glass')}
     >
-      <span className="w-6 text-right font-mono text-[15px] font-semibold tabular-nums text-plum-deep">{index + 1}</span>
+      <span className="w-5 shrink-0 text-right font-mono text-[15px] font-semibold tabular-nums text-plum-deep">{index + 1}</span>
       <button
         ref={setActivatorNodeRef}
         {...attributes}
         {...listeners}
-        className="flex min-h-11 w-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-[10px] text-muted hover:bg-glass-strong"
+        className="flex min-h-11 w-7 shrink-0 cursor-grab touch-none items-center justify-center rounded-[10px] text-muted hover:bg-glass-strong"
         aria-label={`Drag pair ${index + 1}`}
       >
         <GripVertical className="h-5 w-5" aria-hidden />
