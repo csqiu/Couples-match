@@ -32,6 +32,16 @@ export interface LinkUndo {
 export async function breakLink(link: { from: string; to: string; reasons: EdgeReason[] }): Promise<Result & { undo?: LinkUndo }> {
   const ctx = await requireCouple();
   const supabase = await createClient();
+  const res = await dropLink(ctx, supabase, link);
+  if (res.error) return res;
+  done();
+  return res;
+}
+
+type Ctx = Awaited<ReturnType<typeof requireCouple>>;
+type Db = Awaited<ReturnType<typeof createClient>>;
+
+async function dropLink(ctx: Ctx, supabase: Db, link: { from: string; to: string; reasons: EdgeReason[] }): Promise<Result & { undo?: LinkUndo }> {
   const undo: LinkUndo = { from: link.from, to: link.to, pins: [], unlocked: [], excepted: false };
   const pins = link.reasons.filter((r): r is Extract<EdgeReason, { kind: 'pin' }> => r.kind === 'pin');
   if (pins.length) {
@@ -64,8 +74,63 @@ export async function breakLink(link: { from: string; to: string; reasons: EdgeR
     if (error && !error.message.includes('duplicate')) return { error: error.message };
     undo.excepted = !error;
   }
-  const res = done();
-  return res.error ? res : { undo };
+  return { undo };
+}
+
+/** What resolving a circle changed, for Undo. */
+export interface CycleUndo {
+  links: LinkUndo[];
+  pinIds: string[];
+}
+
+/**
+ * Resolves a circle by the order the couple dragged its pairs into: the links that order
+ * goes against are dropped (as breakLink), and the order itself is kept as "your choice"
+ * between neighbours that no remaining link already orders.
+ */
+export async function resolveCycle(input: {
+  order: string[];
+  drop: Array<{ from: string; to: string; reasons: EdgeReason[] }>;
+  keep: Array<{ from: string; to: string }>;
+}): Promise<Result & { undo?: CycleUndo }> {
+  const ctx = await requireCouple();
+  const supabase = await createClient();
+  const undo: CycleUndo = { links: [], pinIds: [] };
+  for (const link of input.drop) {
+    const res = await dropLink(ctx, supabase, link);
+    if (res.error) return { error: res.error };
+    if (res.undo) undo.links.push(res.undo);
+  }
+  const kept = new Set(input.keep.map((k) => `${k.from}>${k.to}`));
+  const pins = input.order
+    .slice(1)
+    .map((lower, i) => ({ higher: input.order[i], lower }))
+    .filter((p) => !kept.has(`${p.higher}>${p.lower}`));
+  if (pins.length) {
+    const { data, error } = await supabase
+      .from('pins')
+      .insert(pins.map((p) => ({ couple_id: ctx.couple.id, higher_pair: p.higher, lower_pair: p.lower, source: 'conflict_resolution' as const, created_by: ctx.user.id })))
+      .select('id');
+    if (error) return { error: error.message };
+    undo.pinIds = (data ?? []).map((p) => p.id);
+  }
+  done();
+  return { undo };
+}
+
+/** Undo of resolveCycle: the order's pins go, the dropped links come back. */
+export async function undoCycle(undo: CycleUndo): Promise<Result> {
+  const ctx = await requireCouple();
+  const supabase = await createClient();
+  if (undo.pinIds.length) {
+    const { error } = await supabase.from('pins').delete().in('id', undo.pinIds).eq('couple_id', ctx.couple.id);
+    if (error) return { error: error.message };
+  }
+  for (const l of undo.links) {
+    const res = await restoreLink(l);
+    if (res.error) return res;
+  }
+  return done();
 }
 
 /** Undo of breakLink: the exception goes, deleted pins come back in their old place, answers relock. */
@@ -106,7 +171,7 @@ export async function bringBackLink(higher: string, lower: string): Promise<Resu
   return done(error);
 }
 
-/** "Still true? Yes": lock the answer and make it a hard ordering. */
+/** The same answer again on a second look: lock it in and make it a hard ordering. */
 export async function confirmAnswer(id: string): Promise<Result> {
   const ctx = await requireCouple();
   const supabase = await createClient();
@@ -130,6 +195,22 @@ export async function flipAnswer(id: string): Promise<Result> {
   if (!c) return { error: 'Answer not found.' };
   const winner = c.winner === 'left' ? 'right' : c.winner === 'right' ? 'left' : 'tie';
   await supabase.from('pins').delete().eq('comparison_id', id);
+  const { error } = await supabase.from('comparisons').update({ winner, locked: false }).eq('id', id).eq('couple_id', ctx.couple.id);
+  return done(error);
+}
+
+/**
+ * A second look at an answer that doesn't fit the others, asked as a plain "this or that":
+ * the same pick again keeps it and locks it in (so it isn't asked again); a different one
+ * (or too close to call) replaces it.
+ */
+export async function answerAgain(id: string, winner: 'left' | 'right' | 'tie'): Promise<Result> {
+  const ctx = await requireCouple();
+  const supabase = await createClient();
+  const { data: c } = await supabase.from('comparisons').select('winner').eq('id', id).eq('couple_id', ctx.couple.id).single();
+  if (!c) return { error: 'Answer not found.' };
+  if (c.winner === winner) return confirmAnswer(id);
+  await supabase.from('pins').delete().eq('comparison_id', id).eq('couple_id', ctx.couple.id);
   const { error } = await supabase.from('comparisons').update({ winner, locked: false }).eq('id', id).eq('couple_id', ctx.couple.id);
   return done(error);
 }
