@@ -18,7 +18,7 @@ const STEPS = [
 ] as const;
 
 const panel = 'landing-float relative w-full rounded-[32px] p-7 sm:p-11';
-const band = 'mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-11';
+const band = 'mx-auto w-full max-w-6xl px-4 sm:px-6';
 const h2 = 'font-display text-[30px] leading-[1.06] font-semibold tracking-[-0.03em] text-balance sm:text-[40px]';
 
 /**
@@ -39,8 +39,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         </div>
       </div>
 
-      <div className="relative z-10">
-        <section aria-labelledby="hero-title" className="mx-auto flex min-h-[min(100dvh,920px)] w-full max-w-6xl flex-col px-4 py-5 sm:px-6">
+      <div className="relative z-10 flex flex-col gap-16 pb-16 sm:gap-24 sm:pb-24">
+        <section aria-labelledby="hero-title" className="mx-auto flex w-full max-w-6xl flex-col px-4 pt-5 sm:px-6">
           <header className="flex items-center justify-between">
             <Logo meet />
             <nav aria-label="Site" className="flex items-center gap-1">
@@ -49,7 +49,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
               <Link href="/login" className={buttonVariants({ variant: 'ghost' })}>Sign in</Link>
             </nav>
           </header>
-          <main id="main" tabIndex={-1} className="grid flex-1 items-center gap-12 py-10 outline-none md:py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-14">
+          <main id="main" tabIndex={-1} className="grid items-center gap-12 pt-12 outline-none md:pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-14">
             <div className={`${panel} glass max-w-[580px] max-lg:mx-auto`}>
               {deleted ? (
                 <p className="mb-5 rounded-2xl bg-accent-soft/80 px-4 py-3 text-sm text-accent" role="status">
@@ -76,10 +76,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             </div>
             <ShuffleStack className="landing-float max-sm:hidden" />
           </main>
-          <span className="landing-cue eyebrow inline-flex items-center gap-2 self-center text-muted md:self-start" aria-hidden>
-            <i />
-            Scroll
-          </span>
         </section>
 
         <section aria-labelledby="couples-title" className={band}>
@@ -134,7 +130,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
           </article>
         </section>
 
-        <section aria-labelledby="warmup-title" className={`${band} pb-16 sm:pb-20`}>
+        <section aria-labelledby="warmup-title" className={band}>
           <article className={`${panel} glass glass-strong grid max-w-[1040px] items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]`}>
             <div>
               <h2 id="warmup-title" className={h2}>See how it works by couples-matching your Pairwise theme.</h2>
