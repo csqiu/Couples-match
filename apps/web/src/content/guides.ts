@@ -113,7 +113,7 @@ So, if you want to give med school love a chance, let Pairwise help you.
     title: 'How to Use Pairwise',
     description: 'The manual for Pairwise: every screen, from setup to a list ready for R3.',
     date: '2026-11-26',
-    body: `This is the manual for Pairwise: what each screen does and how to get the most from it. It might help to keep this page open in a separate window while you use the app.
+    body: `This is the manual for Pairwise: what each screen does and how to get the most from it. This guide is also accessible through the "Help" button on each page in the Pairwise engine.
 
 ## 1. Setup
 
