@@ -78,10 +78,10 @@ export function inviteHtml({ inviterName, email, link, appUrl }: InviteEmail): s
               <td style="padding:0 6px 22px 6px;">
                 <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                   <tr>
-                    <td valign="middle" style="padding-right:10px; line-height:0; font-size:0;">
-                      <span style="display:inline-block; width:20px; height:20px; border-radius:50%; background-color:${SAGE};"></span><span style="display:inline-block; width:20px; height:20px; border-radius:50%; background-color:${PLUM}; margin-left:-10px; opacity:0.92;"></span>
+                    <td valign="middle" width="30" style="width:30px; padding-right:8px; line-height:0; font-size:0; white-space:nowrap;">
+                      <span style="display:inline-block; width:20px; height:20px; border-radius:50%; background-color:${PLUM}; margin-left:10px;"></span><span style="display:inline-block; width:20px; height:20px; border-radius:50%; background-color:${SAGE}; margin-left:-30px; overflow:hidden; vertical-align:top;"><span style="display:inline-block; width:20px; height:20px; border-radius:50%; background-color:#28242b; margin-left:10px;"></span></span>
                     </td>
-                    <td valign="middle" style="font-family:${DISPLAY}; font-size:21px; line-height:24px; font-weight:700; letter-spacing:-0.02em; color:#232620;">
+                    <td valign="middle" style="font-family:${DISPLAY}; font-size:20px; line-height:24px; font-weight:700; letter-spacing:-0.02em; color:#232620;">
                       Pairwise
                     </td>
                   </tr>
