@@ -5,7 +5,7 @@ import { CSS } from '@dnd-kit/utilities';
 import type { CoupleData, StoredSettings } from '@pairwise/db';
 import { useDroppable } from '@dnd-kit/core';
 import { NRMP_RULES, type MatchType } from '@pairwise/engine';
-import { ArrowDownUp, CircleAlert, CircleCheck, Crosshair, Download, FlaskConical, GripVertical, History, Lock, Map as MapIcon, Plus, Printer, Save, Search, TriangleAlert, Undo2, X } from 'lucide-react';
+import { ArrowDownUp, CircleAlert, CircleCheck, Crosshair, Download, FlaskConical, GripVertical, History, ListFilter, Lock, Map as MapIcon, Plus, Printer, Save, Search, TriangleAlert, Undo2, X } from 'lucide-react';
 import Link from 'next/link';
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { EngineError } from '@/components/engine-error';
@@ -20,9 +20,11 @@ import { useToast } from '@/components/ui/toast';
 import { cn } from '@/lib/cn';
 import { toCsv } from '@/lib/csv-export';
 import { checklistFor, DEFAULT_LIST_ORDER, feesFor, RANK_LIMIT, type AvailablePair, type FinalList, type ListOrder, type ListRow, type MoveResult } from '@/lib/final-list';
+import type { BatchItem } from '@/lib/batch-filter';
 import { holdsFor, indexTies, type Holds } from '@/lib/list-ties';
 import { useEngine, useFinalList } from '@/lib/use-analysis';
-import { addDragPin, releaseHeldPrograms, removePin, saveVersion, setIncluded, setListLength, setListOrder, setNoMatchUnlocked } from './actions';
+import { addDragPin, putBackOnList, releaseHeldPrograms, removeFromList, removePin, saveVersion, setIncluded, setListLength, setListOrder, setNoMatchUnlocked } from './actions';
+import { BatchPanel } from './batch-panel';
 import { Brackets, HoldsText } from './brackets';
 import { allReachable, simulate, SimulatorPanel, type RowReach, type Scenario } from './simulator';
 
@@ -49,13 +51,14 @@ export function ListView({
 }) {
   const [localPins, setLocalPins] = useState<CoupleData['pins']>([]);
   // List settings changed here, shown at once (the server copy catches up on revalidate).
-  const [local, setLocal] = useState<{ included?: string[]; unlocked?: boolean; length?: number; order?: ListOrder }>({});
+  const [local, setLocal] = useState<{ included?: string[]; removed?: string[]; unlocked?: boolean; length?: number; order?: ListOrder }>({});
   const stored = (data.couple.settings ?? {}) as StoredSettings;
   const settings = useMemo<StoredSettings>(
     () => ({
       ...stored,
       listLength: local.length ?? stored.listLength ?? storedLength,
       includedPairs: local.included ?? stored.includedPairs ?? [],
+      removedPairs: local.removed ?? stored.removedPairs ?? [],
       noMatchUnlocked: local.unlocked ?? !!stored.noMatchUnlocked,
       listOrder: local.order ?? stored.listOrder ?? DEFAULT_LIST_ORDER,
     }),
@@ -132,6 +135,68 @@ export function ListView({
   const n = result?.length ?? 0; // rows that count (first RANK_LIMIT)
   const over = Math.max(0, rows.length - RANK_LIMIT);
   const fees = useMemo(() => (result ? feesFor(result.rows, n) : null), [result, n]);
+  // "Filter and edit": batch removal from the list, or putting pairs back.
+  const [batch, setBatch] = useState(false);
+  const batchItems = useMemo<BatchItem[]>(() => {
+    if (!result) return [];
+    const held = new Set(result.held ? [...result.held.programs[0], ...result.held.programs[1]].map((p) => p.id) : []);
+    const heldPair = (pair: AvailablePair) => held.has(pair.sides[0].id) || held.has(pair.sides[1].id);
+    return [
+      ...rows.filter((r) => r.band !== 'no_match').map((r): BatchItem => ({ pairId: r.pairId, pair: r.pair, distanceMi: r.distanceMi, rank: r.rank, status: r.added ? 'added' : 'on' })),
+      ...result.available.map((a): BatchItem => ({
+        pairId: a.pairId,
+        pair: a.pair,
+        distanceMi: a.distanceMi,
+        rank: null,
+        status: a.removed ? 'removed' : heldPair(a) ? 'held' : 'cut',
+      })),
+    ];
+  }, [result, rows]);
+
+  async function batchRemove(items: BatchItem[], undoable = true) {
+    if (!result) return;
+    const remove = items.filter((i) => i.status === 'on').map((i) => i.pairId);
+    const unInclude = items.filter((i) => i.status === 'added').map((i) => i.pairId);
+    const before = { target: result.target, removed: settings.removedPairs ?? [], included: settings.includedPairs ?? [] };
+    const length = Math.max(1, result.target - remove.length);
+    // Shown at once; the server copy catches up.
+    setLocal((l) => ({
+      ...l,
+      removed: [...new Set([...before.removed, ...remove])],
+      included: before.included.filter((id) => !unInclude.includes(id) && !remove.includes(id)),
+      length,
+    }));
+    const res = await tracked(removeFromList({ remove, unInclude, length }));
+    if (res.error) return toast({ message: `Couldn’t save: ${res.error}` });
+    if (!undoable) return;
+    toast({
+      message: `Took ${items.length} pair${items.length === 1 ? '' : 's'} off the list.`,
+      action: {
+        label: 'Undo',
+        onClick: async () => {
+          setLocal((l) => ({ ...l, removed: before.removed, included: before.included, length: before.target }));
+          const back = await tracked(putBackOnList({ restore: remove, include: unInclude, length: before.target }));
+          if (back.error) toast({ message: `Couldn’t undo: ${back.error}` });
+        },
+      },
+    });
+  }
+
+  async function batchPutBack(items: BatchItem[]) {
+    if (!result) return;
+    const restore = items.filter((i) => i.status === 'removed').map((i) => i.pairId);
+    const include = items.filter((i) => i.status !== 'removed').map((i) => i.pairId);
+    const length = Math.min(RANK_LIMIT, result.target + restore.length);
+    setLocal((l) => ({
+      ...l,
+      removed: (settings.removedPairs ?? []).filter((id) => !restore.includes(id)),
+      included: [...new Set([...(settings.includedPairs ?? []), ...include])],
+      length,
+    }));
+    const res = await tracked(putBackOnList({ restore, include, length }));
+    toast({ message: res.error ? `Couldn’t save: ${res.error}` : `Put ${items.length} pair${items.length === 1 ? '' : 's'} back on the list.` });
+  }
+
   // "Try an outcome": the programs each partner could get into, and where the couple would match.
   const [scenario, setScenario] = useState<Scenario | null>(null);
   const simRows = useMemo(() => rows.slice(0, n), [rows, n]);
@@ -289,6 +354,9 @@ export function ListView({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" aria-pressed={batch} onClick={() => setBatch(!batch)} data-testid="batch-toggle">
+            <ListFilter className="h-4 w-4" aria-hidden /> Filter and edit
+          </Button>
           <Button variant="secondary" aria-pressed={!!scenario} onClick={() => setScenario(scenario ? null : allReachable(result.programs))}>
             <FlaskConical className="h-4 w-4" aria-hidden /> Try an outcome
           </Button>
@@ -315,6 +383,17 @@ export function ListView({
           </Link>
         </div>
       </div>
+
+      {batch ? (
+        <BatchPanel
+          items={batchItems}
+          programs={result.programs}
+          names={names}
+          onRemove={(items) => batchRemove(items)}
+          onPutBack={batchPutBack}
+          onClose={() => setBatch(false)}
+        />
+      ) : null}
 
       {scenario ? (
         <SimulatorPanel programs={result.programs} names={names} rows={simRows} scenario={scenario} onChange={setScenario} onClose={() => setScenario(null)} />

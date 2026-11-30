@@ -79,6 +79,8 @@ export interface AvailablePair {
   distanceMi: number | null;
   band: Band;
   bandLabel: string;
+  /** Taken off the list by hand (batch edit), rather than cut by the length setting. */
+  removed: boolean;
 }
 
 /** "What you're trading": a row where one partner gets a program they ranked lower. */
@@ -237,7 +239,7 @@ export interface ListOptions {
 // so they're left out of the key (moving the length slider doesn't re-run the engine).
 let cache: { key: string; input: EngineInput; result: EngineResult } | null = null;
 function run(data: CoupleData) {
-  const { listLength: _l, includedPairs: _i, noMatchUnlocked: _u, listOrder: _o, deferredQuestions: _d, flaggedQuestions: _f, heldPrograms: _h, ...settings } =
+  const { listLength: _l, includedPairs: _i, noMatchUnlocked: _u, listOrder: _o, deferredQuestions: _d, flaggedQuestions: _f, heldPrograms: _h, removedPairs: _r, ...settings } =
     (data.couple.settings ?? {}) as StoredSettings;
   const engineData = { ...data, couple: { ...data.couple, settings: { ...settings, listLength: RANK_LIMIT } as never } };
   const key = JSON.stringify(engineData);
@@ -286,17 +288,20 @@ export function computeFinalList(data: CoupleData, opts: ListOptions): FinalList
   // Pairs with a program added since a restored version wait off the list (bug log #35).
   const heldIds = [new Set(stored.heldPrograms?.[0] ?? []), new Set(stored.heldPrograms?.[1] ?? [])] as const;
   const isHeld = (p: Pair) => heldIds[0].has(p.programs[0]) || heldIds[1].has(p.programs[1]);
+  // Pairs taken off by hand (batch edit) stay off until put back.
+  const removedIds = new Set(stored.removedPairs ?? []);
+  const isOff = (p: Pair) => isHeld(p) || removedIds.has(p.id);
   const matched = all.filter((p) => p.band !== 'no_match');
   const noMatchAll = all.filter((p) => p.band === 'no_match');
   const noMatch = noMatchAll.filter((p) => !isHeld(p));
   const noMatchLocked = !stored.noMatchUnlocked;
 
   // Length setting = both-match pairs + the No Match rows, as in R3.
-  const maxTarget = Math.min(RANK_LIMIT, all.filter((p) => !isHeld(p)).length);
+  const maxTarget = Math.min(RANK_LIMIT, all.filter((p) => !isOff(p)).length);
   const minTarget = Math.min(maxTarget, Math.max(1, noMatch.length));
   const target = Math.max(minTarget, Math.min(maxTarget, Math.round(stored.listLength ?? RANK_LIMIT)));
   const room = Math.max(0, target - noMatch.length);
-  const top = new Set(matched.filter((p) => !isHeld(p)).slice(0, room).map((p) => p.id));
+  const top = new Set(matched.filter((p) => !isOff(p)).slice(0, room).map((p) => p.id));
   const added = new Set((stored.includedPairs ?? []).filter((id) => byId.has(id) && !top.has(id) && byId.get(id)!.band !== 'no_match'));
   const onList = (p: Pair) => top.has(p.id) || added.has(p.id);
 
@@ -378,6 +383,7 @@ export function computeFinalList(data: CoupleData, opts: ListOptions): FinalList
       distanceMi: p.distanceMi,
       band: p.band,
       bandLabel: BAND_LABEL[p.band],
+      removed: removedIds.has(p.id),
     }));
 
   const trades: Trade[] = inversionReport(list, 5).map((t) => {
