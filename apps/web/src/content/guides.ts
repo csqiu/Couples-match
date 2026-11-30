@@ -45,6 +45,70 @@ This is the first Match cycle with Pairwise, so expect some bumpy starts. If you
 `,
   },
   {
+    slug: 'give-med-school-love-a-chance',
+    title: 'Give Med School Love a Chance',
+    description: 'Why most medical school couples, dating or engaged, should couples match, and how we did it.',
+    date: '2026-11-26',
+    body: `For some couples, the couples match is easy. If you're married with kids, you'll rank only pairs of programs close to each other. Being apart isn't an option, so the only question is which city.
+
+Most medical school couples are somewhere short of that: engaged, seriously dating or even newly dating after meeting on a rotation. These couples would love to stay together, but they would also be willing to do long distance if it meant they would get great training.
+
+The great news is that if you understand how the couples match algorithm works, you can carefully engineer a rank list that respects both your individual program preferences and your desire to be close to each other for residency. **Pairwise** makes engineering this list easier.
+
+## Our story
+
+In 2019, I talked my then-girlfriend, Arianna, into [couples matching with me](${IN_TRAINING}). We had been dating for three years and were applying in dermatology and plastic surgery. She was skeptical about couples matching. She wasn't ready to compromise her career for me, and I didn't want her to. Deciding to match together felt like deciding whether to spend our lives together.
+
+We both had our own individual program preferences and our dream programs. But wherever Arianna ends up matching also affected my preferences, and vice versa. We were willing to make some rank list trade-offs if it meant we could be closer together. Being a former math major, I figured out how to encode these dependencies into our rank list.
+
+Here is what a couples list let us do: On my own, Johns Hopkins was my top choice. But if Arianna could match at UCSF, I would have given that up and ranked Stanford above Hopkins to be near her. Applying separately, I would have had no way to say "Stanford, but only if Arianna gets UCSF." On a couples list it is one decision: put (Stanford, UCSF) above (Hopkins, UCSF).
+
+We made sure that we had all combinations of our programs in relative rank order (including the possibilities of one of us not matching), so that we wouldn't end up any worse than matching as individual applicants.
+
+You can imagine that, for every possibility of where Arianna might end up, the rank list of my programs was different. There was also the question of how to encode the *reverse* dependencies, where Arianna’s preferences change based on where I could end up. Doing this manually on our list of 300 program combinations got messy very quickly. It took us dozens of hours, an Excel simulator and at least a dozen list resubmissions to get it right. It totally consumed our pre-match vacation abroad, which was supposed to be stress-free. Since then, I've helped many other med school couples navigate the Match. Pairwise is the tool that I wish we had.
+
+## Couples matching is no worse than individual matching
+
+Start with a list built only from your two individual rank lists. Take your #1 program and pair it with each of your partner's programs, in your partner's order. Then do the same with your #2, your #3 and so on. Add the rows where only you match, then the rows where only your partner matches.
+
+With that list, each of you matches exactly where you would have matched applying alone. The Match gives a couple the first row where both partners can get in, and this order makes that row your best reachable program paired with your partner's best. The proof is in [A Technical Guide to the Couples Match](${TECHNICAL}).
+
+That list is your floor. From there, one rule keeps the couples match free:
+
+> **Move a row up only if both of you would rather have it than every row it jumps over.**
+
+Whatever programs turn out to be within reach, each of you then ends up somewhere you like at least as much as before.
+
+> The only exceptions when couples matching might hurt you:
+>
+> - You have more than 300 combinations and you have to cut some out
+> - You will have to pay more in fees to the NRMP
+> - You end up breaking up with your partner (sorry, Pairwise can't help with that...)
+
+## It's all in the details
+
+OK, so couples matching can adapt your preferences to your partner, *and* you can create a safety net so it's not worse than matching as an individual. Why do I need Pairwise?
+
+Creating your optimal list is hard. It's humanly impossible to make every comparison between your programs. Imagine sorting up to 300 items where every comparison requires you to envision your future together (or apart). It's exhausting and error-prone, and we are all susceptible to inconsistency in our preferences.
+
+Pairwise isn't simply a model that sorts your combinations by a composite score of distance and rank.
+
+The key insight behind Pairwise: not all comparisons need to be made by you. **The core engine of Pairwise prioritizes the most important this-or-that comparisons that affect your match outcome.** The rest can be inferred from your tiered rank list and how important proximity is to you (learned from your comparisons). The more you answer, the more accurate your rank list will be. But in most cases just a few dozen comparisons will get you more than 95% of the way there.
+
+If you have some program preferences that you want to specify, Pairwise lets you set them.
+
+If you and your partner disagree, Pairwise will flag it.
+
+If you gave conflicting responses (A > B > C > A), Pairwise will flag that too. Either way, it helps the two of you talk through the comparisons that actually matter.
+
+Pairwise also lets you simulate your match outcomes to make sure your list truly reflects what you want. For more details, see [How to Use Pairwise](${HOW_TO_USE}).
+
+Back to my story. Arianna and I ended up matching at Penn and Johns Hopkins, which was one of those combinations that let us get amazing training but not be too far away from each other. It wouldn't have happened if we had matched individually. We're now married with a daughter, and our relationship - not our careers - is the most important thing in our lives.
+
+So, if you want to give med school love a chance, let Pairwise help you.
+`,
+  },
+  {
     slug: 'how-to-use-pairwise',
     title: 'How to Use Pairwise',
     description: 'The manual for Pairwise: every screen, from setup to a list ready for R3.',
@@ -190,70 +254,6 @@ Pairwise doesn't predict your odds or try to game the Match. Your true order of 
 - [Give Med School Love a Chance](${LOVE}): why most medical school couples should couples match.
 - [A Technical Guide to the Couples Match](${TECHNICAL}): how the algorithm reads your list, with the proofs.
 - [About Us](${ABOUT})
-`,
-  },
-  {
-    slug: 'give-med-school-love-a-chance',
-    title: 'Give Med School Love a Chance',
-    description: 'Why most medical school couples, dating or engaged, should couples match, and how we did it.',
-    date: '2026-11-26',
-    body: `For some couples, the couples match is easy. If you're married with kids, you'll rank only pairs of programs close to each other. Being apart isn't an option, so the only question is which city.
-
-Most medical school couples are somewhere short of that: engaged, seriously dating or even newly dating after meeting on a rotation. These couples would love to stay together, but they would also be willing to do long distance if it meant they would get great training.
-
-The great news is that if you understand how the couples match algorithm works, you can carefully engineer a rank list that respects both your individual program preferences and your desire to be close to each other for residency. **Pairwise** makes engineering this list easier.
-
-## Our story
-
-In 2019, I talked my then-girlfriend, Arianna, into [couples matching with me](${IN_TRAINING}). We had been dating for three years and were applying in dermatology and plastic surgery. She was skeptical about couples matching. She wasn't ready to compromise her career for me, and I didn't want her to. Deciding to match together felt like deciding whether to spend our lives together.
-
-We both had our own individual program preferences and our dream programs. But wherever Arianna ends up matching also affected my preferences, and vice versa. We were willing to make some rank list trade-offs if it meant we could be closer together. Being a former math major, I figured out how to encode these dependencies into our rank list.
-
-Here is what a couples list let us do: On my own, Johns Hopkins was my top choice. But if Arianna could match at UCSF, I would have given that up and ranked Stanford above Hopkins to be near her. Applying separately, I would have had no way to say "Stanford, but only if Arianna gets UCSF." On a couples list it is one decision: put (Stanford, UCSF) above (Hopkins, UCSF).
-
-We made sure that we had all combinations of our programs in relative rank order (including the possibilities of one of us not matching), so that we wouldn't end up any worse than matching as individual applicants.
-
-You can imagine that, for every possibility of where Arianna might end up, the rank list of my programs was different. There was also the question of how to encode the *reverse* dependencies, where Arianna’s preferences change based on where I could end up. Doing this manually on our list of 300 program combinations got messy very quickly. It took us dozens of hours, an Excel simulator and at least a dozen list resubmissions to get it right. It totally consumed our pre-match vacation abroad, which was supposed to be stress-free. Since then, I've helped many other med school couples navigate the Match. Pairwise is the tool that I wish we had.
-
-## Couples matching is no worse than individual matching
-
-Start with a list built only from your two individual rank lists. Take your #1 program and pair it with each of your partner's programs, in your partner's order. Then do the same with your #2, your #3 and so on. Add the rows where only you match, then the rows where only your partner matches.
-
-With that list, each of you matches exactly where you would have matched applying alone. The Match gives a couple the first row where both partners can get in, and this order makes that row your best reachable program paired with your partner's best. The proof is in [A Technical Guide to the Couples Match](${TECHNICAL}).
-
-That list is your floor. From there, one rule keeps the couples match free:
-
-> **Move a row up only if both of you would rather have it than every row it jumps over.**
-
-Whatever programs turn out to be within reach, each of you then ends up somewhere you like at least as much as before.
-
-> The only exceptions when couples matching might hurt you:
->
-> - You have more than 300 combinations and you have to cut some out
-> - You will have to pay more in fees to the NRMP
-> - You end up breaking up with your partner (sorry, Pairwise can't help with that...)
-
-## It's all in the details
-
-OK, so couples matching can adapt your preferences to your partner, *and* you can create a safety net so it's not worse than matching as an individual. Why do I need Pairwise?
-
-Creating your optimal list is hard. It's humanly impossible to make every comparison between your programs. Imagine sorting up to 300 items where every comparison requires you to envision your future together (or apart). It's exhausting and error-prone, and we are all susceptible to inconsistency in our preferences.
-
-Pairwise isn't simply a model that sorts your combinations by a composite score of distance and rank.
-
-The key insight behind Pairwise: not all comparisons need to be made by you. **The core engine of Pairwise prioritizes the most important this-or-that comparisons that affect your match outcome.** The rest can be inferred from your tiered rank list and how important proximity is to you (learned from your comparisons). The more you answer, the more accurate your rank list will be. But in most cases just a few dozen comparisons will get you more than 95% of the way there.
-
-If you have some program preferences that you want to specify, Pairwise lets you set them.
-
-If you and your partner disagree, Pairwise will flag it.
-
-If you gave conflicting responses (A > B > C > A), Pairwise will flag that too. Either way, it helps the two of you talk through the comparisons that actually matter.
-
-Pairwise also lets you simulate your match outcomes to make sure your list truly reflects what you want. For more details, see [How to Use Pairwise](${HOW_TO_USE}).
-
-Back to my story. Arianna and I ended up matching at Penn and Johns Hopkins, which was one of those combinations that let us get amazing training but not be too far away from each other. It wouldn't have happened if we had matched individually. We're now married with a daughter, and our relationship - not our careers - is the most important thing in our lives.
-
-So, if you want to give med school love a chance, let Pairwise help you.
 `,
   },
   {
