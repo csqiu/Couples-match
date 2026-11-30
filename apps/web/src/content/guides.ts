@@ -35,7 +35,7 @@ export const GUIDES: Guide[] = [
     date: '2026-11-26',
     body: `I'm Cecil. In 2019, I talked my then-girlfriend, Arianna, into couples matching with me. As a former math major, I worked out how to build our list so that, at best, we would match closer together, and at worst, neither of us would match lower on our lists than if we had matched separately. We matched at two of our favorite programs within driving distance (Johns Hopkins plastic surgery and Penn dermatology), and today we're married with a kid. Our full story is in [Give Med School Love a Chance](${LOVE}).
 
-Building that list by hand took dozens of hours, an Excel simulator and at least a dozen resubmissions. Since then, I've helped many other med school couples navigate the Match. Pairwise turns what I learned into a tool that makes the process efficient and accurate. For the nerdy details, see [A Technical Guide to the Couples Match](${TECHNICAL}).
+Building that list by hand took many weeks, an Excel simulator and at least a dozen resubmissions. Since then, I've helped many other med school couples navigate the Match. Pairwise turns what I learned into a tool that makes the process efficient and accurate. For the nerdy details, see [A Technical Guide to the Couples Match](${TECHNICAL}).
 
 This is the first Match cycle with Pairwise, so expect some bumpy starts. If you run into any bugs or have suggestions, please shoot me an email at [support@getpairwise.app](mailto:support@getpairwise.app).
 
