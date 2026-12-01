@@ -629,6 +629,48 @@ export type Database = {
           },
         ]
       }
+      feedback: {
+        Row: {
+          admin_note: string | null
+          context: Json
+          couple_id: string | null
+          created_at: string
+          email: string | null
+          id: string
+          kind: string
+          message: string
+          page: string | null
+          status: string
+          user_id: string | null
+        }
+        Insert: {
+          admin_note?: string | null
+          context?: Json
+          couple_id?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          kind: string
+          message: string
+          page?: string | null
+          status?: string
+          user_id?: string | null
+        }
+        Update: {
+          admin_note?: string | null
+          context?: Json
+          couple_id?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          kind?: string
+          message?: string
+          page?: string | null
+          status?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       rule_exceptions: {
         Row: {
           couple_id: string
