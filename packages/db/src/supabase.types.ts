@@ -18,6 +18,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      attestations: {
+        Row: { created_at: string; id: string; match_year: number; statement: string; user_id: string }
+        Insert: { created_at?: string; id?: string; match_year: number; statement: string; user_id: string }
+        Update: { created_at?: string; id?: string; match_year?: number; statement?: string; user_id?: string }
+        Relationships: []
+      }
       audit_events: {
         Row: {
           couple_id: string
@@ -797,6 +803,8 @@ export type Database = {
       merge_programs: { Args: { p_from: string; p_to: string }; Returns: undefined }
       program_duplicates: { Args: never; Returns: { program_a: string; program_b: string; distance_mi: number }[] }
       revoke_invite: { Args: { p_invite: string }; Returns: undefined }
+      record_attestation: { Args: { p_match_year: number; p_statement: string }; Returns: undefined }
+      beta_is_full: { Args: never; Returns: boolean }
     }
     Enums: {
       comparison_winner: "left" | "right" | "tie"

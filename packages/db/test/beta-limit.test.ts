@@ -10,9 +10,15 @@ describe('Beta signup limit (migrations 16–17)', () => {
            and not exists (select 1 from beta_invited_signups b where b.user_id = u.id)`,
       );
       await db.query('update public.beta_settings set signup_limit = $1', [n + 2]);
+      await db.as(null);
+      expect(await db.one('select beta_is_full() as full')).toEqual({ full: false });
+      await db.asAdmin();
       await db.createUser('one@beta.test');
       await db.createUser('two@beta.test');
       expect(await db.error("insert into auth.users (email) values ('three@beta.test')")).toMatch(/beta_full/);
+      await db.as(null); // the sign-in page asks as a signed-out visitor
+      expect(await db.one('select beta_is_full() as full')).toEqual({ full: true });
+      await db.asAdmin();
       // Test accounts are always allowed.
       await db.createUser('extra.e2e@example.test');
       // No cap: anyone can sign up.

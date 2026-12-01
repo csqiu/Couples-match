@@ -6,6 +6,7 @@ import { Logo } from '@/components/logo';
 import { BETA_FULL_MESSAGE } from '@/lib/beta';
 import { Card } from '@/components/ui/card';
 import { getContext } from '@/lib/context';
+import { createClient } from '@/lib/supabase/server';
 import { DEV_LOGIN_ENABLED } from '@/lib/env';
 import { LoginForm } from './login-form';
 
@@ -15,13 +16,22 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { next: rawNext, email, error } = await searchParams;
   const next = safeNext(rawNext);
   if (await getContext()) redirect(next);
+  const supabase = await createClient();
+  const { data: full } = await supabase.rpc('beta_is_full');
   return (
     <main id="main" tabIndex={-1} className="mx-auto flex max-w-md flex-col gap-6 px-4 py-12 outline-none">
       <Logo className="self-center" />
       <Card tone="strong" className="p-6 sm:p-[30px]">
         <h1 className="font-display text-[28px] leading-tight font-semibold tracking-[-0.02em]">Sign in</h1>
-        <p className="mt-1 mb-6 text-sm text-muted">No passwords: we email you a link. New here? The same link creates your account.</p>
-        {error ? (
+        <p className="mt-1 mb-6 text-sm text-muted">
+          No passwords: we email you a link.{full ? null : ' New here? The same link creates your account.'}
+        </p>
+        {full ? (
+          <p className="mb-4 rounded-md border border-border bg-surface-2 p-3 text-sm" role="status">
+            {BETA_FULL_MESSAGE}
+          </p>
+        ) : null}
+        {error && !(error === 'full' && full) ? (
           <p className="mb-4 text-sm text-danger" role="alert">
             {error === 'full' ? BETA_FULL_MESSAGE : 'That sign-in link didn’t work. Request a new one.'}
           </p>

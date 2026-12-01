@@ -273,6 +273,11 @@ dashboard.
 - **Inviting your partner.** Partner 1 enters Partner 2's email address. Partner 2 gets a
   single-use link that expires in 7 days, and must sign in with that same address to
   accept. Partner 1 can resend the invite (which cancels the old link) or revoke it.
+- **Applicant statement.** Before starting or joining a couple, each person ticks two
+  statements: they're applying to that year's NRMP match as part of a couple, and they
+  understand Pairwise isn't the NRMP and they certify in R3 themselves. The database
+  keeps who agreed, when, for which year, and the exact wording (`attestations` table),
+  and refuses to start or join a couple without it.
 - **One couple per match year.** Each person can be in one active couple per match year,
   and both partners must be in the same NRMP match.
 - **Who can see what.** The database enforces privacy for every request, not just in the

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Logo } from '@/components/logo';
 import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { attestationStatements } from '@/lib/attestation';
 import { getContext } from '@/lib/context';
 import { createClient } from '@/lib/supabase/server';
 import { AcceptForm } from './accept-form';
@@ -48,7 +49,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
             </form>
           </div>
         ) : (
-          <AcceptForm token={token} />
+          <AcceptForm token={token} statements={attestationStatements(invite.match_type, invite.match_name, invite.match_year)} />
         )}
       </div>
     );

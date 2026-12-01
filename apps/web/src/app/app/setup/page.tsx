@@ -79,7 +79,11 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
             }
           />
           {!ctx.couple ? (
-            <StartCoupleForm years={matchYearOptions()} matchLabel={matchLabel} />
+            <StartCoupleForm
+              years={matchYearOptions()}
+              matchLabel={matchLabel}
+              match={ctx.specialty ? { type: ctx.specialty.match_type, name: ctx.specialty.match_name } : null}
+            />
           ) : (
             <div className="flex flex-col gap-5">
               <div className="flex items-center gap-3">

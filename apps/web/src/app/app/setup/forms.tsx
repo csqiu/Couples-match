@@ -3,6 +3,8 @@ import { Check, Copy } from 'lucide-react';
 import { useActionState, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Field, Input, Select } from '@/components/ui/field';
+import { AttestationChecks } from '@/components/attestation-checks';
+import { attestationStatements } from '@/lib/attestation';
 import { invitePartner, newInviteLink, revokeInvite, saveProfile, saveSettings, startCouple, type FormState } from './actions';
 
 function Status({ state }: { state: FormState }) {
@@ -56,16 +58,27 @@ export function ProfileForm({
   );
 }
 
-export function StartCoupleForm({ years, matchLabel }: { years: number[]; matchLabel: string }) {
+export function StartCoupleForm({
+  years,
+  matchLabel,
+  match,
+}: {
+  years: number[];
+  matchLabel: string;
+  match: { type: string; name: string } | null;
+}) {
   const [state, action, pending] = useActionState<FormState, FormData>(startCouple, {});
+  // Controlled, so the statement names the year picked.
+  const [year, setYear] = useState(years[0]);
   return (
     <form action={action} className="flex flex-col gap-4">
       <p className="text-sm text-muted">You’ll be in <strong className="text-text">{matchLabel}</strong>. Your partner must be in the same match.</p>
       <Field label="Match year" htmlFor="match_year" hint="The March you’ll match.">
-        <Select id="match_year" name="match_year" defaultValue={years[0]} className="sm:max-w-48">
+        <Select id="match_year" name="match_year" value={year} onChange={(e) => setYear(Number(e.target.value))} className="sm:max-w-48">
           {years.map((y) => <option key={y} value={y}>{y}</option>)}
         </Select>
       </Field>
+      {match ? <AttestationChecks statements={attestationStatements(match.type, match.name, year)} /> : null}
       <div className="flex items-center gap-4">
         <Button type="submit" disabled={pending}>{pending ? 'Starting…' : 'Start Our Couple'}</Button>
         <Status state={state} />

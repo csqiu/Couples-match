@@ -53,9 +53,19 @@ export class Db {
     await this.client.query('set local role service_role');
   }
 
-  async createUser(email: string, opts: { specialty?: string; admin?: boolean; name?: string } = {}): Promise<User> {
+  /**
+   * A new account. Unless `attest: false`, it has already agreed to the applicant
+   * statement (migration 18) for match years 2026–2029, so it can start or join couples.
+   */
+  async createUser(email: string, opts: { specialty?: string; admin?: boolean; name?: string; attest?: boolean } = {}): Promise<User> {
     await this.asAdmin();
     const { id } = await this.one<{ id: string }>('insert into auth.users (email) values ($1) returning id', [email]);
+    if (opts.attest !== false) {
+      await this.query(
+        `insert into public.attestations (user_id, match_year, statement) select $1, y, 'test statement' from generate_series(2026, 2029) y`,
+        [id],
+      );
+    }
     if (opts.specialty || opts.admin || opts.name) {
       await this.query('update public.profiles set specialty = $2, is_admin = $3, display_name = coalesce($4, display_name) where user_id = $1', [
         id,
