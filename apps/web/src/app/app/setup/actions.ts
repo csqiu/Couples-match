@@ -4,6 +4,7 @@ import type { StoredSettings } from '@pairwise/db';
 import { revalidatePath } from 'next/cache';
 import { APP_URL, SUPABASE_URL } from '@/lib/env';
 import { requireContext } from '@/lib/context';
+import { ATTESTATION_MISSING, attestationFromForm, attestationStatements } from '@/lib/attestation';
 import { matchYearOptions } from '@/lib/match-year';
 import { updateCoupleSettings } from '@/lib/couple-settings';
 import { createClient } from '@/lib/supabase/server';
@@ -20,6 +21,7 @@ const ERRORS: Record<string, string> = {
   invalid_email: 'Enter a valid email address.',
   couple_not_pending: 'Your partner has already joined.',
   not_allowed: 'Only the partner who started the couple can do that.',
+  attestation_required: ATTESTATION_MISSING,
 };
 const friendly = (msg: string) => ERRORS[Object.keys(ERRORS).find((k) => msg.includes(k)) ?? ''] ?? msg;
 
@@ -48,6 +50,10 @@ export async function startCouple(_: FormState, form: FormData): Promise<FormSta
   if (!matchYearOptions().includes(year)) return { error: 'Pick a match year.' };
   const { data: s } = await supabase.from('specialties').select('match_type, match_name').eq('code', ctx.profile.specialty ?? '').single();
   if (!s || s.match_type === 'other') return { error: 'Choose a specialty that is in the NRMP first.' };
+  const statement = attestationFromForm(form, attestationStatements(s.match_type, s.match_name, year));
+  if (!statement) return { error: ATTESTATION_MISSING };
+  const { error: attestError } = await supabase.rpc('record_attestation', { p_match_year: year, p_statement: statement });
+  if (attestError) return { error: friendly(attestError.message) };
   const { error } = await supabase.from('couples').insert({
     partner_a: ctx.user.id,
     match_type: s.match_type as 'main' | 'sms_fellowship',

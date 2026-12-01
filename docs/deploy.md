@@ -21,11 +21,15 @@ Supabase where it lives. About 20 minutes, mostly clicking.
 
 ## Beta signup limit
 
-New accounts are capped at **50 couples** (migrations 16 and 17). The cap counts the
+New accounts are capped at **25 couples** (set on Dec 1; the migration starts it at 50) (migrations 16 and 17). The cap counts the
 people who start a couple; anyone with a pending partner invite can always sign up and
 never takes a place. People who already have an account can always sign in. New
 sign-ups past the cap see "closed beta, all places taken". The e2e test accounts
 (`@example.test`) don't count. Change it in the Supabase SQL editor:
+
+When the cap is reached, the sign-in page says new sign-ups are closed until January
+2027 (the wording is `BETA_FULL_MESSAGE` in `apps/web/src/lib/beta.ts`); existing users
+and invited partners can still sign in.
 
 ```sql
 update public.beta_settings set signup_limit = 100;   -- raise it

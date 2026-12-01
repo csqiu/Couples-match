@@ -52,6 +52,8 @@ test('two partners: setup, invite, accept, choose programs, rank and tier, compa
   await expect(alex.getByText('Saved.')).toBeVisible();
   await alex.reload();
 
+  await alex.getByRole('checkbox', { name: /applying to the \d{4} NRMP/ }).check();
+  await alex.getByRole('checkbox', { name: /isn’t affiliated with the NRMP/ }).check();
   await alex.getByRole('button', { name: 'Start our couple' }).click();
   await expect(alex.getByText('Waiting for partner')).toBeVisible();
 
@@ -71,6 +73,8 @@ test('two partners: setup, invite, accept, choose programs, rank and tier, compa
   await sam.getByRole('link', { name: `Sign in as ${SAM}` }).click();
   await devSignIn(sam, SAM);
   await expect(sam).toHaveURL(/\/invite\//);
+  await sam.getByRole('checkbox', { name: /applying to the \d{4} NRMP/ }).check();
+  await sam.getByRole('checkbox', { name: /isn’t affiliated with the NRMP/ }).check();
   await sam.getByRole('button', { name: 'Accept and join' }).click();
   await expect(sam).toHaveURL(/\/app\/setup\?joined=1/);
   await expect(sam.getByText('You’ve joined Alex')).toBeVisible();
