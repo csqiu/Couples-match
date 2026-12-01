@@ -17,6 +17,7 @@ export type ProfileRow = Tables<'profiles'>;
 export type CoupleRow = Tables<'couples'>;
 export type InviteRow = Tables<'invites'>;
 export type ProgramRow = Tables<'programs'>;
+export type FeedbackRow = Tables<'feedback'>;
 export type IndividualRankRow = Tables<'individual_ranks'>;
 export type ComparisonRow = Tables<'comparisons'>;
 export type PinRow = Tables<'pins'>;

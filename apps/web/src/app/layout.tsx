@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Albert_Sans, Bricolage_Grotesque, IBM_Plex_Mono, IBM_Plex_Sans, Inter, Karla, Space_Grotesk, Unbounded, Young_Serif } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { BRAND } from '@/brand';
+import { FeedbackButton } from '@/components/feedback-button';
 import { SiteFooter } from '@/components/site-footer';
 import { themeScript } from '@/components/theme-toggle';
 import { ToastProvider } from '@/components/ui/toast';
@@ -56,6 +57,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <ToastProvider>
           <div className="flex-1">{children}</div>
           <SiteFooter />
+          {/* Testing phase: report bugs and send feedback from any page. */}
+          <FeedbackButton />
         </ToastProvider>
       </body>
     </html>

@@ -19,6 +19,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         <nav className="flex items-center gap-1 text-sm" aria-label="Admin">
           <Link href="/admin" className="rounded-lg px-3 py-2 hover:bg-surface-2">Review</Link>
           <Link href="/admin/import" className="rounded-lg px-3 py-2 hover:bg-surface-2">Import</Link>
+          <Link href="/admin/feedback" className="rounded-lg px-3 py-2 hover:bg-surface-2">Feedback</Link>
           <Link href="/app" className="rounded-lg px-3 py-2 text-muted hover:bg-surface-2">Back to app</Link>
           <ThemeToggle />
         </nav>
