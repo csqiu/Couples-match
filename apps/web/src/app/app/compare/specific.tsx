@@ -1,7 +1,7 @@
 'use client';
 import { EngineError } from '@/components/engine-error';
 import type { ComparisonRow, CoupleData } from '@pairwise/db';
-import { ArrowDownUp, ArrowUp, CircleAlert, Flag, Info, Lock } from 'lucide-react';
+import { ArrowDownUp, ArrowUp, CircleAlert, Flag, Info } from 'lucide-react';
 import { useMemo, useState, useTransition } from 'react';
 import { MiniMap } from '@/components/mini-map';
 import { PairChip , WhyText } from '@/components/pair';
@@ -224,6 +224,10 @@ function Outcome({
   const keep = d.aOverB.asNow ? d.aOverB : d.bOverA;
   const swap = d.aOverB.asNow ? d.bOverA : d.aOverB;
   const where = (p: ExplorePair) => (p.rank ? `#${p.rank}` : 'off the list');
+  // The reason as the end of the first sentence, when it's one statement about these two.
+  const only = d.whyParts.length === 1 ? d.whyParts[0] : null;
+  const direct =
+    only && (only.kind === 'link' || only.kind === 'score') && only.higher.id === hi.id && only.lower.id === lo.id ? only : null;
   const answered = d.answer
     ? d.answer.winner === 'tie'
       ? 'You said these are too close to call.'
@@ -231,16 +235,27 @@ function Outcome({
     : null;
   return (
     <div className="glass glass-strong flex flex-col gap-3 p-5" data-testid="specific-outcome">
-      <p className="font-medium">
+      {/* One sentence: these two, in this order, because… (bug log #46). */}
+      <p className="font-medium leading-loose">
         <PairChip pair={hi} names={names} /> <span className="text-muted">({where(hi)})</span> is above <PairChip pair={lo} names={names} />{' '}
-        <span className="text-muted">({where(lo)})</span> on your list.
+        <span className="text-muted">({where(lo)})</span>
+        {direct ? (
+          direct.kind === 'link' ? (
+            <> because {direct.because}.</>
+          ) : (
+            <> because it fits your answers better.</>
+          )
+        ) : (
+          <> on your list, because:</>
+        )}
       </p>
-      <p className="text-sm"><WhyText parts={d.whyParts} names={names} fallback={d.why} /></p>
+      {direct ? null : <p className="text-sm"><WhyText parts={d.whyParts} names={names} fallback={d.why} /></p>}
       <ul className="flex flex-col gap-1.5 text-xs text-muted">
-        <li className="flex gap-2">
-          {d.fixed ? <Lock className="h-4 w-4 shrink-0" aria-hidden /> : <Info className="h-4 w-4 shrink-0" aria-hidden />}
-          {d.fixed ? 'Set by a rule or something you told us, not just the score.' : 'Set by the score: an answer can change it without any conflict.'}
-        </li>
+        {d.fixed ? null : (
+          <li className="flex gap-2">
+            <Info className="h-4 w-4 shrink-0" aria-hidden /> No rule or answer fixes this order, so an answer can change it without any conflict.
+          </li>
+        )}
         {answered ? (
           <li className="flex gap-2">
             <Info className="h-4 w-4 shrink-0" aria-hidden /> {answered}
@@ -250,14 +265,16 @@ function Outcome({
       </ul>
       {d.moot ? <p className="rounded-[12px] bg-surface-2 px-3 py-2 text-xs">{d.moot}</p> : null}
       {swap.conflicts.length ? (
-        <div className="rounded-[14px] bg-warn-soft px-3.5 py-2.5 text-[13px] text-warn" role="note">
-          <p className="flex items-center gap-1.5 font-medium"><CircleAlert className="h-4 w-4" aria-hidden /> Swapping would clash with what you’ve said:</p>
-          <ul className="mt-1 list-disc pl-5">
-            {swap.conflicts.map((c) => (
-              <li key={c}>{c}</li>
+        <div className="rounded-[14px] bg-warn-soft px-3.5 py-2.5 text-[13px]" role="note">
+          <p className="flex items-center gap-1.5 font-medium text-warn"><CircleAlert className="h-4 w-4" aria-hidden /> Swapping would clash with what you’ve said:</p>
+          <ul className="mt-1 flex flex-col gap-1">
+            {swap.clashes.map((parts, i) => (
+              <li key={i}>
+                <WhyText parts={parts} names={names} fallback={swap.conflicts[i]} />
+              </li>
             ))}
           </ul>
-          <p className="mt-1">You can still swap; you’ll choose what gives way on the Conflicts step.</p>
+          <p className="mt-1 text-warn">You can still swap; you’ll choose the order on the Conflicts step.</p>
         </div>
       ) : (
         <p className="rounded-[14px] bg-surface-2 px-3.5 py-2.5 text-[13px]">

@@ -60,7 +60,8 @@ export interface CoupleData {
   comparisons: Array<Pick<ComparisonRow, 'id' | 'pair_left' | 'pair_right' | 'winner' | 'answered_by' | 'both_agreed' | 'locked' | 'seq'>>;
   pins: Array<Pick<PinRow, 'id' | 'higher_pair' | 'lower_pair' | 'source' | 'comparison_id'> & { moved_pair?: string | null }>;
   exclusions: Array<Pick<PairExclusionRow, 'program_a' | 'program_b' | 'reason'>>;
-  exceptions: Array<Pick<RuleExceptionRow, 'higher_pair' | 'lower_pair'>>;
+  /** Who made each exception and when ride along for the Conflicts page; the engine doesn't read them. */
+  exceptions: Array<Pick<RuleExceptionRow, 'higher_pair' | 'lower_pair'> & Partial<Pick<RuleExceptionRow, 'created_at' | 'created_by'>>>;
 }
 
 /** Database No Match sentinel rows ("NO_MATCH-main") map to the engine's NO_MATCH id. */

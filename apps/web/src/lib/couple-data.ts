@@ -21,7 +21,7 @@ export async function loadCoupleBundle(ctx: AppContext & { couple: NonNullable<A
     supabase.from('comparisons').select('id, pair_left, pair_right, winner, answered_by, both_agreed, locked, seq').eq('couple_id', id).order('seq'),
     supabase.from('pins').select('id, higher_pair, lower_pair, source, comparison_id, moved_pair').eq('couple_id', id).order('created_at').order('id'),
     supabase.from('pair_exclusions').select('program_a, program_b, reason').eq('couple_id', id),
-    supabase.from('rule_exceptions').select('higher_pair, lower_pair').eq('couple_id', id),
+    supabase.from('rule_exceptions').select('higher_pair, lower_pair, created_at, created_by').eq('couple_id', id).order('created_at'),
   ]);
   const programIds = [...new Set((ranks.data ?? []).map((r) => r.program_id))];
   const { data: programs } = programIds.length

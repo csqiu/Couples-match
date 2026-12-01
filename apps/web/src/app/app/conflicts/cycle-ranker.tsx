@@ -96,7 +96,7 @@ export function CycleRanker({
           ))}
         </ul>
         <p className="mt-2 text-xs text-muted">
-          You can undo right after saving. Answers and rules you set aside also stay listed under “Set aside”, where you can bring them back.
+          You can undo right after saving. Answers and rules you set aside are also listed under “Exceptions you’ve made”, where you can bring them back.
         </p>
       </div>
 

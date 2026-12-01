@@ -3,7 +3,7 @@
  * answering either way would do (rows that move, new conflicts). Pure, so it runs in
  * the Web Worker and in unit tests.
  */
-import { shortNamed, whyFromReasons, type WhyPart } from './pair-view';
+import { shortNamed, whyFromLinks, whyFromReasons, type WhyPart } from './pair-view';
 import type { CoupleData } from '@pairwise/db';
 import {
   describeConflict,
@@ -36,6 +36,11 @@ export interface Impact {
   moves: Array<{ pairId: string; label: string; from: number | null; to: number | null }>;
   /** Conflicts this answer would create (answers or rules going in a circle). */
   conflicts: string[];
+  /**
+   * The same, as parts: for each new circle, what's already there that this answer would go
+   * against (each statement with its pairs as chips and its reason).
+   */
+  clashes: WhyPart[][];
 }
 
 export interface ExploreDetail {
@@ -123,10 +128,24 @@ export function explore(data: CoupleData, opts: ExploreOptions): ExploreResult {
     const preview = withAnswer(data, opts.me, h, l);
     const next = computeFinalList(preview, listOpts);
     const run = engineFor(preview);
-    const conflicts = findConflicts(run.result.graph, run.result.posterior, run.input.comparisons)
-      .filter((x) => x.kind === 'cycle' && !baseCycles.has(x.id))
-      .map((x) => describeConflict(ctx, x));
-    return { higher: h, lower: l, asNow: h === hi, ...diff(base, next, (id) => pairLabel(ctx, id)), conflicts };
+    const cycles = findConflicts(run.result.graph, run.result.posterior, run.input.comparisons).filter(
+      (x): x is Extract<typeof x, { kind: 'cycle' }> => x.kind === 'cycle' && !baseCycles.has(x.id),
+    );
+    const viewOf = (id: string) => {
+      const p = run.result.pairs.find((x) => x.id === id);
+      return p ? view(p) : null;
+    };
+    // Leave out the answer being tried: "swapping would clash with" lists what's already there.
+    const isPreview = (r: { kind: string; comparisonId?: string }) => r.kind === 'answer' && r.comparisonId === PREVIEW_ID;
+    const clashes = cycles.map((x) => whyFromLinks(x.links.filter((l) => !l.reasons.some(isPreview)), viewOf, opts.names));
+    return {
+      higher: h,
+      lower: l,
+      asNow: h === hi,
+      ...diff(base, next, (id) => pairLabel(ctx, id)),
+      conflicts: cycles.map((x) => describeConflict(ctx, x)),
+      clashes,
+    };
   };
 
   return {

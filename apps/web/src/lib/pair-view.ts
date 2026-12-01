@@ -138,7 +138,10 @@ export function whyFromLinks(links: Array<Pick<Link, 'from' | 'to' | 'reasons'>>
     const higher = view(l.from);
     const lower = view(l.to);
     if (!higher || !lower) return [];
-    const because = [...new Set(l.reasons.map((r) => reasonPhrase(r, names)))].join(', and ');
+    // "because of Sam’s Tier A rule, and because you both like it…": the "of …" reasons first,
+    // so each one reads after "because".
+    const phrases = [...new Set(l.reasons.map((r) => reasonPhrase(r, names)))].sort((a, b) => Number(!a.startsWith('of ')) - Number(!b.startsWith('of ')));
+    const because = phrases.map((p, i) => (i ? `because ${p}` : p)).join(', and ');
     return [{ kind: 'link', higher, lower, because }];
   });
 }

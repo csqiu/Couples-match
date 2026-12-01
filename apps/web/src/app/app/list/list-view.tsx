@@ -427,7 +427,7 @@ export function ListView({
             <p className="sr-only" aria-live="polite">
               {crossing ? `Crossing rank ${rankOf(crossing.id)}, ${labelOf(crossing.id)}. Dropping here clashes with something you set.` : ''}
             </p>
-            <ol className="flex flex-col gap-1.5" data-testid="final-list">
+            <ol className="flex flex-col gap-1" data-testid="final-list">
               {rows.map((r) => (
                 <Fragment key={r.pairId}>
                   {r.rank === RANK_LIMIT + 1 ? (
@@ -659,7 +659,8 @@ function Row({
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={cn(
-        'rounded-[16px] border px-1.5 py-1.5 sm:px-2',
+        // Compact rows (bug log #45): a little less on phones, where the names stack.
+        'rounded-[14px] border px-1.5 py-1 sm:px-2 sm:py-0.5',
         BAND_ROW[row.band],
         overLimit && 'opacity-45 grayscale',
         reach === 'out' && 'opacity-35 grayscale',
@@ -680,7 +681,7 @@ function Row({
           {reach === 'out' ? <span className="sr-only"> (out of reach in this outcome)</span> : null}
         </span>
         {row.locked ? (
-          <span className="flex min-h-11 items-center justify-center text-muted" title="Locked at the end of the list">
+          <span className="flex min-h-10 items-center justify-center text-muted sm:min-h-8" title="Locked at the end of the list">
             <Lock className="h-4 w-4" aria-label="Locked" />
           </span>
         ) : (
@@ -688,7 +689,7 @@ function Row({
             ref={setActivatorNodeRef}
             {...attributes}
             {...listeners}
-            className="flex min-h-11 cursor-grab touch-none items-center justify-center rounded-[10px] text-muted hover:bg-glass-strong"
+            className="flex min-h-10 cursor-grab touch-none items-center justify-center rounded-[10px] text-muted hover:bg-glass-strong sm:min-h-8"
             aria-label={`Drag rank ${row.rank}`}
           >
             <GripVertical className="h-4 w-4" aria-hidden />
@@ -697,7 +698,7 @@ function Row({
         <PairDetails
           label={label}
           onPinnedChange={onPicked}
-          trigger={<PairNames pair={row.pair} columns className="min-h-11 content-center py-1" />}
+          trigger={<PairNames pair={row.pair} columns className="min-h-10 content-center py-0.5 sm:min-h-8" />}
         >
           <PairMedium pair={row.pair} names={names} heading={`Rank ${row.rank} of ${total}`} why={<WhyText parts={row.whyParts} names={names} fallback={row.why} />}>
             {holds}

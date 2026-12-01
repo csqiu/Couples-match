@@ -16,6 +16,7 @@ import {
   runEngine,
   type Comparison,
   type Conflict,
+  type EdgeReason,
   type EngineInput,
   type Link,
   type Pair,
@@ -78,6 +79,11 @@ export interface SetAsideView {
   lowerPair: PairView | null;
   /** What it was: "Your answer", "Tier A rule", … */
   source: LinkSource;
+  /** The rule or answer, as the subject of a sentence: "Sam’s Tier A rule", "Your answer". */
+  rule: string;
+  /** When it was overridden, and by whom. */
+  at: string | null;
+  by: 'me' | 'partner' | null;
 }
 
 export interface Analysis {
@@ -196,7 +202,19 @@ export function analyze(data: CoupleData, opts: AnalyzeOptions): Analysis {
       if (x === undefined || y === undefined) return [];
       const reasons = reasonsBetween(full, x, y).filter((r) => r.kind !== 'pin');
       if (!reasons.length) return [];
-      return [{ higher: e.higher, lower: e.lower, higherPair: viewById(e.higher) ?? null, lowerPair: viewById(e.lower) ?? null, source: linkSource({ reasons }, opts.names) }];
+      const meta = data.exceptions.find((x) => x.higher_pair === e.higher && x.lower_pair === e.lower);
+      return [
+        {
+          higher: e.higher,
+          lower: e.lower,
+          higherPair: viewById(e.higher) ?? null,
+          lowerPair: viewById(e.lower) ?? null,
+          source: linkSource({ reasons }, opts.names),
+          rule: ruleName(reasons, opts.names),
+          at: meta?.created_at ?? null,
+          by: meta?.created_by ? (meta.created_by === opts.me ? 'me' : 'partner') : null,
+        },
+      ];
     });
   }
 
@@ -229,4 +247,29 @@ export function analyze(data: CoupleData, opts: AnalyzeOptions): Analysis {
       }
     }
   }
+}
+
+/**
+ * A link's main reason as the subject of a sentence: "Sam’s Tier A rule", "Your answer". When
+ * several hold, the one the couple set is named (an answer or move, then a Tier A rule), not
+ * the automatic one.
+ */
+function ruleName(reasons: EdgeReason[], names: [string, string]): string {
+  const order = ['answer', 'pin', 'tier_a', 'no_match_bottom', 'dominance'];
+  const main = [...reasons].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind))[0];
+  const one = (r: EdgeReason) => {
+    switch (r.kind) {
+      case 'tier_a':
+        return `${names[r.partner]}’s Tier A rule`;
+      case 'answer':
+        return 'Your answer';
+      case 'dominance':
+        return 'The automatic rule (better for both, no farther apart)';
+      case 'no_match_bottom':
+        return 'The No Match rule';
+      case 'pin':
+        return r.source === 'manual_drag' ? 'Your move' : 'Your choice';
+    }
+  };
+  return main ? one(main) : 'A rule';
 }
