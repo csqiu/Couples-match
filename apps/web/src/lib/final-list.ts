@@ -107,6 +107,7 @@ export interface ProgramOption {
   place: string;
   /** 1-based rank among the partner's acceptable programs. */
   rank: number;
+  tier: 'A' | 'B' | 'C';
 }
 
 export type ListOrder = TidyKey | 'engine';
@@ -370,7 +371,7 @@ export function computeFinalList(data: CoupleData, opts: ListOptions): FinalList
   const programs = ([0, 1] as const).map((k) =>
     normalizeList(input.lists[k]).map((e) => {
       const s = side(k, e.programId);
-      return { id: s.id, name: s.name, short: s.short, place: s.place, rank: e.effectiveRank };
+      return { id: s.id, name: s.name, short: s.short, place: s.place, rank: e.effectiveRank, tier: e.tier };
     }),
   ) as [ProgramOption[], ProgramOption[]];
 

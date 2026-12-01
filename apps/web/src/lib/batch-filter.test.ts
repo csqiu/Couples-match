@@ -16,10 +16,14 @@ const bch = side('bch', 42.34, -71.1);
 const ucsf = side('ucsf', 37.76, -122.46);
 
 describe('batch filter', () => {
-  it('programs: any of the chosen, on either side', () => {
-    const c = { ...NO_CRITERIA, programs: ['ucsf', 'nope'] };
+  it('programs: any of the chosen, each on its own partner’s side', () => {
+    const c = { ...NO_CRITERIA, programs: [[], ['ucsf', 'nope']] as [string[], string[]] };
     expect(matches(item(mgh, ucsf, 2700), c)).toBe(true);
     expect(matches(item(mgh, bch, 2), c)).toBe(false);
+    // Picked under partner A, it only matches A's side.
+    expect(matches(item(mgh, ucsf, 2700), { ...NO_CRITERIA, programs: [['ucsf'], []] })).toBe(false);
+    // Picks for both partners: either one is enough.
+    expect(matches(item(mgh, bch, 2), { ...NO_CRITERIA, programs: [['mgh'], ['ucsf']] })).toBe(true);
   });
   it('distance: more than / less than, both must hold; unknown distance never matches', () => {
     expect(matches(item(mgh, ucsf, 2700), { ...NO_CRITERIA, moreThanMi: 100 })).toBe(true);
