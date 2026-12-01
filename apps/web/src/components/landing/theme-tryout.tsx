@@ -70,7 +70,8 @@ function FontRow({ font, shown, onPick }: { font: Look['font']; shown: Look; onP
     <>
       {/* data-font on a wrapper: on the same element, the [data-font] rule would override font-display with the body face. */}
       <span data-font={font} aria-hidden>
-        <span className="font-display text-[20px] leading-none font-semibold">Aa</span>
+        {/* Unbounded is very wide, so its label is set smaller to look the same size. */}
+        <span className={cn('font-display leading-none font-semibold', font === 'wide' ? 'text-[17px]' : 'text-[20px]')}>Aa</span>
       </span>
       {PALETTES.map((p) => {
         const look = { font, palette: p.id };
