@@ -13,7 +13,7 @@ export function LeaveCouple({ partnerName, purgeDays }: { partnerName: string | 
   if (!confirming) {
     return (
       <Button variant="danger-soft" className="self-start" onClick={() => setConfirming(true)}>
-        Leave this couple
+        Leave This Couple
       </Button>
     );
   }
@@ -38,7 +38,7 @@ export function LeaveCouple({ partnerName, purgeDays }: { partnerName: string | 
             })
           }
         >
-          {busy ? 'Leaving…' : 'Yes, leave the couple'}
+          {busy ? 'Leaving…' : 'Yes, Leave the Couple'}
         </Button>
         <Button variant="ghost" onClick={() => setConfirming(false)}>Cancel</Button>
       </div>
@@ -72,7 +72,7 @@ export function DeleteAccount({ inCouple }: { inCouple: boolean }) {
       </Field>
       {error ? <p className="text-danger" role="alert">{error}</p> : null}
       <Button type="submit" variant="danger" className="self-start" disabled={busy || text.trim().toLowerCase() !== 'delete'}>
-        {busy ? 'Deleting…' : 'Delete my account'}
+        {busy ? 'Deleting…' : 'Delete My Account'}
       </Button>
     </form>
   );

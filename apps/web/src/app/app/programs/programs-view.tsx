@@ -170,7 +170,7 @@ export function ProgramsView({
           <p className="mt-1 text-sm text-muted">Add every program you’d be willing to go to. You’ll order and tier them next.</p>
         </div>
         <Link href="/app" className={buttonVariants({ variant: mine.length ? 'primary' : 'secondary' })}>
-          Next: dashboard {mine.length ? `(${mine.length})` : ''}
+          Next: Dashboard {mine.length ? `(${mine.length})` : ''}
         </Link>
       </div>
 
@@ -189,7 +189,7 @@ export function ProgramsView({
               toast({ message: res.error ? `Couldn’t bring it back: ${res.error}` : `Brought back ${res.count} program${res.count === 1 ? '' : 's'}.` });
             }}
           >
-            {restoring ? 'Bringing it back…' : 'Bring back my list'}
+            {restoring ? 'Bringing It Back…' : 'Bring Back My List'}
           </Button>
         </div>
       ) : null}
@@ -364,7 +364,7 @@ export function ProgramsView({
                       <div className="mt-4 border-t border-border pt-3">
                         <ProgramDetails program={p} hideShortName>
                           <Button variant="danger-soft" size="sm" onClick={() => { setOpen(null); void toggle(p); }}>
-                            <Trash2 className="h-4 w-4" aria-hidden /> Remove from my list
+                            <Trash2 className="h-4 w-4" aria-hidden /> Remove from My List
                           </Button>
                         </ProgramDetails>
                       </div>

@@ -14,7 +14,7 @@ export function PrintButton() {
           setThanks(true);
         }}
       >
-        <Printer className="h-4 w-4" aria-hidden /> Print or save as PDF
+        <Printer className="h-4 w-4" aria-hidden /> Print or Save as PDF
       </Button>
       {thanks ? <FloatingCoffee onClose={() => setThanks(false)} /> : null}
     </>

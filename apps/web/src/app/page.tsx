@@ -46,7 +46,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             <nav aria-label="Site" className="flex items-center gap-1">
               <Link href="/guides" className={buttonVariants({ variant: 'ghost' })}>Guides</Link>
               <ThemeToggle />
-              <Link href="/login" className={buttonVariants({ variant: 'ghost' })}>Sign in</Link>
+              <Link href="/login" className={buttonVariants({ variant: 'ghost' })}>Sign In</Link>
             </nav>
           </header>
           <main id="main" tabIndex={-1} className="grid items-center gap-12 pt-12 outline-none md:pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-14">
@@ -65,9 +65,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Link href="/login" className={buttonVariants()}>
-                  Get started <ArrowRight className="h-4 w-4" aria-hidden />
+                  Get Started <ArrowRight className="h-4 w-4" aria-hidden />
                 </Link>
-                <Link href="/guides" className={buttonVariants({ variant: 'secondary' })}>Read the guides</Link>
+                <Link href="/guides" className={buttonVariants({ variant: 'secondary' })}>Read the Guides</Link>
               </div>
               <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-muted">
                 <li className="inline-flex items-center gap-[7px]"><Heart className="h-[15px] w-[15px] text-text/75" aria-hidden />Free to use</li>
@@ -139,7 +139,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
               </p>
               <div className="mt-7">
                 <Link href="/warmup" className={buttonVariants()}>
-                  Start the warm-up <ArrowRight className="h-4 w-4" aria-hidden />
+                  Start the Warm-Up <ArrowRight className="h-4 w-4" aria-hidden />
                 </Link>
               </div>
               <p className="mt-3 text-[13px] text-muted">About 2 minutes · no account needed</p>

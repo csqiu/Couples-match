@@ -1,18 +1,18 @@
 'use client';
 import type { CoupleData } from '@pairwise/db';
-import { ArrowRight, Check, CircleCheck, Undo2 } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, CircleCheck, Undo2 } from 'lucide-react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useToast } from '@/components/ui/toast';
-import type { ConflictView } from '@/lib/analysis';
+import type { ConflictView, SetAsideView } from '@/lib/analysis';
 import { cn } from '@/lib/cn';
 import { useAnalysis } from '@/lib/use-analysis';
 import { EngineError } from '@/components/engine-error';
-import { PairLarge, PairTile } from '@/components/pair';
-import { answerAgain, bringBackLink, resolveCycle, resolveDisagreement, undoCycle } from './actions';
+import { PairChip, PairLarge } from '@/components/pair';
+import { answerAgain, bringBackLinks, resolveCycle, resolveDisagreement, undoCycle } from './actions';
 import { CycleRanker } from './cycle-ranker';
 
 const TITLES: Record<ConflictView['kind'], string> = {
@@ -110,7 +110,7 @@ export function ConflictsView({
             changed without you.
           </p>
         </div>
-        <Link href="/app/compare" className={buttonVariants({ variant: 'secondary' })}>Back to questions</Link>
+        <Link href="/app/compare" className={buttonVariants({ variant: 'secondary' })}>Back to Questions</Link>
       </div>
 
       {conflicts.length === 0 ? (
@@ -118,6 +118,9 @@ export function ConflictsView({
           <CircleCheck className="h-8 w-8 text-accent" aria-hidden />
           <p className="card-title">No conflicts</p>
           <p className="max-w-md text-sm text-muted">Everything you’ve said fits together. The final list comes next.</p>
+          <Link href="/app/list" className={buttonVariants({ className: 'mt-1' })} data-testid="to-final-list">
+            Go to the Final List <ArrowRight className="h-4 w-4" aria-hidden />
+          </Link>
         </div>
       ) : (
         <ul className="flex flex-col gap-4" data-testid="conflicts">
@@ -170,7 +173,7 @@ export function ConflictsView({
                             map={false}
                             action={
                               <Button className="w-full" disabled={!!pending} onClick={() => choose(c, side)}>
-                                <Check className="h-4 w-4" aria-hidden /> Choose this pair
+                                <Check className="h-4 w-4" aria-hidden /> Choose This Pair
                               </Button>
                             }
                           />
@@ -178,7 +181,7 @@ export function ConflictsView({
                       ))}
                     </div>
                     <Button variant="secondary" className="self-end" disabled={!!pending} onClick={() => choose(c, 'tie')}>
-                      Too close to call
+                      Too Close to Call
                     </Button>
                   </div>
                 ) : null}
@@ -189,44 +192,89 @@ export function ConflictsView({
       )}
 
       {result.setAside.length ? (
-        <Card className="flex flex-col gap-3" data-testid="set-aside">
-          <div>
-            <h2 className="card-title">Set aside</h2>
-            <p className="mt-0.5 text-sm text-muted">
-              Answers and rules an order you chose set aside. They no longer order your list. Bring one back if you change your mind
-              (if it still clashes, the circle comes back here).
-            </p>
-          </div>
-          <ul className="flex flex-col gap-2">
-            {result.setAside.map((a) => (
-              <li key={`${a.higher}>${a.lower}`} className="glass-row flex flex-col gap-2 px-3 py-3 sm:px-4">
-                <span className="grid items-center gap-2 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:gap-3">
-                  {a.higherPair ? <PairTile pair={a.higherPair} /> : <span className="text-sm text-muted">A pair no longer on your lists</span>}
-                  <span className="flex items-center gap-1.5 text-muted md:flex-col md:gap-0.5" aria-hidden>
-                    <span className="eyebrow">above</span>
-                    <ArrowRight className="h-4 w-4 rotate-90 md:rotate-0" />
-                  </span>
-                  {a.lowerPair ? <PairTile pair={a.lowerPair} /> : <span className="text-sm text-muted">A pair no longer on your lists</span>}
+        <ExceptionsCard items={result.setAside} names={names} partnerName={partnerName} disabled={!!pending} run={run} />
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * "Exceptions you've made" (bug log #47): rules and answers overridden while resolving
+ * conflicts, each for one pair of pairs. Grouped by the rule, collapsed, each with who and
+ * when; any or all can apply again.
+ */
+function ExceptionsCard({
+  items,
+  names,
+  partnerName,
+  disabled,
+  run,
+}: {
+  items: SetAsideView[];
+  names: [string, string];
+  partnerName: string;
+  disabled: boolean;
+  run: (id: string, fn: () => Promise<{ error?: string }>, ok: string) => Promise<void>;
+}) {
+  const groups = new Map<string, SetAsideView[]>();
+  for (const a of items) groups.set(a.rule, [...(groups.get(a.rule) ?? []), a]);
+  const who = (a: SetAsideView) => (a.by === 'me' ? 'you' : a.by === 'partner' ? partnerName : null);
+  const when = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : null);
+  return (
+    <Card className="flex flex-col gap-3" data-testid="set-aside">
+      <div>
+        <h2 className="card-title">Exceptions you’ve made</h2>
+        <p className="mt-0.5 text-sm text-muted">
+          While resolving conflicts, you let these pairs break a rule or an answer. Each exception applies only to the two
+          pairs shown. Bring one back to apply the rule again; if it still clashes with something, the conflict comes back
+          above.
+        </p>
+      </div>
+      {[...groups].map(([rule, list]) => (
+        <details key={rule} className="group rounded-[16px] border border-border bg-surface/60">
+          <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center justify-between gap-2 px-4 py-2">
+            <span className="flex items-center gap-2 font-medium">
+              <ChevronDown className="h-4 w-4 text-muted transition-transform group-open:rotate-180" aria-hidden />
+              {rule} <span className="font-normal text-muted">· {list.length} exception{list.length === 1 ? '' : 's'}</span>
+            </span>
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={disabled}
+              onClick={(e) => {
+                e.preventDefault();
+                void run(`aside:${rule}`, () => bringBackLinks(list.map((a) => ({ higher: a.higher, lower: a.lower }))), `${rule} applies again.`);
+              }}
+            >
+              <Undo2 className="h-4 w-4" aria-hidden /> Bring {list.length === 1 ? 'It' : 'All'} Back
+            </Button>
+          </summary>
+          <ul className="flex flex-col gap-2 px-4 pb-3">
+            {list.map((a) => (
+              <li key={`${a.higher}>${a.lower}`} className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2 text-[13px]">
+                <span className="min-w-0 flex-1 leading-loose">
+                  {a.higherPair ? <PairChip pair={a.higherPair} names={names} /> : 'A pair no longer on your lists'} above{' '}
+                  {a.lowerPair ? <PairChip pair={a.lowerPair} names={names} /> : 'a pair no longer on your lists'}
+                  {who(a) || when(a.at) ? (
+                    <span className="block text-xs text-muted">
+                      Overridden{who(a) ? ` by ${who(a)}` : ''}
+                      {when(a.at) ? ` on ${when(a.at)}` : ''}.
+                    </span>
+                  ) : null}
                 </span>
-                <span className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
-                  <span className="flex min-w-0 flex-col gap-1 sm:flex-row sm:gap-2">
-                    <span className="eyebrow shrink-0 text-muted sm:mt-[3px]">{a.source.label}</span>
-                    <span className="min-w-0 text-muted">{a.source.detail}</span>
-                  </span>
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    disabled={!!pending}
-                    onClick={() => run(`aside:${a.higher}>${a.lower}`, () => bringBackLink(a.higher, a.lower), 'Brought it back.')}
-                  >
-                    <Undo2 className="h-4 w-4" aria-hidden /> Bring back
-                  </Button>
-                </span>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={disabled}
+                  onClick={() => void run(`aside:${a.higher}>${a.lower}`, () => bringBackLinks([{ higher: a.higher, lower: a.lower }]), 'Applies again.')}
+                >
+                  <Undo2 className="h-4 w-4" aria-hidden /> Bring Back
+                </Button>
               </li>
             ))}
           </ul>
-        </Card>
-      ) : null}
-    </div>
+        </details>
+      ))}
+    </Card>
   );
 }

@@ -64,7 +64,7 @@ export default async function VersionsPage({ searchParams }: { searchParams: Pro
             Frozen snapshots of your list. Rename them, compare any two, print one, or restore one as your working list.
           </p>
         </div>
-        <Link href="/app/list" className={buttonVariants({ variant: 'secondary' })}>Back to the list</Link>
+        <Link href="/app/list" className={buttonVariants({ variant: 'secondary' })}>Back to the List</Link>
       </div>
 
       {list.length === 0 ? (

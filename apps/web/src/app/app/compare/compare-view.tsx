@@ -146,7 +146,7 @@ export function CompareView({
   if (!result.hasBothLists) {
     return (
       <Empty title={`Waiting for ${partnerName}`} body={`Comparisons need both lists. Once ${partnerName} has added and ranked programs, you can start.`}>
-        <Link href="/app/rank" className={buttonVariants({ variant: 'secondary' })}>Back to my ranking</Link>
+        <Link href="/app/rank" className={buttonVariants({ variant: 'secondary' })}>Back to My Ranking</Link>
       </Empty>
     );
   }
@@ -166,21 +166,17 @@ export function CompareView({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" aria-pressed={specific} onClick={toggleSpecific} data-testid="specific-toggle">
+          <Button variant="secondary" aria-pressed={specific} onClick={toggleSpecific} data-testid="specific-toggle">
             {specific ? (
               <>
-                <ArrowLeft className="h-4 w-4" aria-hidden /> Back to suggested questions
+                <ArrowLeft className="h-4 w-4" aria-hidden /> Back to Suggested Questions
               </>
             ) : (
               <>
-                <Crosshair className="h-4 w-4" aria-hidden /> Make a specific comparison
+                <Crosshair className="h-4 w-4" aria-hidden /> Make a Specific Comparison
               </>
             )}
           </Button>
-          <Link href="/app/conflicts" className={buttonVariants({ variant: 'secondary' })}>
-            Conflicts{result.conflicts.length ? ` (${result.conflicts.length})` : ''}
-          </Link>
-          <Link href="/app/list" className={buttonVariants({ variant: 'secondary' })}>Final list</Link>
         </div>
       </div>
 
@@ -194,9 +190,17 @@ export function CompareView({
         </div>
         <p className="mt-2 text-xs text-muted">
           {result.answered} answer{result.answered === 1 ? '' : 's'} so far.
-          {result.done
-            ? ' Your list is in good shape — you can stop here or keep going.'
-            : ' Your full list is ready on the Final list step at any time; more answers just sharpen it.'}
+          {result.done ? (
+            <>
+              {' '}Your list is in good shape — you can stop here or continue on to{' '}
+              <Link href="/app/conflicts" className="font-medium text-accent underline-offset-2 hover:underline">
+                resolve conflicts{result.conflicts.length ? ` (${result.conflicts.length})` : ''}
+              </Link>
+              .
+            </>
+          ) : (
+            ' Your full list is ready on the Final list step at any time; more answers just sharpen it.'
+          )}
           {local.length ? (
             <span className="ml-1" aria-live="polite" data-testid="save-status">
               {saving > 0 ? 'Saving…' : 'All answers saved.'}
@@ -227,14 +231,14 @@ export function CompareView({
                   if (res.error) toast({ message: res.error });
                 }}
               >
-                <Undo2 className="h-4 w-4" aria-hidden /> Undo last
+                <Undo2 className="h-4 w-4" aria-hidden /> Undo Last
               </Button>
             ) : null
           }
         />
       ) : (
         <Empty title="No more questions for now" body="Your answers and the rules already order your list. Check for conflicts, then review the final list.">
-          <Link href="/app/conflicts" className={buttonVariants()}>Check conflicts</Link>
+          <Link href="/app/conflicts" className={buttonVariants()}>Check Conflicts</Link>
         </Empty>
       )}
 
@@ -287,9 +291,9 @@ function QuestionBlock({
         <div className="flex flex-wrap gap-2">
           {undo}
           <Button variant="secondary" disabled={busy} onClick={() => onLater(flag)}>
-            <Clock className="h-4 w-4" aria-hidden /> Come back to this later
+            <Clock className="h-4 w-4" aria-hidden /> Come Back to This Later
           </Button>
-          <Button variant="secondary" disabled={busy} onClick={() => onChoose('tie', flag)}>Too close to call</Button>
+          <Button variant="secondary" disabled={busy} onClick={() => onChoose('tie', flag)}>Too Close to Call</Button>
         </div>
       </div>
       <p className="text-xs text-muted">
@@ -337,7 +341,7 @@ function FlaggedList({ items, names, onUnflag }: { items: FlaggedView[]; names: 
 function ChoiceButton({ disabled, onChoose }: { disabled: boolean; onChoose: () => void }) {
   return (
     <Button className="w-full" disabled={disabled} onClick={onChoose}>
-      <Check className="h-4 w-4" aria-hidden /> Choose this pair
+      <Check className="h-4 w-4" aria-hidden /> Choose This Pair
     </Button>
   );
 }

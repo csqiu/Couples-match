@@ -253,8 +253,9 @@ test('two partners: setup, invite, accept, choose programs, rank and tier, compa
   expect(csv.split('\n')[0]).toBe('Rank,Alex program,Alex NRMP code,Sam program,Sam NRMP code,Distance (mi),Band');
   expect(csv.trim().split('\n')).toHaveLength(n + 1);
 
+  await alex.getByTestId('save-version').click();
   await alex.getByLabel('Version name').fill('v1');
-  await alex.getByRole('button', { name: 'Save as 1.1' }).click();
+  await alex.getByRole('button', { name: 'Save as 1.1' }).last().click();
   await expect(alex.getByText('Saved as 1.1.')).toBeVisible();
   await alex.waitForTimeout(1500);
   await shot(alex, '11-final-list');
@@ -276,8 +277,9 @@ test('two partners: setup, invite, accept, choose programs, rank and tier, compa
     await expect(clash.getByRole('button', { name: 'Undo move' })).toBeVisible();
     await expect(clash.getByRole('link', { name: 'Resolve on Conflicts' })).toBeVisible();
   }
+  await alex.getByTestId('save-version').click();
   await alex.getByLabel('Version name').fill('v2');
-  await alex.getByRole('button', { name: 'Save as 1.2' }).click();
+  await alex.getByRole('button', { name: 'Save as 1.2' }).last().click();
   await expect(alex.getByText('Saved as 1.2.')).toBeVisible();
 
   await alex.goto('/app/versions');

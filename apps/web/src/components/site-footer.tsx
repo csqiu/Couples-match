@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { BRAND } from '@/brand';
 import { CoffeeButton } from '@/components/coffee-button';
 
-/** The persistent disclaimer required by the spec, plus rules provenance. */
+/** The persistent disclaimer required by the spec, plus links to the NRMP's rules, the guides and the policies. */
 export function SiteFooter() {
   const couples = NRMP_RULES.sources.find((s) => s.label.includes('Couples'));
   return (
@@ -14,13 +14,9 @@ export function SiteFooter() {
           yourselves.
         </p>
         <p className="flex flex-wrap gap-x-3 gap-y-1">
-          <span>
-            Rules for the {NRMP_RULES.rulesYear} Match{' '}
-            {NRMP_RULES.lastVerified ? `last verified ${NRMP_RULES.lastVerified}` : '(not yet verified against nrmp.org)'}
-          </span>
           {couples ? (
             <a className="underline underline-offset-2" href={couples.url} target="_blank" rel="noreferrer">
-              NRMP couples rules
+              NRMP Couples Rules
             </a>
           ) : null}
           <Link className="underline underline-offset-2" href="/guides">

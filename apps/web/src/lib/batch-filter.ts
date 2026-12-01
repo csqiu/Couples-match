@@ -13,8 +13,12 @@ export interface Place {
 }
 
 export interface BatchCriteria {
-  /** Pairs with any of these programs (either partner's side). Empty: no program filter. */
-  programs: string[];
+  /**
+   * Pairs with any of these programs, per partner: [partner A's picks, partner B's picks].
+   * A pair matches when its A side is one of A's picks or its B side one of B's. Both empty:
+   * no program filter.
+   */
+  programs: [string[], string[]];
   /** Pairs more than this many miles apart. */
   moreThanMi: number | null;
   /** Pairs less than this many miles apart. */
@@ -23,7 +27,7 @@ export interface BatchCriteria {
   near: { place: Place; radiusMi: number; which: 'either' | 'both' } | null;
 }
 
-export const NO_CRITERIA: BatchCriteria = { programs: [], moreThanMi: null, lessThanMi: null, near: null };
+export const NO_CRITERIA: BatchCriteria = { programs: [[], []], moreThanMi: null, lessThanMi: null, near: null };
 
 /** Why a pair isn't on the list (or that it is). */
 export type BatchStatus = 'on' | 'added' | 'removed' | 'held' | 'cut';
@@ -38,13 +42,13 @@ export interface BatchItem {
 }
 
 export function hasCriteria(c: BatchCriteria): boolean {
-  return c.programs.length > 0 || c.moreThanMi != null || c.lessThanMi != null || c.near != null;
+  return c.programs[0].length > 0 || c.programs[1].length > 0 || c.moreThanMi != null || c.lessThanMi != null || c.near != null;
 }
 
 export function matches(item: BatchItem, c: BatchCriteria): boolean {
   const [a, b] = item.pair.sides;
   if (!a || !b) return false; // No Match rows stay out of batch edits
-  if (c.programs.length && !c.programs.includes(a.id) && !c.programs.includes(b.id)) return false;
+  if ((c.programs[0].length || c.programs[1].length) && !c.programs[0].includes(a.id) && !c.programs[1].includes(b.id)) return false;
   if (c.moreThanMi != null && !(item.distanceMi != null && item.distanceMi > c.moreThanMi)) return false;
   if (c.lessThanMi != null && !(item.distanceMi != null && item.distanceMi < c.lessThanMi)) return false;
   if (c.near) {

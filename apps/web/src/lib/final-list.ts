@@ -28,6 +28,7 @@ import {
   runEngine,
   unreachableRows,
   type Band,
+  pairId,
   type EngineInput,
   type EngineResult,
   type EdgeReason,
@@ -84,13 +85,29 @@ export interface AvailablePair {
 }
 
 /** "What you're trading": a row where one partner gets a program they ranked lower. */
+/**
+ * "What you're trading", one row at a time: in this row `partner` gets `got` although they
+ * ranked `better` higher, while the other partner is at `other`. Read as "if the other
+ * partner goes to `other`, `partner` goes to `got` rather than `better`".
+ */
 export interface Trade {
+  /** The row's rank on the list as shown. */
   rank: number;
   partner: 0 | 1;
   got: ProgramSide | null;
   better: ProgramSide | null;
+  /** The other partner's program in this row (null: No Match). */
+  other: ProgramSide | null;
+  distanceMi: number | null;
+  band: Band;
+  bandLabel: string;
+  /** The same row with `better` instead (the other partner unchanged), if that pair exists. */
+  instead: { rank: number | null; distanceMi: number | null; band: Band; bandLabel: string } | null;
+  /** Why this row comes first: closer together, or the couple's answers and rules. */
+  reason: 'closer' | 'rules';
+  /** Where `better` first comes on the list, and with what for the other partner. */
   betterRank: number;
-  because: string;
+  betterOther: ProgramSide | null;
 }
 
 export interface ChecklistItem {
@@ -107,6 +124,7 @@ export interface ProgramOption {
   place: string;
   /** 1-based rank among the partner's acceptable programs. */
   rank: number;
+  tier: 'A' | 'B' | 'C';
 }
 
 export type ListOrder = TidyKey | 'engine';
@@ -370,7 +388,7 @@ export function computeFinalList(data: CoupleData, opts: ListOptions): FinalList
   const programs = ([0, 1] as const).map((k) =>
     normalizeList(input.lists[k]).map((e) => {
       const s = side(k, e.programId);
-      return { id: s.id, name: s.name, short: s.short, place: s.place, rank: e.effectiveRank };
+      return { id: s.id, name: s.name, short: s.short, place: s.place, rank: e.effectiveRank, tier: e.tier };
     }),
   ) as [ProgramOption[], ProgramOption[]];
 
@@ -386,17 +404,42 @@ export function computeFinalList(data: CoupleData, opts: ListOptions): FinalList
       removed: removedIds.has(p.id),
     }));
 
-  const trades: Trade[] = inversionReport(list, 5).map((t) => {
-    const row = list.rows[t.rank - 1].pair;
-    const sideOf = (pairId: string) => {
-      const p = byId.get(pairId);
-      return p ? view(p).sides[t.partner] : null;
-    };
-    const because = t.because.length
-      ? t.because.map((b) => (b === 'closer' ? 'you’d be closer together' : `${opts.names[1 - t.partner]} gets a program they prefer`)).join(' and ')
-      : 'of a rule you set';
-    return { rank: t.rank, partner: t.partner, got: sideOf(row.id), better: sideOf(t.betterPair), betterRank: t.betterProgramFirstRank, because };
-  });
+  // Ranks as shown (the readable order can differ from the engine's).
+  const shownRank = new Map(rows.map((r) => [r.pairId, r.rank]));
+  const trades: Trade[] = inversionReport(list, 8)
+    .flatMap((t): Trade[] => {
+      const row = byId.get(t.pair);
+      const best = byId.get(t.betterPair);
+      const rank = shownRank.get(t.pair);
+      if (!row || !best || rank === undefined) return []; // only rows on the list
+      const o = (1 - t.partner) as 0 | 1;
+      const v = view(row);
+      // The same row with the better program, the other partner where they are.
+      const insteadId = t.partner === 0 ? pairId(t.betterProgram, row.programs[1]) : pairId(row.programs[0], t.betterProgram);
+      const alt = byId.get(insteadId);
+      const bandRank = { together: 0, commutable: 1, drivable: 2, apart: 3, no_match: 4 } as const;
+      const closer = alt
+        ? bandRank[row.band] < bandRank[alt.band] || (row.distanceMi != null && alt.distanceMi != null && row.distanceMi < alt.distanceMi - 1)
+        : t.because.includes('closer');
+      return [
+        {
+          rank,
+          partner: t.partner,
+          got: v.sides[t.partner],
+          better: view(best).sides[t.partner],
+          other: v.sides[o],
+          distanceMi: row.distanceMi,
+          band: row.band,
+          bandLabel: BAND_LABEL[row.band],
+          instead: alt ? { rank: shownRank.get(alt.id) ?? null, distanceMi: alt.distanceMi, band: alt.band, bandLabel: BAND_LABEL[alt.band] } : null,
+          reason: closer ? 'closer' : 'rules',
+          betterRank: shownRank.get(t.betterPair) ?? t.betterProgramFirstRank,
+          betterOther: view(best).sides[o],
+        },
+      ];
+    })
+    .sort((a, b) => a.rank - b.rank)
+    .slice(0, 8);
 
   return {
     rows,

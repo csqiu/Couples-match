@@ -29,7 +29,7 @@ export function LoginForm({ next, email, devLogin }: { next: string; email?: str
           <Input id="email" name="email" type="email" autoComplete="email" required defaultValue={email} placeholder="you@school.edu" />
         </Field>
         {state.error ? <p className="text-sm text-danger" role="alert">{state.error}</p> : null}
-        <Button type="submit" disabled={pending}>{pending ? 'Sending…' : 'Email me a sign-in link'}</Button>
+        <Button type="submit" disabled={pending}>{pending ? 'Sending…' : 'Email Me a Sign-In Link'}</Button>
       </form>
 
       {devLogin ? (
@@ -39,7 +39,7 @@ export function LoginForm({ next, email, devLogin }: { next: string; email?: str
           <Input name="email" type="email" placeholder="test user email" aria-label="Test user email" required />
           <Input name="password" type="password" placeholder="password" aria-label="Test user password" required />
           {devState.error ? <p className="text-sm text-danger" role="alert">{devState.error}</p> : null}
-          <Button type="submit" variant="secondary" disabled={devPending}>Sign in with password</Button>
+          <Button type="submit" variant="secondary" disabled={devPending}>Sign In with Password</Button>
         </form>
       ) : null}
     </div>

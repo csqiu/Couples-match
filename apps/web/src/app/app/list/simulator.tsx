@@ -1,7 +1,10 @@
 'use client';
 import { matchOutcome, NO_MATCH, type ProgramRef } from '@pairwise/engine';
-import { FlaskConical, X } from 'lucide-react';
-import { useMemo } from 'react';
+import { ChevronDown, FlaskConical, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { PairChip, ProgramChip } from '@/components/pair';
+import { BandBadge } from '@/components/proximity';
+import type { ProgramSide } from '@/lib/pair-view';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/cn';
@@ -94,14 +97,15 @@ export function SimulatorPanel({
       <div role="status" aria-live="polite" className={cn('mt-3 rounded-2xl border border-glass-border px-4 py-3 text-sm', row ? 'bg-accent-soft/80' : 'bg-warn-soft/85 text-warn')} data-testid="sim-outcome">
         {row ? (
           <>
-            <span className="font-semibold">You match at #{row.rank}:</span> {names[0]} at {row.sides[0].name}, {names[1]} at {row.sides[1].name}
-            {row.band !== 'no_match' ? ` (${row.bandLabel.toLowerCase()})` : ''}.
+            <span className="font-semibold">You match at #{row.rank}:</span> <PairChip pair={row.pair} names={names} />
+            {row.band !== 'no_match' ? <BandBadge band={row.band} bandLabel={row.bandLabel} distanceMi={row.distanceMi} className="ml-2 align-middle" /> : null}
           </>
         ) : (
           <span className="font-semibold">Neither of you matches: no row on the list has both sides within reach.</span>
         )}
         <span className="mt-1 block text-xs text-muted">
-          Applying separately, {names[0]} would get {alone[0]?.name ?? 'nothing'} and {names[1]} {alone[1]?.name ?? 'nothing'}.
+          Applying separately, {names[0]} would get {alone[0] ? <ProgramChip side={asSide(alone[0])} slot={0} /> : 'nothing'} and {names[1]}{' '}
+          {alone[1] ? <ProgramChip side={asSide(alone[1])} slot={1} /> : 'nothing'}.
         </span>
       </div>
 
@@ -109,13 +113,15 @@ export function SimulatorPanel({
         {([0, 1] as const).map((k) => (
           <fieldset key={k} className="min-w-0">
             <legend className="mb-1 flex w-full items-center justify-between gap-2 text-sm font-medium">
-              <span>{names[k]} could get into</span>
+              <span>
+                {names[k]} could get into <span className="font-normal text-muted">· {scenario.reach[k].size} of {programs[k].length}</span>
+              </span>
               <span className="flex gap-1">
                 <Button size="sm" variant="ghost" onClick={() => setAll(k, true)}>All</Button>
                 <Button size="sm" variant="ghost" onClick={() => setAll(k, false)}>None</Button>
               </span>
             </legend>
-            <ul className="flex max-h-56 flex-col gap-0.5 overflow-y-auto pr-1">
+            <ScrollBox count={programs[k].length}>
               {programs[k].map((p) => (
                 <li key={p.id}>
                   <label className="flex min-h-9 cursor-pointer items-center gap-2 rounded-[10px] px-1 text-sm hover:bg-glass-strong">
@@ -125,7 +131,7 @@ export function SimulatorPanel({
                   </label>
                 </li>
               ))}
-            </ul>
+            </ScrollBox>
           </fieldset>
         ))}
       </div>
@@ -147,5 +153,45 @@ export function SimulatorPanel({
         </fieldset>
       ) : null}
     </Card>
+  );
+}
+
+/** A program option in the shape the chips take. */
+function asSide(p: ProgramOption): ProgramSide {
+  return { id: p.id, name: p.name, short: p.short, place: p.place, lat: null, lon: null, tier: p.tier, rank: p.rank, code: '' };
+}
+
+/**
+ * A partner's programs in a box that scrolls. While there's more below, the bottom fades
+ * and a "scroll for more" hint shows, so it's clear the list goes on.
+ */
+function ScrollBox({ count, children }: { count: number; children: ReactNode }) {
+  const ref = useRef<HTMLUListElement>(null);
+  const [more, setMore] = useState(0);
+  const measure = () => {
+    const el = ref.current;
+    if (!el) return;
+    // Rows whose bottom edge is below the visible part of the box.
+    const bottom = el.scrollTop + el.clientHeight;
+    setMore([...el.children].filter((c) => (c as HTMLElement).offsetTop + (c as HTMLElement).offsetHeight > bottom + 2).length);
+  };
+  useEffect(() => {
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [count]);
+  return (
+    <div className="relative rounded-[14px] border border-border bg-surface/60">
+      <ul ref={ref} onScroll={measure} className="flex max-h-56 flex-col gap-0.5 overflow-y-auto p-1 pr-2" tabIndex={0} aria-label="Programs (scrolls)">
+        {children}
+      </ul>
+      {more ? (
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex h-14 items-end justify-center rounded-b-[14px] bg-gradient-to-t from-surface via-surface/85 to-transparent pb-1.5">
+          <span className="flex items-center gap-1 rounded-full bg-surface-2 px-2.5 py-0.5 text-[11px] font-medium text-muted shadow-glass">
+            <ChevronDown className="h-3 w-3" aria-hidden /> Scroll for {more} more
+          </span>
+        </div>
+      ) : null}
+    </div>
   );
 }

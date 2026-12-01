@@ -31,6 +31,10 @@ export function ProgramPlate({
   value,
   onChange,
   showTiers,
+  placeholder,
+  picked = [],
+  noMatch = true,
+  multi = false,
 }: {
   name: string;
   slot: 1 | 2;
@@ -40,6 +44,14 @@ export function ProgramPlate({
   onChange: (id: string) => void;
   /** False when this partner's tiers are private to me. */
   showTiers: boolean;
+  /** Shown while nothing is chosen (default "Choose Name's program"). */
+  placeholder?: string;
+  /** For picking several (e.g. a filter): these show as chosen in the list. */
+  picked?: string[];
+  /** Offer "No Match" at the end of the list. */
+  noMatch?: boolean;
+  /** Picking several: the list stays open after each pick (pick again to unpick). */
+  multi?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
@@ -67,6 +79,7 @@ export function ProgramPlate({
   const shown = programs.filter((p) => words.every((w) => `${p.name} ${p.short} ${p.place}`.toLowerCase().includes(w)));
   const pick = (id: string) => {
     onChange(id);
+    if (multi) return;
     setOpen(false);
     setQ('');
   };
@@ -89,7 +102,7 @@ export function ProgramPlate({
       >
         <Avatar name={name} slot={slot} />
         {chosen === null ? (
-          <span className="flex-1 font-medium text-muted">Choose {name}’s program</span>
+          <span className="flex-1 font-medium text-muted">{placeholder ?? `Choose ${name}’s Program`}</span>
         ) : chosen === 'none' ? (
           <span className="flex flex-1 flex-col">
             <span className={cn('eyebrow', partnerText)}>{name}</span>
@@ -131,12 +144,12 @@ export function ProgramPlate({
                 <button
                   type="button"
                   role="option"
-                  aria-selected={p.id === value}
+                  aria-selected={p.id === value || picked.includes(p.id)}
                   onClick={() => pick(p.id)}
                   className={cn(
                     'flex min-h-11 w-full items-center gap-2.5 rounded-[12px] border-2 px-2.5 py-1.5 text-left',
                     showTiers && p.tier ? ROW_TINT[p.tier] : 'bg-surface-2',
-                    p.id === value ? 'border-action' : 'border-transparent hover:border-border',
+                    p.id === value || picked.includes(p.id) ? 'border-action' : 'border-transparent hover:border-border',
                   )}
                 >
                   <span className="w-9 shrink-0 text-right font-mono text-[13px] font-semibold tabular-nums text-plum-deep">{p.rank ? `#${p.rank}` : '–'}</span>
@@ -149,6 +162,7 @@ export function ProgramPlate({
               </li>
             ))}
             {words.length && !shown.length ? <li className="px-2.5 py-1 text-xs text-muted">No programs match that search.</li> : null}
+            {noMatch ? (
             <li className="mt-1">
               <button
                 type="button"
@@ -167,6 +181,7 @@ export function ProgramPlate({
                 </span>
               </button>
             </li>
+            ) : null}
           </ul>
         </div>
       ) : null}

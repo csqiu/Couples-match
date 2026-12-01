@@ -65,7 +65,7 @@ export function AddProgramForm({
             setOpen(true);
           }}
         >
-          <Plus className="h-4 w-4" aria-hidden /> Add a program not listed
+          <Plus className="h-4 w-4" aria-hidden /> Add a Program Not Listed
         </Button>
       </div>
     );
@@ -121,7 +121,7 @@ export function AddProgramForm({
           <p className="font-medium">We couldn’t find that address on the map.</p>
           <p className="mt-1 text-muted">Check the street and city. You can also save it without a location, but then the app can’t tell how far apart you’d be.</p>
           <Button type="button" variant="secondary" size="sm" className="mt-2" disabled={saving} onClick={() => submit({ allowNoLocation: true })}>
-            Save without a location
+            Save Without a Location
           </Button>
         </div>
       ) : null}
@@ -150,20 +150,20 @@ export function AddProgramForm({
                     })
                   }
                 >
-                  Use this one
+                  Use This One
                 </Button>
               </li>
             ))}
           </ul>
           <Button type="button" variant="secondary" size="sm" className="mt-3" disabled={saving} onClick={() => submit({ notADuplicate: true })}>
-            No, add mine
+            No, Add Mine
           </Button>
         </div>
       ) : null}
 
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
-        <Button type="submit" disabled={saving || !!similar || notFound}>{saving ? 'Finding it on the map…' : 'Add program'}</Button>
+        <Button type="submit" disabled={saving || !!similar || notFound}>{saving ? 'Finding It on the Map…' : 'Add Program'}</Button>
       </div>
     </form>
   );

@@ -72,7 +72,7 @@ export function AppearanceCard() {
               </ol>
               {looks.length > SHOWN ? (
                 <button className="self-start text-sm text-accent underline" onClick={() => setAll(!all)}>
-                  {all ? 'Show fewer' : `Show all ${looks.length}`}
+                  {all ? 'Show Fewer' : `Show All ${looks.length}`}
                 </button>
               ) : null}
             </>
@@ -84,10 +84,10 @@ export function AppearanceCard() {
           )}
           <div className="mt-1 flex flex-wrap gap-2">
             <Link href="/warmup" className={buttonVariants({ variant: looks.length ? 'secondary' : 'primary', size: 'sm' })}>
-              {looks.length ? 'Redo the warm-up' : 'Start the warm-up'} <ArrowRight className="h-4 w-4" aria-hidden />
+              {looks.length ? 'Redo the Warm-Up' : 'Start the Warm-Up'} <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
             {currentId !== lookId(DEFAULT_LOOK) ? (
-              <Button variant="ghost" size="sm" onClick={() => use(DEFAULT_LOOK)}>Use the default look</Button>
+              <Button variant="ghost" size="sm" onClick={() => use(DEFAULT_LOOK)}>Use the Default Look</Button>
             ) : null}
           </div>
         </div>

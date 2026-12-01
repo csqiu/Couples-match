@@ -33,7 +33,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
             className={buttonVariants()}
             href={`/login?next=${encodeURIComponent(`/invite/${token}`)}&email=${encodeURIComponent(invite.invited_email)}`}
           >
-            Sign in as {invite.invited_email}
+            Sign In as {invite.invited_email}
           </Link>
         ) : signedInAs !== invite.invited_email.toLowerCase() ? (
           <div className="flex flex-col gap-3 text-sm">
@@ -44,7 +44,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
               {/* Back to this invite after signing in with the invited email (bug log #41). */}
               <input type="hidden" name="next" value={`/invite/${token}`} />
               <input type="hidden" name="email" value={invite.invited_email} />
-              <button className={buttonVariants({ variant: 'secondary' })}>Sign out and switch account</button>
+              <button className={buttonVariants({ variant: 'secondary' })}>Sign Out and Switch Account</button>
             </form>
           </div>
         ) : (

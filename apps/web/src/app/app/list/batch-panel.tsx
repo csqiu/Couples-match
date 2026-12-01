@@ -10,6 +10,8 @@ import { hasCriteria, matches, NO_CRITERIA, type BatchCriteria, type BatchItem, 
 import { cn } from '@/lib/cn';
 import type { ProgramOption } from '@/lib/final-list';
 import { findPlace } from './actions';
+import { ProgramPlate } from '../compare/program-plate';
+import type { ProgramSide } from '@/lib/pair-view';
 
 const STATUS: Record<BatchStatus, string> = {
   on: '',
@@ -76,17 +78,15 @@ export function BatchPanel({
       return n;
     });
 
-  const allPrograms = useMemo(() => {
-    const seen = new Map<string, { id: string; short: string; who: string }>();
-    ([0, 1] as const).forEach((k) =>
-      programs[k].forEach((p) => {
-        const had = seen.get(p.id);
-        seen.set(p.id, { id: p.id, short: p.short, who: had ? 'both' : names[k] });
-      }),
-    );
-    return [...seen.values()].sort((a, b) => a.short.localeCompare(b.short));
-  }, [programs, names]);
-  const shortOf = (id: string) => allPrograms.find((p) => p.id === id)?.short ?? id;
+  // Each partner's rank list, in the shape the program picker shows (as in a specific comparison).
+  const plates = useMemo(
+    () =>
+      programs.map((list) =>
+        list.map((p): ProgramSide => ({ id: p.id, name: p.name, short: p.short, place: p.place, lat: null, lon: null, tier: p.tier, rank: p.rank, code: '' })),
+      ) as [ProgramSide[], ProgramSide[]],
+    [programs],
+  );
+  const shortOf = (k: 0 | 1, id: string) => programs[k].find((p) => p.id === id)?.short ?? id;
 
   async function locate() {
     setPlaceError(null);
@@ -126,36 +126,53 @@ export function BatchPanel({
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        {/* Programs */}
+        {/* Programs: one picker per partner, their own rank list */}
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="batch-program" className={label}>Includes any of these programs</label>
-          <Select
-            id="batch-program"
-            value=""
-            onChange={(e) => e.target.value && update({ programs: [...new Set([...criteria.programs, e.target.value])] })}
-          >
-            <option value="">Add a program…</option>
-            {allPrograms.map((p) => (
-              <option key={p.id} value={p.id} disabled={criteria.programs.includes(p.id)}>
-                {p.short} ({p.who})
-              </option>
-            ))}
-          </Select>
-          {criteria.programs.length ? (
-            <ul className="flex flex-wrap gap-1.5" aria-label="Chosen programs">
-              {criteria.programs.map((id) => (
-                <li key={id}>
-                  <button
-                    className="inline-flex items-center gap-1 rounded-full border border-border bg-surface px-2.5 py-1 text-xs font-medium hover:border-action"
-                    onClick={() => update({ programs: criteria.programs.filter((x) => x !== id) })}
-                    aria-label={`Remove ${shortOf(id)} from the filter`}
-                  >
-                    {shortOf(id)} <X className="h-3 w-3" aria-hidden />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : null}
+          <span className={label}>Includes any of these programs</span>
+          {([0, 1] as const).map((k) => (
+            <div key={k} className="flex flex-col gap-1.5">
+              <ProgramPlate
+                name={names[k]}
+                slot={k === 0 ? 1 : 2}
+                programs={plates[k]}
+                value={null}
+                picked={criteria.programs[k]}
+                noMatch={false}
+                multi
+                showTiers
+                placeholder={`Add ${names[k]}’s Programs`}
+                onChange={(id) => {
+                  const now = criteria.programs[k];
+                  const next = now.includes(id) ? now.filter((x) => x !== id) : [...now, id];
+                  update({ programs: (k === 0 ? [next, criteria.programs[1]] : [criteria.programs[0], next]) as [string[], string[]] });
+                }}
+              />
+              {criteria.programs[k].length ? (
+                <ul className="flex flex-wrap gap-1.5" aria-label={`${names[k]}’s chosen programs`}>
+                  {criteria.programs[k].map((id) => (
+                    <li key={id}>
+                      <button
+                        className={cn(
+                          'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold',
+                          k === 0 ? 'bg-accent-soft text-accent' : 'bg-partner-2-soft text-plum-deep',
+                        )}
+                        onClick={() =>
+                          update({
+                            programs: (k === 0
+                              ? [criteria.programs[0].filter((x) => x !== id), criteria.programs[1]]
+                              : [criteria.programs[0], criteria.programs[1].filter((x) => x !== id)]) as [string[], string[]],
+                          })
+                        }
+                        aria-label={`Remove ${shortOf(k, id)} from the filter`}
+                      >
+                        {shortOf(k, id)} <X className="h-3 w-3" aria-hidden />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          ))}
         </div>
 
         {/* Distance apart */}
@@ -240,7 +257,7 @@ export function BatchPanel({
               }}
               className={cn('min-h-9 rounded-[10px] px-3 text-sm font-medium', scope === s ? 'bg-surface shadow-glass' : 'text-muted hover:text-text')}
             >
-              {s === 'on' ? `On the list (${onList.length})` : `Off the list (${offList.length})`}
+              {s === 'on' ? `On the List (${onList.length})` : `Off the List (${offList.length})`}
             </button>
           ))}
         </div>
@@ -254,12 +271,12 @@ export function BatchPanel({
                 update(NO_CRITERIA);
               }}
             >
-              Clear filters
+              Clear Filters
             </button>
           ) : null}
           <Button size="sm" variant={scope === 'on' ? 'secondary' : 'primary'} disabled={!chosen.length || busy} onClick={() => void act()} data-testid="batch-action">
             {scope === 'on' ? <Minus className="h-4 w-4" aria-hidden /> : <Plus className="h-4 w-4" aria-hidden />}
-            {busy ? 'Saving…' : scope === 'on' ? `Remove ${chosen.length || ''} from the list` : `Put ${chosen.length || ''} back on the list`}
+            {busy ? 'Saving…' : scope === 'on' ? `Remove ${chosen.length || ''} from the List` : `Put ${chosen.length || ''} Back on the List`}
           </Button>
         </div>
       </div>
@@ -278,12 +295,29 @@ export function BatchPanel({
             />
             Select all {shown.length}
           </label>
+          {/* Column heads, as on the final list: each partner's name over their programs. */}
+          <div className="grid grid-cols-[1.25rem_3.25rem_minmax(0,1fr)_auto] gap-x-3 px-2 pb-1.5 font-mono text-[11px] font-medium tracking-[0.08em] text-muted uppercase sm:grid-cols-[1.25rem_3.25rem_minmax(0,1fr)_9.5rem]" aria-hidden>
+            <span />
+            <span className="text-right">#</span>
+            <span className="grid grid-cols-1 sm:grid-cols-2 sm:gap-3">
+              <span className="flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-partner-1" />
+                {names[0]}
+                <span className="sm:hidden"> / {names[1]}</span>
+              </span>
+              <span className="hidden items-center gap-1.5 sm:flex">
+                <span className="h-2 w-2 rounded-full bg-partner-2" />
+                {names[1]}
+              </span>
+            </span>
+            <span className="text-right">Distance</span>
+          </div>
           <ul className="flex max-h-[28rem] flex-col gap-1 overflow-y-auto pr-1" data-testid="batch-results">
             {shown.map((i) => (
               <li key={i.pairId}>
                 <label
                   className={cn(
-                    'glass-row grid cursor-pointer grid-cols-[1.25rem_3.25rem_minmax(0,1fr)_auto] items-center gap-x-3 px-2 py-1.5',
+                    'glass-row grid cursor-pointer grid-cols-[1.25rem_3.25rem_minmax(0,1fr)_auto] items-center gap-x-3 px-2 py-1.5 sm:grid-cols-[1.25rem_3.25rem_minmax(0,1fr)_9.5rem]',
                     picked.has(i.pairId) && 'border-action bg-action-soft',
                   )}
                 >
@@ -295,7 +329,7 @@ export function BatchPanel({
                     <PairNames pair={i.pair} columns />
                     {STATUS[i.status] ? <span className="block text-[11.5px] text-muted">{STATUS[i.status]}</span> : null}
                   </span>
-                  <BandBadge band={i.pair.band} bandLabel={i.pair.bandLabel} distanceMi={i.distanceMi} compact />
+                  <BandBadge band={i.pair.band} bandLabel={i.pair.bandLabel} distanceMi={i.distanceMi} compact className="justify-self-end" />
                 </label>
               </li>
             ))}

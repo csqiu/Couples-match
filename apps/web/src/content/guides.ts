@@ -189,7 +189,7 @@ This step lists anything you've said that doesn't fit together, in plain languag
 
 | You'll see | What happened | What you can do |
 | --- | --- | --- |
-| **Put these pairs in order** | Your answers or rules say A over B, B over C, and C over A, so they can't all be true. | Drag the pairs into the order you want. Pairwise shows which answers or rules that order sets aside; they're listed under **Set aside**, where you can bring any back. |
+| **Put these pairs in order** | Your answers or rules say A over B, B over C, and C over A, so they can't all be true. | Drag the pairs into the order you want. Pairwise shows which answers or rules that order sets aside; they're listed under **Exceptions you've made**, where you can bring any back. |
 | **Decide this one together** | In Separately mode, you and your partner picked different pairs. | Answer it again together, like any this or that, or call it too close to call. |
 | **Which would you rather?** | Pairwise is now fairly sure you'd answer an earlier question the other way. | Answer it again. The same pick keeps your answer (and it isn't asked again); a different one replaces it. |
 | **The move you just made** | A row you dragged on the final list clashes with something you set. | Keep the move and drop what it clashes with, or undo it. |

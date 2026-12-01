@@ -110,7 +110,7 @@ export function NewListDialog({ nextNumber, versions, partner }: { nextNumber: n
   return (
     <>
       <Button onClick={() => setOpen(true)} data-testid="start-list">
-        <Plus className="h-4 w-4" aria-hidden /> Start a new list
+        <Plus className="h-4 w-4" aria-hidden /> Start a New List
       </Button>
       <dialog
         ref={dialog}

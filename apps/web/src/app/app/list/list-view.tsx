@@ -20,7 +20,7 @@ import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/components/ui/toast';
 import { cn } from '@/lib/cn';
 import { toCsv } from '@/lib/csv-export';
-import { checklistFor, DEFAULT_LIST_ORDER, feesFor, RANK_LIMIT, type AvailablePair, type FinalList, type ListOrder, type ListRow, type MoveResult } from '@/lib/final-list';
+import { checklistFor, DEFAULT_LIST_ORDER, feesFor, RANK_LIMIT, type AvailablePair, type FinalList, type ListOrder, type Trade, type ListRow, type MoveResult } from '@/lib/final-list';
 import type { BatchItem } from '@/lib/batch-filter';
 import { holdsFor, indexTies, type Holds } from '@/lib/list-ties';
 import { useEngine, useFinalList } from '@/lib/use-analysis';
@@ -103,9 +103,6 @@ export function ListView({
   const lengthTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** A move that clashes with a rule: kept where it was dropped, with Undo or Resolve (bug log #20). */
   const [clash, setClash] = useState<{ pinId: string; pairId: string; added: boolean; before?: string[]; parts: Extract<MoveResult, { ok: false }>['parts'] } | null>(null);
-  const [versionName, setVersionName] = useState('');
-  const [versionNote, setVersionNote] = useState('');
-  const [saving, setSaving] = useState(false);
   const [coffee, setCoffee] = useState(false); // the coffee button, floated after a CSV export
   const footerLift = useFooterLift(); // keeps the over-limit badge above the footer
 
@@ -347,23 +344,33 @@ export function ListView({
   return (
     <div className="flex flex-col gap-4">
       {error ? <EngineError error={error} onRetry={retry} stale /> : null}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="page-title">Final list</h1>
-          <p className="mt-1 max-w-2xl text-sm text-muted">
-            Your couple’s rank list, in order. Drag a row to move it — if a rule you set blocks the move, we’ll say why.
-            Pairs not on the list are in “Not on your list”: drag one in, or add it. Enter it into R3 exactly as shown.
-          </p>
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="page-title">Final list</h1>
+            <p className="mt-1 max-w-2xl text-sm text-muted">
+              Your couple’s rank list, in order. Drag a row to move it — if a rule you set blocks the move, we’ll say why.
+              Pairs not on the list are in “Not on your list”: drag one in, or add it. Enter it into R3 exactly as shown.
+            </p>
+          </div>
+          <SaveVersionButton
+            label={nextVersion ? `Save as ${nextVersion}` : 'Save Version'}
+            onSave={async (name, note) => {
+              const res = await saveVersion(name, note, result.target);
+              toast({ message: res.error ? res.error : `Saved as ${res.label ?? 'a new version'}.` });
+              return !res.error;
+            }}
+          />
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" aria-pressed={batch} onClick={() => setBatch(!batch)} data-testid="batch-toggle">
-            <ListFilter className="h-4 w-4" aria-hidden /> Filter and edit
+            <ListFilter className="h-4 w-4" aria-hidden /> Filter and Edit
           </Button>
           <Button variant="secondary" aria-pressed={!!scenario} onClick={() => setScenario(scenario ? null : allReachable(result.programs))}>
-            <FlaskConical className="h-4 w-4" aria-hidden /> Try an outcome
+            <FlaskConical className="h-4 w-4" aria-hidden /> Try an Outcome
           </Button>
-          <Link href="/app/compare?mode=specific" className={buttonVariants({ variant: 'outline' })}>
-            <Crosshair className="h-4 w-4" aria-hidden /> Make a specific comparison
+          <Link href="/app/compare?mode=specific" className={buttonVariants({ variant: 'secondary' })}>
+            <Crosshair className="h-4 w-4" aria-hidden /> Make a Specific Comparison
           </Link>
           <Link href="/app/map" className={buttonVariants({ variant: 'secondary' })}>
             <MapIcon className="h-4 w-4" aria-hidden /> Map
@@ -420,7 +427,7 @@ export function ListView({
             <p className="sr-only" aria-live="polite">
               {crossing ? `Crossing rank ${rankOf(crossing.id)}, ${labelOf(crossing.id)}. Dropping here clashes with something you set.` : ''}
             </p>
-            <ol className="flex flex-col gap-1.5" data-testid="final-list">
+            <ol className="flex flex-col gap-1" data-testid="final-list">
               {rows.map((r) => (
                 <Fragment key={r.pairId}>
                   {r.rank === RANK_LIMIT + 1 ? (
@@ -581,44 +588,17 @@ export function ListView({
           </Card>
 
           {result.trades.length ? (
-            <Card tone="strong" className="p-4 sm:p-4">
-              <h2 className="small-title mb-2">What you’re trading</h2>
-              <ul className="flex flex-col gap-2 text-[13px] leading-relaxed">
+            <Card tone="strong" className="p-4 sm:p-4" data-testid="trades">
+              <h2 className="small-title">What you’re trading</h2>
+              <p className="mt-0.5 mb-3 text-xs text-muted">Rows where one of you gets a program you ranked lower, and what you get for it.</p>
+              <ul className="flex flex-col gap-3 text-[13px] leading-relaxed">
                 {result.trades.map((t) => (
-                  <li key={`${t.rank}-${t.partner}`}>
-                    <span className="font-mono font-semibold text-plum-deep">#{t.rank}</span> {names[t.partner]} gets{' '}
-                    <ProgramChip side={t.got} slot={t.partner} /> ahead of <ProgramChip side={t.better} slot={t.partner} />{' '}
-                    <span className="text-muted">(first at #{t.betterRank})</span>, because {t.because}.
-                  </li>
+                  <TradeLine key={`${t.rank}-${t.partner}`} t={t} names={names} />
                 ))}
               </ul>
             </Card>
           ) : null}
 
-          <Card className="p-4 sm:p-4">
-            <h2 className="small-title mb-2">Save a version</h2>
-            <form
-              className="flex flex-col gap-2"
-              onSubmit={async (e) => {
-                e.preventDefault();
-                setSaving(true);
-                const res = await saveVersion(versionName, versionNote, result.target);
-                setSaving(false);
-                if (res.error) toast({ message: res.error });
-                else {
-                  toast({ message: `Saved as ${res.label ?? 'a new version'}.` });
-                  setVersionName('');
-                  setVersionNote('');
-                }
-              }}
-            >
-              <Input aria-label="Version name" placeholder="Name (optional), e.g. After our Sunday talk" value={versionName} onChange={(e) => setVersionName(e.target.value)} maxLength={120} />
-              <Input aria-label="Version note" placeholder="Note (optional)" value={versionNote} onChange={(e) => setVersionNote(e.target.value)} />
-              <Button type="submit" disabled={saving}>
-                <Save className="h-4 w-4" aria-hidden /> {saving ? 'Saving…' : nextVersion ? `Save as ${nextVersion}` : 'Save version'}
-              </Button>
-            </form>
-          </Card>
         </aside>
       </div>
       </DndContext>
@@ -679,7 +659,8 @@ function Row({
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={cn(
-        'rounded-[16px] border px-1.5 py-1.5 sm:px-2',
+        // Compact rows (bug log #45): a little less on phones, where the names stack.
+        'rounded-[14px] border px-1.5 py-1 sm:px-2 sm:py-0.5',
         BAND_ROW[row.band],
         overLimit && 'opacity-45 grayscale',
         reach === 'out' && 'opacity-35 grayscale',
@@ -700,7 +681,7 @@ function Row({
           {reach === 'out' ? <span className="sr-only"> (out of reach in this outcome)</span> : null}
         </span>
         {row.locked ? (
-          <span className="flex min-h-11 items-center justify-center text-muted" title="Locked at the end of the list">
+          <span className="flex min-h-10 items-center justify-center text-muted sm:min-h-8" title="Locked at the end of the list">
             <Lock className="h-4 w-4" aria-label="Locked" />
           </span>
         ) : (
@@ -708,7 +689,7 @@ function Row({
             ref={setActivatorNodeRef}
             {...attributes}
             {...listeners}
-            className="flex min-h-11 cursor-grab touch-none items-center justify-center rounded-[10px] text-muted hover:bg-glass-strong"
+            className="flex min-h-10 cursor-grab touch-none items-center justify-center rounded-[10px] text-muted hover:bg-glass-strong sm:min-h-8"
             aria-label={`Drag rank ${row.rank}`}
           >
             <GripVertical className="h-4 w-4" aria-hidden />
@@ -717,7 +698,7 @@ function Row({
         <PairDetails
           label={label}
           onPinnedChange={onPicked}
-          trigger={<PairNames pair={row.pair} columns className="min-h-11 content-center py-1" />}
+          trigger={<PairNames pair={row.pair} columns className="min-h-10 content-center py-0.5 sm:min-h-8" />}
         >
           <PairMedium pair={row.pair} names={names} heading={`Rank ${row.rank} of ${total}`} why={<WhyText parts={row.whyParts} names={names} fallback={row.why} />}>
             {holds}
@@ -725,7 +706,7 @@ function Row({
               href={`/app/compare?mode=specific&a=${encodeURIComponent(row.pairId)}`}
               className={buttonVariants({ variant: 'secondary', size: 'sm', className: 'self-start' })}
             >
-              <ArrowDownUp className="h-4 w-4" aria-hidden /> Compare with another pair
+              <ArrowDownUp className="h-4 w-4" aria-hidden /> Compare with Another Pair
             </Link>
           </PairMedium>
         </PairDetails>
@@ -818,9 +799,119 @@ function HeldNotice({ held, names, onRelease }: { held: NonNullable<FinalList['h
           setBusy(false);
         }}
       >
-        <Plus className="h-4 w-4" aria-hidden /> Bring them all in
+        <Plus className="h-4 w-4" aria-hidden /> Bring Them All In
       </Button>
     </Card>
+  );
+}
+
+const mi = (n: number | null) => (n == null ? null : `${Math.round(n).toLocaleString()} mi`);
+
+/**
+ * One trade, as a choice the row makes: "If Sam goes to X, Alex goes to A rather than B",
+ * then what that gets them (closer together), or that answers and rules put it first.
+ */
+function TradeLine({ t, names }: { t: Trade; names: [string, string] }) {
+  const k = t.partner;
+  const o = (1 - k) as 0 | 1;
+  const who = names[k];
+  return (
+    <li className="border-l-2 border-border pl-3">
+      <p>
+        <span className="font-mono font-semibold text-plum-deep">#{t.rank}</span>{' '}
+        {t.other ? (
+          <>
+            If {names[o]} goes to <ProgramChip side={t.other} slot={o} />,{' '}
+          </>
+        ) : (
+          <>If {names[o]} doesn’t match, </>
+        )}
+        {who} goes to <ProgramChip side={t.got} slot={k} />
+        {t.got?.rank ? <span className="text-muted"> ({who}’s #{t.got.rank})</span> : null} rather than <ProgramChip side={t.better} slot={k} />
+        {t.better?.rank ? <span className="text-muted"> (#{t.better.rank})</span> : null}.
+      </p>
+      <p className="mt-0.5 text-xs text-muted">
+        {t.instead && t.reason === 'closer' ? (
+          mi(t.distanceMi) && mi(t.instead.distanceMi) ? (
+            <>
+              {mi(t.distanceMi)} apart instead of {mi(t.instead.distanceMi)}
+              {t.instead.rank ? ` (that pair is #${t.instead.rank})` : ' (that pair isn’t on your list)'}.
+            </>
+          ) : (
+            <>{t.bandLabel} instead of {t.instead.bandLabel.toLowerCase()}.</>
+          )
+        ) : t.instead ? (
+          <>Not closer: your answers and rules put this pair first{t.instead.rank ? ` (the other is #${t.instead.rank})` : ''}.</>
+        ) : (
+          <>
+            {t.better?.short ?? 'That program'} first comes at #{t.betterRank}
+            {t.betterOther ? (
+              <>
+                , with {names[o]} at <ProgramChip side={t.betterOther} slot={o} />
+              </>
+            ) : null}
+            .
+          </>
+        )}
+      </p>
+    </li>
+  );
+}
+
+/**
+ * "Save as 3.2" at the top right of the final list: opens a small panel to name the version
+ * and add a note (both optional), then saves it.
+ */
+function SaveVersionButton({ label, onSave }: { label: string; onSave: (name: string, note: string) => Promise<boolean> }) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState('');
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const down = (e: PointerEvent) => root.current && !root.current.contains(e.target as Node) && setOpen(false);
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('pointerdown', down);
+    document.addEventListener('keydown', key);
+    return () => {
+      document.removeEventListener('pointerdown', down);
+      document.removeEventListener('keydown', key);
+    };
+  }, [open]);
+  return (
+    <div ref={root} className="relative">
+      <Button aria-expanded={open} onClick={() => setOpen(!open)} data-testid="save-version">
+        <Save className="h-4 w-4" aria-hidden /> {label}
+      </Button>
+      {open ? (
+        <form
+          className="absolute top-full right-0 z-40 mt-2 flex w-[min(340px,calc(100vw-2rem))] flex-col gap-2 rounded-[20px] border border-border bg-surface p-4 shadow-glass"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setBusy(true);
+            const ok = await onSave(name, note);
+            setBusy(false);
+            if (ok) {
+              setName('');
+              setNote('');
+              setOpen(false);
+            }
+          }}
+        >
+          <p className="small-title">Save this list as a version</p>
+          <p className="text-xs text-muted">A saved version never changes. You can compare, print or restore it later.</p>
+          <Input aria-label="Version name" autoFocus placeholder="Name (optional), e.g. Sunday talk" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} />
+          <Input aria-label="Version note" placeholder="Note (optional)" value={note} onChange={(e) => setNote(e.target.value)} />
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button type="submit" disabled={busy}>
+              <Save className="h-4 w-4" aria-hidden /> {busy ? 'Saving…' : label}
+            </Button>
+          </div>
+        </form>
+      ) : null}
+    </div>
   );
 }
 
@@ -892,7 +983,7 @@ function AvailablePanel({ pairs, names, onAdd }: { pairs: AvailablePair[]; names
             {words.length ? ' found' : ''}
           </label>
           <Button size="sm" disabled={!chosen.length || busy} onClick={() => void add(chosen.map((p) => p.pairId))} data-testid="add-selected">
-            <Plus className="h-4 w-4" aria-hidden /> {busy ? 'Adding…' : `Add ${chosen.length || ''} to the list`}
+            <Plus className="h-4 w-4" aria-hidden /> {busy ? 'Adding…' : `Add ${chosen.length || ''} to the List`}
           </Button>
         </div>
       ) : null}
@@ -1002,7 +1093,7 @@ function ClashNotice({
           <div className="mt-3 flex flex-wrap gap-2">
             {clash ? (
               <Button size="sm" variant="secondary" onClick={onUndo}>
-                <Undo2 className="h-4 w-4" aria-hidden /> Undo move
+                <Undo2 className="h-4 w-4" aria-hidden /> Undo Move
               </Button>
             ) : null}
             <Link href={href} className={buttonVariants({ size: 'sm' })}>Resolve on Conflicts</Link>

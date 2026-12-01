@@ -67,7 +67,7 @@ export function StartCoupleForm({ years, matchLabel }: { years: number[]; matchL
         </Select>
       </Field>
       <div className="flex items-center gap-4">
-        <Button type="submit" disabled={pending}>{pending ? 'Starting…' : 'Start our couple'}</Button>
+        <Button type="submit" disabled={pending}>{pending ? 'Starting…' : 'Start Our Couple'}</Button>
         <Status state={state} />
       </div>
     </form>
@@ -90,7 +90,7 @@ export function InviteForm({ openInvite }: { openInvite: { id: string; email: st
             Waiting for <strong>{openInvite.email}</strong> · expires {new Date(openInvite.expires_at).toLocaleDateString()}
           </span>
           <form action={revokeInvite.bind(null, openInvite.id)}>
-            <Button variant="ghost" size="sm" type="submit">Cancel invite</Button>
+            <Button variant="ghost" size="sm" type="submit">Cancel Invite</Button>
           </form>
         </div>
       ) : null}
@@ -102,10 +102,10 @@ export function InviteForm({ openInvite }: { openInvite: { id: string; email: st
         </div>
         <div className="flex flex-wrap gap-2 sm:mb-6">
           <Button type="submit" disabled={pending || linkPending} onClick={() => setLast('send')}>
-            {pending ? 'Sending…' : openInvite ? 'Resend invite' : 'Send invite'}
+            {pending ? 'Sending…' : openInvite ? 'Resend Invite' : 'Send Invite'}
           </Button>
           <Button type="submit" variant="secondary" formAction={linkAction} disabled={pending || linkPending} onClick={() => { setLast('link'); setCopied(false); }}>
-            {linkPending ? 'Creating…' : 'Create new link'}
+            {linkPending ? 'Creating…' : 'Create New Link'}
           </Button>
         </div>
       </form>
@@ -171,7 +171,7 @@ export function SettingsForm({
         </div>
       </fieldset>
       <div className="flex items-center gap-4">
-        <Button type="submit" disabled={pending}>{pending ? 'Saving…' : 'Save settings'}</Button>
+        <Button type="submit" disabled={pending}>{pending ? 'Saving…' : 'Save Settings'}</Button>
         <Status state={state} />
       </div>
     </form>

@@ -163,12 +163,15 @@ export async function restoreLink(undo: LinkUndo): Promise<Result> {
   return done();
 }
 
-/** "Set aside" list: a rule or answer link dropped earlier comes back (its exception goes). */
-export async function bringBackLink(higher: string, lower: string): Promise<Result> {
+/** "Exceptions you've made": rules or answers overridden earlier apply again (their exceptions go). */
+export async function bringBackLinks(links: Array<{ higher: string; lower: string }>): Promise<Result> {
   const ctx = await requireCouple();
   const supabase = await createClient();
-  const { error } = await supabase.from('rule_exceptions').delete().eq('couple_id', ctx.couple.id).eq('higher_pair', higher).eq('lower_pair', lower);
-  return done(error);
+  for (const l of links.slice(0, 500)) {
+    const { error } = await supabase.from('rule_exceptions').delete().eq('couple_id', ctx.couple.id).eq('higher_pair', l.higher).eq('lower_pair', l.lower);
+    if (error) return { error: error.message };
+  }
+  return done();
 }
 
 /** The same answer again on a second look: lock it in and make it a hard ordering. */

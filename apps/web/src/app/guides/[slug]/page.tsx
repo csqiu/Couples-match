@@ -32,7 +32,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
       <aside className="glass mt-10 p-6">
         <h2 className="card-title">Build your couples list</h2>
         <p className="mt-1 text-sm text-muted">Rank your programs, answer a few questions together, and get a list ready for R3.</p>
-        <Link href="/login" className={buttonVariants({ className: 'mt-4' })}>Get started</Link>
+        <Link href="/login" className={buttonVariants({ className: 'mt-4' })}>Get Started</Link>
       </aside>
       <nav aria-label="More guides" className="glass mt-6 p-6">
         <h2 className="eyebrow text-muted">More guides</h2>
