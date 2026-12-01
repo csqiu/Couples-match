@@ -166,7 +166,7 @@ export function CompareView({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" aria-pressed={specific} onClick={toggleSpecific} data-testid="specific-toggle">
+          <Button variant="secondary" aria-pressed={specific} onClick={toggleSpecific} data-testid="specific-toggle">
             {specific ? (
               <>
                 <ArrowLeft className="h-4 w-4" aria-hidden /> Back to suggested questions
@@ -177,10 +177,6 @@ export function CompareView({
               </>
             )}
           </Button>
-          <Link href="/app/conflicts" className={buttonVariants({ variant: 'secondary' })}>
-            Conflicts{result.conflicts.length ? ` (${result.conflicts.length})` : ''}
-          </Link>
-          <Link href="/app/list" className={buttonVariants({ variant: 'secondary' })}>Final list</Link>
         </div>
       </div>
 
@@ -194,9 +190,17 @@ export function CompareView({
         </div>
         <p className="mt-2 text-xs text-muted">
           {result.answered} answer{result.answered === 1 ? '' : 's'} so far.
-          {result.done
-            ? ' Your list is in good shape — you can stop here or keep going.'
-            : ' Your full list is ready on the Final list step at any time; more answers just sharpen it.'}
+          {result.done ? (
+            <>
+              {' '}Your list is in good shape — you can stop here or continue on to{' '}
+              <Link href="/app/conflicts" className="font-medium text-accent underline-offset-2 hover:underline">
+                resolve conflicts{result.conflicts.length ? ` (${result.conflicts.length})` : ''}
+              </Link>
+              .
+            </>
+          ) : (
+            ' Your full list is ready on the Final list step at any time; more answers just sharpen it.'
+          )}
           {local.length ? (
             <span className="ml-1" aria-live="polite" data-testid="save-status">
               {saving > 0 ? 'Saving…' : 'All answers saved.'}

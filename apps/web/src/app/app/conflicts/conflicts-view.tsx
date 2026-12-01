@@ -118,6 +118,9 @@ export function ConflictsView({
           <CircleCheck className="h-8 w-8 text-accent" aria-hidden />
           <p className="card-title">No conflicts</p>
           <p className="max-w-md text-sm text-muted">Everything you’ve said fits together. The final list comes next.</p>
+          <Link href="/app/list" className={buttonVariants({ className: 'mt-1' })} data-testid="to-final-list">
+            Go to the final list <ArrowRight className="h-4 w-4" aria-hidden />
+          </Link>
         </div>
       ) : (
         <ul className="flex flex-col gap-4" data-testid="conflicts">
