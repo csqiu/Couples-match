@@ -362,7 +362,7 @@ export function ListView({
           <Button variant="secondary" aria-pressed={!!scenario} onClick={() => setScenario(scenario ? null : allReachable(result.programs))}>
             <FlaskConical className="h-4 w-4" aria-hidden /> Try an outcome
           </Button>
-          <Link href="/app/compare?mode=specific" className={buttonVariants({ variant: 'outline' })}>
+          <Link href="/app/compare?mode=specific" className={buttonVariants({ variant: 'secondary' })}>
             <Crosshair className="h-4 w-4" aria-hidden /> Make a specific comparison
           </Link>
           <Link href="/app/map" className={buttonVariants({ variant: 'secondary' })}>
