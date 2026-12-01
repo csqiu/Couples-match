@@ -21,7 +21,10 @@ describe('pair views', () => {
     for (const t of list.trades) {
       expect(t.got?.short).toBeTruthy();
       expect(t.better?.short).toBeTruthy();
-      expect(t.because.length).toBeGreaterThan(5);
+      expect(t.rank).toBeGreaterThan(0);
+      // Read as "if the other partner goes to X": the row's other side is known.
+      expect(t.other === null || !!t.other.short).toBe(true);
+      expect(['closer', 'rules']).toContain(t.reason);
     }
   });
 
