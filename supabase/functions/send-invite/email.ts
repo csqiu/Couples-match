@@ -79,7 +79,7 @@ export function inviteHtml({ inviterName, email, link, appUrl }: InviteEmail): s
                 <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                   <tr>
                     <td valign="middle" width="30" style="width:30px; padding-right:8px; line-height:0; font-size:0; white-space:nowrap;">
-                      <span style="display:inline-block; width:20px; height:20px; border-radius:50%; background-color:${PLUM}; margin-left:10px;"></span><span style="display:inline-block; width:20px; height:20px; border-radius:50%; background-color:${SAGE}; margin-left:-30px; overflow:hidden; vertical-align:top;"><span style="display:inline-block; width:20px; height:20px; border-radius:50%; background-color:#28242b; margin-left:10px;"></span></span>
+                      <span style="display:inline-block; width:10px; height:20px; vertical-align:top;"><span style="display:inline-block; width:20px; height:20px; border-radius:50%; background-color:${SAGE};"></span></span><span style="display:inline-block; width:20px; height:20px; border-radius:50%; background-color:${PLUM}; background-image:radial-gradient(circle at 0 50%, #28242b 9.6px, ${PLUM} 10.4px); vertical-align:top;"></span>
                     </td>
                     <td valign="middle" style="font-family:${DISPLAY}; font-size:20px; line-height:24px; font-weight:700; letter-spacing:-0.02em; color:#232620;">
                       Pairwise
