@@ -68,7 +68,10 @@ export function ThemeTryout() {
 function FontRow({ font, shown, onPick }: { font: Look['font']; shown: Look; onPick: (l: Look) => void }) {
   return (
     <>
-      <span data-font={font} className="font-display text-[20px] leading-none font-semibold" aria-hidden>Aa</span>
+      {/* data-font on a wrapper: on the same element, the [data-font] rule would override font-display with the body face. */}
+      <span data-font={font} aria-hidden>
+        <span className="font-display text-[20px] leading-none font-semibold">Aa</span>
+      </span>
       {PALETTES.map((p) => {
         const look = { font, palette: p.id };
         const on = same(look, shown);
