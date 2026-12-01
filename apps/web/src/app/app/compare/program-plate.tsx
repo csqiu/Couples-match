@@ -102,7 +102,7 @@ export function ProgramPlate({
       >
         <Avatar name={name} slot={slot} />
         {chosen === null ? (
-          <span className="flex-1 font-medium text-muted">{placeholder ?? `Choose ${name}’s program`}</span>
+          <span className="flex-1 font-medium text-muted">{placeholder ?? `Choose ${name}’s Program`}</span>
         ) : chosen === 'none' ? (
           <span className="flex flex-1 flex-col">
             <span className={cn('eyebrow', partnerText)}>{name}</span>

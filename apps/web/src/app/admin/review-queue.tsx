@@ -90,7 +90,7 @@ export function ReviewQueueView({ queue }: { queue: ReviewQueue }) {
               <p className="text-sm text-muted">Found on the map with confidence and not near another listing. Spot-check a few, then approve.</p>
             </div>
             <Button disabled={busy} onClick={() => run(() => approvePrograms(queue.routine.map((p) => p.id)), `Approved ${queue.routine.length} programs`)}>
-              <Check className="h-4 w-4" aria-hidden /> Approve all {queue.routine.length}
+              <Check className="h-4 w-4" aria-hidden /> Approve All {queue.routine.length}
             </Button>
           </div>
           <Card className="p-0 sm:p-0">
@@ -136,7 +136,7 @@ function DuplicateCard({ pair }: { pair: DuplicatePair }) {
               </div>
               <ProgramSummary p={p} />
               <Button size="sm" className="mt-auto self-start" disabled={busy} onClick={() => keep(p, other)}>
-                <GitMerge className="h-4 w-4" aria-hidden /> Keep this one
+                <GitMerge className="h-4 w-4" aria-hidden /> Keep This One
               </Button>
             </div>
           );
@@ -149,7 +149,7 @@ function DuplicateCard({ pair }: { pair: DuplicatePair }) {
         disabled={busy}
         onClick={() => run(() => approvePrograms(unverified), 'Kept both')}
       >
-        They’re different programs: keep both
+        They’re Different Programs: Keep Both
       </Button>
     </Card>
   );
@@ -186,13 +186,13 @@ function ProgramCard({ program: p, reasons }: { program: ReviewProgram; reasons:
           <Pencil className="h-4 w-4" aria-hidden /> Edit
         </Button>
         <Button size="sm" variant="secondary" disabled={busy} onClick={() => run(() => relocateProgram(p.id), 'Found it on the map again')}>
-          <RefreshCw className="h-4 w-4" aria-hidden /> Find on map again
+          <RefreshCw className="h-4 w-4" aria-hidden /> Find on Map Again
         </Button>
         <Button size="sm" variant="secondary" aria-expanded={panel === 'location'} onClick={() => toggle('location')}>
-          <Crosshair className="h-4 w-4" aria-hidden /> Set location by hand
+          <Crosshair className="h-4 w-4" aria-hidden /> Set Location by Hand
         </Button>
         <Button size="sm" variant="secondary" aria-expanded={panel === 'merge'} onClick={() => toggle('merge')}>
-          <GitMerge className="h-4 w-4" aria-hidden /> Merge into…
+          <GitMerge className="h-4 w-4" aria-hidden /> Merge Into…
         </Button>
       </div>
       {panel === 'edit' ? <EditPanel p={p} onDone={() => setPanel(null)} /> : null}
@@ -256,7 +256,7 @@ function LocationPanel({ p, onDone }: { p: ReviewProgram; onDone: () => void }) 
       </Field>
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" size="sm" onClick={onDone}>Cancel</Button>
-        <Button type="submit" size="sm" disabled={busy}>Save location</Button>
+        <Button type="submit" size="sm" disabled={busy}>Save Location</Button>
       </div>
     </form>
   );
@@ -294,7 +294,7 @@ function MergePanel({ p }: { p: ReviewProgram }) {
                 if (window.confirm(`Merge “${p.name}” into “${t.name}”? “${p.name}” will be removed.`)) run(() => mergePrograms(p.id, t.id), `Merged into ${t.name}`);
               }}
             >
-              Merge into this
+              Merge Into This
             </Button>
           </li>
         ))}

@@ -154,7 +154,7 @@ export function WarmupFlow({ signedIn }: { signedIn: boolean }) {
           onChange={(fonts) => update({ fonts: fonts as FontId[], answers: [] })}
           render={(id) => <FontRow id={id as FontId} />}
           label={(id) => fontOf(id as FontId).name}
-          next={<Button onClick={() => go('colors')}>Next: rank colors <ArrowRight className="h-4 w-4" aria-hidden /></Button>}
+          next={<Button onClick={() => go('colors')}>Next: Rank Colors <ArrowRight className="h-4 w-4" aria-hidden /></Button>}
         />
       ) : null}
 
@@ -168,7 +168,7 @@ export function WarmupFlow({ signedIn }: { signedIn: boolean }) {
           onChange={(palettes) => update({ palettes: palettes as PaletteId[], answers: [] })}
           render={(id) => <PaletteRow id={id as PaletteId} font={current.font} />}
           label={(id) => paletteOf(id as PaletteId).name}
-          next={<Button onClick={() => go('compare')}>Next: this or that <ArrowRight className="h-4 w-4" aria-hidden /></Button>}
+          next={<Button onClick={() => go('compare')}>Next: This or That <ArrowRight className="h-4 w-4" aria-hidden /></Button>}
         />
       ) : null}
 
@@ -225,7 +225,7 @@ function Intro({ onStart }: { onStart: () => void }) {
         </p>
       </div>
       <Button className="self-start" onClick={onStart}>
-        Start: rank the fonts <ArrowRight className="h-4 w-4" aria-hidden />
+        Start: Rank the Fonts <ArrowRight className="h-4 w-4" aria-hidden />
       </Button>
     </div>
   );
@@ -414,7 +414,7 @@ function Compare({
             the font matters against the colors, the way the real questions teach it how much distance matters.
           </p>
         </div>
-        <Button variant="secondary" onClick={onFinish}>See your themes</Button>
+        <Button variant="secondary" onClick={onFinish}>See Your Themes</Button>
       </div>
 
       <div className="glass p-4 sm:p-5">
@@ -443,10 +443,10 @@ function Compare({
           <div className="flex flex-wrap items-center justify-end gap-2">
             {answers.length ? (
               <Button variant="ghost" onClick={onUndo}>
-                <Undo2 className="h-4 w-4" aria-hidden /> Undo last
+                <Undo2 className="h-4 w-4" aria-hidden /> Undo Last
               </Button>
             ) : null}
-            <Button variant="secondary" onClick={() => answer('tie')}>Too close to call</Button>
+            <Button variant="secondary" onClick={() => answer('tie')}>Too Close to Call</Button>
           </div>
         </section>
       ) : (
@@ -456,10 +456,10 @@ function Compare({
           <div className="flex gap-2">
             {answers.length ? (
               <Button variant="ghost" onClick={onUndo}>
-                <Undo2 className="h-4 w-4" aria-hidden /> Undo last
+                <Undo2 className="h-4 w-4" aria-hidden /> Undo Last
               </Button>
             ) : null}
-            <Button onClick={onFinish}>See your themes <ArrowRight className="h-4 w-4" aria-hidden /></Button>
+            <Button onClick={onFinish}>See Your Themes <ArrowRight className="h-4 w-4" aria-hidden /></Button>
           </div>
         </div>
       )}
@@ -480,7 +480,7 @@ function LookChoice({ look, fonts, palettes, onChoose }: { look: Look; fonts: Fo
       </p>
       <LookPreview look={look} size="lg" className="flex-1" />
       <Button className="w-full" onClick={onChoose} aria-label={`Choose ${lookName(look)}`}>
-        <Check className="h-4 w-4" aria-hidden /> Choose this pair
+        <Check className="h-4 w-4" aria-hidden /> Choose This Pair
       </Button>
     </div>
   );
@@ -523,8 +523,8 @@ function Themes({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {canAskMore ? <Button variant="secondary" size="sm" onClick={onMore}>Answer more</Button> : null}
-          <Button variant="ghost" size="sm" onClick={onRestart}>Start over</Button>
+          {canAskMore ? <Button variant="secondary" size="sm" onClick={onMore}>Answer More</Button> : null}
+          <Button variant="ghost" size="sm" onClick={onRestart}>Start Over</Button>
         </div>
       </div>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -565,7 +565,7 @@ function Themes({
                     {inUse ? (
                       <span className="rounded-full bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent">In use</span>
                     ) : (
-                      <Button variant="secondary" size="sm" onClick={() => onUse(look)} aria-label={`Use ${lookName(look)}`}>Use this</Button>
+                      <Button variant="secondary" size="sm" onClick={() => onUse(look)} aria-label={`Use ${lookName(look)}`}>Use This</Button>
                     )}
                   </span>
                 </li>
@@ -583,7 +583,7 @@ function Themes({
             </p>
             {currentId !== lookId(DEFAULT_LOOK) ? (
               <Button variant="ghost" size="sm" className="self-start" onClick={() => onUse(DEFAULT_LOOK)}>
-                Go back to the default look
+                Go Back to the Default Look
               </Button>
             ) : null}
           </Card>
@@ -593,7 +593,7 @@ function Themes({
               You just ranked, compared and got an ordered list. Pairwise does the same with your programs and your partner’s.
             </p>
             <Link href={signedIn ? '/app' : '/login'} className={buttonVariants({ className: 'self-start' })}>
-              {signedIn ? 'Back to your lists' : 'Start your Match list'} <ArrowRight className="h-4 w-4" aria-hidden />
+              {signedIn ? 'Back to Your Lists' : 'Start Your Match List'} <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           </Card>
         </aside>

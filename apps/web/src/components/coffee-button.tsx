@@ -13,7 +13,7 @@ import { useFooterLift } from '@/lib/use-footer-lift';
 export function CoffeeButton({ variant = 'secondary', className }: { variant?: 'primary' | 'secondary'; className?: string }) {
   return (
     <a href={BRAND.donateUrl} target="_blank" rel="noreferrer" className={cn(buttonVariants({ variant, size: 'sm' }), 'print:hidden', className)}>
-      <span aria-hidden>☕</span> Buy us a coffee
+      <span aria-hidden>☕</span> Buy Us a Coffee
     </a>
   );
 }

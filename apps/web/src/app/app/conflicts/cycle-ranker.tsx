@@ -101,7 +101,7 @@ export function CycleRanker({
       </div>
 
       <Button className="self-start" disabled={disabled} onClick={() => onSave({ order, drop: plan.drop, keep: plan.keep })} data-testid="cycle-save">
-        Save this order
+        Save This Order
       </Button>
     </div>
   );

@@ -41,7 +41,7 @@ export function MapView({ data, names, matchType, listLength }: { data: CoupleDa
       <div className="flex flex-col items-center gap-3 glass border-dashed p-10 text-center">
         <p className="font-medium">Nothing to map yet</p>
         <p className="max-w-md text-sm text-muted">The map shows your final list. It appears once you’ve both added and ranked programs.</p>
-        <Link href="/app/programs" className={buttonVariants({ variant: 'secondary' })}>Choose programs</Link>
+        <Link href="/app/programs" className={buttonVariants({ variant: 'secondary' })}>Choose Programs</Link>
       </div>
     );
   }
@@ -65,7 +65,7 @@ export function MapView({ data, names, matchType, listLength }: { data: CoupleDa
             Each line joins the two programs in one pair. Filled dots are {names[0]}’s programs, rings are {names[1]}’s. Pick a pair to see it.
           </p>
         </div>
-        <Link href="/app/list" className={buttonVariants({ variant: 'secondary' })}>Back to the list</Link>
+        <Link href="/app/list" className={buttonVariants({ variant: 'secondary' })}>Back to the List</Link>
       </div>
 
       <div className="flex min-w-0 flex-wrap items-center gap-3">

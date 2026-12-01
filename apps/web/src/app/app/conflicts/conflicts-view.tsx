@@ -110,7 +110,7 @@ export function ConflictsView({
             changed without you.
           </p>
         </div>
-        <Link href="/app/compare" className={buttonVariants({ variant: 'secondary' })}>Back to questions</Link>
+        <Link href="/app/compare" className={buttonVariants({ variant: 'secondary' })}>Back to Questions</Link>
       </div>
 
       {conflicts.length === 0 ? (
@@ -119,7 +119,7 @@ export function ConflictsView({
           <p className="card-title">No conflicts</p>
           <p className="max-w-md text-sm text-muted">Everything you’ve said fits together. The final list comes next.</p>
           <Link href="/app/list" className={buttonVariants({ className: 'mt-1' })} data-testid="to-final-list">
-            Go to the final list <ArrowRight className="h-4 w-4" aria-hidden />
+            Go to the Final List <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </div>
       ) : (
@@ -173,7 +173,7 @@ export function ConflictsView({
                             map={false}
                             action={
                               <Button className="w-full" disabled={!!pending} onClick={() => choose(c, side)}>
-                                <Check className="h-4 w-4" aria-hidden /> Choose this pair
+                                <Check className="h-4 w-4" aria-hidden /> Choose This Pair
                               </Button>
                             }
                           />
@@ -181,7 +181,7 @@ export function ConflictsView({
                       ))}
                     </div>
                     <Button variant="secondary" className="self-end" disabled={!!pending} onClick={() => choose(c, 'tie')}>
-                      Too close to call
+                      Too Close to Call
                     </Button>
                   </div>
                 ) : null}
@@ -246,7 +246,7 @@ function ExceptionsCard({
                 void run(`aside:${rule}`, () => bringBackLinks(list.map((a) => ({ higher: a.higher, lower: a.lower }))), `${rule} applies again.`);
               }}
             >
-              <Undo2 className="h-4 w-4" aria-hidden /> Bring {list.length === 1 ? 'it' : 'all'} back
+              <Undo2 className="h-4 w-4" aria-hidden /> Bring {list.length === 1 ? 'It' : 'All'} Back
             </Button>
           </summary>
           <ul className="flex flex-col gap-2 px-4 pb-3">
@@ -268,7 +268,7 @@ function ExceptionsCard({
                   disabled={disabled}
                   onClick={() => void run(`aside:${a.higher}>${a.lower}`, () => bringBackLinks([{ higher: a.higher, lower: a.lower }]), 'Applies again.')}
                 >
-                  <Undo2 className="h-4 w-4" aria-hidden /> Bring back
+                  <Undo2 className="h-4 w-4" aria-hidden /> Bring Back
                 </Button>
               </li>
             ))}

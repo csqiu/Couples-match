@@ -14,7 +14,7 @@ export default function GuidesLayout({ children }: { children: ReactNode }) {
         </div>
         <div className="flex items-center gap-1">
           <ThemeToggle />
-          <Link href="/login" className={buttonVariants({ variant: 'ghost' })}>Sign in</Link>
+          <Link href="/login" className={buttonVariants({ variant: 'ghost' })}>Sign In</Link>
         </div>
       </header>
       {children}

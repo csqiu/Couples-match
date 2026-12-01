@@ -354,7 +354,7 @@ export function ListView({
             </p>
           </div>
           <SaveVersionButton
-            label={nextVersion ? `Save as ${nextVersion}` : 'Save version'}
+            label={nextVersion ? `Save as ${nextVersion}` : 'Save Version'}
             onSave={async (name, note) => {
               const res = await saveVersion(name, note, result.target);
               toast({ message: res.error ? res.error : `Saved as ${res.label ?? 'a new version'}.` });
@@ -364,13 +364,13 @@ export function ListView({
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" aria-pressed={batch} onClick={() => setBatch(!batch)} data-testid="batch-toggle">
-            <ListFilter className="h-4 w-4" aria-hidden /> Filter and edit
+            <ListFilter className="h-4 w-4" aria-hidden /> Filter and Edit
           </Button>
           <Button variant="secondary" aria-pressed={!!scenario} onClick={() => setScenario(scenario ? null : allReachable(result.programs))}>
-            <FlaskConical className="h-4 w-4" aria-hidden /> Try an outcome
+            <FlaskConical className="h-4 w-4" aria-hidden /> Try an Outcome
           </Button>
           <Link href="/app/compare?mode=specific" className={buttonVariants({ variant: 'secondary' })}>
-            <Crosshair className="h-4 w-4" aria-hidden /> Make a specific comparison
+            <Crosshair className="h-4 w-4" aria-hidden /> Make a Specific Comparison
           </Link>
           <Link href="/app/map" className={buttonVariants({ variant: 'secondary' })}>
             <MapIcon className="h-4 w-4" aria-hidden /> Map
@@ -706,7 +706,7 @@ function Row({
               href={`/app/compare?mode=specific&a=${encodeURIComponent(row.pairId)}`}
               className={buttonVariants({ variant: 'secondary', size: 'sm', className: 'self-start' })}
             >
-              <ArrowDownUp className="h-4 w-4" aria-hidden /> Compare with another pair
+              <ArrowDownUp className="h-4 w-4" aria-hidden /> Compare with Another Pair
             </Link>
           </PairMedium>
         </PairDetails>
@@ -799,7 +799,7 @@ function HeldNotice({ held, names, onRelease }: { held: NonNullable<FinalList['h
           setBusy(false);
         }}
       >
-        <Plus className="h-4 w-4" aria-hidden /> Bring them all in
+        <Plus className="h-4 w-4" aria-hidden /> Bring Them All In
       </Button>
     </Card>
   );
@@ -983,7 +983,7 @@ function AvailablePanel({ pairs, names, onAdd }: { pairs: AvailablePair[]; names
             {words.length ? ' found' : ''}
           </label>
           <Button size="sm" disabled={!chosen.length || busy} onClick={() => void add(chosen.map((p) => p.pairId))} data-testid="add-selected">
-            <Plus className="h-4 w-4" aria-hidden /> {busy ? 'Adding…' : `Add ${chosen.length || ''} to the list`}
+            <Plus className="h-4 w-4" aria-hidden /> {busy ? 'Adding…' : `Add ${chosen.length || ''} to the List`}
           </Button>
         </div>
       ) : null}
@@ -1093,7 +1093,7 @@ function ClashNotice({
           <div className="mt-3 flex flex-wrap gap-2">
             {clash ? (
               <Button size="sm" variant="secondary" onClick={onUndo}>
-                <Undo2 className="h-4 w-4" aria-hidden /> Undo move
+                <Undo2 className="h-4 w-4" aria-hidden /> Undo Move
               </Button>
             ) : null}
             <Link href={href} className={buttonVariants({ size: 'sm' })}>Resolve on Conflicts</Link>

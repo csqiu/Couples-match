@@ -32,22 +32,22 @@ export default async function RankPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href="/app/programs" className={buttonVariants({ variant: 'secondary' })}>Add programs</Link>
-          {entries.length ? <Link href="/app/compare" className={buttonVariants()}>Next: compare</Link> : null}
+          <Link href="/app/programs" className={buttonVariants({ variant: 'secondary' })}>Add Programs</Link>
+          {entries.length ? <Link href="/app/compare" className={buttonVariants()}>Next: Compare</Link> : null}
         </div>
       </div>
       {entries.length ? (
         <>
           <RankBoard initial={entries} />
           <div className="flex justify-end">
-            <Link href="/app/compare" className={buttonVariants()}>Next: compare</Link>
+            <Link href="/app/compare" className={buttonVariants()}>Next: Compare</Link>
           </div>
         </>
       ) : (
         <div className="glass p-10 text-center">
           <p className="card-title">Your list is empty</p>
           <p className="mt-1 text-sm text-muted">Add the programs you’d be willing to go to first.</p>
-          <Link href="/app/programs" className={buttonVariants({ className: 'mt-4' })}>Choose programs</Link>
+          <Link href="/app/programs" className={buttonVariants({ className: 'mt-4' })}>Choose Programs</Link>
         </div>
       )}
     </div>

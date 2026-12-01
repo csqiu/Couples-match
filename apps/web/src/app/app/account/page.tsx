@@ -45,7 +45,7 @@ export default async function AccountPage() {
           <dd>{providers.length ? providers.join(', ') : 'Email link'}</dd>
         </dl>
         <form action="/auth/signout" method="post" className="mt-4">
-          <button className="text-sm text-accent underline">Sign out</button>
+          <button className="text-sm text-accent underline">Sign Out</button>
         </form>
       </Card>
 

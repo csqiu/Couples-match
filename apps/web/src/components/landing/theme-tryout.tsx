@@ -56,7 +56,7 @@ export function ThemeTryout() {
             <span>Trying {lookName(shown)}</span>
             <span aria-hidden>·</span>
             <button type="button" className="text-text underline underline-offset-2" onClick={() => show(saved)}>
-              Back to your look
+              Back to Your Look
             </button>
           </>
         )}

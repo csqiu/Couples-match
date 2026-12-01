@@ -24,10 +24,10 @@ export default async function WarmupPage() {
         </div>
         <nav aria-label="Site" className="flex items-center gap-1">
           <Link href={signedIn ? '/app' : '/'} className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'hidden sm:inline-flex')}>
-            {signedIn ? 'Back to your lists' : 'Back to Pairwise'}
+            {signedIn ? 'Back to Your Lists' : 'Back to Pairwise'}
           </Link>
           <ThemeToggle />
-          {signedIn ? null : <Link href="/login" className={buttonVariants({ variant: 'ghost' })}>Sign in</Link>}
+          {signedIn ? null : <Link href="/login" className={buttonVariants({ variant: 'ghost' })}>Sign In</Link>}
         </nav>
       </header>
       <main id="main" tabIndex={-1} className="pb-12 outline-none">

@@ -18,7 +18,7 @@ export function EngineError({ error, onRetry, stale = false, className }: { erro
         </p>
       </div>
       <Button size="sm" variant="secondary" onClick={onRetry}>
-        <RotateCcw className="h-4 w-4" aria-hidden /> Try again
+        <RotateCcw className="h-4 w-4" aria-hidden /> Try Again
       </Button>
     </div>
   );

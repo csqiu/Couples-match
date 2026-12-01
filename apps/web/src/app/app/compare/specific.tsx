@@ -288,10 +288,10 @@ function Outcome({
         </label>
         <div className="flex flex-wrap gap-2">
           <Button variant="ghost" onClick={onClear}>Clear</Button>
-          <Button variant="secondary" disabled={busy || tied} onClick={onTie}>Too close to call</Button>
-          <Button variant="secondary" disabled={busy || (!!d.answer && !tied)} onClick={() => onKeep(keep)}>Keep this order</Button>
+          <Button variant="secondary" disabled={busy || tied} onClick={onTie}>Too Close to Call</Button>
+          <Button variant="secondary" disabled={busy || (!!d.answer && !tied)} onClick={() => onKeep(keep)}>Keep This Order</Button>
           <Button disabled={busy} onClick={() => onSwap(swap)}>
-            <ArrowDownUp className="h-4 w-4" aria-hidden /> Swap order
+            <ArrowDownUp className="h-4 w-4" aria-hidden /> Swap Order
           </Button>
         </div>
       </div>

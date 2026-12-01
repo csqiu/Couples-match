@@ -116,7 +116,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
 
       {ctx.couple ? (
         <div className="flex justify-end">
-          <Link href="/app/programs" className={buttonVariants()}>Next: choose programs</Link>
+          <Link href="/app/programs" className={buttonVariants()}>Next: Choose Programs</Link>
         </div>
       ) : null}
     </div>

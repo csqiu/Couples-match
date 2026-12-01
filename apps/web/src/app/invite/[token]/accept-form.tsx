@@ -8,7 +8,7 @@ export function AcceptForm({ token }: { token: string }) {
   return (
     <form action={action} className="flex flex-col gap-3">
       {state.error ? <p className="text-sm text-danger" role="alert">{state.error}</p> : null}
-      <Button type="submit" disabled={pending}>{pending ? 'Joining…' : 'Accept and join'}</Button>
+      <Button type="submit" disabled={pending}>{pending ? 'Joining…' : 'Accept and Join'}</Button>
     </form>
   );
 }

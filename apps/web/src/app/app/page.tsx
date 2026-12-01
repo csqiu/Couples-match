@@ -191,7 +191,7 @@ export default async function Dashboard() {
               ))}
             </div>
             <p className="text-[13px] text-muted">Shared by every list. A program you add goes into each list’s Tier B.</p>
-            <Link href="/app/programs" className={buttonVariants({ variant: 'secondary', className: 'self-start' })}>Edit programs</Link>
+            <Link href="/app/programs" className={buttonVariants({ variant: 'secondary', className: 'self-start' })}>Edit Programs</Link>
           </Card>
           <Card className="flex flex-col gap-2">
             <p className="eyebrow text-muted">Your couple</p>

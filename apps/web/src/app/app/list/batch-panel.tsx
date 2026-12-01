@@ -140,7 +140,7 @@ export function BatchPanel({
                 noMatch={false}
                 multi
                 showTiers
-                placeholder={`Add ${names[k]}’s programs`}
+                placeholder={`Add ${names[k]}’s Programs`}
                 onChange={(id) => {
                   const now = criteria.programs[k];
                   const next = now.includes(id) ? now.filter((x) => x !== id) : [...now, id];
@@ -257,7 +257,7 @@ export function BatchPanel({
               }}
               className={cn('min-h-9 rounded-[10px] px-3 text-sm font-medium', scope === s ? 'bg-surface shadow-glass' : 'text-muted hover:text-text')}
             >
-              {s === 'on' ? `On the list (${onList.length})` : `Off the list (${offList.length})`}
+              {s === 'on' ? `On the List (${onList.length})` : `Off the List (${offList.length})`}
             </button>
           ))}
         </div>
@@ -271,12 +271,12 @@ export function BatchPanel({
                 update(NO_CRITERIA);
               }}
             >
-              Clear filters
+              Clear Filters
             </button>
           ) : null}
           <Button size="sm" variant={scope === 'on' ? 'secondary' : 'primary'} disabled={!chosen.length || busy} onClick={() => void act()} data-testid="batch-action">
             {scope === 'on' ? <Minus className="h-4 w-4" aria-hidden /> : <Plus className="h-4 w-4" aria-hidden />}
-            {busy ? 'Saving…' : scope === 'on' ? `Remove ${chosen.length || ''} from the list` : `Put ${chosen.length || ''} back on the list`}
+            {busy ? 'Saving…' : scope === 'on' ? `Remove ${chosen.length || ''} from the List` : `Put ${chosen.length || ''} Back on the List`}
           </Button>
         </div>
       </div>

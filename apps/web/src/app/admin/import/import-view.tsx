@@ -104,7 +104,7 @@ export function ImportView() {
                 })
               }
             >
-              Save {preview.programs.length} program{preview.programs.length === 1 ? '' : 's'}
+              Save {preview.programs.length} Program{preview.programs.length === 1 ? '' : 's'}
             </Button>
           </div>
 
