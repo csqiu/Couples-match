@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { AppShell } from '@/components/app-shell';
 import { HeaderLink } from '@/components/header-link';
 import { HelpPanel } from '@/components/help-panel';
+import { InviteBanner } from '@/components/invite-banner';
 import { Live } from '@/components/live';
 import { Logo } from '@/components/logo';
 import { ProgressRail } from '@/components/progress-rail';
@@ -17,7 +18,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   const ctx = await requireContext();
   const supabase = await createClient();
   // Together, not one after another: every page waits on these (bug log #43).
-  const [{ count }, { count: answers }, { data: lastVersion }] = await Promise.all([
+  const [{ count }, { count: answers }, { data: lastVersion }, { data: invites }] = await Promise.all([
     ctx.couple
       ? supabase
           .from('individual_ranks')
@@ -31,6 +32,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     ctx.list
       ? supabase.from('list_versions').select('minor').eq('list_id', ctx.list.id).order('minor', { ascending: false }).limit(1).maybeSingle()
       : Promise.resolve({ data: null }),
+    // Invites to my address, for the banner (DECISIONS #146). Not once I'm in an active couple.
+    ctx.couple?.status === 'active' ? Promise.resolve({ data: [] }) : supabase.rpc('my_pending_invites'),
   ]);
   const setupDone = !!ctx.couple && !!ctx.profile.specialty;
   const done = [
@@ -79,6 +82,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         locked={!setupDone}
         list={ctx.list ? { number: ctx.list.number, name: ctx.list.name, lastSaved: lastVersion ? versionLabel(ctx.list.number, lastVersion.minor) : null } : null}
       />
+      <InviteBanner invites={invites ?? []} />
       <main id="main" tabIndex={-1} className="min-w-0 pb-12 outline-none">{children}</main>
     </AppShell>
   );

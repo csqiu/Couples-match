@@ -62,3 +62,7 @@ policy = "per_worker"
 
 [functions.send-invite]
 verify_jwt = true
+
+# Called by the web server for someone who has no session yet (DECISIONS #146).
+[functions.join-invite]
+verify_jwt = false

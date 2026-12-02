@@ -1079,6 +1079,31 @@ option was taken. Newest phases are at the bottom.
      templates are pasted into the Supabase dashboard (Authentication → Email Templates);
      they don't deploy with the app.
 
+146. **One-press join for new partners; invites inside the app for existing accounts**
+     (`functions/join-invite`, migration 21, `app/invite/[token]`, `app/app/invite/[id]`,
+     `components/invite-banner.tsx`). An invited partner used to need two emails: the
+     invite, then a sign-in email. Now:
+     - **No account yet.** The invite page shows the two statements and "Create Account
+       and Join". Pressing it calls the `join-invite` edge function. The function checks
+       the invite, creates the account (admin `generateLink`, type `invite`, which sends
+       nothing) and returns a one-time sign-in token. The server action uses the token
+       straight away (`verifyOtp`), records the statement and accepts the invite. The
+       invite email went to that address, so holding its link proves the person owns the
+       address, just as a sign-in link does. Opening the invite still changes nothing, so
+       mail scanners (#143) can't use it up. Accepting uses up the invite, so the link
+       can't sign anyone in again. The web app holds no admin key; only the edge function
+       does.
+     - **Already has an account.** The invite link does not sign them in. It lasts 7 days,
+       and a forwarded email would otherwise open an account that already holds a rank
+       list. If they're signed in, they accept as before. If not, they sign in on the
+       invite page itself, with a link or the code (#145), and accept. Once they're signed
+       in anywhere in the app, a banner shows the open invite ("View Invite"), which they
+       accept without the email (`my_pending_invites`, `accept_my_invite`). Signing in
+       already proved the address. The banner is hidden once they're in an active couple.
+     - `accept_invite`'s checks moved unchanged into `accept_invite_core(invite id)`,
+       shared by the token and in-app ways. `invite_preview` also returns `has_account`.
+       `invite_for_join` is for the service role only.
+
 147. **Room under every page for the floating buttons** (globals.css, `#main`). The Feedback
      button (bottom left) and the coffee button (bottom right) stay on screen and rise
      above the footer. Pages ended only 3rem above the footer, so on a phone the last lines

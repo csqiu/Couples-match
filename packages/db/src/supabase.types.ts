@@ -764,6 +764,8 @@ export type Database = {
     }
     Functions: {
       accept_invite: { Args: { p_token: string }; Returns: string }
+      accept_invite_core: { Args: { p_invite: string }; Returns: string }
+      accept_my_invite: { Args: { p_invite: string }; Returns: string }
       acting_user: { Args: never; Returns: string }
       create_invite: {
         Args: { p_couple: string; p_email: string }
@@ -774,9 +776,18 @@ export type Database = {
         }[]
       }
       delete_my_account: { Args: never; Returns: undefined }
+      invite_for_join: {
+        Args: { p_token: string }
+        Returns: {
+          email: string
+          has_account: boolean
+          status: string
+        }[]
+      }
       invite_preview: {
         Args: { p_token: string }
         Returns: {
+          has_account: boolean
           invited_email: string
           inviter_name: string
           match_name: string
@@ -795,6 +806,17 @@ export type Database = {
         Returns: number
       }
       restore_version: { Args: { p_version: string }; Returns: undefined }
+      my_pending_invites: {
+        Args: never
+        Returns: {
+          expires_at: string
+          invite_id: string
+          inviter_name: string
+          match_name: string
+          match_type: Database["public"]["Enums"]["match_type"]
+          match_year: number
+        }[]
+      }
       open_list: { Args: { p_list: string }; Returns: undefined }
       start_list: { Args: { p_name?: string | null; p_from_version?: string | null }; Returns: string }
       restore_saved_rank_list: { Args: { p_couple: string }; Returns: number }

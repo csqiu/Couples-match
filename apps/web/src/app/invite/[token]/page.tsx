@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { Logo } from '@/components/logo';
 import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { attestationStatements } from '@/lib/attestation';
 import { getContext } from '@/lib/context';
 import { createClient } from '@/lib/supabase/server';
+import { DEV_LOGIN_ENABLED } from '@/lib/env';
+import { LoginForm } from '@/app/login/login-form';
 import { AcceptForm } from './accept-form';
+import { acceptInvite, joinInvite } from './actions';
 
 export const metadata: Metadata = { title: 'You’re invited' };
 
@@ -23,19 +25,28 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
   } else {
     const match = invite.match_type === 'main' ? 'the Main Residency Match' : `the ${invite.match_name} match`;
     const signedInAs = ctx?.user.email.toLowerCase();
+    const statements = attestationStatements(invite.match_type, invite.match_name, invite.match_year);
     body = (
       <div className="flex flex-col gap-5">
         <p className="text-sm text-muted">
           <strong className="text-text">{invite.inviter_name}</strong> invited you to build your Couples Match list together for{' '}
           {match}, {invite.match_year}.
         </p>
-        {!ctx ? (
-          <Link
-            className={buttonVariants()}
-            href={`/login?next=${encodeURIComponent(`/invite/${token}`)}&email=${encodeURIComponent(invite.invited_email)}`}
-          >
-            Sign In as {invite.invited_email}
-          </Link>
+        {!ctx && !invite.has_account ? (
+          // New to Pairwise: one press creates the account and joins (DECISIONS #146).
+          <AcceptForm
+            action={joinInvite.bind(null, token)}
+            statements={statements}
+            label="Create Account and Join"
+            pendingLabel="Joining…"
+            note={`This creates your Pairwise account for ${invite.invited_email}. Next time, sign in with that address.`}
+          />
+        ) : !ctx ? (
+          // Already has an account: sign in right here, then come back to accept.
+          <div className="flex flex-col gap-3">
+            <p className="text-sm text-muted">You already have a Pairwise account. Sign in to accept.</p>
+            <LoginForm next={`/invite/${token}`} email={invite.invited_email} devLogin={DEV_LOGIN_ENABLED} />
+          </div>
         ) : signedInAs !== invite.invited_email.toLowerCase() ? (
           <div className="flex flex-col gap-3 text-sm">
             <p className="text-danger">
@@ -49,7 +60,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
             </form>
           </div>
         ) : (
-          <AcceptForm token={token} statements={attestationStatements(invite.match_type, invite.match_name, invite.match_year)} />
+          <AcceptForm action={acceptInvite.bind(null, token)} statements={statements} />
         )}
       </div>
     );
