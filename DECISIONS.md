@@ -1043,3 +1043,15 @@ option was taken. Newest phases are at the bottom.
      hero buttons, and the panels are spaced closer instead of one per screen. All animation is
      decorative (aria-hidden, with the final list given to screen readers) and holds still
      with reduced motion.
+
+143. **Sign-in links open a page; the button signs you in** (`app/auth/confirm`,
+     `lib/email-link.ts`). Hospital and university mail systems (Outlook Safe Links,
+     Proofpoint) open every link in an email seconds after it arrives, to check it. The old
+     `/auth/callback` used the one-time token on that first visit, so the scanner was signed
+     in and the person's own click failed with "That sign-in link didn't work". Requesting a
+     new link just repeated it. Seen in production on 2 Dec 2026: a link was used 9 seconds
+     after it was sent, then two real clicks were refused (`otp_expired`). Now opening the
+     link only shows a "Sign In to Pairwise" button, and pressing it uses the token. Scanners
+     open pages but don't press buttons. The page never presses the button by itself,
+     because some scanners run scripts. Old links already in inboxes still work: the callback
+     sends them to the same page. Google sign-in (`?code=`) is unchanged.
