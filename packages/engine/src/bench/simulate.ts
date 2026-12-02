@@ -160,6 +160,8 @@ export interface SimulationOptions {
    * which build the true order). For comparing rule sets against the same hidden couple.
    */
   engineSettings?: Partial<CoupleSettings>;
+  /** The tiers the engine is told, when different from the couple's true ones (same programs and ranks). */
+  engineTiers?: (k: PartnerIndex, rank: number, trueTier: Tier) => Tier;
 }
 
 export interface SimulationResult {
@@ -177,7 +179,15 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
   const rng = createRng(input.seed * 31 + (strategy === 'active' ? 1 : 2));
   const pairs = buildCandidates(input);
   const graph = buildConstraintGraph(pairs, input);
-  const engineInput: EngineInput = opts.engineSettings ? { ...input, settings: { ...input.settings, ...opts.engineSettings } } : input;
+  let engineInput: EngineInput = opts.engineSettings ? { ...input, settings: { ...input.settings, ...opts.engineSettings } } : input;
+  const relabel = opts.engineTiers;
+  if (relabel) {
+    const lists = engineInput.lists.map((l, k) =>
+      l.map((e) => ({ ...e, tier: relabel(k as PartnerIndex, e.rank, e.tier as Tier) })),
+    ) as EngineInput['lists'];
+    engineInput = { ...engineInput, lists };
+  }
+  const enginePairs = relabel ? buildCandidates(engineInput) : pairs;
   const layout = buildLayout(pairs);
 
   const truePosterior = { particles: [truth], weights: [1], layout };
@@ -188,13 +198,13 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
   const comparisons: Comparison[] = [];
   const tauByQuestion: number[] = [];
   const relevant: number[] = [];
-  const fit = () => fitModel(prior, comparisons, { pairs, settings: engineInput.settings, seed: input.seed });
+  const fit = () => fitModel(prior, comparisons, { pairs: enginePairs, settings: engineInput.settings, seed: input.seed });
 
   for (let q = 0; q <= questions; q++) {
     const posterior = fit();
     // As in the app, every answer so far holds in the list (answers are hard rules).
-    const answered = buildConstraintGraph(pairs, { ...engineInput, comparisons });
-    const list = rankPairs(answered, scorePairs(pairs, posterior, engineInput.settings), { length: 10_000 });
+    const answered = buildConstraintGraph(enginePairs, { ...engineInput, comparisons });
+    const list = rankPairs(answered, scorePairs(enginePairs, posterior, engineInput.settings), { length: 10_000 });
     tauByQuestion.push(kendallTau(trueOrder, list.position, topK));
     relevant.push(kendallTauRelevant(trueOrder, list.position, topK));
     if (q === questions) break;
