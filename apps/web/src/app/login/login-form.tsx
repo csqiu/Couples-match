@@ -52,13 +52,18 @@ export function LoginForm({ next, email, devLogin }: { next: string; email?: str
         <CodeForm email={state.sent} next={next} />
         <div className="flex flex-col gap-1 text-xs text-muted">
           <p>Not there after a minute? Check spam or junk. Hospital and school email can take a few minutes.</p>
-          <form action={action}>
+          {/* One field, `intent`: a control named "reset" would hide the form's own reset(), which React calls. */}
+          <form action={action} className="flex flex-wrap gap-x-4 gap-y-1">
             <input type="hidden" name="email" value={state.sent} />
             <input type="hidden" name="next" value={next} />
-            <button type="submit" disabled={pending} className="underline underline-offset-2 disabled:opacity-50">
+            <button type="submit" name="intent" value="resend" disabled={pending} className="underline underline-offset-2 disabled:opacity-50">
               {pending ? 'Sending…' : 'Send a new email'}
             </button>
+            <button type="submit" name="intent" value="change-email" formNoValidate disabled={pending} className="underline underline-offset-2 disabled:opacity-50">
+              Use a different email
+            </button>
           </form>
+          {state.error ? <p className="text-danger" role="alert">{state.error}</p> : null}
         </div>
       </div>
     );
