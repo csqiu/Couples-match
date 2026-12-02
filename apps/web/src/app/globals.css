@@ -906,3 +906,10 @@ body:has(.landing-swirl) .site-footer { background: var(--glass-strong); backdro
   .lp-xr.t1 { box-shadow: 0 0 0 2px var(--partner-1); }
   .lp-xr.t2 { box-shadow: 0 0 0 2px var(--partner-2); }
 }
+
+/* The floating Feedback and coffee buttons ride above the footer at the bottom of the screen.
+   On phones and tablets, leave room under every page's content so its last lines (e.g.
+   "Send a new email" on sign-in) can scroll clear of them (DECISIONS #147). */
+@media (max-width: 1023px) {
+  #main { padding-bottom: 6rem; }
+}
