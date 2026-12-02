@@ -3,7 +3,35 @@ import { MailCheck } from 'lucide-react';
 import { useActionState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/field';
-import { devSignIn, sendMagicLink, type LoginState } from './actions';
+import { EMAIL_TIP_SELF } from '@/lib/email-tip';
+import { devSignIn, sendMagicLink, verifyCode, type CodeState, type LoginState } from './actions';
+
+/** The code from the email: works where mail scanners use up the link first (DECISIONS #145). */
+function CodeForm({ email, next }: { email: string; next: string }) {
+  const [state, action, pending] = useActionState<CodeState, FormData>(verifyCode, {});
+  return (
+    <form action={action} className="flex flex-col gap-4">
+      <input type="hidden" name="email" value={email} />
+      <input type="hidden" name="next" value={next} />
+      <Field label="Code from the email" htmlFor="code">
+        <Input
+          id="code"
+          name="code"
+          defaultValue={state.code}
+          key={state.code ?? ''}
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          maxLength={14}
+          required
+          placeholder="123456"
+          className="font-mono text-lg tracking-[0.2em]"
+        />
+      </Field>
+      {state.error ? <p className="text-sm text-danger" role="alert">{state.error}</p> : null}
+      <Button type="submit" disabled={pending}>{pending ? 'Signing in…' : 'Sign In with Code'}</Button>
+    </form>
+  );
+}
 
 export function LoginForm({ next, email, devLogin }: { next: string; email?: string; devLogin: boolean }) {
   const [state, action, pending] = useActionState<LoginState, FormData>(sendMagicLink, {});
@@ -11,12 +39,26 @@ export function LoginForm({ next, email, devLogin }: { next: string; email?: str
 
   if (state.sent) {
     return (
-      <div className="flex flex-col items-center gap-3 py-6 text-center" role="status">
-        <MailCheck className="h-9 w-9 text-partner-2" aria-hidden />
-        <p className="card-title">Check your email</p>
-        <p className="text-sm text-muted">
-          We sent a sign-in link to <strong className="text-text">{state.sent}</strong>. It works once.
-        </p>
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col items-center gap-3 pt-2 text-center" role="status">
+          <MailCheck className="h-9 w-9 text-partner-2" aria-hidden />
+          <p className="card-title">Check your email</p>
+          <p className="text-sm text-muted">
+            We sent a sign-in link and a code to <strong className="text-text">{state.sent}</strong>. Tap the link, or
+            type the code here.
+          </p>
+        </div>
+        <CodeForm email={state.sent} next={next} />
+        <div className="flex flex-col gap-1 text-xs text-muted">
+          <p>Not there after a minute? Check spam or junk. Hospital and school email can take a few minutes.</p>
+          <form action={action}>
+            <input type="hidden" name="email" value={state.sent} />
+            <input type="hidden" name="next" value={next} />
+            <button type="submit" disabled={pending} className="underline underline-offset-2 disabled:opacity-50">
+              {pending ? 'Sending…' : 'Send a new email'}
+            </button>
+          </form>
+        </div>
       </div>
     );
   }
@@ -25,8 +67,8 @@ export function LoginForm({ next, email, devLogin }: { next: string; email?: str
     <div className="flex flex-col gap-6">
       <form action={action} className="flex flex-col gap-4">
         <input type="hidden" name="next" value={next} />
-        <Field label="Email" htmlFor="email">
-          <Input id="email" name="email" type="email" autoComplete="email" required defaultValue={email} placeholder="you@school.edu" />
+        <Field label="Email" htmlFor="email" hint={EMAIL_TIP_SELF}>
+          <Input id="email" name="email" type="email" autoComplete="email" required defaultValue={email} placeholder="you@gmail.com" aria-describedby="email-hint" />
         </Field>
         {state.error ? <p className="text-sm text-danger" role="alert">{state.error}</p> : null}
         <Button type="submit" disabled={pending}>{pending ? 'Sending…' : 'Email Me a Sign-In Link'}</Button>

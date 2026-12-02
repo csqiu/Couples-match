@@ -1043,3 +1043,56 @@ option was taken. Newest phases are at the bottom.
      hero buttons, and the panels are spaced closer instead of one per screen. All animation is
      decorative (aria-hidden, with the final list given to screen readers) and holds still
      with reduced motion.
+
+143. **Sign-in links open a page; the button signs you in** (`app/auth/confirm`,
+     `lib/email-link.ts`). Hospital and university mail systems (Outlook Safe Links,
+     Proofpoint) open every link in an email seconds after it arrives, to check it. The old
+     `/auth/callback` used the one-time token on that first visit, so the scanner was signed
+     in and the person's own click failed with "That sign-in link didn't work". Requesting a
+     new link just repeated it. Seen in production on 2 Dec 2026: a link was used 9 seconds
+     after it was sent, then two real clicks were refused (`otp_expired`). Now opening the
+     link only shows a "Sign In to Pairwise" button, and pressing it uses the token. Scanners
+     open pages but don't press buttons. The page never presses the button by itself,
+     because some scanners run scripts. Old links already in inboxes still work: the callback
+     sends them to the same page. Google sign-in (`?code=`) is unchanged.
+
+144. **"Beta is full" only when it is** (`lib/beta.ts`). When the signup trigger refuses an
+     account, Supabase Auth hides the `beta_full` error behind the generic "Database error
+     saving new user", which any failed signup also returns. The app used to show "We aren't
+     accepting new users" for all of them, which would hide a real signup failure. Now, on
+     that error, it asks `beta_is_full()`. If the beta is full, people see the beta message.
+     If not, they see "We couldn't create your account", with the support address
+     (`/login?error=signup` for Google sign-in). Pressing the button on a sign-in link (#143)
+     never creates an account (that happens when the email is sent), so it never shows the
+     beta message.
+
+145. **Sign-in emails carry a 6-digit code too** (`supabase/templates/magic_link.html`,
+     `confirm_signup.html`, `lib/otp-code.ts`). The confirm page (#143) beats scanners that
+     only open links. Some scanners also run the page in a full browser, and a link opened
+     on one device leaves the other signed out. A code typed on the sign-in page avoids
+     both: nothing can use it except a person typing it. The "Check your email" screen now
+     has a code box, a reminder to check spam, and "Send a new email". The code is
+     Supabase's own one-time token (`{{ .Token }}`), checked with
+     `verifyOtp({ email, token, type: 'email' })`. It works once, for the same 60 minutes as
+     the link, and using either one uses up the other. The box accepts 6–10 digits, with
+     spaces or dashes ignored, because Supabase's code length is a project setting. The
+     templates are pasted into the Supabase dashboard (Authentication → Email Templates);
+     they don't deploy with the app.
+
+147. **Room under every page for the floating buttons** (globals.css, `#main`). The Feedback
+     button (bottom left) and the coffee button (bottom right) stay on screen and rise
+     above the footer. Pages ended only 3rem above the footer, so on a phone the last lines
+     of the sign-in card, including "Send a new email", stayed under the Feedback button
+     even when scrolled to the end. Below 1024px, `#main` now has 6rem of bottom padding:
+     enough for a 44px button plus its 16–24px offset.
+
+148. **We recommend personal email addresses** (`lib/email-tip.ts`, sign-in form, partner
+     invite form, README). Hospital and school mail systems scan links, quarantine mail
+     from new domains and can delay it (#143). Fixes in the app can't help an email that
+     never arrives, so every place someone types an address to sign in, sign up or invite
+     a partner now says so, and suggests a personal address like Gmail. The sign-in tip
+     also says to use the same address every time, because the address is the account.
+     The invite page's sign-in reuses the same form, so it shows the tip too. The
+     placeholders were `you@school.edu` and `partner@school.edu`, which suggested the
+     opposite; they are now Gmail addresses. Hints are linked to their fields
+     (`aria-describedby`) so screen readers read them.

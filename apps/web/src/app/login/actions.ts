@@ -1,7 +1,8 @@
 'use server';
 import { redirect } from 'next/navigation';
 import { APP_URL, DEV_LOGIN_ENABLED } from '@/lib/env';
-import { BETA_FULL_MESSAGE, isBetaFull } from '@/lib/beta';
+import { BETA_FULL_MESSAGE, SIGNUP_FAILED_MESSAGE, mightBeBetaFull, signupRefusal } from '@/lib/beta';
+import { normalizeCode } from '@/lib/otp-code';
 import { safeNext } from '@/lib/safe-next';
 import { createClient } from '@/lib/supabase/server';
 
@@ -20,10 +21,37 @@ export async function sendMagicLink(_: LoginState, form: FormData): Promise<Logi
   });
   if (error) {
     if (error.status === 429) return { error: 'Too many sign-in emails. Try again in a few minutes.' };
-    if (isBetaFull(error.message)) return { error: BETA_FULL_MESSAGE };
+    if (mightBeBetaFull(error.message)) {
+      const { data: full } = await supabase.rpc('beta_is_full');
+      return { error: signupRefusal(error.message, !!full) === 'full' ? BETA_FULL_MESSAGE : SIGNUP_FAILED_MESSAGE };
+    }
     return { error: error.message };
   }
   return { sent: email };
+}
+
+export interface CodeState {
+  error?: string;
+  /** What was typed, so a wrong code stays in the box to fix. */
+  code?: string;
+}
+
+/**
+ * Signs in with the one-time code from the email. Some mail systems open the link before
+ * the person does, which uses it up; a code can't be used that way (DECISIONS #145).
+ */
+export async function verifyCode(_: CodeState, form: FormData): Promise<CodeState> {
+  const email = String(form.get('email') ?? '').trim().toLowerCase();
+  const code = normalizeCode(form.get('code'));
+  const typed = String(form.get('code') ?? '').slice(0, 20);
+  if (!code) return { error: 'Enter the code from the email. It’s only numbers.', code: typed };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.verifyOtp({ email, token: code, type: 'email' });
+  if (error) {
+    if (error.status === 429) return { error: 'Too many tries. Wait a few minutes, then try again.', code: typed };
+    return { error: 'That code didn’t work. Check it, or send a new email. Each code works once, for 60 minutes.', code: typed };
+  }
+  redirect(safeNext(form.get('next')));
 }
 
 /** Password sign-in for automated tests and local development only. */

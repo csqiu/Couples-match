@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { safeNext } from '@/lib/safe-next';
 import { Logo } from '@/components/logo';
-import { BETA_FULL_MESSAGE } from '@/lib/beta';
+import { BETA_FULL_MESSAGE, SIGNUP_FAILED_MESSAGE } from '@/lib/beta';
 import { Card } from '@/components/ui/card';
 import { getContext } from '@/lib/context';
 import { createClient } from '@/lib/supabase/server';
@@ -24,7 +24,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <Card tone="strong" className="p-6 sm:p-[30px]">
         <h1 className="font-display text-[28px] leading-tight font-semibold tracking-[-0.02em]">Sign in</h1>
         <p className="mt-1 mb-6 text-sm text-muted">
-          No passwords: we email you a link.{full ? null : ' New here? The same link creates your account.'}
+          No passwords: we email you a link and a code.{full ? null : ' New here? The same email creates your account.'}
         </p>
         {full ? (
           <p className="mb-4 rounded-md border border-border bg-surface-2 p-3 text-sm" role="status">
@@ -33,7 +33,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         ) : null}
         {error && !(error === 'full' && full) ? (
           <p className="mb-4 text-sm text-danger" role="alert">
-            {error === 'full' ? BETA_FULL_MESSAGE : 'That sign-in link didn’t work. Request a new one.'}
+            {error === 'full'
+              ? BETA_FULL_MESSAGE
+              : error === 'signup'
+                ? SIGNUP_FAILED_MESSAGE
+                : 'That sign-in link didn’t work. Request a new one.'}
           </p>
         ) : null}
         <LoginForm next={next} email={email} devLogin={DEV_LOGIN_ENABLED} />
