@@ -44,7 +44,7 @@ export async function verifyCode(_: CodeState, form: FormData): Promise<CodeStat
   const email = String(form.get('email') ?? '').trim().toLowerCase();
   const code = normalizeCode(form.get('code'));
   const typed = String(form.get('code') ?? '').slice(0, 20);
-  if (!code) return { error: 'Enter the code from the email. It’s only numbers.', code: typed };
+  if (!code) return { error: 'Enter the 6-digit code from the email.', code: typed };
   const supabase = await createClient();
   const { error } = await supabase.auth.verifyOtp({ email, token: code, type: 'email' });
   if (error) {

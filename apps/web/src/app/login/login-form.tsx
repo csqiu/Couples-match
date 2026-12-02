@@ -13,7 +13,7 @@ function CodeForm({ email, next }: { email: string; next: string }) {
     <form action={action} className="flex flex-col gap-4">
       <input type="hidden" name="email" value={email} />
       <input type="hidden" name="next" value={next} />
-      <Field label="Code from the email" htmlFor="code">
+      <Field label="6-digit code from the email" htmlFor="code">
         <Input
           id="code"
           name="code"
@@ -21,7 +21,8 @@ function CodeForm({ email, next }: { email: string; next: string }) {
           key={state.code ?? ''}
           inputMode="numeric"
           autoComplete="one-time-code"
-          maxLength={14}
+          maxLength={9}
+          minLength={6}
           required
           placeholder="123456"
           className="font-mono text-lg tracking-[0.2em]"

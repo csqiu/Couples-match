@@ -34,6 +34,8 @@ enable_signup = true
 enable_confirmations = false
 double_confirm_changes = true
 otp_expiry = 3600
+# Sign-in codes are 6 digits; the app accepts exactly 6 (DECISIONS #149).
+otp_length = 6
 
 # Branded emails. Hosted project: paste these into Dashboard -> Authentication -> Email Templates
 # (or `supabase config push`). Links use token_hash so they work in any browser/device.
