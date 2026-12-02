@@ -1130,3 +1130,19 @@ option was taken. Newest phases are at the bottom.
      allows 9 characters, so a code pasted as "123 456" or "123-456" still fits. The
      Supabase project must also send 6 digits: `otp_length = 6` locally, and on the hosted
      project, Authentication → Sign In / Providers → Email → Email OTP Length.
+
+150. **Sign-out is per device; switching accounts returns to the invite; clearer resend
+     limits** (`auth/signout`, `login/actions.ts`, `lib/sign-in-errors.ts`). Found in
+     production logs on 2 Dec 2026, from a test of the partner invite:
+     - **Sign-out ended every session.** `signOut()` defaults to `scope: 'global'`, so
+       "Sign Out and Switch Account" on a laptop also signed you out on your phone. It now
+       uses `scope: 'local'`. Deleting your account still signs out everywhere.
+     - **Switching accounts skipped the one-press join.** It sent the invited partner to
+       `/login`, so a new partner made an account the two-email way. The invite page now
+       handles both cases itself (#146), so "Sign Out and Switch Account" goes straight
+       back to it.
+     - **Resending too soon said "try again in a few minutes".** Supabase allows one
+       email per address per minute and says how long to wait. The message now gives the
+       real wait ("You can ask for another in 42 seconds"). It also no longer drops you
+       back to the email box: you stay on "Check your email", where the code you already
+       have still works. A "Use a different email" link was added there too.

@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { APP_URL, DEV_LOGIN_ENABLED } from '@/lib/env';
 import { BETA_FULL_MESSAGE, SIGNUP_FAILED_MESSAGE, mightBeBetaFull, signupRefusal } from '@/lib/beta';
 import { normalizeCode } from '@/lib/otp-code';
+import { emailRefusedMessage } from '@/lib/sign-in-errors';
 import { safeNext } from '@/lib/safe-next';
 import { createClient } from '@/lib/supabase/server';
 
@@ -12,7 +13,13 @@ export interface LoginState {
 }
 
 export async function sendMagicLink(_: LoginState, form: FormData): Promise<LoginState> {
+  // "Use a different email": back to the empty form.
+  const intent = form.get('intent');
+  if (intent === 'change-email') return {};
   const email = String(form.get('email') ?? '').trim().toLowerCase();
+  // "Send a new email" from the Check your email screen: on failure, stay on that screen,
+  // because the code already sent still works (DECISIONS #150).
+  const resend = intent === 'resend';
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: 'Enter a valid email address.' };
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithOtp({
@@ -20,7 +27,7 @@ export async function sendMagicLink(_: LoginState, form: FormData): Promise<Logi
     options: { emailRedirectTo: `${APP_URL}/auth/callback?next=${encodeURIComponent(safeNext(form.get('next')))}` },
   });
   if (error) {
-    if (error.status === 429) return { error: 'Too many sign-in emails. Try again in a few minutes.' };
+    if (error.status === 429) return { error: emailRefusedMessage(error.message, email), ...(resend ? { sent: email } : {}) };
     if (mightBeBetaFull(error.message)) {
       const { data: full } = await supabase.rpc('beta_is_full');
       return { error: signupRefusal(error.message, !!full) === 'full' ? BETA_FULL_MESSAGE : SIGNUP_FAILED_MESSAGE };
