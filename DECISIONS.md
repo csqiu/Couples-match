@@ -1121,3 +1121,12 @@ option was taken. Newest phases are at the bottom.
      placeholders were `you@school.edu` and `partner@school.edu`, which suggested the
      opposite; they are now Gmail addresses. Hints are linked to their fields
      (`aria-describedby`) so screen readers read them.
+
+149. **Sign-in codes are exactly 6 digits** (`lib/otp-code.ts`, config.toml `otp_length`).
+     The code box accepted 6–10 digits, in case Supabase's code length was set higher
+     (#145). Codes are now 6 digits only. Six is short enough to type from a phone and
+     read off a notification. A guess is one in a million, and each code works once,
+     expires in 60 minutes, and Supabase limits how often codes can be tried. The box
+     allows 9 characters, so a code pasted as "123 456" or "123-456" still fits. The
+     Supabase project must also send 6 digits: `otp_length = 6` locally, and on the hosted
+     project, Authentication → Sign In / Providers → Email → Email OTP Length.
