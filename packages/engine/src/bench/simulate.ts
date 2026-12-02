@@ -18,6 +18,7 @@ import { allOpenQuestions, nextQuestions } from '../questions';
 import { rankPairs } from '../rank';
 import { createRng } from '../rng';
 import { scorePairs } from '../scoring';
+import { NO_MATCH, type PartnerIndex } from '../types';
 import type { Comparison, CoupleSettings, EngineInput, ModelLayout, ModelParams, PairId, ProgramInfo, RankEntry, Tier } from '../types';
 
 const METROS = [
@@ -33,14 +34,20 @@ const METROS = [
 ] as const;
 
 /** A realistic-looking couple: ~15 programs each spread over a handful of shared metros. */
-export function simulatedInput(seed: number, perPartner = 15, settings: Partial<CoupleSettings> = {}): EngineInput {
+export function simulatedInput(
+  seed: number,
+  perPartner = 15,
+  settings: Partial<CoupleSettings> = {},
+  opts: { tierA?: number } = {},
+): EngineInput {
   const rng = createRng(seed);
   // Each couple applies in a subset of metros (that's what makes "together" possible).
   const metros = [...METROS].sort(() => rng.next() - 0.5).slice(0, 6);
   const programs: Record<string, ProgramInfo> = {};
   const lists: [RankEntry[], RankEntry[]] = [[], []];
   for (const k of [0, 1] as const) {
-    const nA = rng.int(1, 3);
+    const drawnA = rng.int(1, 3);
+    const nA = opts.tierA ?? drawnA; // the draw still happens, so the rest of the couple is unchanged
     const nB = rng.int(5, 8);
     for (let i = 0; i < perPartner; i++) {
       const m = rng.pick(metros);
@@ -72,13 +79,26 @@ export function simulatedInput(seed: number, perPartner = 15, settings: Partial<
 export const TRUE_SPACING_LOG_SD = 0.8;
 
 /**
+ * Multiplies the hidden couple's A–B gap (both partners) and the step from "drivable" to
+ * "apart" in the distance penalty. abGap < 1 and apart > 1 make a couple likelier to take
+ * Tier B together over Tier A apart. The prior keeps A > B > C either way (DECISIONS.md #17).
+ */
+export interface HiddenShift {
+  abGap?: number;
+  apart?: number;
+}
+
+/**
  * Hidden parameters drawn from the prior. With a layout, the couple's true program
  * values are unevenly spaced within each tier (log-sd TRUE_SPACING_LOG_SD per gap).
  */
-export function hiddenParams(seed: number, layout?: ModelLayout): ModelParams {
+export function hiddenParams(seed: number, layout?: ModelLayout, shift: HiddenShift = {}): ModelParams {
   const rng = createRng(seed ^ 0x5bd1e995);
   const extra = createRng(seed ^ 0x68e31da4);
   const z = Array.from({ length: LATENT_DIM }, () => rng.normal());
+  // Same draws, moved along the prior's own axes (latent layout: learning.ts).
+  if (shift.abGap) for (const i of [3, 7]) z[i] += Math.log(shift.abGap) / PRIOR_LOG_SD.gap;
+  if (shift.apart) z[10] += Math.log(shift.apart) / PRIOR_LOG_SD.pen;
   const scale = TRUE_SPACING_LOG_SD / PRIOR_LOG_SD.spacing;
   for (let d = LATENT_DIM; d < latentDim(layout); d++) z.push(scale * extra.normal());
   return latentToParams(z, layout);
@@ -158,16 +178,11 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
   const pairs = buildCandidates(input);
   const graph = buildConstraintGraph(pairs, input);
   const engineInput: EngineInput = opts.engineSettings ? { ...input, settings: { ...input.settings, ...opts.engineSettings } } : input;
-  const byId = new Map(pairs.map((p) => [p.id, p]));
   const layout = buildLayout(pairs);
 
-  const trueTheta = paramsToTheta(truth, layout);
-  const trueScore = (id: PairId) => {
-    const f = pairFeatures(byId.get(id)!, input.settings, layout);
-    return dot(trueTheta, f.phi) + f.bonus;
-  };
   const truePosterior = { particles: [truth], weights: [1], layout };
   const trueOrder = rankPairs(graph, scorePairs(pairs, truePosterior, input.settings), { length: 10_000 }).order;
+  const truePos = new Map(trueOrder.map((id, i) => [id, i]));
 
   const prior = priorPosterior(input.seed, particles, perProgram ? layout : undefined);
   const comparisons: Comparison[] = [];
@@ -193,8 +208,8 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
           })();
     if (!pick) break;
 
-    const diff = trueScore(pick.left) - trueScore(pick.right);
-    let winner: Comparison['winner'] = diff >= 0 ? 'left' : 'right';
+    // The couple answers from their true order (their true rules included), not the bare score.
+    let winner: Comparison['winner'] = truePos.get(pick.left)! <= truePos.get(pick.right)! ? 'left' : 'right';
     if (rng.next() < noise) winner = winner === 'left' ? 'right' : 'left';
     comparisons.push({ id: `q${q + 1}`, left: pick.left, right: pick.right, winner, seq: q + 1 });
   }
@@ -207,4 +222,57 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
     relevantAfter: relevant[relevant.length - 1],
     answered: comparisons.length,
   };
+}
+
+export interface TierAViolations {
+  /** Orderings the hard Tier A rules (both partners) impose, Tier A clashes left out. */
+  ruled: number;
+  /** Of those, how many the couple's bare score reverses (Tier B or C nearer beats Tier A). */
+  violated: number;
+  /** Same two counts, only orderings inside the score's top `topK` that can change the match. */
+  ruledRelevant: number;
+  violatedRelevant: number;
+}
+
+/**
+ * How often a hidden couple's own score disagrees with the hard Tier A rule: for each
+ * ordering the rule imposes (partner k at Tier A with the other matched, above a pair where
+ * k isn't in Tier A), does the bare score (no Tier A rule at all) agree?
+ */
+export function tierAViolations(input: EngineInput, truth: ModelParams, topK = 100): TierAViolations {
+  const settings: CoupleSettings = { ...input.settings, tierARule: ['off', 'off'] };
+  const bare = { ...input, settings };
+  const pairs = buildCandidates(bare);
+  const layout = buildLayout(pairs);
+  const theta = paramsToTheta(truth, layout);
+  const score = pairs.map((p) => dot(theta, pairFeatures(p, settings, layout).phi));
+  const order = rankPairs(buildConstraintGraph(pairs, bare), scorePairs(pairs, { particles: [truth], weights: [1], layout }, settings), {
+    length: 10_000,
+  }).order;
+  const pos = new Map(order.map((id, i) => [id, i]));
+  const top = (k: PartnerIndex, p: (typeof pairs)[number]) => p.tier[k] === 'A' && p.programs[1 - k] !== NO_MATCH;
+  const out: TierAViolations = { ruled: 0, violated: 0, ruledRelevant: 0, violatedRelevant: 0 };
+  for (const k of [0, 1] as const) {
+    const o = (1 - k) as PartnerIndex;
+    for (let x = 0; x < pairs.length; x++) {
+      const px = pairs[x];
+      if (!top(k, px)) continue;
+      for (let y = 0; y < pairs.length; y++) {
+        const py = pairs[y];
+        if (py.tier[k] === 'A') continue;
+        if (top(o, py) && px.tier[o] !== 'A') continue; // a clash: neither rule orders it
+        const wrong = score[y] > score[x];
+        out.ruled++;
+        if (wrong) out.violated++;
+        const [ix, iy] = [pos.get(px.id)!, pos.get(py.id)!];
+        const hi = Math.min(ix, iy);
+        if (Math.max(ix, iy) >= topK) continue;
+        const [first, second] = ix < iy ? [px, py] : [py, px];
+        if (mootWitnesses(splitPairId(first.id), splitPairId(second.id)).some((c) => (pos.get(c) ?? Infinity) < hi)) continue;
+        out.ruledRelevant++;
+        if (iy < ix) out.violatedRelevant++;
+      }
+    }
+  }
+  return out;
 }
