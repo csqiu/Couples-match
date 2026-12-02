@@ -1103,3 +1103,10 @@ option was taken. Newest phases are at the bottom.
      - `accept_invite`'s checks moved unchanged into `accept_invite_core(invite id)`,
        shared by the token and in-app ways. `invite_preview` also returns `has_account`.
        `invite_for_join` is for the service role only.
+
+147. **Room under every page for the floating buttons** (globals.css, `#main`). The Feedback
+     button (bottom left) and the coffee button (bottom right) stay on screen and rise
+     above the footer. Pages ended only 3rem above the footer, so on a phone the last lines
+     of the sign-in card, including "Send a new email", stayed under the Feedback button
+     even when scrolled to the end. Below 1024px, `#main` now has 6rem of bottom padding:
+     enough for a 44px button plus its 16–24px offset.
