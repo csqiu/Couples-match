@@ -1065,3 +1065,16 @@ option was taken. Newest phases are at the bottom.
      (`/login?error=signup` for Google sign-in). Pressing the button on a sign-in link (#143)
      never creates an account (that happens when the email is sent), so it never shows the
      beta message.
+
+145. **Sign-in emails carry a 6-digit code too** (`supabase/templates/magic_link.html`,
+     `confirm_signup.html`, `lib/otp-code.ts`). The confirm page (#143) beats scanners that
+     only open links. Some scanners also run the page in a full browser, and a link opened
+     on one device leaves the other signed out. A code typed on the sign-in page avoids
+     both: nothing can use it except a person typing it. The "Check your email" screen now
+     has a code box, a reminder to check spam, and "Send a new email". The code is
+     Supabase's own one-time token (`{{ .Token }}`), checked with
+     `verifyOtp({ email, token, type: 'email' })`. It works once, for the same 60 minutes as
+     the link, and using either one uses up the other. The box accepts 6–10 digits, with
+     spaces or dashes ignored, because Supabase's code length is a project setting. The
+     templates are pasted into the Supabase dashboard (Authentication → Email Templates);
+     they don't deploy with the app.

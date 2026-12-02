@@ -24,7 +24,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <Card tone="strong" className="p-6 sm:p-[30px]">
         <h1 className="font-display text-[28px] leading-tight font-semibold tracking-[-0.02em]">Sign in</h1>
         <p className="mt-1 mb-6 text-sm text-muted">
-          No passwords: we email you a link.{full ? null : ' New here? The same link creates your account.'}
+          No passwords: we email you a link and a code.{full ? null : ' New here? The same email creates your account.'}
         </p>
         {full ? (
           <p className="mb-4 rounded-md border border-border bg-surface-2 p-3 text-sm" role="status">
