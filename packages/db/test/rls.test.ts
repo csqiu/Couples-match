@@ -227,8 +227,8 @@ describe('Row level security', () => {
       const callable = (role: 'anon' | 'auth') => rows.filter((r) => r[role]).map((r) => r.fn);
       expect(callable('anon')).toEqual(['beta_is_full', 'invite_preview']);
       expect(callable('auth')).toEqual([
-        'accept_invite', 'beta_is_full', 'create_invite', 'delete_my_account', 'import_programs', 'invite_preview', 'is_active_member',
-        'is_admin', 'is_couple_member', 'leave_couple', 'merge_programs', 'open_list', 'program_duplicates', 'record_attestation', 'restore_saved_rank_list', 'restore_version', 'revoke_invite', 'start_list',
+        'accept_invite', 'accept_my_invite', 'beta_is_full', 'create_invite', 'delete_my_account', 'import_programs', 'invite_preview', 'is_active_member',
+        'is_admin', 'is_couple_member', 'leave_couple', 'merge_programs', 'my_pending_invites', 'open_list', 'program_duplicates', 'record_attestation', 'restore_saved_rank_list', 'restore_version', 'revoke_invite', 'start_list',
       ]);
       // Every security-definer function pins its search_path.
       const unpinned = await db.query(`

@@ -70,7 +70,8 @@ test('two partners: setup, invite, accept, choose programs, rank and tier, compa
   await sam.goto(new URL(inviteUrl).pathname);
   await expect(sam.getByText('Alex', { exact: true })).toBeVisible();
   await shot(sam, '03-invite-landing');
-  await sam.getByRole('link', { name: `Sign in as ${SAM}` }).click();
+  // Sam already has an account, so the invite page offers sign-in right there (DECISIONS #146).
+  await expect(sam.getByText('You already have a Pairwise account')).toBeVisible();
   await devSignIn(sam, SAM);
   await expect(sam).toHaveURL(/\/invite\//);
   await sam.getByRole('checkbox', { name: /applying to the \d{4} NRMP/ }).check();
