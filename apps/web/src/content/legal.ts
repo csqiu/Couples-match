@@ -3,7 +3,7 @@
  * verbatim apart from links. Rendered at /privacy and /terms.
  */
 
-export const PRIVACY_POLICY = `**Effective date:** November 24, 2026
+export const PRIVACY_POLICY = `**Effective date:** December 2, 2026
 
 Pairwise (getpairwise.app) is operated by Cecil Qiu ("Pairwise," "we," "us"). This policy explains what we collect, why, who can see it, and the choices you have. It works together with our [Terms of Use](/terms).
 
@@ -30,7 +30,7 @@ Pairwise (getpairwise.app) is operated by Cecil Qiu ("Pairwise," "we," "us"). Th
 
 - **Activity within your couple:** a log of who changed what and when, shown to both partners in the activity feed.
 - **Technical data:** IP address, browser and device type, and error and access logs, used to run, secure, and debug the Service.
-- **Cookies:** we use essential cookies and local storage only, to keep you signed in and remember settings such as light or dark mode. We do not use advertising or cross-site tracking cookies.
+- **Cookies:** we use essential cookies and local storage only, to keep you signed in and remember settings such as light or dark mode and the email address you last signed in with on that device. We do not use advertising or cross-site tracking cookies.
 
 We do not collect your NRMP R3 login, NRMP ID, Social Security number, exam scores, or medical records. Please don't enter them in notes.
 

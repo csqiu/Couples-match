@@ -1,14 +1,26 @@
 'use client';
 import { MailCheck } from 'lucide-react';
-import { useActionState } from 'react';
+import { useActionState, useEffect, useRef, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/field';
 import { EMAIL_TIP_SELF } from '@/lib/email-tip';
+import { normalizeCode } from '@/lib/otp-code';
+import { rememberEmail, rememberedEmail } from '@/lib/remember-email';
+import { browserClient } from '@/lib/supabase/client';
 import { devSignIn, sendMagicLink, verifyCode, type CodeState, type LoginState } from './actions';
 
 /** The code from the email: works where mail scanners use up the link first (DECISIONS #145). */
 function CodeForm({ email, next }: { email: string; next: string }) {
   const [state, action, pending] = useActionState<CodeState, FormData>(verifyCode, {});
+  // Sign in as soon as a full code is typed, pasted or filled in from Mail (DECISIONS #151).
+  // Only when the code changes, so a wrong code isn't sent again by itself.
+  const lastSent = useRef<string | null>(null);
+  const onInput = (e: FormEvent<HTMLInputElement>) => {
+    const code = normalizeCode(e.currentTarget.value);
+    if (!code || code === lastSent.current || pending) return;
+    lastSent.current = code;
+    e.currentTarget.form?.requestSubmit();
+  };
   return (
     <form action={action} className="flex flex-col gap-4">
       <input type="hidden" name="email" value={email} />
@@ -17,6 +29,8 @@ function CodeForm({ email, next }: { email: string; next: string }) {
         <Input
           id="code"
           name="code"
+          autoFocus
+          onInput={onInput}
           defaultValue={state.code}
           key={state.code ?? ''}
           inputMode="numeric"
@@ -34,9 +48,57 @@ function CodeForm({ email, next }: { email: string; next: string }) {
   );
 }
 
+/**
+ * While "Check your email" is showing: if the person opens the link in another tab of this
+ * browser, that tab signs in and shares its session cookie with this one. Notice, and move
+ * on here too (DECISIONS #151). Reading the session is local, so checking every few seconds
+ * costs nothing.
+ */
+function useSignedInElsewhere(active: boolean, next: string) {
+  useEffect(() => {
+    if (!active) return;
+    let done = false;
+    const check = async () => {
+      if (done) return;
+      try {
+        const { data } = await browserClient().auth.getSession();
+        if (data.session && !done) {
+          done = true;
+          window.location.assign(next);
+        }
+      } catch {
+        // Try again on the next tick.
+      }
+    };
+    const timer = window.setInterval(check, 3000);
+    const onShow = () => void check();
+    window.addEventListener('focus', onShow);
+    document.addEventListener('visibilitychange', onShow);
+    return () => {
+      done = true;
+      window.clearInterval(timer);
+      window.removeEventListener('focus', onShow);
+      document.removeEventListener('visibilitychange', onShow);
+    };
+  }, [active, next]);
+}
+
 export function LoginForm({ next, email, devLogin }: { next: string; email?: string; devLogin: boolean }) {
   const [state, action, pending] = useActionState<LoginState, FormData>(sendMagicLink, {});
   const [devState, devAction, devPending] = useActionState<LoginState, FormData>(devSignIn, {});
+  const emailInput = useRef<HTMLInputElement>(null);
+  useSignedInElsewhere(!!state.sent, next);
+
+  // Fill in the address last used on this device, unless the page gave one (an invite).
+  useEffect(() => {
+    const input = emailInput.current;
+    if (email || !input || input.value) return;
+    const remembered = rememberedEmail();
+    if (remembered) input.value = remembered;
+  }, [email]);
+  useEffect(() => {
+    if (state.sent) rememberEmail(state.sent);
+  }, [state.sent]);
 
   if (state.sent) {
     return (
@@ -45,8 +107,8 @@ export function LoginForm({ next, email, devLogin }: { next: string; email?: str
           <MailCheck className="h-9 w-9 text-partner-2" aria-hidden />
           <p className="card-title">Check your email</p>
           <p className="text-sm text-muted">
-            We sent a sign-in link and a code to <strong className="text-text">{state.sent}</strong>. Tap the link, or
-            type the code here.
+            We sent a 6-digit code to <strong className="text-text">{state.sent}</strong>. Type it here, or tap the link
+            in the same email.
           </p>
         </div>
         <CodeForm email={state.sent} next={next} />
@@ -74,10 +136,10 @@ export function LoginForm({ next, email, devLogin }: { next: string; email?: str
       <form action={action} className="flex flex-col gap-4">
         <input type="hidden" name="next" value={next} />
         <Field label="Email" htmlFor="email" hint={EMAIL_TIP_SELF}>
-          <Input id="email" name="email" type="email" autoComplete="email" required defaultValue={email} placeholder="you@gmail.com" aria-describedby="email-hint" />
+          <Input ref={emailInput} id="email" name="email" type="email" autoComplete="email" required defaultValue={email} placeholder="you@gmail.com" aria-describedby="email-hint" />
         </Field>
         {state.error ? <p className="text-sm text-danger" role="alert">{state.error}</p> : null}
-        <Button type="submit" disabled={pending}>{pending ? 'Sending…' : 'Email Me a Sign-In Link'}</Button>
+        <Button type="submit" disabled={pending}>{pending ? 'Sending…' : 'Email Me a Sign-In Code'}</Button>
       </form>
 
       {devLogin ? (
