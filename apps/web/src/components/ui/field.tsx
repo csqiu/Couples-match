@@ -28,7 +28,7 @@ export function Field({ label, hint, htmlFor, children }: { label: string; hint?
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={htmlFor}>{label}</Label>
       {children}
-      {hint ? <p className="text-[12.5px] text-muted">{hint}</p> : null}
+      {hint ? <p id={`${htmlFor}-hint`} className="text-[12.5px] text-muted">{hint}</p> : null}
     </div>
   );
 }

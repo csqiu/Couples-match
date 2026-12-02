@@ -1085,3 +1085,14 @@ option was taken. Newest phases are at the bottom.
      of the sign-in card, including "Send a new email", stayed under the Feedback button
      even when scrolled to the end. Below 1024px, `#main` now has 6rem of bottom padding:
      enough for a 44px button plus its 16–24px offset.
+
+148. **We recommend personal email addresses** (`lib/email-tip.ts`, sign-in form, partner
+     invite form, README). Hospital and school mail systems scan links, quarantine mail
+     from new domains and can delay it (#143). Fixes in the app can't help an email that
+     never arrives, so every place someone types an address to sign in, sign up or invite
+     a partner now says so, and suggests a personal address like Gmail. The sign-in tip
+     also says to use the same address every time, because the address is the account.
+     The invite page's sign-in reuses the same form, so it shows the tip too. The
+     placeholders were `you@school.edu` and `partner@school.edu`, which suggested the
+     opposite; they are now Gmail addresses. Hints are linked to their fields
+     (`aria-describedby`) so screen readers read them.

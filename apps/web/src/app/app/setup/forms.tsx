@@ -6,6 +6,7 @@ import { Field, Input, Select } from '@/components/ui/field';
 import { AttestationChecks } from '@/components/attestation-checks';
 import { attestationStatements } from '@/lib/attestation';
 import { invitePartner, newInviteLink, revokeInvite, saveProfile, saveSettings, startCouple, type FormState } from './actions';
+import { EMAIL_TIP_PARTNER } from '@/lib/email-tip';
 
 function Status({ state }: { state: FormState }) {
   if (state.error) return <p className="text-sm text-danger" role="alert">{state.error}</p>;
@@ -110,7 +111,7 @@ export function InviteForm({ openInvite }: { openInvite: { id: string; email: st
       <form action={action} className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="flex-1">
           <Field label={openInvite ? 'Send a new invite' : 'Your partner’s email'} htmlFor="invite-email" hint="They must sign in with this exact address. A new invite or link cancels the previous one.">
-            <Input id="invite-email" name="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="partner@school.edu" />
+            <Input id="invite-email" name="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="partner@gmail.com" aria-describedby="invite-email-hint invite-email-tip" />
           </Field>
         </div>
         <div className="flex flex-wrap gap-2 sm:mb-6">
@@ -122,6 +123,7 @@ export function InviteForm({ openInvite }: { openInvite: { id: string; email: st
           </Button>
         </div>
       </form>
+      <p id="invite-email-tip" className="text-[12.5px] text-muted">{EMAIL_TIP_PARTNER}</p>
       <Status state={state} />
       {state.inviteLink ? (
         <div className="flex items-center gap-2">
