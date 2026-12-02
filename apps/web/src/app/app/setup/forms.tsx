@@ -2,7 +2,7 @@
 import { Check, Copy } from 'lucide-react';
 import { useActionState, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Field, Input, Select } from '@/components/ui/field';
+import { Field, Input, Label, Select } from '@/components/ui/field';
 import { AttestationChecks } from '@/components/attestation-checks';
 import { attestationStatements } from '@/lib/attestation';
 import { invitePartner, newInviteLink, revokeInvite, saveProfile, saveSettings, startCouple, type FormState } from './actions';
@@ -108,22 +108,35 @@ export function InviteForm({ openInvite }: { openInvite: { id: string; email: st
           </form>
         </div>
       ) : null}
-      <form action={action} className="flex flex-col gap-3 sm:flex-row sm:items-end">
-        <div className="flex-1">
-          <Field label={openInvite ? 'Send a new invite' : 'Your partner’s email'} htmlFor="invite-email" hint="They must sign in with this exact address. A new invite or link cancels the previous one.">
-            <Input id="invite-email" name="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="partner@gmail.com" aria-describedby="invite-email-hint invite-email-tip" />
-          </Field>
+      {/* The card is narrow at every width, so the field gets its own full-width row, the
+          buttons sit below it, and the notes run full width underneath. */}
+      <form action={action} className="flex flex-col gap-1.5">
+        <Label htmlFor="invite-email">{openInvite ? 'Send a new invite' : 'Your partner’s email'}</Label>
+        <div className="flex flex-col gap-3">
+          <Input
+            id="invite-email"
+            name="email"
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="partner@gmail.com"
+            aria-describedby="invite-email-hint invite-email-tip"
+          />
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <Button type="submit" disabled={pending || linkPending} onClick={() => setLast('send')}>
+              {pending ? 'Sending…' : openInvite ? 'Resend Invite' : 'Send Invite'}
+            </Button>
+            <Button type="submit" variant="secondary" formAction={linkAction} disabled={pending || linkPending} onClick={() => { setLast('link'); setCopied(false); }}>
+              {linkPending ? 'Creating…' : 'Create New Link'}
+            </Button>
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2 sm:mb-6">
-          <Button type="submit" disabled={pending || linkPending} onClick={() => setLast('send')}>
-            {pending ? 'Sending…' : openInvite ? 'Resend Invite' : 'Send Invite'}
-          </Button>
-          <Button type="submit" variant="secondary" formAction={linkAction} disabled={pending || linkPending} onClick={() => { setLast('link'); setCopied(false); }}>
-            {linkPending ? 'Creating…' : 'Create New Link'}
-          </Button>
+        <div className="mt-1 flex flex-col gap-1.5 text-[12.5px] text-muted">
+          <p id="invite-email-hint">They must sign in with this exact address. A new invite or link cancels the previous one.</p>
+          <p id="invite-email-tip">{EMAIL_TIP_PARTNER}</p>
         </div>
       </form>
-      <p id="invite-email-tip" className="text-[12.5px] text-muted">{EMAIL_TIP_PARTNER}</p>
       <Status state={state} />
       {state.inviteLink ? (
         <div className="flex items-center gap-2">
