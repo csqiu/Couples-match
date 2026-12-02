@@ -269,7 +269,9 @@ dashboard.
 
 ## Accounts, partners and privacy
 
-- **Sign-in** is by emailed magic link, or optionally Google. There are no passwords.
+- **Sign-in** is by email: each email has a link and a 6-digit code, and either one works.
+  There are no passwords. We recommend a personal email, like Gmail. Hospital and school
+  email systems scan links and can block or delay our emails.
 - **Inviting your partner.** Partner 1 enters Partner 2's email address. Partner 2 gets a
   single-use link that expires in 7 days, and must sign in with that same address to
   accept. Partner 1 can resend the invite (which cancels the old link) or revoke it.
