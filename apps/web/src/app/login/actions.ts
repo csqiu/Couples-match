@@ -1,7 +1,7 @@
 'use server';
 import { redirect } from 'next/navigation';
 import { APP_URL, DEV_LOGIN_ENABLED } from '@/lib/env';
-import { BETA_FULL_MESSAGE, isBetaFull } from '@/lib/beta';
+import { BETA_FULL_MESSAGE, SIGNUP_FAILED_MESSAGE, mightBeBetaFull, signupRefusal } from '@/lib/beta';
 import { safeNext } from '@/lib/safe-next';
 import { createClient } from '@/lib/supabase/server';
 
@@ -20,7 +20,10 @@ export async function sendMagicLink(_: LoginState, form: FormData): Promise<Logi
   });
   if (error) {
     if (error.status === 429) return { error: 'Too many sign-in emails. Try again in a few minutes.' };
-    if (isBetaFull(error.message)) return { error: BETA_FULL_MESSAGE };
+    if (mightBeBetaFull(error.message)) {
+      const { data: full } = await supabase.rpc('beta_is_full');
+      return { error: signupRefusal(error.message, !!full) === 'full' ? BETA_FULL_MESSAGE : SIGNUP_FAILED_MESSAGE };
+    }
     return { error: error.message };
   }
   return { sent: email };

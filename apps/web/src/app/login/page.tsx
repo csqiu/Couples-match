@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { safeNext } from '@/lib/safe-next';
 import { Logo } from '@/components/logo';
-import { BETA_FULL_MESSAGE } from '@/lib/beta';
+import { BETA_FULL_MESSAGE, SIGNUP_FAILED_MESSAGE } from '@/lib/beta';
 import { Card } from '@/components/ui/card';
 import { getContext } from '@/lib/context';
 import { createClient } from '@/lib/supabase/server';
@@ -33,7 +33,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         ) : null}
         {error && !(error === 'full' && full) ? (
           <p className="mb-4 text-sm text-danger" role="alert">
-            {error === 'full' ? BETA_FULL_MESSAGE : 'That sign-in link didn’t work. Request a new one.'}
+            {error === 'full'
+              ? BETA_FULL_MESSAGE
+              : error === 'signup'
+                ? SIGNUP_FAILED_MESSAGE
+                : 'That sign-in link didn’t work. Request a new one.'}
           </p>
         ) : null}
         <LoginForm next={next} email={email} devLogin={DEV_LOGIN_ENABLED} />

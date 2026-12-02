@@ -1055,3 +1055,13 @@ option was taken. Newest phases are at the bottom.
      open pages but don't press buttons. The page never presses the button by itself,
      because some scanners run scripts. Old links already in inboxes still work: the callback
      sends them to the same page. Google sign-in (`?code=`) is unchanged.
+
+144. **"Beta is full" only when it is** (`lib/beta.ts`). When the signup trigger refuses an
+     account, Supabase Auth hides the `beta_full` error behind the generic "Database error
+     saving new user", which any failed signup also returns. The app used to show "We aren't
+     accepting new users" for all of them, which would hide a real signup failure. Now, on
+     that error, it asks `beta_is_full()`. If the beta is full, people see the beta message.
+     If not, they see "We couldn't create your account", with the support address
+     (`/login?error=signup` for Google sign-in). Pressing the button on a sign-in link (#143)
+     never creates an account (that happens when the email is sent), so it never shows the
+     beta message.
