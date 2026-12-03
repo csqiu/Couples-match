@@ -14,7 +14,7 @@ export async function acceptMyInvite(inviteId: string, _: { error?: string }, fo
   if (!statement) return { error: ATTESTATION_MISSING };
   const { error: attestError } = await supabase.rpc('record_attestation', { p_match_year: invite.match_year, p_statement: statement });
   if (attestError) return { error: attestError.message };
-  const { error } = await supabase.rpc('accept_my_invite', { p_invite: inviteId });
+  const { error } = await supabase.rpc('accept_my_invite', { p_invite: inviteId, p_leave_current: form.get('leave') === '1' });
   if (error) return { error: inviteErrorMessage(error.message) };
   redirect('/app/setup?joined=1');
 }

@@ -166,39 +166,50 @@ export function dominates(x: Pair, y: Pair): boolean {
 function dominanceReduction(pairs: Pair[]): Array<[number, number]> {
   const n = pairs.length;
   const words = Math.ceil(n / 32);
+  const r0 = Int32Array.from(pairs, (p) => p.rank[0]);
+  const r1 = Int32Array.from(pairs, (p) => p.rank[1]);
+  const bd = Int32Array.from(pairs, (p) => DOMINANCE_BAND_RANK[p.band]);
+
+  // Best-first order (rank sum, then band): anything that dominates y comes before y, so
+  // what x dominates all comes after x.
+  const order = Int32Array.from({ length: n }, (_, i) => i).sort(
+    (a, b) => r0[a] + r1[a] - (r0[b] + r1[b]) || bd[a] - bd[b] || a - b,
+  );
+  const at = new Int32Array(n);
+  order.forEach((x, i) => (at[x] = i));
+
   const dom: Uint32Array[] = new Array(n);
   for (let x = 0; x < n; x++) {
     const bits = new Uint32Array(words);
-    const px = pairs[x];
-    for (let y = 0; y < n; y++) {
-      if (x !== y && dominates(px, pairs[y])) bits[y >>> 5] |= 1 << (y & 31);
+    for (let i = at[x] + 1; i < n; i++) {
+      const y = order[i];
+      // dominates(): no worse for either partner, strictly better for one, no farther apart.
+      if (r0[x] <= r0[y] && r1[x] <= r1[y] && bd[x] <= bd[y] && (r0[x] < r0[y] || r1[x] < r1[y])) bits[y >>> 5] |= 1 << (y & 31);
     }
     dom[x] = bits;
   }
 
+  // Keep y only if no kept pair already dominates it, and merge only the kept pairs' sets.
+  // Kept pairs are few, so this is far cheaper than merging every dominated pair's set (that
+  // was cubic: 20 s for 120 programs each).
   const edges: Array<[number, number]> = [];
   const implied = new Uint32Array(words);
+  const kept: number[] = [];
   for (let x = 0; x < n; x++) {
     implied.fill(0);
+    kept.length = 0;
     const dx = dom[x];
-    for (let w = 0; w < words; w++) {
-      let word = dx[w];
-      while (word) {
-        const bit = word & -word;
-        const z = (w << 5) + (31 - Math.clz32(bit));
-        word ^= bit;
-        const dz = dom[z];
-        for (let v = 0; v < words; v++) implied[v] |= dz[v];
-      }
+    for (let i = at[x] + 1; i < n; i++) {
+      const y = order[i];
+      const bit = 1 << (y & 31);
+      if (!(dx[y >>> 5] & bit) || implied[y >>> 5] & bit) continue;
+      kept.push(y);
+      const dy = dom[y];
+      for (let v = 0; v < words; v++) implied[v] |= dy[v];
     }
-    for (let w = 0; w < words; w++) {
-      let word = dx[w] & ~implied[w];
-      while (word) {
-        const bit = word & -word;
-        edges.push([x, (w << 5) + (31 - Math.clz32(bit))]);
-        word ^= bit;
-      }
-    }
+    // Same edge order as before (by index), so cycles and explanations read the same.
+    kept.sort((a, b) => a - b);
+    for (const y of kept) edges.push([x, y]);
   }
   return edges;
 }

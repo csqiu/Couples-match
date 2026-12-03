@@ -9,6 +9,7 @@ import { Card, CardHeader } from '@/components/ui/card';
 import { displayName, requireContext } from '@/lib/context';
 import { matchYearOptions } from '@/lib/match-year';
 import { createClient } from '@/lib/supabase/server';
+import { LeaveCouple } from '../account/account-forms';
 import { InviteForm, ProfileForm, SettingsForm, StartCoupleForm, type SpecialtyOption } from './forms';
 
 export const metadata: Metadata = { title: 'Setup' };
@@ -66,7 +67,9 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
         <ProfileForm displayName={ctx.profile.display_name ?? ''} specialty={ctx.profile.specialty} specialties={specialties} />
       </Card>
 
-      {ctx.profile.specialty ? (
+      {/* Always shown: a partner who joined by invite may never have picked a specialty, and
+          after their couple ends they need this card to start one or wait for an invite. */}
+      {(
         <Card>
           <CardHeader
             title="Your couple"
@@ -78,7 +81,12 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
               ) : null
             }
           />
-          {!ctx.couple ? (
+          {!ctx.couple && !ctx.profile.specialty ? (
+            <p className="text-sm text-muted">
+              Choose your specialty first, then start a couple and invite your partner. If your partner invites you
+              instead, their invite shows at the top of the page.
+            </p>
+          ) : !ctx.couple ? (
             <StartCoupleForm
               years={matchYearOptions()}
               matchLabel={matchLabel}
@@ -101,10 +109,11 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
               {ctx.couple.status === 'pending' ? (
                 <p className="text-xs text-muted">You can start choosing programs while you wait.</p>
               ) : null}
+              <LeaveCouple partnerName={ctx.partner ? displayName(ctx.partner) : null} purgeDays={30} />
             </div>
           )}
         </Card>
-      ) : null}
+      )}
       </div>
 
       {ctx.couple ? (

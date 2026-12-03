@@ -763,9 +763,9 @@ export type Database = {
       }
     }
     Functions: {
-      accept_invite: { Args: { p_token: string }; Returns: string }
-      accept_invite_core: { Args: { p_invite: string }; Returns: string }
-      accept_my_invite: { Args: { p_invite: string }; Returns: string }
+      accept_invite: { Args: { p_leave_current?: boolean; p_token: string }; Returns: string }
+      accept_invite_core: { Args: { p_invite: string; p_leave_current?: boolean }; Returns: string }
+      accept_my_invite: { Args: { p_invite: string; p_leave_current?: boolean }; Returns: string }
       acting_user: { Args: never; Returns: string }
       create_invite: {
         Args: { p_couple: string; p_email: string }

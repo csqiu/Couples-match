@@ -3,7 +3,8 @@ import { Logo } from '@/components/logo';
 import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { attestationStatements } from '@/lib/attestation';
-import { getContext } from '@/lib/context';
+import { displayName, getContext } from '@/lib/context';
+import { leavingNotice } from '@/lib/invite-leaving';
 import { createClient } from '@/lib/supabase/server';
 import { DEV_LOGIN_ENABLED } from '@/lib/env';
 import { LoginForm } from '@/app/login/login-form';
@@ -60,7 +61,17 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
             </form>
           </div>
         ) : (
-          <AcceptForm action={acceptInvite.bind(null, token)} statements={statements} />
+          (() => {
+            const leaving = leavingNotice(ctx.couple, ctx.partner ? displayName(ctx.partner) : null, invite.match_year);
+            return (
+              <AcceptForm
+                action={acceptInvite.bind(null, token)}
+                statements={statements}
+                leaving={leaving?.text}
+                {...(leaving ? { label: leaving.label } : {})}
+              />
+            );
+          })()
         )}
       </div>
     );

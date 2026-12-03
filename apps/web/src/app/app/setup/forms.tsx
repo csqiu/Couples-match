@@ -1,11 +1,11 @@
 'use client';
 import { Check, Copy } from 'lucide-react';
-import { useActionState, useState } from 'react';
+import { useActionState, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Field, Input, Label, Select } from '@/components/ui/field';
 import { AttestationChecks } from '@/components/attestation-checks';
 import { attestationStatements } from '@/lib/attestation';
-import { invitePartner, newInviteLink, revokeInvite, saveProfile, saveSettings, startCouple, type FormState } from './actions';
+import { invitePartner, revokeInvite, saveProfile, saveSettings, startCouple, type FormState } from './actions';
 import { EMAIL_TIP_PARTNER } from '@/lib/email-tip';
 
 function Status({ state }: { state: FormState }) {
@@ -88,30 +88,38 @@ export function StartCoupleForm({
   );
 }
 
-export function InviteForm({ openInvite }: { openInvite: { id: string; email: string; expires_at: string } | null }) {
-  const [sent, action, pending] = useActionState<FormState, FormData>(invitePartner, {});
-  const [made, linkAction, linkPending] = useActionState<FormState, FormData>(newInviteLink, {});
-  // Whichever button was used last decides what's shown.
-  const [last, setLast] = useState<'send' | 'link'>('send');
-  const state = last === 'link' ? made : sent;
+/** Seconds until another email can go to the same address (the database allows one per 2 minutes). */
+export const RESEND_AFTER_S = 120;
+
+export function InviteForm({ openInvite }: { openInvite: { id: string; email: string; expires_at: string; created_at: string } | null }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(invitePartner, {});
   const [email, setEmail] = useState(openInvite?.email ?? '');
   const [copied, setCopied] = useState(false);
+  // Counts down to the next resend to the same address.
+  const [now, setNow] = useState(() => Date.now());
+  const readyAt = openInvite ? new Date(openInvite.created_at).getTime() + RESEND_AFTER_S * 1000 : 0;
+  const wait = Math.max(0, Math.ceil((readyAt - now) / 1000));
+  useEffect(() => {
+    if (!wait) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [wait]);
+  const sameAddress = !!openInvite && email.trim().toLowerCase() === openInvite.email.toLowerCase();
+  const blocked = sameAddress && wait > 0;
   return (
     <div className="flex flex-col gap-4">
       {openInvite ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-surface-2 px-4 py-3 text-sm">
           <span>
-            Waiting for <strong>{openInvite.email}</strong> · expires {new Date(openInvite.expires_at).toLocaleDateString()}
+            Invite sent to <strong>{openInvite.email}</strong> · works until {new Date(openInvite.expires_at).toLocaleDateString()}
           </span>
           <form action={revokeInvite.bind(null, openInvite.id)}>
             <Button variant="ghost" size="sm" type="submit">Cancel Invite</Button>
           </form>
         </div>
       ) : null}
-      {/* The card is narrow at every width, so the field gets its own full-width row, the
-          buttons sit below it, and the notes run full width underneath. */}
       <form action={action} className="flex flex-col gap-1.5">
-        <Label htmlFor="invite-email">{openInvite ? 'Send a new invite' : 'Your partner’s email'}</Label>
+        <Label htmlFor="invite-email">{openInvite ? 'Send it again, or to another address' : 'Your partner’s email'}</Label>
         <div className="flex flex-col gap-3">
           <Input
             id="invite-email"
@@ -123,22 +131,28 @@ export function InviteForm({ openInvite }: { openInvite: { id: string; email: st
             placeholder="partner@gmail.com"
             aria-describedby="invite-email-hint invite-email-tip"
           />
-          <div className="flex shrink-0 flex-wrap gap-2">
-            <Button type="submit" disabled={pending || linkPending} onClick={() => setLast('send')}>
-              {pending ? 'Sending…' : openInvite ? 'Resend Invite' : 'Send Invite'}
+          <div className="flex shrink-0 flex-wrap items-center gap-3">
+            <Button type="submit" disabled={pending || blocked}>
+              {pending ? 'Sending…' : sameAddress ? 'Resend Invite' : 'Send Invite'}
             </Button>
-            <Button type="submit" variant="secondary" formAction={linkAction} disabled={pending || linkPending} onClick={() => { setLast('link'); setCopied(false); }}>
-              {linkPending ? 'Creating…' : 'Create New Link'}
-            </Button>
+            {blocked ? (
+              <span className="text-[12.5px] text-muted" aria-live="polite">
+                You can resend in {Math.floor(wait / 60)}:{String(wait % 60).padStart(2, '0')}
+              </span>
+            ) : null}
           </div>
         </div>
         <div className="mt-1 flex flex-col gap-1.5 text-[12.5px] text-muted">
-          <p id="invite-email-hint">They must sign in with this exact address. A new invite or link cancels the previous one.</p>
+          <p id="invite-email-hint">
+            They join from the link in the email. Resending keeps earlier emails working; sending to a different address
+            cancels them.
+          </p>
           <p id="invite-email-tip">{EMAIL_TIP_PARTNER}</p>
         </div>
       </form>
       <Status state={state} />
       {state.inviteLink ? (
+        // Local development only, when email isn't set up (see invitePartner).
         <div className="flex items-center gap-2">
           <Input readOnly value={state.inviteLink} aria-label="Invite link" onFocus={(e) => e.currentTarget.select()} />
           <Button

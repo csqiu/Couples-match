@@ -83,7 +83,7 @@ describe('Partner invites', () => {
       expect(await db.error('select accept_invite($1)', [inv.token])).toMatch(/invite_invalid/);
     }));
 
-  it('rejects the wrong email, expired, revoked and resent (superseded) links', () =>
+  it('rejects the wrong email, expired, revoked and replaced links; a resend keeps earlier emails working', () =>
     tx(async (db) => {
       const a = await db.createUser('a@example.com');
       const b = await db.createUser('b@example.com');
@@ -94,18 +94,32 @@ describe('Partner invites', () => {
         [a.id],
       );
       const first = (await db.one<{ token: string }>('select token from create_invite($1, $2)', [id, b.email])).token;
+      // One email per 2 minutes to the same address (DECISIONS #152).
+      expect(await db.error('select create_invite($1, $2)', [id, b.email])).toMatch(/resend_too_soon/);
+      await db.asAdmin();
+      await db.query("update invites set created_at = now() - interval '3 minutes' where couple_id = $1", [id]);
+      await db.as(a);
       const second = (await db.one<{ token: string }>('select token from create_invite($1, $2)', [id, b.email])).token; // resend
+      expect(await db.query('select 1 from invites where couple_id = $1 and revoked_at is null', [id])).toHaveLength(2);
+      // A different address replaces both.
+      await db.query('select create_invite($1, $2)', [id, 'other@example.com']);
+      expect(await db.query("select 1 from invites where couple_id = $1 and revoked_at is null and email = 'b@example.com'", [id])).toHaveLength(0);
+      await db.asAdmin();
+      await db.query("update invites set revoked_at = null where couple_id = $1 and email = 'b@example.com'", [id]);
+      await db.query("update invites set revoked_at = now() where couple_id = $1 and email = 'other@example.com'", [id]);
 
       await db.as(eve);
       expect(await db.error('select accept_invite($1)', [second])).toMatch(/invite_email_mismatch/);
       await db.as(b);
-      expect(await db.error('select accept_invite($1)', [first])).toMatch(/invite_invalid/); // superseded by the resend
+      expect(await db.query('select * from invite_preview($1)', [first])).toEqual([expect.objectContaining({ status: 'valid' })]);
 
       await db.asAdmin();
       await db.query("update invites set expires_at = now() - interval '1 minute' where couple_id = $1 and revoked_at is null", [id]);
       await db.as(b);
       expect(await db.error('select accept_invite($1)', [second])).toMatch(/invite_expired/);
 
+      await db.asAdmin();
+      await db.query("update invites set created_at = now() - interval '3 minutes' where couple_id = $1", [id]);
       await db.as(a);
       const third = await db.one<{ invite_id: string; token: string }>('select invite_id, token from create_invite($1, $2)', [id, b.email]);
       await db.query('select revoke_invite($1)', [third.invite_id]);
@@ -160,7 +174,34 @@ describe('Partner invites', () => {
       const { id } = await db.one<{ id: string }>(`${insert} returning id`, [c.id, 2027]);
       const { token } = await db.one<{ token: string }>('select token from create_invite($1, $2)', [id, b.email]);
       await db.as(b);
-      expect(await db.error('select accept_invite($1)', [token])).toMatch(/already_in_couple/);
+      // Joining another couple asks first when B has a partner, then moves B (DECISIONS #152).
+      expect(await db.error('select accept_invite($1)', [token])).toMatch(/in_active_couple/);
+      await db.query('select accept_invite($1, true)', [token]);
+      const mine = await db.query<{ id: string; status: string }>(
+        'select id, status from couples where match_year = 2027 and $1 in (partner_a, partner_b) order by created_at',
+        [b.id],
+      );
+      expect(mine.map((c) => c.status)).toEqual(['dissolved', 'active']);
+      expect(mine[1].id).toBe(id);
+    }));
+
+  it('accepting an invite closes a couple of your own that is still waiting for a partner', () =>
+    tx(async (db) => {
+      const insert = `insert into couples (partner_a, match_type, match_name, match_year) values ($1, 'main', 'Main Residency Match', 2027) returning id`;
+      const a = await db.createUser('a@example.com');
+      const b = await db.createUser('b@example.com');
+      await db.as(b);
+      const own = (await db.one<{ id: string }>(insert, [b.id])).id;
+      const ownInvite = await db.one<{ token: string }>('select token from create_invite($1, $2)', [own, 'z@example.com']);
+      await db.as(a);
+      const theirs = (await db.one<{ id: string }>(insert, [a.id])).id;
+      const { token } = await db.one<{ token: string }>('select token from create_invite($1, $2)', [theirs, b.email]);
+      await db.as(b);
+      await db.query('select accept_invite($1)', [token]); // no need to confirm: nobody else was in it
+      await db.asAdmin();
+      expect((await db.one<{ status: string }>('select status from couples where id = $1', [own])).status).toBe('dissolved');
+      expect((await db.one<{ status: string }>('select status from couples where id = $1', [theirs])).status).toBe('active');
+      expect((await db.query<{ status: string }>('select status from invite_preview($1)', [ownInvite.token]))[0].status).toBe('revoked');
     }));
 });
 

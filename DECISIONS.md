@@ -1171,3 +1171,55 @@ option was taken. Newest phases are at the bottom.
        view, then continues to where the person was going.
      The wording now leads with the code: "Email Me a Sign-In Code", and "We sent a 6-digit
      code to … Type it here, or tap the link in the same email."
+
+152. **Signing in and couples are separate; invites work like joining a party**
+     (`supabase/migrations/20261203000022_party_invites.sql`, `lib/invite-leaving.ts`,
+     `invite/[token]`, `app/invite/[id]`, `auth/confirm`, `app/setup/forms.tsx`). Found on
+     3 Dec 2026 in a test with two real accounts:
+     - **The email link's button "did nothing".** The code and the link in one email share
+       one token. The code fills in by itself, so it usually signs you in first; the link's
+       button then failed, sent you to `/login`, and `/login` (seeing you signed in) sent you
+       back to where you started. The confirm page now goes straight on when you're already
+       signed in, and a failed button press goes on too if this browser has a session. Only a
+       real failure shows "That link has already been used or has expired".
+     - **An invite could block an existing couple.** Accepting while in another couple for
+       the same year failed with "You're already in a couple". Now accepting moves you, like
+       joining a party in a game: the couple you were in ends (your own list is saved and comes
+       along, as on any leave) and you join. A couple still waiting for a partner closes
+       without asking and its invite is cancelled. If yours has a partner, the invite page
+       says so before the button ("Leave Sam and Join"); the database refuses without
+       `p_leave_current` (`in_active_couple`). Invites now show in the app banner even while
+       you're in a full couple.
+     - **No more copyable invite links.** "Create New Link" cancelled the email the partner
+       had just been sent. Partners now join only from the email. Resending to the same address
+       keeps earlier emails working (one email per 2 minutes, enforced in `create_invite`,
+       with a countdown on the button); another address, or Cancel Invite, closes them all.
+       Local development, with no email set up, still shows the link so the flow can be
+       tested.
+     - **Who you invited, everywhere.** The invite status, resend and cancel are on the Account
+       page as well as Setup.
+     - **The "Your couple" card is always on Setup.** A partner who joined by invite may never
+       have picked a specialty. When their couple ended, the card disappeared, so they seemed
+       unable to start a couple. It now says to pick a specialty first.
+     - `invite_preview` now calls an invite invalid once its couple has ended or is full,
+       instead of letting the partner press Accept and get an error.
+     - **Either partner can leave from Setup.** "Leave This Couple" was only on the Account
+       page, so a partner looking at the "Your couple" card on Setup found no way out. Both
+       partners now see it on the card as well.
+153. **Bug sweep, 3 Dec 2026** (`packages/engine/src/graph.ts`, `app/rank/actions.ts`,
+     `app/conflicts/actions.ts`, `components/pair.tsx`, `components/logo.tsx`).
+     - **Faster dominance graph.** Building the graph is now best-first with bitsets only for
+       pairs still to come, and it keeps only the edges a kept child doesn't already imply. The
+       output is the same edge for edge. At 120 programs each it takes 0.8 s instead of 20 s.
+       `src/bench/fuzz.ts` checks the engine's promises on 300 random couples;
+       `src/bench/scale.ts` times it.
+     - **A stale tab can't bring back a removed program.** Saving the rank list merges with
+       what's stored instead of overwriting it.
+     - **Answering again in Conflicts** only deletes pins of this couple, and reports a failed
+       delete.
+     - **List rows' visible names match their label** (a space between the two short names;
+       WCAG 2.5.3).
+     - **The app header fits a phone when your partner is online.** The presence pill pushed it
+       to 441 px; below 420 px the logo shows only its mark.
+     - `e2e-reset.sql` also clears the e2e users' saved lists, which otherwise came back in the
+       next run's couple.

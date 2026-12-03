@@ -36,7 +36,7 @@ test('every app page fits a phone screen, in light and dark mode', async ({ brow
     await form.getByLabel('Test user email').fill(env.E2E_ALEX_EMAIL);
     await form.getByLabel('Test user password').fill(env.E2E_PASSWORD);
     await form.getByRole('button', { name: 'Sign in with password' }).click();
-    await expect(page).toHaveURL(/\/app\//);
+    await expect(page).toHaveURL(/\/app(\/|$)/);
     for (const [path, heading] of PAGES) {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1, name: new RegExp(heading) })).toBeVisible();
@@ -60,7 +60,7 @@ test('the printable list has one R3 table per partner and renders to PDF', async
   await form.getByLabel('Test user email').fill(env.E2E_ALEX_EMAIL);
   await form.getByLabel('Test user password').fill(env.E2E_PASSWORD);
   await form.getByRole('button', { name: 'Sign in with password' }).click();
-  await expect(page).toHaveURL(/\/app\//);
+  await expect(page).toHaveURL(/\/app(\/|$)/);
   await page.goto('/print/list');
   await expect(page.getByTestId('print-partner-0')).toContainText('’s R3 entries');
   const rows0 = await page.getByTestId('print-partner-0').getByRole('row').count();
@@ -81,7 +81,7 @@ test('map of the whole list, activity feed and account page', async ({ browser }
   await form.getByLabel('Test user email').fill(env.E2E_ALEX_EMAIL);
   await form.getByLabel('Test user password').fill(env.E2E_PASSWORD);
   await form.getByRole('button', { name: 'Sign in with password' }).click();
-  await expect(page).toHaveURL(/\/app\//);
+  await expect(page).toHaveURL(/\/app(\/|$)/);
 
   // Map: reached from the final list; pairs drawn as lines; picking one in the list shows it.
   await page.goto('/app/list');

@@ -37,7 +37,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               ? BETA_FULL_MESSAGE
               : error === 'signup'
                 ? SIGNUP_FAILED_MESSAGE
-                : 'That sign-in link didn’t work. Request a new one.'}
+                : 'That link has already been used or has expired. The link and the code in one email work once, together. Ask for a new code below.'}
           </p>
         ) : null}
         <LoginForm next={next} email={email} devLogin={DEV_LOGIN_ENABLED} />
