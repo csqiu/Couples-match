@@ -203,6 +203,31 @@ describe('Partner invites', () => {
       expect((await db.one<{ status: string }>('select status from couples where id = $1', [theirs])).status).toBe('active');
       expect((await db.query<{ status: string }>('select status from invite_preview($1)', [ownInvite.token]))[0].status).toBe('revoked');
     }));
+
+  it('declining an invite keeps your couple, closes the invite, and the sender can see it', () =>
+    tx(async (db) => {
+      const { a: c, b: d, coupleId: current } = await activeCouple(db);
+      const x = await db.createUser('x@example.com');
+      await db.as(x);
+      const theirs = (await db.one<{ id: string }>(
+        `insert into couples (partner_a, match_type, match_name, match_year) values ($1, 'main', 'Main Residency Match', 2027) returning id`,
+        [x.id],
+      )).id;
+      const { token } = await db.one<{ token: string }>('select token from create_invite($1, $2)', [theirs, d.email]);
+      // Only the invited address can decline.
+      await db.as(c);
+      expect(await db.error('select decline_invite($1)', [token])).toMatch(/invite_email_mismatch/);
+      await db.as(d);
+      expect((await db.query('select * from my_pending_invites()')).length).toBe(1);
+      await db.query('select decline_invite($1)', [token]);
+      expect(await db.query('select * from my_pending_invites()')).toEqual([]);
+      expect((await db.one<{ status: string }>('select status from invite_preview($1)', [token])).status).toBe('declined');
+      expect(await db.error('select accept_invite($1, true)', [token])).toMatch(/invite_invalid/);
+      await db.as(x);
+      expect((await db.query<{ email: string }>('select email from invites where couple_id = $1 and declined_at is not null', [theirs]))[0].email).toBe(d.email);
+      await db.asAdmin();
+      expect((await db.one<{ status: string }>('select status from couples where id = $1', [current])).status).toBe('active');
+    }));
 });
 
 describe('Row level security', () => {
@@ -268,7 +293,7 @@ describe('Row level security', () => {
       const callable = (role: 'anon' | 'auth') => rows.filter((r) => r[role]).map((r) => r.fn);
       expect(callable('anon')).toEqual(['beta_is_full', 'invite_preview']);
       expect(callable('auth')).toEqual([
-        'accept_invite', 'accept_my_invite', 'beta_is_full', 'create_invite', 'delete_my_account', 'import_programs', 'invite_preview', 'is_active_member',
+        'accept_invite', 'accept_my_invite', 'beta_is_full', 'create_invite', 'decline_invite', 'decline_my_invite', 'delete_my_account', 'import_programs', 'invite_preview', 'is_active_member',
         'is_admin', 'is_couple_member', 'leave_couple', 'merge_programs', 'my_pending_invites', 'open_list', 'program_duplicates', 'record_attestation', 'restore_saved_rank_list', 'restore_version', 'revoke_invite', 'start_list',
       ]);
       // Every security-definer function pins its search_path.

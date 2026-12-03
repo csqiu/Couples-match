@@ -282,7 +282,8 @@ dashboard.
   emails keep working), send it to another address (which cancels the old one), or cancel it.
 - **Joining when you're already in a couple.** Accepting moves you: the couple you were in
   ends, and your own program list comes with you. If that couple had a partner, the app
-  says so and asks first.
+  says so and asks first. You can also decline: you stay where you are, the invite stops
+  working, and the person who sent it sees that you declined.
 - **Applicant statement.** Before starting or joining a couple, each person ticks two
   statements: they're applying to that year's NRMP match as part of a couple, and they
   understand Pairwise isn't the NRMP and they certify in R3 themselves. The database

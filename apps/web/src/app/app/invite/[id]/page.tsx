@@ -5,8 +5,9 @@ import { AcceptForm } from '@/app/invite/[token]/accept-form';
 import { attestationStatements } from '@/lib/attestation';
 import { createClient } from '@/lib/supabase/server';
 import { displayName, getContext } from '@/lib/context';
-import { leavingNotice } from '@/lib/invite-leaving';
-import { acceptMyInvite } from './actions';
+import { leavingNotice, stayWith } from '@/lib/invite-leaving';
+import { DeclineForm } from '@/app/invite/[token]/decline-form';
+import { acceptMyInvite, declineMyInvite } from './actions';
 
 export const metadata: Metadata = { title: 'You’re invited' };
 
@@ -37,6 +38,7 @@ export default async function InAppInvitePage({ params }: { params: Promise<{ id
             leaving={leaving?.text}
             {...(leaving ? { label: leaving.label } : {})}
           />
+          <DeclineForm action={declineMyInvite.bind(null, id)} stayWith={stayWith(ctx?.couple, ctx?.partner ? displayName(ctx.partner) : null)} />
         </div>
       ) : (
         <p className="text-sm text-muted">

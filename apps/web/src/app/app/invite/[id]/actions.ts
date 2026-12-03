@@ -1,4 +1,5 @@
 'use server';
+import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { ATTESTATION_MISSING, attestationFromForm, attestationStatements } from '@/lib/attestation';
 import { INVITE_MESSAGES, inviteErrorMessage } from '@/lib/invite-messages';
@@ -17,4 +18,13 @@ export async function acceptMyInvite(inviteId: string, _: { error?: string }, fo
   const { error } = await supabase.rpc('accept_my_invite', { p_invite: inviteId, p_leave_current: form.get('leave') === '1' });
   if (error) return { error: inviteErrorMessage(error.message) };
   redirect('/app/setup?joined=1');
+}
+
+/** Declining from the banner (DECISIONS #154). */
+export async function declineMyInvite(inviteId: string): Promise<{ error?: string }> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('decline_my_invite', { p_invite: inviteId });
+  if (error) return { error: inviteErrorMessage(error.message) };
+  revalidatePath('/app', 'layout');
+  redirect('/app/setup?declined=1');
 }

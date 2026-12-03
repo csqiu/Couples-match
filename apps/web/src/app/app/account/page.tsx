@@ -62,7 +62,7 @@ export default async function AccountPage() {
               {ctx.partner ? <> with <strong>{displayName(ctx.partner)}</strong></> : null}.
             </p>
             {/* Who you invited, and resend, here too, not only on Setup. */}
-            {ctx.couple.status === 'pending' && ctx.role === 'a' ? <InviteForm openInvite={ctx.openInvite} /> : null}
+            {ctx.couple.status === 'pending' && ctx.role === 'a' ? <InviteForm openInvite={ctx.openInvite} declined={ctx.declinedInvite} /> : null}
             <LeaveCouple partnerName={ctx.partner ? displayName(ctx.partner) : null} purgeDays={PURGE_DAYS} />
           </div>
         ) : (

@@ -14,8 +14,8 @@ import { InviteForm, ProfileForm, SettingsForm, StartCoupleForm, type SpecialtyO
 
 export const metadata: Metadata = { title: 'Setup' };
 
-export default async function SetupPage({ searchParams }: { searchParams: Promise<{ joined?: string }> }) {
-  const { joined } = await searchParams;
+export default async function SetupPage({ searchParams }: { searchParams: Promise<{ joined?: string; declined?: string }> }) {
+  const { joined, declined } = await searchParams;
   const ctx = await requireContext();
   const supabase = await createClient();
   const { data: specialtyRows } = await supabase.from('specialties').select('*').neq('match_type', 'other').neq('code', 'no-match').order('name');
@@ -58,6 +58,11 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
       {joined ? (
         <p className="rounded-2xl border border-glass-border bg-accent-soft/80 px-4 py-3 text-sm text-accent" role="status">
           You’ve joined {displayName(ctx.partner)}. You can each build your own list now.
+        </p>
+      ) : null}
+      {declined ? (
+        <p className="rounded-2xl border border-glass-border bg-surface-2 px-4 py-3 text-sm" role="status">
+          You declined the invite. Nothing else changed.
         </p>
       ) : null}
 
@@ -105,7 +110,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
                 {ctx.couple.match_type === 'main' ? 'Main Residency Match' : ctx.couple.match_name} · {ctx.couple.match_year}
                 {ctx.partner ? <> · with <strong className="text-text">{displayName(ctx.partner)}</strong></> : null}
               </p>
-              {ctx.couple.status === 'pending' && ctx.role === 'a' ? <InviteForm openInvite={ctx.openInvite} /> : null}
+              {ctx.couple.status === 'pending' && ctx.role === 'a' ? <InviteForm openInvite={ctx.openInvite} declined={ctx.declinedInvite} /> : null}
               {ctx.couple.status === 'pending' ? (
                 <p className="text-xs text-muted">You can start choosing programs while you wait.</p>
               ) : null}

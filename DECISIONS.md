@@ -1223,3 +1223,12 @@ option was taken. Newest phases are at the bottom.
        to 441 px; below 420 px the logo shows only its mark.
      - `e2e-reset.sql` also clears the e2e users' saved lists, which otherwise came back in the
        next run's couple.
+154. **You can decline an invite** (`supabase/migrations/20261203000023_decline_invite.sql`,
+     `invite/[token]/decline-form.tsx`). Before this, an invite you didn't want stayed in your
+     banner for 7 days, and the only button joined. Now the invite page (from the email or the
+     banner) also has "Decline Invite", or "Decline and Stay with Jordan" while you're linked.
+     Declining needs you signed in as the invited address. It closes every email of that
+     invite to you and records `declined_at`. The sender's "Your couple" card then says
+     "sam@… declined your invite on December 3" until they send a new one. They can invite
+     the same address again; declining doesn't block them. We show the sender a decline,
+     rather than letting the invite quietly expire, so they aren't left waiting.

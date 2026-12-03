@@ -91,7 +91,14 @@ export function StartCoupleForm({
 /** Seconds until another email can go to the same address (the database allows one per 2 minutes). */
 export const RESEND_AFTER_S = 120;
 
-export function InviteForm({ openInvite }: { openInvite: { id: string; email: string; expires_at: string; created_at: string } | null }) {
+export function InviteForm({
+  openInvite,
+  declined = null,
+}: {
+  openInvite: { id: string; email: string; expires_at: string; created_at: string } | null;
+  /** Shown while no invite is open: the invited person said no (DECISIONS #154). */
+  declined?: { email: string; declined_at: string } | null;
+}) {
   const [state, action, pending] = useActionState<FormState, FormData>(invitePartner, {});
   const [email, setEmail] = useState(openInvite?.email ?? '');
   const [copied, setCopied] = useState(false);
@@ -117,6 +124,12 @@ export function InviteForm({ openInvite }: { openInvite: { id: string; email: st
             <Button variant="ghost" size="sm" type="submit">Cancel Invite</Button>
           </form>
         </div>
+      ) : declined ? (
+        <p className="rounded-2xl bg-warn-soft/85 px-4 py-3 text-sm" role="status">
+          <strong>{declined.email}</strong> declined your invite on{' '}
+          {new Date(declined.declined_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}. You can invite them again or
+          invite someone else.
+        </p>
       ) : null}
       <form action={action} className="flex flex-col gap-1.5">
         <Label htmlFor="invite-email">{openInvite ? 'Send it again, or to another address' : 'Your partner’s email'}</Label>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { leavingNotice } from './invite-leaving';
+import { leavingNotice, stayWith } from './invite-leaving';
 
 describe('leavingNotice', () => {
   it('nothing to leave: no couple, an ended one, or another year', () => {
@@ -14,5 +14,14 @@ describe('leavingNotice', () => {
   });
   it('a couple still waiting for a partner closes quietly', () => {
     expect(leavingNotice({ status: 'pending', match_year: 2027 }, null, 2027)!.text).toContain('still waiting for a partner');
+  });
+});
+
+describe('stayWith', () => {
+  it('names the partner only while linked', () => {
+    expect(stayWith({ status: 'active' }, 'Jordan')).toBe('Jordan');
+    expect(stayWith({ status: 'active' }, null)).toBe('Your Partner');
+    expect(stayWith({ status: 'pending' }, null)).toBeNull();
+    expect(stayWith(null, null)).toBeNull();
   });
 });

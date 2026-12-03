@@ -22,3 +22,8 @@ export function leavingNotice(
     label: 'Accept and Join',
   };
 }
+
+/** Whom declining keeps you with: your partner while you're linked, else null (DECISIONS #154). */
+export function stayWith(current: Pick<CoupleRow, 'status'> | null | undefined, partnerName: string | null): string | null {
+  return current?.status === 'active' ? (partnerName ?? 'Your Partner') : null;
+}

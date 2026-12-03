@@ -4,12 +4,13 @@ import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { attestationStatements } from '@/lib/attestation';
 import { displayName, getContext } from '@/lib/context';
-import { leavingNotice } from '@/lib/invite-leaving';
+import { leavingNotice, stayWith } from '@/lib/invite-leaving';
 import { createClient } from '@/lib/supabase/server';
 import { DEV_LOGIN_ENABLED } from '@/lib/env';
 import { LoginForm } from '@/app/login/login-form';
 import { AcceptForm } from './accept-form';
-import { acceptInvite, joinInvite } from './actions';
+import { acceptInvite, declineInvite, joinInvite } from './actions';
+import { DeclineForm } from './decline-form';
 
 export const metadata: Metadata = { title: 'You’re invited' };
 
@@ -22,7 +23,12 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
   let body;
   if (!invite || invite.status !== 'valid') {
     const why = invite?.status === 'expired' ? 'has expired' : invite?.status === 'accepted' ? 'has already been used' : 'isn’t valid anymore';
-    body = <p className="text-sm text-muted">This invite link {why}. Ask your partner to send a new one from their setup page.</p>;
+    body =
+      invite?.status === 'declined' ? (
+        <p className="text-sm text-muted">This invite was declined. If you change your mind, ask {invite.inviter_name} to send a new one.</p>
+      ) : (
+        <p className="text-sm text-muted">This invite link {why}. Ask your partner to send a new one from their setup page.</p>
+      );
   } else {
     const match = invite.match_type === 'main' ? 'the Main Residency Match' : `the ${invite.match_name} match`;
     const signedInAs = ctx?.user.email.toLowerCase();
@@ -64,12 +70,15 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
           (() => {
             const leaving = leavingNotice(ctx.couple, ctx.partner ? displayName(ctx.partner) : null, invite.match_year);
             return (
-              <AcceptForm
-                action={acceptInvite.bind(null, token)}
-                statements={statements}
-                leaving={leaving?.text}
-                {...(leaving ? { label: leaving.label } : {})}
-              />
+              <>
+                <AcceptForm
+                  action={acceptInvite.bind(null, token)}
+                  statements={statements}
+                  leaving={leaving?.text}
+                  {...(leaving ? { label: leaving.label } : {})}
+                />
+                <DeclineForm action={declineInvite.bind(null, token)} stayWith={stayWith(ctx.couple, ctx.partner ? displayName(ctx.partner) : null)} />
+              </>
             );
           })()
         )}

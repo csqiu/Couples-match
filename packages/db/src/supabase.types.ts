@@ -232,6 +232,7 @@ export type Database = {
           couple_id: string
           created_at: string
           created_by: string | null
+          declined_at: string | null
           email: string
           expires_at: string
           id: string
@@ -243,6 +244,7 @@ export type Database = {
           couple_id: string
           created_at?: string
           created_by?: string | null
+          declined_at?: string | null
           email: string
           expires_at: string
           id?: string
@@ -254,6 +256,7 @@ export type Database = {
           couple_id?: string
           created_at?: string
           created_by?: string | null
+          declined_at?: string | null
           email?: string
           expires_at?: string
           id?: string
@@ -775,6 +778,9 @@ export type Database = {
           token: string
         }[]
       }
+      decline_invite: { Args: { p_token: string }; Returns: undefined }
+      decline_invite_core: { Args: { p_invite: string }; Returns: undefined }
+      decline_my_invite: { Args: { p_invite: string }; Returns: undefined }
       delete_my_account: { Args: never; Returns: undefined }
       invite_for_join: {
         Args: { p_token: string }
