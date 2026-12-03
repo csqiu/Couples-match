@@ -1232,3 +1232,18 @@ option was taken. Newest phases are at the bottom.
      "sam@… declined your invite on December 3" until they send a new one. They can invite
      the same address again; declining doesn't block them. We show the sender a decline,
      rather than letting the invite quietly expire, so they aren't left waiting.
+155. **Invite clean-up after a sweep of sign-in and couples**
+     (`supabase/migrations/20261203000024_invite_cleanup.sql`, `functions/send-invite`,
+     `app/setup/actions.ts`).
+     - **A failed email no longer cancels the invite your partner already has.** When Resend
+       refused an email, send-invite withdrew it with `revoke_invite`, which since #152
+       closes every open invite of the couple. It now calls `withdraw_unsent_invite`, which
+       closes only the one that wasn't sent.
+     - **When a couple ends, its open invites close.** A trigger does it for every way a
+       couple ends (Leave, account deletion, joining another couple). Before, the links
+       already read as invalid, but the rows stayed open, and the beta cap lets anyone with
+       an open invite sign up.
+     - **A partner who joined without a specialty can't pick one from another match.** The
+       check was skipped when no specialty was set yet.
+     Checked end to end in a browser with real code emails: 22 situations, from a new
+     email signing in to leaving and re-inviting.

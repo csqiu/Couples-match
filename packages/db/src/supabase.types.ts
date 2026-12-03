@@ -833,6 +833,7 @@ export type Database = {
       revoke_invite: { Args: { p_invite: string }; Returns: undefined }
       record_attestation: { Args: { p_match_year: number; p_statement: string }; Returns: undefined }
       beta_is_full: { Args: never; Returns: boolean }
+      withdraw_unsent_invite: { Args: { p_invite: string }; Returns: undefined }
     }
     Enums: {
       comparison_winner: "left" | "right" | "tie"

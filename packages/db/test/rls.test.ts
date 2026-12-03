@@ -204,6 +204,42 @@ describe('Partner invites', () => {
       expect((await db.query<{ status: string }>('select status from invite_preview($1)', [ownInvite.token]))[0].status).toBe('revoked');
     }));
 
+  it('a failed email withdraws only its own invite; earlier emails keep working', () =>
+    tx(async (db) => {
+      const a = await db.createUser('a@example.com');
+      await db.as(a);
+      const couple = (await db.one<{ id: string }>(
+        `insert into couples (partner_a, match_type, match_name, match_year) values ($1, 'main', 'Main Residency Match', 2027) returning id`,
+        [a.id],
+      )).id;
+      const first = await db.one<{ token: string }>('select token from create_invite($1, $2)', [couple, 'b@example.com']);
+      await db.asAdmin();
+      await db.query("update invites set created_at = now() - interval '3 minutes' where couple_id = $1", [couple]);
+      await db.as(a);
+      const second = await db.one<{ invite_id: string; token: string }>('select invite_id, token from create_invite($1, $2)', [couple, 'b@example.com']);
+      await db.query('select withdraw_unsent_invite($1)', [second.invite_id]);
+      expect((await db.one<{ status: string }>('select status from invite_preview($1)', [first.token])).status).toBe('valid');
+      expect((await db.one<{ status: string }>('select status from invite_preview($1)', [second.token])).status).toBe('revoked');
+      // Only the partner who sent it.
+      const eve = await db.createUser('eve@example.com');
+      await db.as(eve);
+      expect(await db.error('select withdraw_unsent_invite($1)', [second.invite_id])).toMatch(/not_allowed/);
+    }));
+
+  it('leaving a couple closes its open invites', () =>
+    tx(async (db) => {
+      const a = await db.createUser('a@example.com');
+      await db.as(a);
+      const couple = (await db.one<{ id: string }>(
+        `insert into couples (partner_a, match_type, match_name, match_year) values ($1, 'main', 'Main Residency Match', 2027) returning id`,
+        [a.id],
+      )).id;
+      await db.query('select create_invite($1, $2)', [couple, 'b@example.com']);
+      await db.query('select leave_couple($1)', [couple]);
+      await db.asAdmin();
+      expect(await db.query('select id from invites where couple_id = $1 and revoked_at is null', [couple])).toEqual([]);
+    }));
+
   it('declining an invite keeps your couple, closes the invite, and the sender can see it', () =>
     tx(async (db) => {
       const { a: c, b: d, coupleId: current } = await activeCouple(db);
@@ -294,7 +330,7 @@ describe('Row level security', () => {
       expect(callable('anon')).toEqual(['beta_is_full', 'invite_preview']);
       expect(callable('auth')).toEqual([
         'accept_invite', 'accept_my_invite', 'beta_is_full', 'create_invite', 'decline_invite', 'decline_my_invite', 'delete_my_account', 'import_programs', 'invite_preview', 'is_active_member',
-        'is_admin', 'is_couple_member', 'leave_couple', 'merge_programs', 'my_pending_invites', 'open_list', 'program_duplicates', 'record_attestation', 'restore_saved_rank_list', 'restore_version', 'revoke_invite', 'start_list',
+        'is_admin', 'is_couple_member', 'leave_couple', 'merge_programs', 'my_pending_invites', 'open_list', 'program_duplicates', 'record_attestation', 'restore_saved_rank_list', 'restore_version', 'revoke_invite', 'start_list', 'withdraw_unsent_invite',
       ]);
       // Every security-definer function pins its search_path.
       const unpinned = await db.query(`

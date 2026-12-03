@@ -32,7 +32,9 @@ export async function saveProfile(_: FormState, form: FormData): Promise<FormSta
   const supabase = await createClient();
   const display_name = String(form.get('display_name') ?? '').trim().slice(0, 60) || null;
   const specialty = String(form.get('specialty') ?? '') || null;
-  if (ctx.couple && specialty !== ctx.profile.specialty && ctx.profile.specialty) {
+  // Checked even when no specialty was set yet: a partner who joined by invite picks one
+  // later, and it must be in the couple's match (DECISIONS #155).
+  if (ctx.couple && specialty && specialty !== ctx.profile.specialty) {
     const { data: s } = await supabase.from('specialties').select('match_type, match_name').eq('code', specialty!).single();
     if (s && (s.match_type !== ctx.couple.match_type || s.match_name !== ctx.couple.match_name)) {
       return { error: 'That specialty is in a different match than your couple.' };
