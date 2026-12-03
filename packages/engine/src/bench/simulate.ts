@@ -163,7 +163,7 @@ export interface SimulationOptions {
   /**
    * The couple never drops a Tier A program to be together: their true order puts every pair
    * that gives a partner Tier A (other partner matched) above every pair that doesn't, Tier A
-   * clashes left to the score. The engine has no such rule (DECISIONS.md #151).
+   * clashes left to the score. The engine has no such rule (DECISIONS.md #152).
    */
   trueTierARule?: boolean;
   /** The tiers the engine is told, when different from the couple's true ones (same programs and ranks). */

@@ -241,7 +241,7 @@ export function buildConstraintGraph(pairs: Pair[], input: EngineInput): Graph {
   };
 
   // 2. No Match at the bottom. (Tier A and Tier C rules were tried and removed: tiers only
-  // shape the score. DECISIONS.md #126, #151.)
+  // shape the score. DECISIONS.md #126, #152.)
   const all = pairs.map((_, i) => i);
   if (settings.noMatchAtBottom) {
     completeRule(

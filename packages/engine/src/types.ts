@@ -54,7 +54,7 @@ export interface DistanceBands {
   drivableMi: number;
 }
 
-/** No longer used: the Tier A rule was removed (DECISIONS.md #151). Old saved settings may still carry it. */
+/** No longer used: the Tier A rule was removed (DECISIONS.md #152). Old saved settings may still carry it. */
 export type TierARuleMode = 'hard' | 'strong' | 'off';
 
 /** Who wins when only one partner can get a Tier A program. null = not asked yet. */
@@ -65,7 +65,7 @@ export type AnswerMode = 'together' | 'separately';
 export interface CoupleSettings {
   matchType: MatchType;
   distanceBands: DistanceBands;
-  /** No longer used: tiers only shape the score; the Tier A rule was removed (DECISIONS.md #151). */
+  /** No longer used: tiers only shape the score; the Tier A rule was removed (DECISIONS.md #152). */
   tierARule?: [TierARuleMode, TierARuleMode];
   /** No longer used: when tier rules clash, the score and answers decide (DECISIONS.md #125). */
   tierAPriority?: TierAPriority;

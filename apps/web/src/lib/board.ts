@@ -53,7 +53,7 @@ export function sameOrder<T extends Item>(a: Board<T>, b: Board<T>): boolean {
 }
 
 /**
- * What each tier means (DECISIONS.md #151). Tiers say how much you like a program, nothing
+ * What each tier means (DECISIONS.md #152). Tiers say how much you like a program, nothing
  * about distance: the trade-off with being near your partner is learned in This or that.
  */
 export const TIER_COPY: Record<Tier, { title: string; body: string }> = {
@@ -67,7 +67,7 @@ export const TIER_A_TYPICAL_MAX = 3;
 
 /**
  * A gentle note per tier when its size looks off: tiers drawn in the wrong place cost more
- * than having no tiers at all (DECISIONS.md #151). Advice only; nothing is blocked.
+ * than having no tiers at all (DECISIONS.md #152). Advice only; nothing is blocked.
  */
 export function tierNotes(counts: Record<Tier, number>): Partial<Record<Tier, string>> {
   const total = counts.A + counts.B + counts.C;

@@ -1,5 +1,5 @@
 /**
- * Tiers benchmark (DECISIONS.md #126, #151): what the engine gets out of tiers, when they are
+ * Tiers benchmark (DECISIONS.md #126, #152): what the engine gets out of tiers, when they are
  * marked well, marked carelessly, or not marked at all, against the same hidden couples.
  *
  *   pnpm --filter @pairwise/engine bench:tiers [--couples 12] [--questions 40] [--noise 0.1]

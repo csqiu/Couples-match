@@ -1147,7 +1147,32 @@ option was taken. Newest phases are at the bottom.
        back to the email box: you stay on "Check your email", where the code you already
        have still works. A "Use a different email" link was added there too.
 
-151. **The Tier A rule is removed; tier guidance is about big drops, not distance.** Tested
+151. **Smoother sign-in: code first** (`login/login-form.tsx`, `lib/remember-email.ts`,
+     config.toml subjects). Four changes, so someone on a new device signs in with as few
+     steps as possible:
+     - **The code signs you in by itself.** On "Check your email" the code box is already
+       selected, so iPhones and Macs can offer the code from Mail above the keyboard. Six
+       digits typed, pasted or filled in sign in at once, with no button. It only fires when
+       the code changes, so a wrong code isn't sent again by itself. The button stays for
+       anyone who wants it.
+     - **The code is in the subject line** ("482913 is your Pairwise sign-in code"), so it
+       can be read from the notification without opening the email. Supabase fills in
+       `{{ .Token }}` in subjects (its own default reauthentication subject uses it). The
+       hosted project's subjects are set in the dashboard, next to the templates.
+     - **The address is remembered on the device** (browser storage, key
+       `pairwise:sign-in-email`) and filled in next time, unless the page brings its own,
+       as an invite does. If storage is blocked, nothing is remembered and sign-in works as
+       before. On a shared computer the address is visible to the next person; it's only
+       an address, and "Use a different email" or clearing the box replaces it. The privacy
+       policy now says so.
+     - **The waiting tab moves on by itself.** If the link is opened in another tab of the
+       same browser, that tab's sign-in leaves a session cookie both tabs share. "Check
+       your email" checks for it every 3 seconds, and whenever the tab comes back into
+       view, then continues to where the person was going.
+     The wording now leads with the code: "Email Me a Sign-In Code", and "We sent a 6-digit
+     code to … Type it here, or tap the link in the same email."
+
+152. **The Tier A rule is removed; tier guidance is about big drops, not distance.** Tested
      like the Tier C rule (#126): the same 12 hidden couples, 40 answers, 10% noise, the
      engine with the rule hard, strong and off. Cells are τ on the orderings that can change
      the match, mean (lowest couple) · plain τ over the top 100.

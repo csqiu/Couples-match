@@ -94,7 +94,7 @@ describe('2. No Match at bottom', () => {
   });
 });
 
-describe('3. Tiers shape the score; there is no Tier A rule (DECISIONS.md #151)', () => {
+describe('3. Tiers shape the score; there is no Tier A rule (DECISIONS.md #152)', () => {
   // Partner 1: a1 (Tier A) in San Francisco, a2 (Tier B) in Boston. Partner 2: b1 in Boston.
   const input = (tierARule?: ['hard', 'hard']) => {
     const i = emptyInput(tierARule ? { tierARule } : {});
