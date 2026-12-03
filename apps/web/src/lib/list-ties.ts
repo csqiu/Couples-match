@@ -1,22 +1,20 @@
 /**
  * What holds a row in place on the final list: the nearest row that must stay above it and
- * the nearest that must stay below it (an answer, a drag, a Tier A rule, or the automatic
+ * the nearest that must stay below it (an answer, a drag, a conflict choice, or the automatic
  * "better for both" rule). Drawn as brackets beside a selected or dragged row. Pure, so the
  * worker builds the ties and the page works out the brackets for any order while dragging.
  */
 
-/** Where a tie comes from. `tier0` / `tier1` = that partner's Tier A rule. */
-export type TieSource = 'drag' | 'answer' | 'choice' | 'tier0' | 'tier1' | 'auto';
+/** Where a tie comes from. */
+export type TieSource = 'drag' | 'answer' | 'choice' | 'auto';
 
 export interface ListTies {
   /** `higher` must stay above `lower`. */
   links: Array<{ higher: string; lower: string; source: TieSource }>;
-  /** Every pair in `tops` must stay above every pair in `bottoms` (a Tier A rule). */
-  groups: Array<{ source: TieSource; tops: string[]; bottoms: string[] }>;
 }
 
 /** Better labels first, when two rows are tied for more than one reason. */
-const PRIORITY: TieSource[] = ['drag', 'answer', 'choice', 'tier0', 'tier1', 'auto'];
+const PRIORITY: TieSource[] = ['drag', 'answer', 'choice', 'auto'];
 export function betterSource(a: TieSource, b: TieSource): TieSource {
   return PRIORITY.indexOf(a) <= PRIORITY.indexOf(b) ? a : b;
 }
@@ -32,10 +30,6 @@ export function tieLabel(s: TieSource, names: [string, string]): string {
       return 'Your answer';
     case 'choice':
       return 'Your choice';
-    case 'tier0':
-      return `Tier A rule (${names[0]})`;
-    case 'tier1':
-      return `Tier A rule (${names[1]})`;
     case 'auto':
       return 'Rule (auto)';
   }
@@ -50,9 +44,6 @@ export function tieDetail(s: TieSource, names: [string, string], above: boolean)
       return `You picked ${it} in This or that.`;
     case 'choice':
       return 'You decided it when resolving a conflict.';
-    case 'tier0':
-    case 'tier1':
-      return `${names[s === 'tier0' ? 0 : 1]}’s Tier A programs come first.`;
     case 'auto':
       return above
         ? 'Neither of you likes this pair more, and it isn’t closer together.'
@@ -92,21 +83,8 @@ export function indexTies(ties: ListTies): TieIndex {
     put(up, l.lower, l.higher, l.source);
     put(down, l.higher, l.lower, l.source);
   }
-  const topOf = new Map<string, number[]>();
-  const bottomOf = new Map<string, number[]>();
-  ties.groups.forEach((g, i) => {
-    for (const id of g.tops) topOf.set(id, [...(topOf.get(id) ?? []), i]);
-    for (const id of g.bottoms) bottomOf.set(id, [...(bottomOf.get(id) ?? []), i]);
-  });
-  const merged = (direct: Map<string, Map<string, TieSource>>, member: Map<string, number[]>, other: 'tops' | 'bottoms') => (id: string) => {
-    const out = new Map(direct.get(id) ?? []);
-    for (const gi of member.get(id) ?? []) {
-      const g = ties.groups[gi];
-      for (const x of g[other]) if (x !== id) out.set(x, out.has(x) ? betterSource(out.get(x)!, g.source) : g.source);
-    }
-    return out;
-  };
-  return { above: merged(up, bottomOf, 'tops'), below: merged(down, topOf, 'bottoms') };
+  const get = (m: Map<string, Map<string, TieSource>>) => (id: string) => new Map(m.get(id) ?? []);
+  return { above: get(up), below: get(down) };
 }
 
 /**

@@ -31,7 +31,7 @@ describe('pair views', () => {
   it('labels where a conflict statement comes from', () => {
     expect(linkSource({ reasons: [{ kind: 'answer', comparisonId: 'c1' }] }, names).label).toBe('Your answer');
     expect(linkSource({ reasons: [{ kind: 'pin', source: 'manual_drag' }] }, names).label).toBe('You moved it');
-    expect(linkSource({ reasons: [{ kind: 'tier_a', partner: 1 }] }, names)).toEqual({ label: 'Tier A rule', detail: 'Sam’s Tier A programs come first.' });
+    expect(linkSource({ reasons: [{ kind: 'no_match_bottom' }] }, names)).toEqual({ label: 'Rule', detail: 'Pairs where you both match go above No Match.' });
     expect(linkSource({ reasons: [{ kind: 'dominance' }, { kind: 'answer', comparisonId: 'c' }] }, names).label).toBe('Rule + Your answer');
   });
 

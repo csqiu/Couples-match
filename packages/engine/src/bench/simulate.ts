@@ -12,13 +12,13 @@ import { buildCandidates, splitPairId } from '../candidates';
 import { mootWitnesses } from '../equivalence';
 import { PRIOR_LOG_SD, withDefaults } from '../defaults';
 import { buildLayout, pairFeatures, dot, paramsToTheta } from '../features';
-import { buildConstraintGraph } from '../graph';
+import { addEdge, buildConstraintGraph, type Graph } from '../graph';
 import { LATENT_DIM, fitModel, latentDim, latentToParams, priorPosterior } from '../learning';
 import { allOpenQuestions, nextQuestions } from '../questions';
 import { rankPairs } from '../rank';
 import { createRng } from '../rng';
 import { scorePairs } from '../scoring';
-import { NO_MATCH, type PartnerIndex } from '../types';
+import { NO_MATCH, type Pair, type PartnerIndex } from '../types';
 import type { Comparison, CoupleSettings, EngineInput, ModelLayout, ModelParams, PairId, ProgramInfo, RankEntry, Tier } from '../types';
 
 const METROS = [
@@ -160,6 +160,12 @@ export interface SimulationOptions {
    * which build the true order). For comparing rule sets against the same hidden couple.
    */
   engineSettings?: Partial<CoupleSettings>;
+  /**
+   * The couple never drops a Tier A program to be together: their true order puts every pair
+   * that gives a partner Tier A (other partner matched) above every pair that doesn't, Tier A
+   * clashes left to the score. The engine has no such rule (DECISIONS.md #151).
+   */
+  trueTierARule?: boolean;
   /** The tiers the engine is told, when different from the couple's true ones (same programs and ranks). */
   engineTiers?: (k: PartnerIndex, rank: number, trueTier: Tier) => Tier;
 }
@@ -179,6 +185,7 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
   const rng = createRng(input.seed * 31 + (strategy === 'active' ? 1 : 2));
   const pairs = buildCandidates(input);
   const graph = buildConstraintGraph(pairs, input);
+  if (opts.trueTierARule) addTierARule(graph);
   let engineInput: EngineInput = opts.engineSettings ? { ...input, settings: { ...input.settings, ...opts.engineSettings } } : input;
   const relabel = opts.engineTiers;
   if (relabel) {
@@ -234,8 +241,26 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
   };
 }
 
+/** Orderings the removed Tier A rule imposed for partner k: x gives k Tier A (other matched), y doesn't; clashes excluded. */
+function tierARuled(px: Pair, py: Pair, k: PartnerIndex): boolean {
+  const o = (1 - k) as PartnerIndex;
+  const top = (p: Pair, j: PartnerIndex) => p.tier[j] === 'A' && p.programs[1 - j] !== NO_MATCH;
+  return top(px, k) && py.tier[k] !== 'A' && !(top(py, o) && px.tier[o] !== 'A');
+}
+
+/** Adds the removed Tier A rule's orderings to a graph, for simulated couples who follow it. */
+function addTierARule(g: Graph): void {
+  for (const k of [0, 1] as const) {
+    for (let x = 0; x < g.n; x++) {
+      for (let y = 0; y < g.n; y++) {
+        if (tierARuled(g.pairs[x], g.pairs[y], k)) addEdge(g, x, y, { kind: 'pin', source: 'conflict_resolution' });
+      }
+    }
+  }
+}
+
 export interface TierAViolations {
-  /** Orderings the hard Tier A rules (both partners) impose, Tier A clashes left out. */
+  /** Orderings the removed hard Tier A rules (both partners) imposed, Tier A clashes left out. */
   ruled: number;
   /** Of those, how many the couple's bare score reverses (Tier B or C nearer beats Tier A). */
   violated: number;
@@ -245,32 +270,27 @@ export interface TierAViolations {
 }
 
 /**
- * How often a hidden couple's own score disagrees with the hard Tier A rule: for each
+ * How often a hidden couple's own score disagrees with the removed hard Tier A rule: for each
  * ordering the rule imposes (partner k at Tier A with the other matched, above a pair where
  * k isn't in Tier A), does the bare score (no Tier A rule at all) agree?
  */
 export function tierAViolations(input: EngineInput, truth: ModelParams, topK = 100): TierAViolations {
-  const settings: CoupleSettings = { ...input.settings, tierARule: ['off', 'off'] };
-  const bare = { ...input, settings };
-  const pairs = buildCandidates(bare);
+  const { settings } = input;
+  const pairs = buildCandidates(input);
   const layout = buildLayout(pairs);
   const theta = paramsToTheta(truth, layout);
   const score = pairs.map((p) => dot(theta, pairFeatures(p, settings, layout).phi));
-  const order = rankPairs(buildConstraintGraph(pairs, bare), scorePairs(pairs, { particles: [truth], weights: [1], layout }, settings), {
+  const order = rankPairs(buildConstraintGraph(pairs, input), scorePairs(pairs, { particles: [truth], weights: [1], layout }, settings), {
     length: 10_000,
   }).order;
   const pos = new Map(order.map((id, i) => [id, i]));
-  const top = (k: PartnerIndex, p: (typeof pairs)[number]) => p.tier[k] === 'A' && p.programs[1 - k] !== NO_MATCH;
   const out: TierAViolations = { ruled: 0, violated: 0, ruledRelevant: 0, violatedRelevant: 0 };
   for (const k of [0, 1] as const) {
-    const o = (1 - k) as PartnerIndex;
     for (let x = 0; x < pairs.length; x++) {
       const px = pairs[x];
-      if (!top(k, px)) continue;
       for (let y = 0; y < pairs.length; y++) {
         const py = pairs[y];
-        if (py.tier[k] === 'A') continue;
-        if (top(o, py) && px.tier[o] !== 'A') continue; // a clash: neither rule orders it
+        if (!tierARuled(px, py, k)) continue;
         const wrong = score[y] > score[x];
         out.ruled++;
         if (wrong) out.violated++;
@@ -285,4 +305,24 @@ export function tierAViolations(input: EngineInput, truth: ModelParams, topK = 1
     }
   }
   return out;
+}
+
+export type TierRelabel = NonNullable<SimulationOptions['engineTiers']>;
+
+/** Every program in Tier B: the engine is told nothing about tiers. */
+export const noTiers: TierRelabel = () => 'B';
+
+/**
+ * Carelessly marked tiers: each partner's A/B line moves by up to 2 programs and B/C line by
+ * up to 3, either way (deterministic per couple). Ranks are unchanged.
+ */
+export function sloppyTiers(input: EngineInput): TierRelabel {
+  const rng = createRng(input.seed ^ 0x1b873593);
+  const lines = input.lists.map((list) => {
+    const nA = list.filter((e) => e.tier === 'A').length;
+    const nAB = list.filter((e) => e.tier !== 'C').length;
+    const a = Math.max(0, nA + rng.int(-2, 2));
+    return { a, ab: Math.max(a, nAB + rng.int(-3, 3)) };
+  });
+  return (k, rank) => (rank <= lines[k].a ? 'A' : rank <= lines[k].ab ? 'B' : 'C');
 }

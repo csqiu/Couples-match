@@ -126,7 +126,6 @@ export interface Observation {
   dphi: Float64Array;
   /** Indices where dphi is non-zero (it is sparse once programs have offsets). */
   nz: Int32Array;
-  dbonus: number;
   tie: boolean;
 }
 
@@ -173,7 +172,7 @@ export function toObservations(comparisons: Comparison[], ctx: FitContext): Obse
     const dphi = new Float64Array(fw.phi.length);
     const nz: number[] = [];
     for (let i = 0; i < dphi.length; i++) if ((dphi[i] = fw.phi[i] - fl.phi[i]) !== 0) nz.push(i);
-    obs.push({ comparisonId: c.id, dphi, nz: Int32Array.from(nz), dbonus: fw.bonus - fl.bonus, tie: c.winner === 'tie' });
+    obs.push({ comparisonId: c.id, dphi, nz: Int32Array.from(nz), tie: c.winner === 'tie' });
   }
   return obs;
 }
@@ -184,7 +183,7 @@ function logSigmoid(x: number): number {
 
 /** Log-likelihood of one observation. A tie is most likely when the scores are equal. */
 export function obsLogLik(theta: ArrayLike<number>, o: Observation, beta = BT_BETA): number {
-  let d = o.dbonus;
+  let d = 0;
   for (let j = 0; j < o.nz.length; j++) d += theta[o.nz[j]] * o.dphi[o.nz[j]];
   const x = beta * d;
   return o.tie ? Math.log(4) + logSigmoid(x) + logSigmoid(-x) : logSigmoid(x);

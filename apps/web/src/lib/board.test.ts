@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { flatten, group, moveTo, nudge, sameOrder } from './board';
+import { flatten, group, moveTo, nudge, sameOrder, tierNotes } from './board';
 import { currentMatchYear } from './match-year';
 
 const items = [
@@ -44,5 +44,27 @@ describe('match year', () => {
     expect(currentMatchYear(new Date(2026, 10, 20))).toBe(2027);
     expect(currentMatchYear(new Date(2027, 1, 1))).toBe(2027);
     expect(currentMatchYear(new Date(2027, 3, 1))).toBe(2028);
+  });
+});
+
+describe('tierNotes', () => {
+  it('says nothing about a typical list', () => {
+    expect(tierNotes({ A: 2, B: 10, C: 3 })).toEqual({});
+    expect(tierNotes({ A: 0, B: 3, C: 0 })).toEqual({});
+    expect(tierNotes({ A: 3, B: 0, C: 0 })).toEqual({}); // too short to judge
+  });
+
+  it('flags a crowded Tier A', () => {
+    expect(tierNotes({ A: 4, B: 10, C: 2 }).A).toMatch(/^4 programs in Tier A/);
+  });
+
+  it('flags an empty Tier B', () => {
+    expect(tierNotes({ A: 2, B: 0, C: 2 }).B).toBe('Tier B is empty. Most programs belong here.');
+  });
+
+  it('flags Tier C only when it is both more than 3 and more than a third of the list', () => {
+    expect(tierNotes({ A: 1, B: 6, C: 4 }).C).toMatch(/^4 programs in Tier C/);
+    expect(tierNotes({ A: 1, B: 12, C: 4 }).C).toBeUndefined();
+    expect(tierNotes({ A: 0, B: 1, C: 3 }).C).toBeUndefined();
   });
 });

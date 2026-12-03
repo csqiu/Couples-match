@@ -54,11 +54,7 @@ export interface DistanceBands {
   drivableMi: number;
 }
 
-/**
- * hard   — Tier A pairs are edges in the constraint graph (can never be out-ranked by score).
- * strong — Tier A pairs get a large score bonus instead of an edge.
- * off    — no Tier A rule.
- */
+/** No longer used: the Tier A rule was removed (DECISIONS.md #151). Old saved settings may still carry it. */
 export type TierARuleMode = 'hard' | 'strong' | 'off';
 
 /** Who wins when only one partner can get a Tier A program. null = not asked yet. */
@@ -69,7 +65,8 @@ export type AnswerMode = 'together' | 'separately';
 export interface CoupleSettings {
   matchType: MatchType;
   distanceBands: DistanceBands;
-  tierARule: [TierARuleMode, TierARuleMode];
+  /** No longer used: tiers only shape the score; the Tier A rule was removed (DECISIONS.md #151). */
+  tierARule?: [TierARuleMode, TierARuleMode];
   /** No longer used: when tier rules clash, the score and answers decide (DECISIONS.md #125). */
   tierAPriority?: TierAPriority;
   noMatchAtBottom: boolean;
@@ -201,7 +198,6 @@ export interface ScoreSummary {
 
 export type EdgeReason =
   | { kind: 'dominance' }
-  | { kind: 'tier_a'; partner: PartnerIndex }
   | { kind: 'no_match_bottom' }
   | { kind: 'pin'; source: PinSource; pinId?: string; comparisonId?: string }
   /** The couple answered this comparison. Every answer that counts holds in the list. */

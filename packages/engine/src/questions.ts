@@ -113,7 +113,7 @@ export function questionKey(a: PairId, b: PairId): string {
   return a < b ? `${a}#${b}` : `${b}#${a}`;
 }
 
-/** x gives one partner Tier A (and not the other) and y the reverse: the Tier A rules leave these to the couple. */
+/** x gives one partner Tier A (and not the other) and y the reverse: whose top program wins is the couple's call. */
 export function isTierClash(x: Pair, y: Pair): boolean {
   const onlyA = (p: Pair, k: 0 | 1) => p.tier[k] === 'A' && p.tier[1 - k] !== 'A';
   return (onlyA(x, 0) && onlyA(y, 1)) || (onlyA(x, 1) && onlyA(y, 0));
@@ -168,7 +168,7 @@ function evaluate(ctx: Ctx, u: number, v: number, kind: Question['kind']): Quest
   const fv = ctx.features[v];
   const diff = ctx.diff;
   for (let i = 0; i < diff.length; i++) diff[i] = fu.phi[i] - fv.phi[i];
-  const { mean, variance } = linearMoments(ctx.moments, diff, fu.bonus - fv.bonus);
+  const { mean, variance } = linearMoments(ctx.moments, diff);
   // Display probability: what the couple is predicted to answer (includes answer noise).
   const pLeft = predictiveApprox(mean, variance);
   // Selection uses how sure the model is of the *order* itself (parameter uncertainty only):
@@ -198,7 +198,7 @@ function surelyAbove(ctx: Ctx, u: number, v: number): boolean {
   const fv = ctx.features[v];
   const diff = ctx.diff;
   for (let i = 0; i < diff.length; i++) diff[i] = fu.phi[i] - fv.phi[i];
-  const { mean, variance } = linearMoments(ctx.moments, diff, fu.bonus - fv.bonus);
+  const { mean, variance } = linearMoments(ctx.moments, diff);
   return orderConfidence(mean, variance) >= MOOT_CONFIDENCE;
 }
 
@@ -364,7 +364,7 @@ export function learningStatus(list: RankedList, posterior: Posterior, compariso
     const fu = pairFeatures(g.pairs[u], g.settings, posterior.layout);
     const fv = pairFeatures(g.pairs[v], g.settings, posterior.layout);
     for (let d = 0; d < diff.length; d++) diff[d] = fu.phi[d] - fv.phi[d];
-    const { mean, variance } = linearMoments(m, diff, fu.bonus - fv.bonus);
+    const { mean, variance } = linearMoments(m, diff);
     return orderConfidence(mean, variance);
   };
   // A swapped pair counts as above x when it is earlier in the list and the model is sure of it.

@@ -1,14 +1,13 @@
 /**
  * The pair score is linear in the model parameters:
  *
- *   S(pair) = θ · φ(pair) + bonus(pair)
+ *   S(pair) = θ · φ(pair)
  *
  * θ packs the 12 shared parameters, then (with a layout) one offset per program
  * per partner; φ is a fixed feature vector per pair. This makes fitting,
  * posterior moments and question selection cheap: a comparison is just the
  * difference of two feature vectors.
  */
-import { TIER_A_STRONG_BONUS } from './defaults';
 import {
   NO_MATCH,
   type CoupleSettings,
@@ -92,14 +91,12 @@ export function thetaToParams(t: ArrayLike<number>, layout?: ModelLayout): Model
 
 export interface PairFeatures {
   phi: Float64Array;
-  bonus: number;
 }
 
-/** φ(pair) and the constant (strong Tier A) bonus, so that S = θ·φ + bonus. */
+/** φ(pair), so that S = θ·φ. */
 export function pairFeatures(pair: Pair, settings: CoupleSettings, layout?: ModelLayout): PairFeatures {
   const phi = new Float64Array(layout?.dim ?? THETA_DIM);
   const w = [settings.balance, 2 - settings.balance];
-  let bonus = 0;
   for (const k of [0, 1] as const) {
     if (pair.programs[k] === NO_MATCH) {
       phi[T.vNM] += w[k];
@@ -110,15 +107,11 @@ export function pairFeatures(pair: Pair, settings: CoupleSettings, layout?: Mode
     phi[T.s[k]] += w[k] * (1 - (pair.posInTier[k] - 1) / Math.max(1, pair.tierSize[k] - 1));
     const oi = layout?.index[k].get(pair.programs[k]);
     if (oi !== undefined) phi[oi] += w[k];
-    const other = (1 - k) as PartnerIndex;
-    if (settings.tierARule[k] === 'strong' && tier === 'A' && pair.programs[other] !== NO_MATCH) {
-      bonus += TIER_A_STRONG_BONUS;
-    }
   }
   if (pair.band === 'commutable') phi[T.penCommutable] = -1;
   else if (pair.band === 'drivable') phi[T.penDrivable] = -1;
   else if (pair.band === 'apart') phi[T.penApart] = -1;
-  return { phi, bonus };
+  return { phi };
 }
 
 export function dot(a: ArrayLike<number>, b: ArrayLike<number>): number {

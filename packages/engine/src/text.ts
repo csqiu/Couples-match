@@ -1,7 +1,7 @@
 /**
  * Plain-language rendering of reasons and conflicts, e.g.
  * "You said A over B (comparison #7). B is over C because both of you prefer it
- * at the same distance (automatic). C is over A because of Partner 1's Tier A rule (rule)."
+ * at the same distance (automatic). C is over A because pairs where you both match go above No Match pairs (rule)."
  */
 import { splitPairId } from './candidates';
 import { BAND_LABEL } from './geo';
@@ -32,8 +32,6 @@ export function describeReason(ctx: TextContext, r: EdgeReason): string {
   switch (r.kind) {
     case 'dominance':
       return 'both of you like it at least as much and it is no farther apart (automatic)';
-    case 'tier_a':
-      return `of ${r.partner === 0 ? n1 : n2}'s Tier A rule (rule)`;
     case 'no_match_bottom':
       return 'pairs where you both match go above No Match pairs (rule)';
     case 'answer':

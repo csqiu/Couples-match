@@ -18,11 +18,13 @@ between being close together and getting the programs each of you likes most.
 ## What it does (when finished)
 
 1. **Each of you ranks your own programs** and sorts them into tiers:
-   - **A**: "Almost no amount of distance would make me drop to Tier B."
-   - **B**: "Most of my programs. I'd take a lower Tier B program to be closer to my partner."
-   - **C**: "My least favourite programs. I'd rather be long distance than match here."
+   - **A**: clear favourites, a big step above the rest. Most people have 1 to 3, or none.
+   - **B**: most of your programs. Places you'd be glad to match.
+   - **C**: backups, a big step below Tier B. You'd rank them, but only just.
 
-   Use Tier A and Tier C sparingly.
+   Tiers are about how much you like a program, not about distance. Draw a tier line
+   only where there's a big drop; if unsure, use B. Pairwise notes a tier that looks
+   crowded.
 2. **Pairwise builds every possible pair** (your program + your partner's program, plus
    "No Match" for either of you) and works out how far apart each pair is.
 3. **You answer a few "this or that" questions** ("Both at your #1 programs but on
@@ -51,11 +53,6 @@ The engine has two layers.
 - **Common sense ("dominance").** If pair X is at least as good for both of you as
   pair Y, and no farther apart, X goes above Y. Example: you both get your #1 program in
   the same city, versus you both get your #2 programs in that same city.
-- **Tier A rule.** Any pair that gives you a Tier A program, while your partner matches
-  somewhere, goes above every pair that doesn't give you Tier A.
-- **When your Tier A programs clash, you decide.** If one pair gives one of you Tier A and
-  another gives the other one Tier A, neither partner's rule wins. The score and your
-  "this or that" answers order them, and those questions are asked early.
 - **No Match goes last.** Every pair where you both match goes above every pair where one
   of you doesn't. This follows NRMP's guidance. You can turn it off, but you'll get a
   warning.
@@ -68,6 +65,10 @@ based on its tier and where it sits in the tier. Being apart costs some points.
 "Commutable" costs a little, "drivable" more, and "apart" most. Apart is a flat cost:
 800 miles and 2,500 miles count the same. Your "this or that" answers tune those numbers
 to you.
+
+Tiers are not rules. A Tier B program together can beat a Tier A program apart, if your
+answers say so. Questions where one pair gives one of you Tier A and the other pair gives
+the other one Tier A are asked early.
 
 **How it learns from your answers.** The engine doesn't keep one guess about how much
 distance matters to you. It keeps about 2,000 plausible guesses. Every answer makes the
@@ -94,15 +95,16 @@ identical:
 
 | | Before any questions | After 40 questions |
 |---|---|---|
-| Pairwise's question choice | 0.845 | **0.955** (lowest couple: 0.892) |
-| Random questions | 0.845 | 0.921 (lowest couple: 0.845) |
+| Pairwise's question choice | 0.635 | **0.911** (lowest couple: 0.870) |
+| Random questions | 0.635 | 0.857 (lowest couple: 0.718) |
 
 Counting only the orderings that can change where a couple matches (for the rest, the
-order never decides the match), the score is 0.892 before any questions and **0.982**
-after 40 of Pairwise's questions (lowest couple 0.945), against 0.957 with random ones.
+order never decides the match), the score is 0.788 before any questions and **0.971**
+after 40 of Pairwise's questions (lowest couple 0.935), against 0.943 with random ones.
 Every answer holds in the list, including the 1 in 10 that are wrong on purpose.
 
-Run it yourself with `pnpm --filter @pairwise/engine bench`.
+Run it yourself with `pnpm --filter @pairwise/engine bench`. To see what tiers are worth
+(marked well, carelessly, or not at all), run `bench:tiers`.
 
 The final list follows every hard rule. Wherever the rules leave a choice, the
 higher-scoring pair goes first. For any two rows, the app can tell you **why** one is
@@ -200,7 +202,7 @@ Inside `packages/engine/src`:
 | `candidates.ts` | Builds every possible pair |
 | `scoring.ts` | The score for each pair |
 | `graph.ts` | The hard rules as a graph of "X must be above Y" |
-| `conflicts.ts` | Finds circles, Tier A collisions, surprising answers and partner disagreements |
+| `conflicts.ts` | Finds circles, surprising answers and partner disagreements |
 | `rank.ts` | Produces the list, explains it, and checks manual drags |
 | `fees.ts` | NRMP fee estimate |
 | `learning.ts` | Learns your trade-offs from your answers |

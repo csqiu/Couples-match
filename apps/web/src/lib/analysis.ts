@@ -77,9 +77,9 @@ export interface SetAsideView {
   lower: string;
   higherPair: PairView | null;
   lowerPair: PairView | null;
-  /** What it was: "Your answer", "Tier A rule", … */
+  /** What it was: "Your answer", "The No Match rule", … */
   source: LinkSource;
-  /** The rule or answer, as the subject of a sentence: "Sam’s Tier A rule", "Your answer". */
+  /** The rule or answer, as the subject of a sentence: "The No Match rule", "Your answer". */
   rule: string;
   /** When it was overridden, and by whom. */
   at: string | null;
@@ -250,17 +250,14 @@ export function analyze(data: CoupleData, opts: AnalyzeOptions): Analysis {
 }
 
 /**
- * A link's main reason as the subject of a sentence: "Sam’s Tier A rule", "Your answer". When
- * several hold, the one the couple set is named (an answer or move, then a Tier A rule), not
- * the automatic one.
+ * A link's main reason as the subject of a sentence: "The No Match rule", "Your answer". When
+ * several hold, the one the couple set is named (an answer or move), not the automatic one.
  */
 function ruleName(reasons: EdgeReason[], names: [string, string]): string {
-  const order = ['answer', 'pin', 'tier_a', 'no_match_bottom', 'dominance'];
+  const order = ['answer', 'pin', 'no_match_bottom', 'dominance'];
   const main = [...reasons].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind))[0];
   const one = (r: EdgeReason) => {
     switch (r.kind) {
-      case 'tier_a':
-        return `${names[r.partner]}’s Tier A rule`;
       case 'answer':
         return 'Your answer';
       case 'dominance':

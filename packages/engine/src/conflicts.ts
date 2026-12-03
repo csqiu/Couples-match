@@ -136,7 +136,7 @@ export function preferenceProbability(g: Graph, posterior: Posterior, a: PairId,
   const fa = pairFeatures(g.pairs[ia], g.settings, posterior.layout);
   const fb = pairFeatures(g.pairs[ib], g.settings, posterior.layout);
   const x = fa.phi.map((v, i) => v - fb.phi[i]);
-  return predictiveExact(posteriorMoments(posterior), x, fa.bonus - fb.bonus);
+  return predictiveExact(posteriorMoments(posterior), x);
 }
 
 export function findConflicts(g: Graph, posterior: Posterior, comparisons: Comparison[]): Conflict[] {

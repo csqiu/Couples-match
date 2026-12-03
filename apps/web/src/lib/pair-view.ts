@@ -79,8 +79,6 @@ export function linkSource(link: Pick<Link, 'reasons'>, names: [string, string])
         return { label: 'Your choice', detail: 'Decided when resolving an earlier conflict.' };
       case 'dominance':
         return { label: 'Rule', detail: 'Both of you like it at least as much, and it’s no farther apart.' };
-      case 'tier_a':
-        return { label: 'Tier A rule', detail: `${names[r.partner]}’s Tier A programs come first.` };
       case 'no_match_bottom':
         return { label: 'Rule', detail: 'Pairs where you both match go above No Match.' };
     }
@@ -117,8 +115,6 @@ export function reasonPhrase(r: EdgeReason, names: [string, string]): string {
   switch (r.kind) {
     case 'dominance':
       return 'you both like it at least as much, and it’s no farther apart';
-    case 'tier_a':
-      return `of ${names[r.partner]}’s Tier A rule`;
     case 'no_match_bottom':
       return 'pairs where you both match go above No Match';
     case 'answer':
@@ -138,9 +134,7 @@ export function whyFromLinks(links: Array<Pick<Link, 'from' | 'to' | 'reasons'>>
     const higher = view(l.from);
     const lower = view(l.to);
     if (!higher || !lower) return [];
-    // "because of Sam’s Tier A rule, and because you both like it…": the "of …" reasons first,
-    // so each one reads after "because".
-    const phrases = [...new Set(l.reasons.map((r) => reasonPhrase(r, names)))].sort((a, b) => Number(!a.startsWith('of ')) - Number(!b.startsWith('of ')));
+    const phrases = [...new Set(l.reasons.map((r) => reasonPhrase(r, names)))];
     const because = phrases.map((p, i) => (i ? `because ${p}` : p)).join(', and ');
     return [{ kind: 'link', higher, lower, because }];
   });

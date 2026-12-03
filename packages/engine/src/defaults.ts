@@ -5,7 +5,7 @@ import type { CoupleSettings, DistanceBands, ModelParams } from './types';
 import { NRMP_RULES } from './rules';
 
 /** Bumped whenever a change could reorder a saved list. Stored with each version. */
-export const ENGINE_VERSION = '0.4.0';
+export const ENGINE_VERSION = '0.5.0';
 
 export const DEFAULT_DISTANCE_BANDS: DistanceBands = {
   togetherMi: 30,
@@ -26,9 +26,6 @@ export const DEFAULT_PARAMS: ModelParams = {
   pen: { commutable: 0.1, drivable: 0.3, apart: 0.6 },
   vNM: -0.8,
 };
-
-/** Score bonus used when the Tier A rule is in "strong" (soft) mode. */
-export const TIER_A_STRONG_BONUS = 4.0;
 
 /** Bradley–Terry sharpness: P(left) = sigmoid(BT_BETA * (S_left - S_right)). */
 export const BT_BETA = 6;
@@ -64,7 +61,7 @@ export const CALIBRATION_QUESTIONS = 5;
 /** Calibration questions are looked for among the top N list positions, widening in these steps. */
 export const CALIBRATION_SEARCH_DEPTHS = [30, 60, 100];
 export const TRADEOFF_BOOST = 1.5;
-/** Boost for a question where one pair gives one partner Tier A and the other pair the other partner: the Tier A rules leave these to the couple. */
+/** Boost for a question where one pair gives one partner Tier A and the other pair the other partner: who gets their top program is a call only the couple can make. */
 export const TIER_CLASH_BOOST = 1.5;
 /** Positions beyond this count less toward a question's impact. */
 export const IMPACT_FOCUS_TOP = 100;
@@ -87,7 +84,6 @@ export const SURPRISE_THRESHOLD = 0.85;
 export const DEFAULT_SETTINGS: CoupleSettings = {
   matchType: 'main',
   distanceBands: DEFAULT_DISTANCE_BANDS,
-  tierARule: ['hard', 'hard'],
   noMatchAtBottom: true,
   balance: 1.0,
   listLength: NRMP_RULES.maxRanksPerPartner,

@@ -6,19 +6,17 @@ import { effectiveComparisons } from './answers';
 import { isNoMatchPair, pairId } from './candidates';
 import { DOMINANCE_BAND_RANK } from './geo';
 import {
-  NO_MATCH,
   type CoupleSettings,
   type EdgeReason,
   type EngineInput,
   type Link,
   type Pair,
   type PairId,
-  type PartnerIndex,
 } from './types';
 
 /**
- * A hub stands for a complete "every top above every bottom" rule (Tier A, No
- * Match at bottom): tops → hub → bottoms. That is |tops| + |bottoms| edges
+ * A hub stands for a complete "every top above every bottom" rule (No Match at
+ * bottom): tops → hub → bottoms. That is |tops| + |bottoms| edges
  * instead of |tops| × |bottoms|. Hubs are never shown; any path through a hub
  * is reported as a direct pair-to-pair link carrying the hub's reason.
  */
@@ -51,8 +49,8 @@ export interface Graph {
   _scc?: { compOf: Int32Array; comps: number[][] };
 }
 
-/** Upper bound on hubs: one tier rule per partner, up to 2 groups each, + No Match. */
-const MAX_HUBS = 5;
+/** Upper bound on hubs: only the No Match rule uses one now. */
+const MAX_HUBS = 1;
 
 function reasonKey(r: EdgeReason): string {
   return JSON.stringify(r);
@@ -242,52 +240,9 @@ export function buildConstraintGraph(pairs: Pair[], input: EngineInput): Graph {
     for (const y of bottoms) addEdge(g, hub, y, reason);
   };
 
-  // 2. Tier A rule, per partner (hard mode; "strong" lives in the score): a pair that gives
-  // you Tier A, while your partner matches, above every pair that doesn't. When the two
-  // partners' rules point opposite ways for two pairs (X gives one of you Tier A, Y the
-  // other), neither rule orders them: the score and the couple's answers ("this or that")
-  // decide. A Tier C rule was tried and removed (DECISIONS.md #125–126).
-  interface TierRule {
-    partner: PartnerIndex;
-    reason: EdgeReason;
-    top: boolean[];
-    bottom: boolean[];
-  }
-  const matched = (p: Pair, k: PartnerIndex) => p.programs[1 - k] !== NO_MATCH;
-  const rules: TierRule[] = [];
-  for (const k of [0, 1] as const) {
-    if (settings.tierARule[k] === 'hard') {
-      rules.push({
-        partner: k,
-        reason: { kind: 'tier_a', partner: k },
-        top: pairs.map((p) => p.tier[k] === 'A' && matched(p, k)),
-        bottom: pairs.map((p) => p.tier[k] !== 'A'),
-      });
-    }
-  }
-
+  // 2. No Match at the bottom. (Tier A and Tier C rules were tried and removed: tiers only
+  // shape the score. DECISIONS.md #126, #151.)
   const all = pairs.map((_, i) => i);
-  for (const rule of rules) {
-    const opposing = rules.filter((r) => r.partner !== rule.partner);
-    const tops = all.filter((i) => rule.top[i]);
-    const bottoms = all.filter((i) => rule.bottom[i]);
-    // Group the tops by which of the other partner's rules put them at the bottom.
-    const groups = new Map<number, number[]>();
-    for (const x of tops) {
-      let mask = 0;
-      opposing.forEach((r, j) => r.bottom[x] && (mask |= 1 << j));
-      const group = groups.get(mask);
-      if (group) group.push(x);
-      else groups.set(mask, [x]);
-    }
-    for (const [mask, group] of groups) {
-      // Leave out the bottoms the other partner's rules put above this group: those clash.
-      const clashing = opposing.filter((_, j) => mask & (1 << j));
-      completeRule(group, clashing.length ? bottoms.filter((y) => !clashing.some((r) => r.top[y])) : bottoms, rule.reason);
-    }
-  }
-
-  // 3. No Match at the bottom.
   if (settings.noMatchAtBottom) {
     completeRule(
       all.filter((i) => !isNoMatchPair(pairs[i])),
@@ -296,7 +251,7 @@ export function buildConstraintGraph(pairs: Pair[], input: EngineInput): Graph {
     );
   }
 
-  // 4. Answers. Every answer that counts (the latest one, or the agreed one; ties and
+  // 3. Answers. Every answer that counts (the latest one, or the agreed one; ties and
   // disagreements don't) holds in the list. Answers that go in a circle show up as a
   // cycle to resolve; breaking an answer's link makes an exception, and the answer
   // stays as evidence for the model.
@@ -309,7 +264,7 @@ export function buildConstraintGraph(pairs: Pair[], input: EngineInput): Graph {
     addEdge(g, x, y, { kind: 'answer', comparisonId: c.id });
   }
 
-  // 5. Pins.
+  // 4. Pins.
   input.pins.forEach((pin, i) => {
     const x = g.index.get(pin.higher);
     const y = g.index.get(pin.lower);

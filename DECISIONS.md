@@ -1146,3 +1146,56 @@ option was taken. Newest phases are at the bottom.
        real wait ("You can ask for another in 42 seconds"). It also no longer drops you
        back to the email box: you stay on "Check your email", where the code you already
        have still works. A "Use a different email" link was added there too.
+
+151. **The Tier A rule is removed; tier guidance is about big drops, not distance.** Tested
+     like the Tier C rule (#126): the same 12 hidden couples, 40 answers, 10% noise, the
+     engine with the rule hard, strong and off. Cells are τ on the orderings that can change
+     the match, mean (lowest couple) · plain τ over the top 100.
+
+     | Couple's real preferences | Rule hard (was default) | Rule strong | Rule off |
+     |---|---|---|---|
+     | Never drop A to be together | 0.982 (0.945) · 0.955 | 0.983 (0.960) · 0.956 | 0.960 (0.863) · 0.815 |
+     | Sometimes drop A | 0.830 (0.500) · 0.744 | 0.871 (0.500) · 0.762 | 0.971 (0.935) · 0.911 |
+     | Often drop A (A–B gap ×0.5, apart ×1.5) | 0.787 (0.488) · 0.684 | 0.814 (0.488) · 0.702 | 0.965 (0.890) · 0.921 |
+     | 1 Tier A program each: never / sometimes | 0.979 / 0.897 (0.692) | 0.979 / 0.901 | 0.959 / 0.974 |
+
+     - **The prior already breaks the rule often.** With hidden values drawn from the prior
+       and no rule, the bare score reverses 12.9% of the orderings the rule imposes (17.2% of
+       those that can change the match) and 9 of 12 couples have at least one. The A–B gap
+       (0.2) is a third of the apart penalty (0.6), so Tier B together often beats Tier A
+       apart. "Sometimes drop A" needed no shifted draws.
+     - **Hard helps a little when true and hurts a lot when not**: +0.02 when the couple
+       never drops A, −0.14 (worst couple 0.50) when they sometimes do. "Strong" is no
+       better: its bonus makes the model so sure of those orderings that it never asks.
+     - **Removed, not made optional.** A "hard" choice per partner was considered, with a
+       boundary question to test it ("Tier A apart or Tier B together?"). It was dropped as
+       one more setting to explain, when off is the safe default for everyone. The engine
+       has no `tier_a` reason, no strong bonus and no hub groups on the final list's
+       brackets; an old saved `tierARule` is ignored. `ENGINE_VERSION` 0.4.0 → 0.5.0. Tier A
+       clash questions keep their 1.5× boost: who gets a top program is still the couple's
+       call, so those are worth asking early.
+     - **Tiers still matter, and careless tiers cost more than a wrong rule**
+       (`pnpm --filter @pairwise/engine bench:tiers`; engine as now, same hidden couples):
+
+       | Couple's real preferences | Correct tiers | Sloppy tiers | No tiers |
+       |---|---|---|---|
+       | Never drop A | 0.960 (0.863) · 0.815 | 0.814 (0.627) · 0.532 | 0.720 (0.429) · 0.436 |
+       | Sometimes drop A | 0.971 (0.935) · 0.911 | 0.848 (0.729) · 0.679 | 0.818 (0.694) · 0.665 |
+
+       "Sloppy" moves each partner's A/B line by up to 2 programs and B/C line by up to 3.
+       "No tiers" puts everything in B; it is pessimistic, since the hidden couples have real
+       jumps between tiers and one tier's prior spread is too narrow for a whole list.
+     - **Guidance.** Old copy asked applicants to picture distance when tiering ("almost no
+       distance would make me drop to B"), which mixes two questions and is the trade-off
+       This or that already learns. Tiers now mean one thing: where the big drops are in how
+       much you like a program. A: clear favourites, a big step above the rest, 1 to 3 or
+       none. B: most programs. C: backups, a big step below B. "Draw a tier line only where
+       there's a big drop; if unsure, use B." The rank page says to leave distance for This
+       or that. A tier that looks off gets a one-line note (`tierNotes` in `lib/board.ts`):
+       more than 3 in A; B empty with 4+ programs; C over 3 and over a third of the list.
+       Advice only, never blocking.
+     - **Main bench** now runs couples without the rule (it was the truth before): τ 0.911
+       (lowest 0.870), relevant 0.971 (lowest 0.935) after 40 questions; random 0.857 /
+       0.943. The "before" numbers fell (0.845 → 0.635) because the rule used to supply the
+       right order for free when the couple followed it. Simulated couples answer from their
+       true order rather than the bare score, which changes nothing when the two agree.

@@ -2,7 +2,7 @@
  * Soft layer (Section 5.3): each partner's value for a program, the pair score,
  * and per-pair posterior summaries. Fitting lives in learning.ts.
  */
-import { DEFAULT_PARAMS, DEFAULT_SETTINGS, TIER_A_STRONG_BONUS } from './defaults';
+import { DEFAULT_PARAMS, DEFAULT_SETTINGS } from './defaults';
 import { pairFeatures } from './features';
 import { linearMoments, posteriorMoments } from './posterior';
 import {
@@ -55,25 +55,13 @@ export function distancePenalty(params: ModelParams, band: Band): number {
   }
 }
 
-function strongTierABonus(pair: Pair, settings: CoupleSettings): number {
-  let bonus = 0;
-  for (const k of [0, 1] as const) {
-    const other = (1 - k) as PartnerIndex;
-    if (settings.tierARule[k] === 'strong' && pair.tier[k] === 'A' && pair.programs[other] !== NO_MATCH) {
-      bonus += TIER_A_STRONG_BONUS;
-    }
-  }
-  return bonus;
-}
-
-/** S(i, j) = w·v1(i) + (2 − w)·v2(j) − pen(band) (+ Tier A bonus in "strong" mode). */
+/** S(i, j) = w·v1(i) + (2 − w)·v2(j) − pen(band). */
 export function pairScore(params: ModelParams, pair: Pair, settings: CoupleSettings = DEFAULT_SETTINGS): number {
   const w = settings.balance;
   return (
     w * partnerValue(params, pair, 0) +
     (2 - w) * partnerValue(params, pair, 1) -
-    distancePenalty(params, pair.band) +
-    strongTierABonus(pair, settings)
+    distancePenalty(params, pair.band)
   );
 }
 
@@ -86,8 +74,7 @@ export function scorePairs(
   const m = posteriorMoments(posterior);
   const out = new Map<PairId, ScoreSummary>();
   for (const pair of pairs) {
-    const { phi, bonus } = pairFeatures(pair, settings, posterior.layout);
-    const { mean, variance } = linearMoments(m, phi, bonus);
+    const { mean, variance } = linearMoments(m, pairFeatures(pair, settings, posterior.layout).phi);
     out.set(pair.id, { mean, sd: Math.sqrt(variance) });
   }
   return out;
