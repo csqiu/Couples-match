@@ -28,7 +28,7 @@ function setup(input: EngineInput) {
 
 describe('Moot comparisons', () => {
   it('(Hopkins, X) vs (Y, Penn) is moot when (Hopkins, Penn) must rank above both', () => {
-    const input = emptyInput({ tierARule: ['off', 'off'] });
+    const input = emptyInput();
     // All in one metro, so (Hopkins, Penn) is as close as the others and dominates both.
     for (const id of ['hopkins', 'y', 'penn', 'x']) input.programs[id] = program(id, METROS[2]);
     input.lists = [list([['hopkins', 'B'], ['y', 'B']]), list([['penn', 'B'], ['x', 'B']])];
@@ -44,7 +44,7 @@ describe('Moot comparisons', () => {
   });
 
   it('is not moot when the swapped pair is excluded', () => {
-    const input = emptyInput({ tierARule: ['off', 'off'] });
+    const input = emptyInput();
     for (const [id, m] of [['hopkins', 2], ['y', 8], ['penn', 8], ['x', 2]] as const) input.programs[id] = program(id, METROS[m]);
     input.lists = [list([['hopkins', 'B'], ['y', 'B']]), list([['penn', 'B'], ['x', 'B']])];
     input.exclusions = [{ programA: 'hopkins', programB: 'penn' }];
@@ -116,7 +116,7 @@ describe('Manual drags land where they were dropped', () => {
 
 describe('No Match order', () => {
   it('No Match pairs end the list as 1–NM, 2–NM, …, then NM–1, NM–2, …; never NM–NM', () => {
-    const input = emptyInput({ tierARule: ['off', 'off'] });
+    const input = emptyInput();
     for (const id of ['a1', 'a2', 'a3', 'b1', 'b2']) input.programs[id] = program(id, METROS[0]);
     input.lists = [list([['a1', 'B'], ['a2', 'B'], ['a3', 'C']]), list([['b1', 'B'], ['b2', 'B']])];
     const order = runEngine(input).list.order;
@@ -128,7 +128,7 @@ describe('No Match order', () => {
 
 describe('A drag that breaks a rule stays where it was dropped until resolved', () => {
   it('up and down, while the clash is a conflict', () => {
-    const input = emptyInput({ tierARule: ['off', 'off'] });
+    const input = emptyInput();
     for (const id of ['a1', 'a2', 'a3', 'b1']) input.programs[id] = program(id, METROS[0]);
     input.lists = [list([['a1', 'B'], ['a2', 'B'], ['a3', 'B']]), list([['b1', 'B']])];
     const before = runEngine(input).list.order;

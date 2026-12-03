@@ -61,7 +61,7 @@ export function PairChip({ pair, names, className }: { pair: PairView; names?: [
 
 /**
  * An explanation with its pairs as chips: "[MGB Plastics · NYU Derm] is above
- * [Hopkins Plastics · Hopkins Derm] because of Cecil's Tier A rule."
+ * [Hopkins Plastics · Hopkins Derm] because you chose it in This or that."
  */
 export function WhyText({ parts, names, fallback, className }: { parts: WhyPart[]; names?: [string, string]; fallback?: string; className?: string }) {
   if (!parts.length) return fallback ? <span className={className}>{fallback}</span> : null;

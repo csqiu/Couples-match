@@ -27,8 +27,9 @@ export default async function RankPage() {
         <div>
           <h1 className="page-title">Rank and tier</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted">
-            Order your programs from most to least preferred, and sort them into tiers. Drag the handle, or use the arrows and
-            tier menu. Changes save automatically.
+            Order your programs from most to least preferred, and sort them into tiers. Draw a tier line only where there’s a
+            big drop. Don’t think about distance here: that comes next, in This or that. Drag the handle, or use the arrows
+            and tier menu. Changes save automatically.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

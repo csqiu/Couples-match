@@ -152,18 +152,20 @@ The dashboard also links to **Edit programs** and **Edit setup**.
 
 ## 4. Rank and tier
 
-Each of you puts your own programs in order and sorts them into three tiers. The tiers tell Pairwise how much each program matters to you compared with being near your partner.
+Each of you puts your own programs in order and sorts them into three tiers. Tiers tell Pairwise where the big drops are in how much you like your programs. They don't say anything about distance. How much being near your partner matters is what "this or that" is for.
 
 | Tier | What it means |
 | --- | --- |
-| **A** | "Almost no amount of distance would make me drop to Tier B." Use sparingly. |
-| **B** | "Most of my programs. I'd take a lower Tier B program to be closer to my partner." |
-| **C** | "My least favourite programs. I'd rather be long distance than match here." Use sparingly. |
+| **A** | Clear favourites, a big step above the rest. Most people have 1 to 3, or none. |
+| **B** | Most of your programs. Places you'd be glad to match. |
+| **C** | Backups, a big step below Tier B. You'd rank them, but only just. |
+
+**Draw a tier line only where there's a big drop.** If you're not sure whether a program is A or B, or B or C, put it in B. A tier line in the wrong place does more harm than no line at all. Pairwise shows a note if a tier looks crowded.
 
 - **Drag** a program to reorder it, including into another tier, or use its up and down arrows.
 - **Keyboard:** focus a program and press space or enter to pick it up, move it with the arrow keys, then press space or enter to drop it (escape cancels).
 - **NRMP code:** type each program's code from R3 when you have it. The final list checks that every program has one.
-- **Most programs belong in Tier B.** Your order there is respected, but can shift to bring you closer together. Most people have only a few programs in Tier A or C, if any.
+- **Most programs belong in Tier B.** Your order is always respected for your own programs. Pairs can still shift to bring you closer together, even across a tier line, if your answers say so.
 
 ## 5. This or that
 
@@ -241,7 +243,6 @@ Try the outcomes that worry you: one of you doesn't get your top choices, you on
 Pairwise builds every possible pair of your programs and puts them in order. A few rules always hold:
 
 - **Common sense:** a pair that's at least as good for both of you, and no farther apart, goes higher.
-- **Tier A:** a pair that gives you a Tier A program, while your partner matches somewhere, goes above pairs that don't.
 - **No Match goes last:** every pair where you both match goes above every pair where one of you doesn't.
 - **What you told it:** your "this or that" answers, and any row you drag, stay put.
 

@@ -17,21 +17,18 @@ import {
   proposeMove,
   rankPairs,
   runEngine,
+  edgeCount,
   scorePairs,
   shortestPath,
   violatedEdges,
   type EngineInput,
   type Pair,
-  type TierARuleMode,
 } from '../src/index';
 import { METROS, emptyInput, list, program, randomInput, randomParams, rng } from './helpers';
-
-const MODES: TierARuleMode[] = ['hard', 'strong', 'off'];
 
 function randomCase(seed: number) {
   const r = rng(seed * 7919);
   const input = randomInput(seed, r.int(3, 14), r.int(3, 14), {
-    tierARule: [r.pick(MODES), r.pick(MODES)],
     noMatchAtBottom: r.next() > 0.3,
     balance: r.range(0.2, 1.8),
   });
@@ -66,7 +63,7 @@ describe('1. Dominance holds', () => {
   });
 
   it('with the partner fixed, a strictly better program at the same or closer band ranks higher', () => {
-    const input = emptyInput({ tierARule: ['off', 'off'] });
+    const input = emptyInput();
     input.programs = {
       a1: program('a1', METROS[0]),
       a2: program('a2', METROS[4]),
@@ -97,36 +94,44 @@ describe('2. No Match at bottom', () => {
   });
 });
 
-describe('3. Tier A rule', () => {
-  const top = (p: Pair, k: 0 | 1) => p.tier[k] === 'A' && p.programs[1 - k] !== NO_MATCH;
-  const bottom = (p: Pair, k: 0 | 1) => p.tier[k] !== 'A';
+describe('3. Tiers shape the score; there is no Tier A rule (DECISIONS.md #152)', () => {
+  // Partner 1: a1 (Tier A) in San Francisco, a2 (Tier B) in Boston. Partner 2: b1 in Boston.
+  const input = (tierARule?: ['hard', 'hard']) => {
+    const i = emptyInput(tierARule ? { tierARule } : {});
+    i.programs = { a1: program('a1', METROS[5]), a2: program('a2', METROS[0]), b1: program('b1', METROS[0]) };
+    i.lists = [list([['a1', 'A'], ['a2', 'B']]), list([['b1', 'B']])];
+    return i;
+  };
 
-  it("holds, except against the other partner's clashing Tier A rule", () => {
-    let checked = 0;
-    for (let seed = 1; seed <= 40; seed++) {
-      const input = randomInput(seed, 8, 8, { tierARule: ['hard', 'hard'] });
-      const { pairs, list } = rank(input, defaultPosterior(randomParams(seed)));
-      if (list.hasCycles) continue;
-      for (const k of [0, 1] as const) {
-        const o = (1 - k) as 0 | 1;
-        for (const x of pairs) {
-          if (!top(x, k)) continue;
-          for (const y of pairs) {
-            if (!bottom(y, k) || (bottom(x, o) && top(y, o))) continue; // a clash: left to the score
-            expect(list.position.get(x.id)!, `seed ${seed}: ${x.id} above ${y.id}`).toBeLessThan(list.position.get(y.id)!);
-            checked++;
-          }
-        }
-      }
+  it('Tier B together can beat Tier A apart, and an answer can say either way', () => {
+    const { graph, list } = runEngine(input());
+    const apart = graph.index.get('a1|b1')!;
+    const together = graph.index.get('a2|b1')!;
+    expect(shortestPath(graph, apart, together)).toBeNull();
+    expect(shortestPath(graph, together, apart)).toBeNull();
+    // With the default values, being apart costs more than the step from Tier A to Tier B.
+    expect(list.position.get('a2|b1')!).toBeLessThan(list.position.get('a1|b1')!);
+    for (const [won, lost] of [['a1|b1', 'a2|b1'], ['a2|b1', 'a1|b1']]) {
+      const i = input();
+      i.comparisons = [{ id: 'c', left: won, right: lost, winner: 'left', seq: 1 }];
+      const r = runEngine(i);
+      expect(r.list.position.get(won)!).toBeLessThan(r.list.position.get(lost)!);
+      expect(r.conflicts).toHaveLength(0);
     }
-    expect(checked).toBeGreaterThan(500);
+  });
+
+  it('an old saved "hard" setting is ignored', () => {
+    const plain = runEngine(input());
+    const old = runEngine(input(['hard', 'hard']));
+    expect(old.list.order).toEqual(plain.list.order);
+    expect(edgeCount(old.graph)).toBe(edgeCount(plain.graph));
   });
 });
 
-describe('4. Tier rules that clash are left to this-or-that', () => {
+describe('4. Tier A clashes are left to this-or-that', () => {
   // Partner 1's Tier A is in Boston, partner 2's in San Francisco; only one can have it.
   const clash = () => {
-    const input = emptyInput({ tierARule: ['hard', 'hard'] });
+    const input = emptyInput();
     input.programs = {
       a1: program('a1', METROS[0]),
       a2: program('a2', METROS[5]),
@@ -156,7 +161,7 @@ describe('4. Tier rules that clash are left to this-or-that', () => {
 describe('5. Cycle found and explained', () => {
   // Three mutually incomparable pairs in one city: (1,3), (2,2), (3,1).
   const base = () => {
-    const input = emptyInput({ tierARule: ['off', 'off'] });
+    const input = emptyInput();
     for (const id of ['a1', 'a2', 'a3', 'b1', 'b2', 'b3']) input.programs[id] = program(id, METROS[1]);
     input.lists = [list([['a1', 'B'], ['a2', 'B'], ['a3', 'B']]), list([['b1', 'B'], ['b2', 'B'], ['b3', 'B']])];
     return input;
@@ -223,7 +228,7 @@ describe('5. Cycle found and explained', () => {
 
 describe('5b. Cycles through complete rules (hub edges)', () => {
   it('a pin putting a No Match pair on top is explained pair-to-pair and can be overridden', () => {
-    const input = emptyInput({ tierARule: ['off', 'off'] });
+    const input = emptyInput();
     for (const id of ['a1', 'b1']) input.programs[id] = program(id, METROS[0]);
     input.lists = [list([['a1', 'B']]), list([['b1', 'B']])];
     const nm = pairId('a1', NO_MATCH);
@@ -343,7 +348,7 @@ describe('Explanations and manual moves', () => {
   });
 
   it('a drag that breaks a hard edge is blocked with reasons; an allowed drag yields a pin', () => {
-    const input = emptyInput({ tierARule: ['off', 'off'] });
+    const input = emptyInput();
     for (const id of ['a1', 'a2', 'b1', 'b2']) input.programs[id] = program(id, METROS[2]);
     input.lists = [list([['a1', 'B'], ['a2', 'B']]), list([['b1', 'B'], ['b2', 'B']])];
     const { list: ranked } = runEngine(input);

@@ -22,7 +22,7 @@ import { TierBadge } from '@/components/ui/badge';
 import { Select } from '@/components/ui/field';
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/components/ui/toast';
-import { findTier, flatten, group, moveTo, nudge, sameOrder, TIERS, type Board, type Tier } from '@/lib/board';
+import { findTier, flatten, group, moveTo, nudge, sameOrder, TIER_COPY, TIERS, tierNotes, type Board, type Tier } from '@/lib/board';
 import { cn } from '@/lib/cn';
 import { removeProgram, restoreRemoved } from '../programs/actions';
 import { saveCode, saveList } from './actions';
@@ -61,12 +61,6 @@ const tierAwareCoordinates: KeyboardCoordinateGetter = (event, args) => {
   return best ? { x: best.left, y: best.top } : undefined;
 };
 
-const TIER_COPY: Record<Tier, { title: string; body: string }> = {
-  A: { title: 'Tier A', body: 'Almost no amount of distance would make me drop to Tier B. Use sparingly.' },
-  B: { title: 'Tier B', body: 'Most of my programs. I’d take a lower Tier B program to be closer to my partner.' },
-  C: { title: 'Tier C', body: 'My least favourite programs. I’d rather be long distance than match here. Use sparingly.' },
-};
-
 export function RankBoard({ initial }: { initial: BoardEntry[] }) {
   const [board, setBoard] = useState<Board<BoardEntry>>(() => group(initial));
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -88,6 +82,7 @@ export function RankBoard({ initial }: { initial: BoardEntry[] }) {
 
   const byId = useMemo(() => new Map(flatten(board).map((e) => [e.programId, e])), [board]);
   const rankOf = useMemo(() => new Map(flatten(board).map((e, i) => [e.programId, i + 1])), [board]);
+  const notes = tierNotes({ A: board.A.length, B: board.B.length, C: board.C.length });
 
   // What a move did, for screen readers only: on screen the list itself shows it (bug log #4).
   const [said, setSaid] = useState('');
@@ -176,7 +171,7 @@ export function RankBoard({ initial }: { initial: BoardEntry[] }) {
       <p className="sr-only" aria-live="polite">{said}</p>
       <div className="flex flex-col gap-4" data-testid="rank-board">
         {TIERS.map((tier) => (
-          <TierZone key={tier} tier={tier} count={board[tier].length}>
+          <TierZone key={tier} tier={tier} count={board[tier].length} note={activeId ? undefined : notes[tier]}>
             <SortableContext items={board[tier].map((e) => e.programId)} strategy={verticalListSortingStrategy}>
               {board[tier].map((entry) => (
                 <Row
@@ -235,7 +230,7 @@ export function RankBoard({ initial }: { initial: BoardEntry[] }) {
   );
 }
 
-function TierZone({ tier, count, children }: { tier: Tier; count: number; children: React.ReactNode }) {
+function TierZone({ tier, count, note, children }: { tier: Tier; count: number; note?: string; children: React.ReactNode }) {
   // A tier box only takes drops itself while empty; otherwise its rows do. (If a non-empty
   // box were droppable, the keyboard's "up" from its first row would land on the box itself,
   // and keyboard users could never move a program into another tier.)
@@ -255,6 +250,11 @@ function TierZone({ tier, count, children }: { tier: Tier; count: number; childr
           <TierBadge tier={tier} /> {TIER_COPY[tier].title} <span className="font-mono text-sm font-normal text-muted">({count})</span>
         </h2>
         <p className="text-sm text-muted">{TIER_COPY[tier].body}</p>
+        {note ? (
+          <p className="w-full text-sm" role="status">
+            {note}
+          </p>
+        ) : null}
       </header>
       <ul className="flex min-h-14 flex-col gap-2" data-testid={`tier-${tier}`}>
         {children}

@@ -40,7 +40,7 @@ function couple(comparisons: Comparison[]): EngineInput {
         { programId: 'stanford', rank: 3, tier: 'B', acceptable: true },
       ],
     ],
-    settings: withDefaults({ tierARule: ['off', 'off'] }),
+    settings: withDefaults(),
     pins: [],
     exclusions: [],
     exceptions: [],
@@ -141,7 +141,7 @@ describe('Per-program values', () => {
         ['a', 'b', 'c', 'd'].map((id, i) => ({ programId: id, rank: i + 1, tier: 'B' as const, acceptable: true })),
         [{ programId: 'x', rank: 1, tier: 'B', acceptable: true }, { programId: 'y', rank: 2, tier: 'B', acceptable: true }],
       ],
-      settings: withDefaults({ tierARule: ['off', 'off'] }),
+      settings: withDefaults(),
       pins: [], exclusions: [], exceptions: [], comparisons: [], seed: 3,
     };
     const ps = buildCandidates(two);
