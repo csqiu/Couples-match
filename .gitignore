@@ -11,3 +11,7 @@ coverage/
 # data pipeline
 .cache/
 packages/data/out/
+
+# Supabase CLI local state (supabase start)
+supabase/.branches/
+supabase/.temp/
