@@ -175,7 +175,6 @@ test('two partners: setup, invite, accept, choose programs, rank and tier, compa
   await sam.goto('/app/rank');
   await sam.getByLabel('Tier for Boston Childrens Hospital — Pediatrics').selectOption('A');
   await expect(sam.getByTestId('tier-A').getByText('Boston Childrens Hospital — Pediatrics', { exact: true })).toBeVisible();
-  // Alex keeps one non-Tier-A program, so the Tier A priority question arises.
   await alex.getByLabel('Tier for MGB-Massachusetts Gen Hosp — Internal Medicine').selectOption('B');
   await expect(alex.getByTestId('tier-B').getByText('MGB-Massachusetts Gen Hosp — Internal Medicine', { exact: true })).toBeVisible();
 
@@ -188,19 +187,12 @@ test('two partners: setup, invite, accept, choose programs, rank and tier, compa
   await expect(answered).toHaveText(/^0 answers/);
   await choose.first().click();
   await expect(answered).toHaveText(/^1 answer /);
-  await alex.getByRole('button', { name: 'Strong preference for this pair' }).nth(1).click();
-  await expect(answered).toHaveText(/^2 answers/);
   await alex.getByRole('button', { name: 'Undo last' }).click();
+  await expect(answered).toHaveText(/^0 answers/);
+  await choose.nth(1).click();
   await expect(answered).toHaveText(/^1 answer /);
   await alex.waitForTimeout(1500); // mini-maps paint
   await shot(alex, '09-compare');
-
-  // --- Step 5: Tier A priority ------------------------------------------------------------------
-  await alex.goto('/app/conflicts');
-  await expect(alex.getByRole('heading', { name: 'Who gets priority for Tier A?' })).toBeVisible();
-  await shot(alex, '10-conflicts');
-  await alex.getByRole('button', { name: 'Alex gets priority' }).click();
-  await expect(alex.getByText('No conflicts')).toBeVisible();
 
   // --- Answering separately: a disagreement, settled together -----------------------------------
   await alex.goto('/app/setup');
@@ -218,12 +210,12 @@ test('two partners: setup, invite, accept, choose programs, rank and tier, compa
   await sam.getByRole('button', { name: 'Choose this pair' }).nth(1).click();
   await expect(sam.getByTestId('save-status')).toHaveText('All answers saved.');
   await sam.goto('/app/conflicts');
-  await expect(sam.getByRole('heading', { name: 'You answered differently' })).toBeVisible();
-  await expect(sam.getByText(/Sam \(you\) picked the second pair/)).toBeVisible();
-  // Each card says who picked it, in that partner's colour.
-  await expect(sam.getByText('Alex picked this')).toBeVisible();
-  await expect(sam.getByText('Sam picked this')).toBeVisible();
-  await sam.getByRole('button', { name: 'We choose this pair' }).first().click();
+  // Shown as a plain "this or that" to settle together: no "who picked this" tags.
+  const disagreement = sam.getByTestId('conflicts').getByRole('listitem').filter({ has: sam.getByRole('heading', { name: 'Decide this one together' }) });
+  await expect(disagreement).toBeVisible();
+  await expect(disagreement.getByText('You and Alex answered this one differently.', { exact: false })).toBeVisible();
+  await shot(sam, '10-conflicts');
+  await disagreement.getByRole('button', { name: 'Choose this pair' }).first().click();
   await expect(sam.getByText('No conflicts')).toBeVisible();
 
   // --- Step 6: final list, versions, export ------------------------------------------------------
@@ -245,9 +237,14 @@ test('two partners: setup, invite, accept, choose programs, rank and tier, compa
   const slider = alex.getByLabel(/List length/);
   const min = Number(await slider.getAttribute('min'));
   const n = min + 4;
+  // The slider follows the recalculated list, so wait for each step before the next key.
   await slider.focus();
   await alex.keyboard.press('Home');
-  for (let i = 0; i < 4; i++) await alex.keyboard.press('ArrowRight');
+  await expect(slider).toHaveValue(String(min));
+  for (let i = 1; i <= 4; i++) {
+    await alex.keyboard.press('ArrowRight');
+    await expect(slider).toHaveValue(String(min + i));
+  }
   await expect(alex.getByText(`List length: ${n} ranks`)).toBeVisible();
   await expect(finalList.getByRole('listitem')).toHaveCount(n);
   await expect(finalList.getByRole('listitem').filter({ has: alex.getByLabel('Locked') })).toHaveCount(min);
