@@ -74,11 +74,20 @@ test('two partners: setup, invite, accept, choose programs, rank and tier, compa
   await expect(sam.getByText('You already have a Pairwise account')).toBeVisible();
   await devSignIn(sam, SAM);
   await expect(sam).toHaveURL(/\/invite\//);
+  // Signed in, the invite also shows as a banner in the app. Accept from there: the banner
+  // must be gone after joining (it once stayed, from the cached app layout).
+  await expect(sam.getByRole('button', { name: 'Accept and join' })).toBeVisible(); // signed in
+  await sam.goto('/app/setup');
+  const banner = sam.getByRole('status').filter({ hasText: 'invited you' });
+  await expect(banner).toBeVisible();
+  await banner.getByRole('link', { name: 'View Invite' }).click();
+  await expect(sam).toHaveURL(/\/app\/invite\//);
   await sam.getByRole('checkbox', { name: /applying to the \d{4} NRMP/ }).check();
   await sam.getByRole('checkbox', { name: /isn’t affiliated with the NRMP/ }).check();
   await sam.getByRole('button', { name: 'Accept and join' }).click();
   await expect(sam).toHaveURL(/\/app\/setup\?joined=1/);
   await expect(sam.getByText('You’ve joined Alex')).toBeVisible();
+  await expect(banner).toHaveCount(0);
   await sam.getByLabel('Your name').fill('Sam');
   await sam.getByLabel('Your specialty').selectOption('pediatrics');
   await sam.getByRole('button', { name: 'Save', exact: true }).click();

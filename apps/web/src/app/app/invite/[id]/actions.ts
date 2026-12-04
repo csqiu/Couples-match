@@ -17,6 +17,8 @@ export async function acceptMyInvite(inviteId: string, _: { error?: string }, fo
   if (attestError) return { error: attestError.message };
   const { error } = await supabase.rpc('accept_my_invite', { p_invite: inviteId, p_leave_current: form.get('leave') === '1' });
   if (error) return { error: inviteErrorMessage(error.message) };
+  // The app layout holds the invite banner; without this it stays after joining.
+  revalidatePath('/app', 'layout');
   redirect('/app/setup?joined=1');
 }
 

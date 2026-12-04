@@ -1247,3 +1247,8 @@ option was taken. Newest phases are at the bottom.
        check was skipped when no specialty was set yet.
      Checked end to end in a browser with real code emails: 22 situations, from a new
      email signing in to leaving and re-inviting.
+156. **The invite banner goes away after you join** (`invite/[token]/actions.ts`,
+     `app/invite/[id]/actions.ts`). Accepting redirected to Setup, but the app layout, which
+     holds the banner, came from Next.js's cache, so the old invite stayed on screen until a
+     reload. Every accept now refreshes the `/app` layout, as Decline already did. The couple
+     flow e2e test accepts from the banner and checks it disappears.

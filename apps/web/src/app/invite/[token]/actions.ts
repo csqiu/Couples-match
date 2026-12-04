@@ -18,6 +18,8 @@ export async function acceptInvite(token: string, _: { error?: string }, form: F
   if (attestError) return { error: attestError.message };
   const { error } = await supabase.rpc('accept_invite', { p_token: token, p_leave_current: form.get('leave') === '1' });
   if (error) return { error: messageFor(error.message) };
+  // The app layout holds the invite banner; without this it stays after joining.
+  revalidatePath('/app', 'layout');
   redirect('/app/setup?joined=1');
 }
 
@@ -50,6 +52,8 @@ export async function joinInvite(token: string, _: { error?: string }, form: For
   if (attestError) return { error: attestError.message };
   const { error } = await supabase.rpc('accept_invite', { p_token: token });
   if (error) return { error: messageFor(error.message) };
+  // The app layout holds the invite banner; without this it stays after joining.
+  revalidatePath('/app', 'layout');
   redirect('/app/setup?joined=1');
 }
 
