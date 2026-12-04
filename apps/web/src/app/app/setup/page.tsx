@@ -9,12 +9,13 @@ import { Card, CardHeader } from '@/components/ui/card';
 import { displayName, requireContext } from '@/lib/context';
 import { matchYearOptions } from '@/lib/match-year';
 import { createClient } from '@/lib/supabase/server';
+import { LeaveCouple } from '../account/account-forms';
 import { InviteForm, ProfileForm, SettingsForm, StartCoupleForm, type SpecialtyOption } from './forms';
 
 export const metadata: Metadata = { title: 'Setup' };
 
-export default async function SetupPage({ searchParams }: { searchParams: Promise<{ joined?: string }> }) {
-  const { joined } = await searchParams;
+export default async function SetupPage({ searchParams }: { searchParams: Promise<{ joined?: string; declined?: string }> }) {
+  const { joined, declined } = await searchParams;
   const ctx = await requireContext();
   const supabase = await createClient();
   const { data: specialtyRows } = await supabase.from('specialties').select('*').neq('match_type', 'other').neq('code', 'no-match').order('name');
@@ -59,6 +60,11 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
           You’ve joined {displayName(ctx.partner)}. You can each build your own list now.
         </p>
       ) : null}
+      {declined ? (
+        <p className="rounded-2xl border border-glass-border bg-surface-2 px-4 py-3 text-sm" role="status">
+          You declined the invite. Nothing else changed.
+        </p>
+      ) : null}
 
       <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
       <Card>
@@ -66,7 +72,9 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
         <ProfileForm displayName={ctx.profile.display_name ?? ''} specialty={ctx.profile.specialty} specialties={specialties} />
       </Card>
 
-      {ctx.profile.specialty ? (
+      {/* Always shown: a partner who joined by invite may never have picked a specialty, and
+          after their couple ends they need this card to start one or wait for an invite. */}
+      {(
         <Card>
           <CardHeader
             title="Your couple"
@@ -78,7 +86,12 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
               ) : null
             }
           />
-          {!ctx.couple ? (
+          {!ctx.couple && !ctx.profile.specialty ? (
+            <p className="text-sm text-muted">
+              Choose your specialty first, then start a couple and invite your partner. If your partner invites you
+              instead, their invite shows at the top of the page.
+            </p>
+          ) : !ctx.couple ? (
             <StartCoupleForm
               years={matchYearOptions()}
               matchLabel={matchLabel}
@@ -97,14 +110,15 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
                 {ctx.couple.match_type === 'main' ? 'Main Residency Match' : ctx.couple.match_name} · {ctx.couple.match_year}
                 {ctx.partner ? <> · with <strong className="text-text">{displayName(ctx.partner)}</strong></> : null}
               </p>
-              {ctx.couple.status === 'pending' && ctx.role === 'a' ? <InviteForm openInvite={ctx.openInvite} /> : null}
+              {ctx.couple.status === 'pending' && ctx.role === 'a' ? <InviteForm openInvite={ctx.openInvite} declined={ctx.declinedInvite} /> : null}
               {ctx.couple.status === 'pending' ? (
                 <p className="text-xs text-muted">You can start choosing programs while you wait.</p>
               ) : null}
+              <LeaveCouple partnerName={ctx.partner ? displayName(ctx.partner) : null} purgeDays={30} />
             </div>
           )}
         </Card>
-      ) : null}
+      )}
       </div>
 
       {ctx.couple ? (

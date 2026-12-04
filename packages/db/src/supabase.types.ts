@@ -232,6 +232,7 @@ export type Database = {
           couple_id: string
           created_at: string
           created_by: string | null
+          declined_at: string | null
           email: string
           expires_at: string
           id: string
@@ -243,6 +244,7 @@ export type Database = {
           couple_id: string
           created_at?: string
           created_by?: string | null
+          declined_at?: string | null
           email: string
           expires_at: string
           id?: string
@@ -254,6 +256,7 @@ export type Database = {
           couple_id?: string
           created_at?: string
           created_by?: string | null
+          declined_at?: string | null
           email?: string
           expires_at?: string
           id?: string
@@ -763,9 +766,9 @@ export type Database = {
       }
     }
     Functions: {
-      accept_invite: { Args: { p_token: string }; Returns: string }
-      accept_invite_core: { Args: { p_invite: string }; Returns: string }
-      accept_my_invite: { Args: { p_invite: string }; Returns: string }
+      accept_invite: { Args: { p_leave_current?: boolean; p_token: string }; Returns: string }
+      accept_invite_core: { Args: { p_invite: string; p_leave_current?: boolean }; Returns: string }
+      accept_my_invite: { Args: { p_invite: string; p_leave_current?: boolean }; Returns: string }
       acting_user: { Args: never; Returns: string }
       create_invite: {
         Args: { p_couple: string; p_email: string }
@@ -775,6 +778,9 @@ export type Database = {
           token: string
         }[]
       }
+      decline_invite: { Args: { p_token: string }; Returns: undefined }
+      decline_invite_core: { Args: { p_invite: string }; Returns: undefined }
+      decline_my_invite: { Args: { p_invite: string }; Returns: undefined }
       delete_my_account: { Args: never; Returns: undefined }
       invite_for_join: {
         Args: { p_token: string }
@@ -827,6 +833,7 @@ export type Database = {
       revoke_invite: { Args: { p_invite: string }; Returns: undefined }
       record_attestation: { Args: { p_match_year: number; p_statement: string }; Returns: undefined }
       beta_is_full: { Args: never; Returns: boolean }
+      withdraw_unsent_invite: { Args: { p_invite: string }; Returns: undefined }
     }
     Enums: {
       comparison_winner: "left" | "right" | "tie"

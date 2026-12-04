@@ -1,4 +1,5 @@
 'use server';
+import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { ATTESTATION_MISSING, attestationFromForm, attestationStatements } from '@/lib/attestation';
 import { INVITE_MESSAGES as MESSAGES, inviteErrorMessage as messageFor } from '@/lib/invite-messages';
@@ -15,7 +16,7 @@ export async function acceptInvite(token: string, _: { error?: string }, form: F
   if (!statement) return { error: ATTESTATION_MISSING };
   const { error: attestError } = await supabase.rpc('record_attestation', { p_match_year: invite.match_year, p_statement: statement });
   if (attestError) return { error: attestError.message };
-  const { error } = await supabase.rpc('accept_invite', { p_token: token });
+  const { error } = await supabase.rpc('accept_invite', { p_token: token, p_leave_current: form.get('leave') === '1' });
   if (error) return { error: messageFor(error.message) };
   redirect('/app/setup?joined=1');
 }
@@ -50,4 +51,13 @@ export async function joinInvite(token: string, _: { error?: string }, form: For
   const { error } = await supabase.rpc('accept_invite', { p_token: token });
   if (error) return { error: messageFor(error.message) };
   redirect('/app/setup?joined=1');
+}
+
+/** Declining from the emailed link (DECISIONS #154): signed in as the invited address. */
+export async function declineInvite(token: string): Promise<{ error?: string }> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('decline_invite', { p_token: token });
+  if (error) return { error: messageFor(error.message) };
+  revalidatePath('/app', 'layout');
+  redirect('/app/setup?declined=1');
 }

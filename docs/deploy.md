@@ -94,8 +94,8 @@ dashboard → **Edge Functions → Secrets**):
 | `INVITE_FROM_EMAIL` | e.g. `Pairwise <invites@pairwise.app>` |
 | `APP_URL` | Your public address |
 
-Until these are set, inviting still works: the app shows the invite link to copy and
-send yourself.
+Until these are set, invites can't be sent. (In local development only, the app shows
+the invite link instead, so the flow can be tested.)
 
 ## 5. Google sign-in (optional)
 

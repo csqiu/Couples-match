@@ -53,6 +53,8 @@ export function PairChip({ pair, names, className }: { pair: PairView; names?: [
           className={cn('min-w-0 truncate px-1.5 py-0.5 font-semibold', s ? [PARTNER_SOFT[k], PARTNER_TEXT[k]] : 'bg-warn-soft text-warn')}
         >
           {s?.short ?? 'No Match'}
+          {/* A space between the two names, so their text reads "MGH IM JHH IM" and matches the row's label (WCAG 2.5.3). */}
+          {k < pair.sides.length - 1 ? ' ' : null}
         </span>
       ))}
     </span>
@@ -99,6 +101,8 @@ export function PairNames({ pair, columns = false, className }: { pair: PairView
       {pair.sides.map((s, k) => (
         <span key={k} className={cn('block w-full min-w-0 truncate text-sm font-semibold', s ? PARTNER_TEXT[k] : 'text-warn')} title={s?.name}>
           {s?.short ?? 'No Match'}
+          {/* A space between the two names, so their text reads "MGH IM JHH IM" and matches the row's label (WCAG 2.5.3). */}
+          {k < pair.sides.length - 1 ? ' ' : null}
         </span>
       ))}
     </span>

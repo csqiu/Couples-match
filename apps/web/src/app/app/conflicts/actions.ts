@@ -197,7 +197,9 @@ export async function flipAnswer(id: string): Promise<Result> {
   const { data: c } = await supabase.from('comparisons').select('winner').eq('id', id).eq('couple_id', ctx.couple.id).single();
   if (!c) return { error: 'Answer not found.' };
   const winner = c.winner === 'left' ? 'right' : c.winner === 'right' ? 'left' : 'tie';
-  await supabase.from('pins').delete().eq('comparison_id', id);
+  // The old answer's pin goes first: if it stayed, the flipped answer would clash with it.
+  const { error: pinError } = await supabase.from('pins').delete().eq('comparison_id', id).eq('couple_id', ctx.couple.id);
+  if (pinError) return { error: pinError.message };
   const { error } = await supabase.from('comparisons').update({ winner, locked: false }).eq('id', id).eq('couple_id', ctx.couple.id);
   return done(error);
 }
@@ -213,7 +215,8 @@ export async function answerAgain(id: string, winner: 'left' | 'right' | 'tie'):
   const { data: c } = await supabase.from('comparisons').select('winner').eq('id', id).eq('couple_id', ctx.couple.id).single();
   if (!c) return { error: 'Answer not found.' };
   if (c.winner === winner) return confirmAnswer(id);
-  await supabase.from('pins').delete().eq('comparison_id', id).eq('couple_id', ctx.couple.id);
+  const { error: pinError } = await supabase.from('pins').delete().eq('comparison_id', id).eq('couple_id', ctx.couple.id);
+  if (pinError) return { error: pinError.message };
   const { error } = await supabase.from('comparisons').update({ winner, locked: false }).eq('id', id).eq('couple_id', ctx.couple.id);
   return done(error);
 }

@@ -6,6 +6,7 @@ import { displayName, requireContext } from '@/lib/context';
 import { createClient } from '@/lib/supabase/server';
 import { DeleteAccount, LeaveCouple } from './account-forms';
 import { AppearanceCard } from './appearance-card';
+import { InviteForm } from '../setup/forms';
 
 export const metadata: Metadata = { title: 'Account' };
 
@@ -60,6 +61,8 @@ export default async function AccountPage() {
               {ctx.couple.match_type === 'main' ? 'Main Residency Match' : ctx.couple.match_name} {ctx.couple.match_year}
               {ctx.partner ? <> with <strong>{displayName(ctx.partner)}</strong></> : null}.
             </p>
+            {/* Who you invited, and resend, here too, not only on Setup. */}
+            {ctx.couple.status === 'pending' && ctx.role === 'a' ? <InviteForm openInvite={ctx.openInvite} declined={ctx.declinedInvite} /> : null}
             <LeaveCouple partnerName={ctx.partner ? displayName(ctx.partner) : null} purgeDays={PURGE_DAYS} />
           </div>
         ) : (

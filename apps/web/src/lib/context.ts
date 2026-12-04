@@ -12,6 +12,8 @@ export interface AppContext {
   role: 'a' | 'b' | null;
   partner: ProfileRow | null;
   openInvite: Pick<InviteRow, 'id' | 'email' | 'expires_at' | 'created_at'> | null;
+  /** The last invite of a waiting couple that the invited person declined (DECISIONS #154). */
+  declinedInvite: { email: string; declined_at: string } | null;
   /** The couple's open list (both partners work in the same one). */
   list: Pick<RankListRow, 'id' | 'number' | 'name'> | null;
 }
@@ -33,7 +35,7 @@ export const getContext = cache(async (): Promise<AppContext | null> => {
   const role = couple ? (couple.partner_a === user.id ? 'a' : 'b') : null;
   const partnerId = couple ? (role === 'a' ? couple.partner_b : couple.partner_a) : null;
 
-  const [{ data: specialty }, { data: partner }, { data: invites }, { data: list }] = await Promise.all([
+  const [{ data: specialty }, { data: partner }, { data: invites }, { data: list }, { data: declined }] = await Promise.all([
     profile.specialty
       ? supabase.from('specialties').select('*').eq('code', profile.specialty).single()
       : Promise.resolve({ data: null }),
@@ -52,6 +54,15 @@ export const getContext = cache(async (): Promise<AppContext | null> => {
     couple?.active_list
       ? supabase.from('rank_lists').select('id, number, name').eq('id', couple.active_list).maybeSingle()
       : Promise.resolve({ data: null }),
+    couple && couple.status === 'pending'
+      ? supabase
+          .from('invites')
+          .select('email, declined_at')
+          .eq('couple_id', couple.id)
+          .not('declined_at', 'is', null)
+          .order('declined_at', { ascending: false })
+          .limit(1)
+      : Promise.resolve({ data: [] }),
   ]);
 
   return {
@@ -62,6 +73,7 @@ export const getContext = cache(async (): Promise<AppContext | null> => {
     role,
     partner: partner ?? null,
     openInvite: invites?.[0] ?? null,
+    declinedInvite: (declined?.[0] as { email: string; declined_at: string } | undefined) ?? null,
     list: list ?? null,
   };
 });

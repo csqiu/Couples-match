@@ -653,7 +653,9 @@ function Row({
     // Animate every change of place (a drop, an Undo, a recalculated list), not only during a drag.
     animateLayoutChanges: () => true,
   });
-  const label = `Rank ${row.rank}: ${names[0]} ${row.pair.sides[0]?.name ?? 'No Match'}; ${names[1]} ${row.pair.sides[1]?.name ?? 'No Match'}. Show details.`;
+  // The short names shown on the row come first, so voice control ("click MGH IM") finds it (WCAG 2.5.3).
+  const [s0, s1] = row.pair.sides;
+  const label = `Rank ${row.rank}: ${s0?.short ?? 'No Match'} ${s1?.short ?? 'No Match'}. ${names[0]} ${s0?.name ?? 'No Match'}; ${names[1]} ${s1?.name ?? 'No Match'}. Show details.`;
   return (
     <li
       ref={setNodeRef}

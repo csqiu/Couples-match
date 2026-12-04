@@ -34,7 +34,11 @@ export function LeaveCouple({ partnerName, purgeDays }: { partnerName: string | 
             start(async () => {
               const res = await leaveCouple();
               if (res.error) setError(res.error);
-              else router.push('/app/setup');
+              else {
+                setConfirming(false);
+                router.push('/app/setup');
+                router.refresh();
+              }
             })
           }
         >

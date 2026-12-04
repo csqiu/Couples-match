@@ -32,8 +32,9 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     ctx.list
       ? supabase.from('list_versions').select('minor').eq('list_id', ctx.list.id).order('minor', { ascending: false }).limit(1).maybeSingle()
       : Promise.resolve({ data: null }),
-    // Invites to my address, for the banner (DECISIONS #146). Not once I'm in an active couple.
-    ctx.couple?.status === 'active' ? Promise.resolve({ data: [] }) : supabase.rpc('my_pending_invites'),
+    // Invites to my address, for the banner (DECISIONS #146). Anyone can be invited, even
+    // while in a couple: accepting moves them (DECISIONS #152).
+    supabase.rpc('my_pending_invites'),
   ]);
   const setupDone = !!ctx.couple && !!ctx.profile.specialty;
   const done = [
@@ -46,8 +47,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <AppShell>
-      <header className="flex items-center justify-between gap-3">
-        <Logo href="/app" />
+      <header className="flex items-center justify-between gap-2 sm:gap-3">
+        <Logo href="/app" compact />
         <div className="flex items-center gap-1">
           {ctx.couple ? (
             <Live coupleId={ctx.couple.id} partnerSlot={ctx.role === 'b' ? 1 : 2} me={{ userId: ctx.user.id, displayName: displayName(ctx.profile, 'Your partner') }} />

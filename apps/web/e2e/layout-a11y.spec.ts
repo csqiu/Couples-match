@@ -31,7 +31,9 @@ async function signIn(page: Page, email: string) {
 }
 
 async function scan(browser: Browser, scheme: 'light' | 'dark', paths: string[], email?: string) {
-  const ctx = await browser.newContext({ colorScheme: scheme, viewport: { width: 1280, height: 900 } });
+  // Reduced motion: the landing panels fade with scrolling, and axe would measure a panel
+  // half-faded at the bottom of the screen. Colours are what is checked here, not motion.
+  const ctx = await browser.newContext({ colorScheme: scheme, reducedMotion: 'reduce', viewport: { width: 1280, height: 900 } });
   const page = await ctx.newPage();
   if (email) await signIn(page, email);
   const problems: string[] = [];

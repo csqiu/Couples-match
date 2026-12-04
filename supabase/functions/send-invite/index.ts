@@ -70,8 +70,9 @@ Deno.serve(async (req) => {
     }),
   });
   if (!res.ok) {
-    // Don't leave a live link nobody received.
-    await supabase.rpc('revoke_invite', { p_invite: inviteId });
+    // Don't leave a live link nobody received. Only this one: earlier emails to the same
+    // address still work (DECISIONS #155).
+    await supabase.rpc('withdraw_unsent_invite', { p_invite: inviteId });
     return json(502, { error: 'email_failed' });
   }
   return json(200, { inviteId, expiresAt });

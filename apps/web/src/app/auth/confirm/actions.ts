@@ -16,5 +16,11 @@ export async function confirmSignIn(form: FormData): Promise<void> {
   if (!link) redirect('/login?error=link');
   const supabase = await createClient();
   const { error } = await supabase.auth.verifyOtp({ token_hash: link.tokenHash, type: link.type });
-  redirect(error ? '/login?error=link' : link.next);
+  if (!error) redirect(link.next);
+  // The code and the link in one email share one token. If the code was used in this browser,
+  // this browser is signed in: go on instead of reporting a dead link (DECISIONS #152).
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  redirect(user ? link.next : `/login?error=link&next=${encodeURIComponent(link.next)}`);
 }

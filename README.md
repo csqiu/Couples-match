@@ -272,16 +272,24 @@ dashboard.
 - **Sign-in** is by email: each email has a link and a 6-digit code, and either one works.
   There are no passwords. We recommend a personal email, like Gmail. Hospital and school
   email systems scan links and can block or delay our emails.
-- **Inviting your partner.** Partner 1 enters Partner 2's email address. Partner 2 gets a
-  single-use link that expires in 7 days, and must sign in with that same address to
-  accept. Partner 1 can resend the invite (which cancels the old link) or revoke it.
+- **Signing in and couples are separate.** Signing in only ever signs you in. Being in a
+  couple is like being in a party in a game: anyone can be invited, and you can be in one
+  couple per match year.
+- **Inviting your partner.** Partner 1 enters Partner 2's email address. Partner 2 gets an
+  email with a link that works for 7 days. Someone new joins in one press, which also
+  creates their account. Someone with an account signs in, then accepts from the email or
+  from the banner inside the app. Partner 1 can resend the invite every 2 minutes (earlier
+  emails keep working), send it to another address (which cancels the old one), or cancel it.
+- **Joining when you're already in a couple.** Accepting moves you: the couple you were in
+  ends, and your own program list comes with you. If that couple had a partner, the app
+  says so and asks first. You can also decline: you stay where you are, the invite stops
+  working, and the person who sent it sees that you declined.
 - **Applicant statement.** Before starting or joining a couple, each person ticks two
   statements: they're applying to that year's NRMP match as part of a couple, and they
   understand Pairwise isn't the NRMP and they certify in R3 themselves. The database
   keeps who agreed, when, for which year, and the exact wording (`attestations` table),
   and refuses to start or join a couple without it.
-- **One couple per match year.** Each person can be in one active couple per match year,
-  and both partners must be in the same NRMP match.
+- **One couple per match year.** Both partners must be in the same NRMP match.
 - **Who can see what.** The database enforces privacy for every request, not just in the
   app. Only the two partners can see a couple's lists, answers and versions, and each
   partner can only edit their own rank list. This is covered by the test suite,

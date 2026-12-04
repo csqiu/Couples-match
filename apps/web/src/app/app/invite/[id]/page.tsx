@@ -4,7 +4,10 @@ import { Card } from '@/components/ui/card';
 import { AcceptForm } from '@/app/invite/[token]/accept-form';
 import { attestationStatements } from '@/lib/attestation';
 import { createClient } from '@/lib/supabase/server';
-import { acceptMyInvite } from './actions';
+import { displayName, getContext } from '@/lib/context';
+import { leavingNotice, stayWith } from '@/lib/invite-leaving';
+import { DeclineForm } from '@/app/invite/[token]/decline-form';
+import { acceptMyInvite, declineMyInvite } from './actions';
 
 export const metadata: Metadata = { title: 'You’re invited' };
 
@@ -17,6 +20,8 @@ export default async function InAppInvitePage({ params }: { params: Promise<{ id
   const supabase = await createClient();
   const { data } = await supabase.rpc('my_pending_invites');
   const invite = data?.find((i) => i.invite_id === id);
+  const ctx = await getContext();
+  const leaving = invite ? leavingNotice(ctx?.couple, ctx?.partner ? displayName(ctx.partner) : null, invite.match_year) : null;
 
   return (
     <Card tone="strong" className="mx-auto mt-6 max-w-md p-6 sm:p-[30px]">
@@ -30,7 +35,10 @@ export default async function InAppInvitePage({ params }: { params: Promise<{ id
           <AcceptForm
             action={acceptMyInvite.bind(null, id)}
             statements={attestationStatements(invite.match_type, invite.match_name, invite.match_year)}
+            leaving={leaving?.text}
+            {...(leaving ? { label: leaving.label } : {})}
           />
+          <DeclineForm action={declineMyInvite.bind(null, id)} stayWith={stayWith(ctx?.couple, ctx?.partner ? displayName(ctx.partner) : null)} />
         </div>
       ) : (
         <p className="text-sm text-muted">

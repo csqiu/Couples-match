@@ -4,6 +4,7 @@ import { Logo } from '@/components/logo';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { parseEmailLink } from '@/lib/email-link';
+import { getContext } from '@/lib/context';
 import { confirmSignIn } from './actions';
 
 export const metadata: Metadata = { title: 'Sign in', robots: { index: false, follow: false } };
@@ -17,6 +18,9 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
   const params = await searchParams;
   const link = parseEmailLink({ get: (name) => params[name] });
   if (!link) redirect('/login?error=link');
+  // Already signed in (often by typing the code from the same email, which uses up this
+  // link's token): nothing to confirm, just continue (DECISIONS #152).
+  if (await getContext()) redirect(link.next);
 
   return (
     <main id="main" tabIndex={-1} className="mx-auto flex max-w-md flex-col gap-6 px-4 py-12 outline-none">
