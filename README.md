@@ -1,6 +1,6 @@
 # Pairwise
 
-*(Working name. Branding will live in a single config file once the web app exists.)*
+*(Working name. All branding lives in `apps/web/src/brand.ts`.)*
 
 Pairwise helps two people applying to residency (or fellowship) together through the
 **NRMP Couples Match** turn their honest preferences into a ready-to-enter list of
@@ -128,7 +128,8 @@ You need [Node.js](https://nodejs.org) 20 or newer and [pnpm](https://pnpm.io).
 
 ```bash
 pnpm install
-pnpm test                                   # run the engine's test suite
+pnpm check                                  # every automatic check: migrations, docs, types, tests
+pnpm test                                   # all test suites
 pnpm engine:cli fixtures/sample.json        # print a ranked list for an example couple
 pnpm engine:cli fixtures/sample.json --top 60 --why 2,4   # …and explain why row 2 is above row 4
 pnpm --filter @pairwise/data demo internal-medicine pediatrics   # a list built from real seed programs
@@ -138,7 +139,8 @@ pnpm --filter @pairwise/data nrmp:load --dry-run                 # what the NRMP
 **Database tests** (`packages/db`) need PostgreSQL 16 with PostGIS on the machine. On
 Ubuntu, install them with `apt install postgresql-16 postgresql-16-postgis-3`. The tests
 then start a throwaway database by themselves. Alternatively, point `DATABASE_URL` at a
-local Supabase (`supabase start`).
+local Supabase (`supabase start`). Without either, `pnpm test` skips them with a notice;
+`pnpm test:db` runs only them and fails if there is no database.
 
 **The web app** (`apps/web`):
 
@@ -155,7 +157,7 @@ The end-to-end tests sign in as three test accounts: `alex.e2e@example.test`,
 `apps/web/.env.local`. Reset their data first with `supabase/tests/e2e-reset.sql`.
 
 **Supabase project:** `pairwise` in the Infinite Games organization (free tier, US East),
-at `https://julbfusuwcjptyobguxm.supabase.co`. All eight migrations, the specialties and
+at `https://julbfusuwcjptyobguxm.supabase.co`. All migrations, the specialties and
 the NRMP program list are loaded, and the invite email function is deployed. The app
 uses the project's **publishable key** (`sb_publishable_…`, under Settings → API Keys in
 the Supabase dashboard), not the legacy `anon` key; it goes in `.env.local` as
@@ -164,6 +166,11 @@ the Supabase dashboard), not the legacy `anon` key; it goes in `.env.local` as
 **Environment variables** are listed in [`.env.example`](.env.example). Copy it to
 `.env.local` and fill it in; never commit real values. Nothing is needed to run the
 tests.
+
+**Checks on every pull request:** GitHub Actions (`.github/workflows/ci.yml`) runs the
+migration and docs checks, typecheck, all tests including the database tests, and a
+production build. The browser (e2e) tests aren't in CI yet because they need the real
+Supabase project.
 
 ## Accessibility
 
@@ -182,6 +189,9 @@ See [docs/deploy.md](docs/deploy.md): Vercel for the web app, plus a few setting
 Supabase. It also lists what each service costs.
 
 ## Repository layout
+
+For where each feature lives (pages, logic, tables, tests), see
+[`docs/FEATURES.md`](docs/FEATURES.md).
 
 ```
 apps/web            Next.js app: the six steps, versions and export, and the admin area
@@ -205,6 +215,7 @@ Inside `packages/engine/src`:
 | `fees.ts` | NRMP fee estimate |
 | `learning.ts` | Learns your trade-offs from your answers |
 | `questions.ts` | Picks the next question; works out list confidence and when to stop |
+| `text.ts` | Turns reasons into plain English |
 | `bench/` | Simulated couples, used to measure how well the learning works |
 
 Inside `packages/data/src`:
@@ -216,7 +227,6 @@ Inside `packages/data/src`:
 | `geocode.ts` | Looks up map positions (Census and OpenStreetMap), with caching and rate limits |
 | `cbsa.ts` | Works out which metro area a point is in |
 | `seed.ts` | The seed programs, and the No Match entries |
-| `text.ts` | Turns reasons into plain English |
 
 ## Program data
 
