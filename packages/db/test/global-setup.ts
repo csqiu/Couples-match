@@ -9,11 +9,12 @@
  *   PostgreSQL install (PostGIS required) and removed afterwards.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
-import { chownSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { chownSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import pg from 'pg';
 import type { TestProject } from 'vitest/node';
+import { findPgBinDir } from './local-postgres';
 
 declare module 'vitest' {
   export interface ProvidedContext {
@@ -37,16 +38,7 @@ export function sqlFiles(): string[] {
 }
 
 function pgBinDir(): string {
-  const candidates: string[] = [];
-  try {
-    candidates.push(execFileSync('pg_config', ['--bindir'], { encoding: 'utf8' }).trim());
-  } catch {
-    // no pg_config on PATH
-  }
-  if (existsSync('/usr/lib/postgresql')) {
-    for (const v of readdirSync('/usr/lib/postgresql').sort().reverse()) candidates.push(`/usr/lib/postgresql/${v}/bin`);
-  }
-  const dir = candidates.find((d) => existsSync(join(d, 'initdb')));
+  const dir = findPgBinDir();
   if (!dir) throw new Error('No local PostgreSQL found. Install PostgreSQL + PostGIS, or set DATABASE_URL.');
   return dir;
 }

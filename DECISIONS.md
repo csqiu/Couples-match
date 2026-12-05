@@ -1309,3 +1309,25 @@ option was taken. Newest phases are at the bottom.
          works if we're both there"). Test that first by giving the simulated couples those
          traits and checking whether scenarios keep a lasting lead.
        - Before building it, down-weight scenario observations so later answers outweigh them.
+
+## Quality checks and the feature map (December 2026)
+
+159. **CI, a skippable database suite, migration and doc checks, and a feature map.**
+     - **CI** (`.github/workflows/ci.yml`) runs on every PR and push to `main`: migration
+       check, doc-path check, typecheck, all unit tests, a production build with placeholder
+       Supabase values, and the database tests against a `postgis/postgis:16` service. The
+       e2e tests stay manual: they need the real Supabase project and its test accounts.
+     - **`pnpm test` no longer fails without a database.** Every `packages/db` test needs
+       Postgres + PostGIS. When neither `DATABASE_URL` nor a local PostGIS install is found,
+       the suite is skipped with a notice so the other packages' tests still run. `pnpm
+       test:db` sets `PAIRWISE_REQUIRE_DB=1`, which turns the skip into a failure; CI uses it.
+     - **`pnpm check:migrations`** (`scripts/check-migrations.mjs`) checks names and that
+       sequence numbers go up by one. Two parallel sessions both took 18, and both are
+       applied in production, so that pair is allow-listed rather than renamed. With
+       `--base origin/main` (CI on PRs) it also refuses edits to migrations already on main
+       and new migrations that don't sort after main's newest.
+     - **`docs/FEATURES.md`** maps each feature to its page, logic, tables, tests and
+       decisions, so agents don't have to read all of this file to find their way.
+       **`pnpm check:docs`** fails if a path it names no longer exists.
+     - **`pnpm check`** runs all of the above except the build; `CLAUDE.md` asks for it
+       before every commit.
