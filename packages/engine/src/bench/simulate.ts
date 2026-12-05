@@ -17,8 +17,10 @@ import { LATENT_DIM, fitModel, latentDim, latentToParams, priorPosterior } from 
 import { allOpenQuestions, nextQuestions } from '../questions';
 import { rankPairs } from '../rank';
 import { createRng } from '../rng';
-import { scorePairs } from '../scoring';
-import type { Comparison, CoupleSettings, EngineInput, ModelLayout, ModelParams, PairId, ProgramInfo, RankEntry, Tier } from '../types';
+import { distancePenalty, partnerValue, scorePairs } from '../scoring';
+import { movesNeeded, scenarioComparisons, scenarioPairId, scenarioTargets, type Scenario } from '../scenarios';
+import { BT_BETA } from '../defaults';
+import type { Comparison, CoupleSettings, EngineInput, ModelLayout, ModelParams, Pair, PairId, PartnerIndex, ProgramInfo, RankEntry, Tier } from '../types';
 
 const METROS = [
   { name: 'Boston', lat: 42.36, lon: -71.06, cbsa: '14460' },
@@ -140,6 +142,73 @@ export interface SimulationOptions {
    * which build the true order). For comparing rule sets against the same hidden couple.
    */
   engineSettings?: Partial<CoupleSettings>;
+  /** Each partner fills in their scenarios before the first question (see scenarios.ts). */
+  scenarios?: ScenarioSimOptions;
+}
+
+export interface ScenarioSimOptions {
+  /**
+   * Ranking noise, as a multiple of the noise the model assumes for an answer: each row
+   * gets Gumbel noise of scale noise / BT_BETA, which makes neighbouring rows follow the
+   * same Bradley–Terry model as answers. 0 = rankings exactly by true score. Noise only
+   * moves programs between distance bands: within a band they keep the partner's order.
+   */
+  noise?: number;
+  /**
+   * Log-sd of how much more (or less) each partner cares about distance when ranking alone
+   * than the couple does together. 0 = they rank exactly as the couple would.
+   */
+  selfishSd?: number;
+}
+
+export interface ScenarioStats {
+  scenarios: number;
+  observations: number;
+  /** Programs dragged away from the partner's own order, summed over scenarios. */
+  moves: number;
+}
+
+/**
+ * How a simulated couple fills in their scenarios. A partner ranks their own programs by
+ * w·value − λ·penalty(band) + noise, where λ = 1 means they weigh distance exactly as the
+ * couple's true scores do.
+ */
+export function simulatedScenarios(
+  input: EngineInput,
+  pairs: Pair[],
+  truth: ModelParams,
+  opts: ScenarioSimOptions = {},
+): { scenarios: Scenario[]; stats: ScenarioStats } {
+  const { noise = 1, selfishSd = 0 } = opts;
+  const rng = createRng(input.seed * 7919 + 17);
+  const byId = new Map(pairs.map((p) => [p.id, p]));
+  const scenarios: Scenario[] = [];
+  let moves = 0;
+  for (const k of [0, 1] as const) {
+    const lambda = Math.exp(selfishSd * rng.normal());
+    const w = k === 0 ? input.settings.balance : 2 - input.settings.balance;
+    for (const t of scenarioTargets(input, pairs, k)) {
+      const util = new Map<string, number>();
+      for (const i of t.start) {
+        const pair = byId.get(scenarioPairId(k as PartnerIndex, i, t.given));
+        if (!pair) continue;
+        let u = 0;
+        while (u === 0) u = rng.next();
+        const gumbel = -Math.log(-Math.log(u));
+        util.set(i, w * partnerValue(truth, pair, k) - lambda * distancePenalty(truth, pair.band) + (noise / BT_BETA) * gumbel);
+      }
+      // Noise decides where each distance band's programs land, but a partner starting from
+      // their own list keeps programs at the same distance in their own order.
+      const noisy = [...util.keys()].sort((a, b) => util.get(b)! - util.get(a)!);
+      const bandOf = (i: string) => byId.get(scenarioPairId(k as PartnerIndex, i, t.given))!.band;
+      const queues = new Map<string, string[]>();
+      for (const i of t.start) if (util.has(i)) (queues.get(bandOf(i)) ?? queues.set(bandOf(i), []).get(bandOf(i))!).push(i);
+      const order = noisy.map((i) => queues.get(bandOf(i))!.shift()!);
+      moves += movesNeeded(t.start, order);
+      scenarios.push({ partner: k, given: t.given, order });
+    }
+  }
+  return { scenarios, stats: { scenarios: scenarios.length, observations: scenarioComparisons(scenarios, pairs).length, moves } };
 }
 
 export interface SimulationResult {
@@ -149,7 +218,9 @@ export interface SimulationResult {
   /** Same, counting only orderings that can change the outcome (kendallTauRelevant). */
   relevantBefore: number;
   relevantAfter: number;
+  relevantByQuestion: number[];
   answered: number;
+  scenarios?: ScenarioStats;
 }
 
 export function simulateCouple(input: EngineInput, truth: ModelParams, opts: SimulationOptions): SimulationResult {
@@ -173,7 +244,10 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
   const comparisons: Comparison[] = [];
   const tauByQuestion: number[] = [];
   const relevant: number[] = [];
-  const fit = () => fitModel(prior, comparisons, { pairs, settings: engineInput.settings, seed: input.seed });
+  // Scenarios only feed the learner; answers also become hard rules in the list.
+  const sim = opts.scenarios ? simulatedScenarios(input, pairs, truth, opts.scenarios) : null;
+  const fromScenarios = sim ? scenarioComparisons(sim.scenarios, pairs) : [];
+  const fit = () => fitModel(prior, [...fromScenarios, ...comparisons], { pairs, settings: engineInput.settings, seed: input.seed });
 
   for (let q = 0; q <= questions; q++) {
     const posterior = fit();
@@ -205,6 +279,8 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
     tauByQuestion,
     relevantBefore: relevant[0],
     relevantAfter: relevant[relevant.length - 1],
+    relevantByQuestion: relevant,
     answered: comparisons.length,
+    ...(sim ? { scenarios: sim.stats } : {}),
   };
 }

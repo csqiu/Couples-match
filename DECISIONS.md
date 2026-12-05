@@ -1252,3 +1252,42 @@ option was taken. Newest phases are at the bottom.
      holds the banner, came from Next.js's cache, so the old invite stayed on screen until a
      reload. Every accept now refreshes the `/app` layout, as Decline already did. The couple
      flow e2e test accepts from the banner and checks it disappears.
+157. **Scenarios: a prototype for a better starting point** (`packages/engine/src/scenarios.ts`,
+     `src/bench/scenarios.ts`, `pnpm --filter @pairwise/engine bench:scenarios`). Engine and
+     CLI only; the app doesn't use it yet.
+     - **The idea.** Each partner re-ranks their own programs assuming the other matched in a
+       given city: "If Sam is in Boston, how would you rank your programs?" Asking for every
+       program the partner could match at (an M×N matrix) is too much work, and most of it
+       repeats the partner's own list. So we ask once per city, represented by the other
+       partner's best program there. We skip cities where all of the partner's programs are
+       the same distance away. Each scenario starts from the partner's own list.
+     - **How it's used.** Only neighbouring rows of a scenario at different distances become
+       observations for the learner. Rows at the same distance are already ordered by the
+       partner's list, and using every pair in a ranking would count the same information
+       many times. Scenarios are soft: they are never hard rules in the list, and a later
+       answer to the same question replaces them. A scenario that disagrees with a hard rule
+       (for example, the Tier A rule) loses quietly for now. In the app it should show up in
+       Conflicts.
+     - **What it can't do.** With one partner's program fixed, a scenario never weighs one
+       partner's gain against the other's loss. "This or that" still has to settle that.
+     - **Benchmark** (12 simulated couples, 40 active questions, relevant τ). Simulated
+       partners keep programs at the same distance in their own order, so noise only moves
+       programs between distance bands. About 10 scenarios and 38 drags per couple, giving
+       about 54 observations.
+
+       | | 0 q | 5 q | 10 q | 20 q | 40 q |
+       |---|---|---|---|---|---|
+       | baseline (today) | 0.892 | 0.945 | 0.964 | 0.979 | 0.982 |
+       | scenarios, ranking noise ×1 | 0.975 | 0.980 | 0.979 | 0.984 | 0.990 |
+       | same, partners weigh distance alone differently (log-sd 0.5) | 0.958 | 0.963 | 0.973 | 0.980 | 0.985 |
+       | scenarios, ranking noise ×3 | 0.948 | 0.958 | 0.966 | 0.976 | 0.984 |
+       | same, log-sd 1 | 0.926 | 0.941 | 0.955 | 0.966 | 0.976 |
+
+       With careful rankings, scenarios alone beat 10 baseline questions, and 13 questions
+       after scenarios match 40 without (uneven true spacing: 16). With sloppy rankings and
+       partners who weigh distance very differently alone, scenarios still help for the
+       first few questions. Later they hurt, because their evidence counts as much as an
+       answer and never fades.
+     - **Before building it into the app:** down-weight scenario observations (or let
+       answers outweigh them), and try a distance penalty for each partner. A scenario
+       measures one partner's own trade-off, but the model has only the couple's.
