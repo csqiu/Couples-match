@@ -1252,26 +1252,28 @@ option was taken. Newest phases are at the bottom.
      holds the banner, came from Next.js's cache, so the old invite stayed on screen until a
      reload. Every accept now refreshes the `/app` layout, as Decline already did. The couple
      flow e2e test accepts from the banner and checks it disappears.
-157. **Scenarios: a prototype for a better starting point** (`packages/engine/src/scenarios.ts`,
-     `src/bench/scenarios.ts`, `pnpm --filter @pairwise/engine bench:scenarios`). Engine and
-     CLI only; the app doesn't use it yet.
+157. **Scenarios: tried and dropped (December 2026).** We prototyped a "scenarios" step in
+     the engine to give the learner a better starting point, benchmarked it, and removed it.
+     The code is in commit `82f63b2` (`packages/engine/src/scenarios.ts`, a benchmark at
+     `src/bench/scenarios.ts`, CLI support and tests). Bring it back with
+     `git checkout 82f63b2 -- <paths>`.
      - **The idea.** Each partner re-ranks their own programs assuming the other matched in a
        given city: "If Sam is in Boston, how would you rank your programs?" Asking for every
        program the partner could match at (an M×N matrix) is too much work, and most of it
-       repeats the partner's own list. So we ask once per city, represented by the other
-       partner's best program there. We skip cities where all of the partner's programs are
-       the same distance away. Each scenario starts from the partner's own list.
-     - **How it's used.** Only neighbouring rows of a scenario at different distances become
+       repeats the partner's own list. So we asked once per city, represented by the other
+       partner's best program there. We skipped cities where all of the partner's programs
+       are the same distance away. Each scenario started from the partner's own list.
+     - **How it was used.** Only neighbouring rows of a scenario at different distances became
        observations for the learner. Rows at the same distance are already ordered by the
        partner's list, and using every pair in a ranking would count the same information
-       many times. Scenarios are soft: they are never hard rules in the list, and a later
-       answer to the same question replaces them. A scenario that disagrees with a hard rule
-       (for example, the Tier A rule) loses quietly for now. In the app it should show up in
+       many times. Scenarios were soft: never hard rules in the list, and a later answer to
+       the same question replaced them. A scenario that disagreed with a hard rule (for
+       example, the Tier A rule) lost quietly; in an app version it would need to show up in
        Conflicts.
      - **What it can't do.** With one partner's program fixed, a scenario never weighs one
        partner's gain against the other's loss. "This or that" still has to settle that.
      - **Benchmark** (12 simulated couples, 40 active questions, relevant τ). Simulated
-       partners keep programs at the same distance in their own order, so noise only moves
+       partners kept programs at the same distance in their own order, so noise only moved
        programs between distance bands. About 10 scenarios and 38 drags per couple, giving
        about 54 observations.
 
@@ -1283,11 +1285,18 @@ option was taken. Newest phases are at the bottom.
        | scenarios, ranking noise ×3 | 0.948 | 0.958 | 0.966 | 0.976 | 0.984 |
        | same, log-sd 1 | 0.926 | 0.941 | 0.955 | 0.966 | 0.976 |
 
-       With careful rankings, scenarios alone beat 10 baseline questions, and 13 questions
-       after scenarios match 40 without (uneven true spacing: 16). With sloppy rankings and
-       partners who weigh distance very differently alone, scenarios still help for the
-       first few questions. Later they hurt, because their evidence counts as much as an
-       answer and never fades.
-     - **Before building it into the app:** down-weight scenario observations (or let
-       answers outweigh them), and try a distance penalty for each partner. A scenario
-       measures one partner's own trade-off, but the model has only the couple's.
+     - **Why we dropped it.** Scenarios give a much better start: with careful rankings,
+       scenarios alone beat 10 baseline questions. But "this or that" closes most of the gap
+       within 15–20 questions. The model has only 12 parameters, and scenarios and answers
+       teach it the same ones, so scenarios only get there sooner. With sloppy rankings, and
+       partners who weigh distance very differently alone, scenarios hurt after about 15
+       questions: their evidence counts as much as an answer and never fades. So the benefit
+       is a trade of about 10 rankings (38 drags) for some questions, and it is risky when
+       rankings are careless. That isn't worth an extra step.
+     - **When to revisit.**
+       - We learn that most couples stop after only a few questions, so a better start matters.
+       - The model gains something answers learn slowly but scenarios measure directly: a
+         distance penalty for each partner, or city-specific preferences ("Boston only
+         works if we're both there"). Test that first by giving the simulated couples those
+         traits and checking whether scenarios keep a lasting lead.
+       - Before building it, down-weight scenario observations so later answers outweigh them.

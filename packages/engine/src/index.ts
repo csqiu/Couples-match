@@ -17,7 +17,6 @@ export * from './questions';
 export * from './equivalence';
 export * from './answers';
 export * from './tidy';
-export * from './scenarios';
 
 import { buildCandidates } from './candidates';
 import { findConflicts, type Conflict } from './conflicts';

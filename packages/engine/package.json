@@ -14,8 +14,7 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "cli": "tsx src/cli.ts",
-    "bench": "tsx src/bench/run.ts",
-    "bench:scenarios": "tsx src/bench/scenarios.ts"
+    "bench": "tsx src/bench/run.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.5",
