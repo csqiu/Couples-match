@@ -1,7 +1,7 @@
 'use client';
 import type { ComparisonRow, CoupleData, StoredSettings } from '@pairwise/db';
 import { questionKey } from '@pairwise/engine';
-import { ArrowLeft, Check, Clock, Crosshair, Flag, Undo2 } from 'lucide-react';
+import { ArrowLeft, Check, ChevronDown, Clock, Crosshair, Flag, Undo2 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState, useTransition } from 'react';
@@ -162,7 +162,7 @@ export function CompareView({
           <p className="mt-1 max-w-2xl text-sm text-muted">
             {specific
               ? 'Pick any two pairs: one program for each of you, on each side. See which one your list puts higher, and keep it, swap it or call it a tie.'
-              : `Which pair would you rather match into? There are no wrong answers — this teaches the app how much distance matters to you${answerMode === 'together' ? ' as a couple' : ''}.`}
+              : `Imagine you were offered both. Which pair would you rather match into? There are no wrong answers — this teaches the app how much distance matters to you${answerMode === 'together' ? ' as a couple' : ''}.`}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -209,6 +209,8 @@ export function CompareView({
         </p>
       </div>
 
+      {!specific && q ? <HowToAnswer defaultOpen={result.answered < 5} /> : null}
+
       {specific ? (
         <SpecificComparison data={data} me={me} names={names} answerMode={answerMode} hideTierOf={hideTierOf} initialA={initialA} initialB={initialB} />
       ) : q ? (
@@ -244,6 +246,45 @@ export function CompareView({
 
       {!specific && result.flagged.length ? <FlaggedList items={result.flagged} names={names} onUnflag={(f) => void unflag(f)} /> : null}
     </div>
+  );
+}
+
+/**
+ * How to think about a question. Open until the 5 calibration answers are in (#71), then
+ * folded away; the open state is the browser's, so it doesn't reset between questions.
+ */
+function HowToAnswer({ defaultOpen }: { defaultOpen: boolean }) {
+  return (
+    <details open={defaultOpen} className="group glass" data-testid="how-to-answer">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 py-2 font-medium sm:px-5">
+        <ChevronDown className="h-4 w-4 text-muted transition-transform group-open:rotate-180" aria-hidden />
+        How to answer these
+      </summary>
+      <ul className="flex list-disc flex-col gap-2 px-4 pb-4 pl-9 text-sm sm:px-5 sm:pl-10">
+        <li>
+          <strong>Imagine you were offered both.</strong> It’s Match Day and these two pairs are the only choices. Which
+          one would you open the envelope hoping for?
+        </li>
+        <li>
+          <strong>Ignore your chances.</strong> Don’t pick a pair because it feels safer. The Match only stops at a row
+          you can both get, and moves down the list when you can’t. Putting the safer pair first can only cost you the one
+          you wanted.
+        </li>
+        <li>
+          <strong>Ignore the rest of your list.</strong> You match into exactly one row, so the other programs don’t
+          change this choice. Pairwise tries to skip questions that can’t change where you match.
+        </li>
+        <li>
+          <strong>Picture a normal week,</strong> not the program names: where you’d live, the commute, how often you’d
+          see each other.
+        </li>
+        <li>
+          <strong>Still stuck?</strong> Ask: if we matched into one, would we wish we had the other? If you’d be just as
+          happy either way, choose Too Close to Call. Don’t guess, because every answer holds in your list. To talk it
+          over first, flag it or come back to it later.
+        </li>
+      </ul>
+    </details>
   );
 }
 

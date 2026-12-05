@@ -1252,7 +1252,16 @@ option was taken. Newest phases are at the bottom.
      holds the banner, came from Next.js's cache, so the old invite stayed on screen until a
      reload. Every accept now refreshes the `/app` layout, as Decline already did. The couple
      flow e2e test accepts from the banner and checks it disappears.
-157. **Scenarios: tried and dropped (December 2026).** We prototyped a "scenarios" step in
+157. **"This or that" says how to answer** (`compare/compare-view.tsx`, the "How to Use
+     Pairwise" guide). Couples found the questions hard and weren't sure what to assume: is
+     each pair reachable? Do other programs matter? The page now has a "How to answer these"
+     panel: imagine you were offered both, ignore your chances, ignore the rest of the list,
+     picture a normal week, and use Too Close to Call rather than guess. This is the right
+     frame, not a simplification: the order of two rows only decides the match when both
+     are reachable and nothing above them is (#117), and ranking a "safer" pair higher can
+     only lose the one you wanted. It's open until the 5 calibration answers are in (#71),
+     then folded. The guide has the same text.
+158. **Scenarios: tried and dropped (December 2026).** We prototyped a "scenarios" step in
      the engine to give the learner a better starting point, benchmarked it, and removed it.
      The code is in commit `82f63b2` (`packages/engine/src/scenarios.ts`, a benchmark at
      `src/bench/scenarios.ts`, CLI support and tests). Bring it back with
