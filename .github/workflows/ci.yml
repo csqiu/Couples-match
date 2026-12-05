@@ -1,0 +1,86 @@
+# Runs on every pull request and every push to main.
+# Make "Checks" and "Database tests" required in GitHub branch protection,
+# so a PR can't merge while either is red.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the migration check compares against main's history
+      - uses: pnpm/action-setup@v4 # version comes from packageManager in package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Migrations
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            node scripts/check-migrations.mjs --base "origin/${{ github.base_ref }}"
+          else
+            node scripts/check-migrations.mjs
+          fi
+
+      - name: Doc paths
+        run: pnpm check:docs
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Unit tests
+        # The database tests skip themselves here; the next job runs them.
+        run: pnpm test
+
+      - name: Build web app
+        run: pnpm --filter @pairwise/web build
+        env:
+          # Placeholders: the build only needs the values to exist. No real secrets in CI.
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+          NEXT_TELEMETRY_DISABLED: '1'
+
+  db-tests:
+    name: Database tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Migrations, RLS and database functions
+        run: pnpm test:db

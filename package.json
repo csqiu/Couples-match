@@ -4,7 +4,11 @@
   "version": "0.0.0",
   "packageManager": "pnpm@10.28.0",
   "scripts": {
+    "check": "pnpm check:migrations && pnpm check:docs && pnpm typecheck && pnpm test",
+    "check:migrations": "node scripts/check-migrations.mjs",
+    "check:docs": "node scripts/check-docs.mjs",
     "test": "pnpm -r test",
+    "test:db": "pnpm --filter @pairwise/db test:db",
     "typecheck": "pnpm -r typecheck",
     "engine:cli": "pnpm --filter @pairwise/engine cli"
   }
