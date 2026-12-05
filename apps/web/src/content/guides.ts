@@ -112,7 +112,7 @@ So, if you want to give med school love a chance, let Pairwise help you.
     slug: 'how-to-use-pairwise',
     title: 'How to Use Pairwise',
     description: 'The manual for Pairwise: every screen, from setup to a list ready for R3.',
-    date: '2026-11-26',
+    date: '2026-12-05',
     body: `This is the manual for Pairwise: what each screen does and how to get the most from it. This guide is also accessible through the "Help" button on each page in the Pairwise engine.
 
 ## 1. Setup
@@ -168,6 +168,20 @@ Each of you puts your own programs in order and sorts them into three tiers. The
 ## 5. This or that
 
 Each question shows two pairs, with a map of where each of you would be and how far apart. Pick the pair you'd rather match into. There are no wrong answers: each one teaches Pairwise how much distance matters to you. This step opens once you've both ranked programs.
+
+### How to answer
+
+These questions are hard. A few ways to make them easier:
+
+- **Imagine you were offered both.** It's Match Day and these two pairs are the only choices. Pick the one you'd open the envelope hoping for.
+- **Ignore your chances.** Don't pick a pair because it feels safer. The Match only stops at a row you can both get, and moves down the list when you can't. Putting the safer pair first can only cost you the one you wanted.
+- **Ignore the rest of your list.** You match into exactly one row, so the other programs don't change this choice. Pairwise tries to skip questions that can't change where you match.
+- **Picture a normal week,** not the program names: where you'd live, the commute, how often you'd see each other.
+- **Still stuck?** Ask: if we matched into one, would we wish we had the other? If you'd be just as happy either way, choose **Too close to call**. Don't guess, because every answer holds in your list.
+
+The page shows these tips until you've answered five questions, then folds them away under **How to answer these**.
+
+### Your options
 
 - **Too close to call:** you'd be equally happy with either.
 - **Come back to this later:** the question is saved for later and asked again when the others run out. You can also flag it to talk through together.
