@@ -5,8 +5,10 @@ NRMP Couples Match rank-list planner. pnpm monorepo, Next.js + Supabase, deploye
 ## Where to look first
 1. **`docs/FEATURES.md`**: the feature map. For each feature: page, logic, tables, tests
    and the `DECISIONS.md` entries behind it. Start every task here.
-2. **`DECISIONS.md`**: why things are the way they are. It's long: read the entries the
-   feature map cites (`#n`), not the whole file. Later entries can override earlier ones.
+2. **`docs/DECISIONS-SUMMARY.md`**: the design rules that hold today, two pages, each
+   linked to its numbered entry in `DECISIONS.md`. Read it before changing behaviour.
+   `DECISIONS.md` is the full history: read only the entries you need (`#n`), not the
+   whole file.
 3. `README.md`: what the product does, for applicants.
 
 ## Layout
@@ -26,7 +28,7 @@ NRMP Couples Match rank-list planner. pnpm monorepo, Next.js + Supabase, deploye
 pnpm install
 pnpm check                         # everything below except e2e: run before every commit
 pnpm check:migrations              # migration names and numbering
-pnpm check:docs                    # file paths in docs/FEATURES.md and this file exist
+pnpm check:docs                    # file paths in docs/FEATURES.md, the summary and this file exist
 pnpm typecheck
 pnpm test                          # all packages; skips database tests if there's no database
 pnpm test:db                       # database tests; needs Postgres + PostGIS or DATABASE_URL
@@ -40,7 +42,9 @@ build on every PR. Don't merge a red PR, and never skip or delete a test to make
 - **Next.js 16 has breaking changes**: read `apps/web/AGENTS.md` before touching web code.
 - All branding lives in `apps/web/src/brand.ts`.
 - Strict CSP: no third-party scripts (that's why donations are a plain link).
-- Every non-obvious choice gets a numbered entry at the bottom of `DECISIONS.md`.
+- Every non-obvious choice gets a numbered entry at the bottom of `DECISIONS.md`. If it
+  changes a rule in `docs/DECISIONS-SUMMARY.md`, update that too, and mark any entry it
+  replaces.
 - README and UI copy are plain language, short sentences, written for applicants.
 - Add or update tests with every engine/lib change.
 - Added, moved or renamed a feature's files? Update `docs/FEATURES.md` in the same PR.
@@ -54,7 +58,9 @@ build on every PR. Don't merge a red PR, and never skip or delete a test to make
   sessions add migrations in parallel. CI fails a PR whose migration doesn't come last.
 - Never edit, rename or delete a migration that's on `main`; it may be applied in
   production. Write a new one instead.
-- Afterwards update `packages/db/src/database.types.ts` (DECISIONS #48).
+- Afterwards regenerate `packages/db/src/supabase.types.ts` (`supabase gen types`, or
+  the Supabase MCP `generate_typescript_types` tool) and add any friendly names to
+  `packages/db/src/database.types.ts`.
 
 ## Branches and PRs
 - `main` is the source of truth and the GitHub default branch.
