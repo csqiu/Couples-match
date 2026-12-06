@@ -1331,3 +1331,25 @@ option was taken. Newest phases are at the bottom.
        **`pnpm check:docs`** fails if a path it names no longer exists.
      - **`pnpm check`** runs all of the above except the build; `CLAUDE.md` asks for it
        before every commit.
+
+161. **ESLint and Prettier** (`eslint.config.mjs`, `.prettierrc.json`; `pnpm lint`,
+     `pnpm format`, both in `pnpm check` and CI).
+     - **One ESLint config for the repo**: typescript-eslint's recommended rules
+       everywhere, and Next.js's own config (`eslint-config-next/core-web-vitals`, with
+       React and React Hooks rules) for `apps/web`. `eslint-config-prettier` turns off
+       style rules, so the two never disagree.
+     - **The first run found** unused imports and variables (removed) and one real bug:
+       `AppShell` called `usePathname()` inside `.some()`, so the hook ran once or twice
+       depending on the page. A full page load after deleting an account is intended, so
+       that one rule is disabled on that line with a reason.
+     - **React Compiler readiness rules are warnings for now** (`set-state-in-effect`,
+       `refs`, `purity`): 19 places that work today, such as reading localStorage in an
+       effect after hydration. Rewriting them is a refactor of its own; fix them when
+       working in those files, then make the rules errors. `exhaustive-deps` stays a
+       warning (5 places).
+     - **Prettier**: single quotes, 120 characters (the code was already written about
+       that wide; 100 would have changed more lines). Markdown, generated files, seeds,
+       email templates and the NRMP source are left alone. The first format changed 209
+       files, layout only.
+     - `MapView` gets the list length but doesn't use it; its own Top menu picks how many
+       pairs to show. Left as it was, with a comment.

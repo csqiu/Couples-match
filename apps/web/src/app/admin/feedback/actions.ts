@@ -4,7 +4,11 @@ import { requireAdmin } from '@/lib/admin';
 import { createClient } from '@/lib/supabase/server';
 
 /** Marks a report new, seen or done, with an optional note to self. */
-export async function triageFeedback(id: string, status: 'new' | 'seen' | 'done', note?: string): Promise<{ error?: string }> {
+export async function triageFeedback(
+  id: string,
+  status: 'new' | 'seen' | 'done',
+  note?: string,
+): Promise<{ error?: string }> {
   await requireAdmin();
   if (!['new', 'seen', 'done'].includes(status)) return { error: 'Unknown status.' };
   const supabase = await createClient();

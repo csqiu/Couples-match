@@ -27,7 +27,10 @@ function List({ who, dot, items }: { who: string; dot: string; items: string[] }
       </h4>
       <ol className="grid gap-1 text-[13px]">
         {items.map((p, k) => (
-          <li key={p} className="flex gap-2.5"><span className="w-3 text-right font-mono text-xs font-semibold text-muted">{k + 1}</span>{p}</li>
+          <li key={p} className="flex gap-2.5">
+            <span className="w-3 text-right font-mono text-xs font-semibold text-muted">{k + 1}</span>
+            {p}
+          </li>
         ))}
       </ol>
     </div>
@@ -37,7 +40,9 @@ function List({ who, dot, items }: { who: string; dot: string; items: string[] }
 function StepLabel({ n, children }: { n: number; children: React.ReactNode }) {
   return (
     <div className="flex items-center gap-2.5 font-mono text-[11.5px] leading-snug font-medium tracking-[0.06em] text-muted uppercase">
-      <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-action text-[11px] leading-none tracking-normal text-action-fg">{n}</span>
+      <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-action text-[11px] leading-none tracking-normal text-action-fg">
+        {n}
+      </span>
       {children}
     </div>
   );
@@ -55,29 +60,49 @@ export function PairReorder() {
       <div className="mt-[18px]">
         <StepLabel n={2}>
           <span className="lp-cap" aria-hidden>
-            <span className="k0">Every pair (2 × 3 = 6), ranked by individual preference, identical to individual match</span>
+            <span className="k0">
+              Every pair (2 × 3 = 6), ranked by individual preference, identical to individual match
+            </span>
             <span className="k1 lp-p1">Part 1 · Maya: at CHOP together beats UCSF apart</span>
-            <span className="k2 lp-p2">Part 2 · Jordan: with Maya at Penn, CHOP, then Boston Children’s, then UCSF Benioff</span>
+            <span className="k2 lp-p2">
+              Part 2 · Jordan: with Maya at Penn, CHOP, then Boston Children’s, then UCSF Benioff
+            </span>
           </span>
           <span className="sr-only">The couples list after both parts</span>
         </StepLabel>
       </div>
       {/* Screen readers get the final list; the animation is decorative. */}
       <ol className="sr-only">
-        {FINAL.map((r) => <li key={r.maya + r.jordan}>{`${r.maya} + ${r.jordan}, ${r.label}`}</li>)}
+        {FINAL.map((r) => (
+          <li key={r.maya + r.jordan}>{`${r.maya} + ${r.jordan}, ${r.label}`}</li>
+        ))}
       </ol>
       <div className="relative mt-2.5" style={{ height: ROWS.length * 42 - 6 }} aria-hidden>
         {ROWS.map((r) => (
           <div
             key={r.maya + r.jordan}
-            className={cn('lp-xr grid grid-cols-[16px_minmax(0,1fr)_auto] items-center gap-[7px] rounded-xl border border-border bg-surface px-2 text-xs sm:grid-cols-[20px_minmax(0,1fr)_auto_auto] sm:gap-[9px] sm:px-2.5 sm:text-[13px]', r.part === 1 && 't1', r.part === 2 && 't2')}
+            className={cn(
+              'lp-xr grid grid-cols-[16px_minmax(0,1fr)_auto] items-center gap-[7px] rounded-xl border border-border bg-surface px-2 text-xs sm:grid-cols-[20px_minmax(0,1fr)_auto_auto] sm:gap-[9px] sm:px-2.5 sm:text-[13px]',
+              r.part === 1 && 't1',
+              r.part === 2 && 't2',
+            )}
             style={{ '--q0': r.at[0], '--q1': r.at[1], '--q2': r.at[2] } as React.CSSProperties}
           >
             <span className="n text-right font-mono text-[12.5px] font-semibold text-muted">
-              <i className="a">{r.at[0] + 1}</i><i className="b">{r.at[1] + 1}</i><i className="c">{r.at[2] + 1}</i>
+              <i className="a">{r.at[0] + 1}</i>
+              <i className="b">{r.at[1] + 1}</i>
+              <i className="c">{r.at[2] + 1}</i>
             </span>
-            <span className="truncate"><span className="font-semibold lp-p1">{r.maya}</span> + <span className="font-semibold lp-p2">{r.jordan}</span></span>
-            <span className={cn('tag hidden font-mono text-[10.5px] font-semibold tracking-[0.04em] uppercase sm:inline', r.part === 1 ? 'lp-p1' : 'lp-p2')}>
+            <span className="truncate">
+              <span className="font-semibold lp-p1">{r.maya}</span> +{' '}
+              <span className="font-semibold lp-p2">{r.jordan}</span>
+            </span>
+            <span
+              className={cn(
+                'tag hidden font-mono text-[10.5px] font-semibold tracking-[0.04em] uppercase sm:inline',
+                r.part === 1 ? 'lp-p1' : 'lp-p2',
+              )}
+            >
               {r.part === 1 ? 'Part 1 · Maya' : r.part === 2 ? 'Part 2 · Jordan' : ''}
             </span>
             <BandBadge band={r.band} bandLabel={r.label} distanceMi={null} className="px-2 py-1 text-[11px]" />

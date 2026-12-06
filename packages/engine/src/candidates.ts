@@ -38,7 +38,9 @@ export function normalizeList(list: RankEntry[]): NormalizedEntry[] {
     .filter((e) => e.acceptable && e.programId !== NO_MATCH)
     .filter((e) => (seen.has(e.programId) ? false : (seen.add(e.programId), true)))
     .slice()
-    .sort((x, y) => TIER_ORDER[x.tier] - TIER_ORDER[y.tier] || x.rank - y.rank || x.programId.localeCompare(y.programId));
+    .sort(
+      (x, y) => TIER_ORDER[x.tier] - TIER_ORDER[y.tier] || x.rank - y.rank || x.programId.localeCompare(y.programId),
+    );
 
   const tierCounts: Record<Tier, number> = { A: 0, B: 0, C: 0 };
   for (const e of acceptable) tierCounts[e.tier]++;

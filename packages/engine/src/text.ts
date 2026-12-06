@@ -57,7 +57,6 @@ export function describeLink(ctx: TextContext, link: Link): string {
 }
 
 export function describeConflict(ctx: TextContext, c: Conflict): string {
-  const [n1, n2] = names(ctx);
   switch (c.kind) {
     case 'cycle':
       return c.links.map((l) => describeLink(ctx, l)).join(' ');

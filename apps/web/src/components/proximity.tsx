@@ -6,7 +6,13 @@ import { cn } from '@/lib/cn';
  * Proximity styling (spec Section 7), used everywhere a pair appears. Color is
  * never the only signal: every band also has a text badge and an icon.
  */
-export const BAND_ICON = { together: Heart, commutable: CarFront, drivable: Car, apart: Plane, no_match: TriangleAlert } as const;
+export const BAND_ICON = {
+  together: Heart,
+  commutable: CarFront,
+  drivable: Car,
+  apart: Plane,
+  no_match: TriangleAlert,
+} as const;
 
 export const BAND_ROW: Record<Band, string> = {
   together: 'bg-accent-soft/70 border-glass-border',
@@ -37,13 +43,35 @@ export const BAND_NAME: Record<Band, string> = {
  * `compact`: on phones, the icon and miles only. `compact="always"`: icon and miles at every
  * width (narrow side panels). The label stays for screen readers either way.
  */
-export function BandBadge({ band, bandLabel, distanceMi, className, compact }: { band: Band; bandLabel: string; distanceMi: number | null; className?: string; compact?: boolean | 'always' }) {
+export function BandBadge({
+  band,
+  bandLabel,
+  distanceMi,
+  className,
+  compact,
+}: {
+  band: Band;
+  bandLabel: string;
+  distanceMi: number | null;
+  className?: string;
+  compact?: boolean | 'always';
+}) {
   const Icon = BAND_ICON[band];
   const short = compact && distanceMi != null;
   return (
-    <span className={cn('inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-xs leading-none font-semibold whitespace-nowrap', BAND_CHIP[band], className)}>
+    <span
+      className={cn(
+        'inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-xs leading-none font-semibold whitespace-nowrap',
+        BAND_CHIP[band],
+        className,
+      )}
+    >
       <Icon className="h-3.5 w-3.5" aria-hidden />
-      {short ? <span className={compact === 'always' ? 'sr-only' : 'sr-only sm:not-sr-only'}>{bandLabel}</span> : bandLabel}
+      {short ? (
+        <span className={compact === 'always' ? 'sr-only' : 'sr-only sm:not-sr-only'}>{bandLabel}</span>
+      ) : (
+        bandLabel
+      )}
       {distanceMi != null ? (
         <span className="font-mono font-medium tabular-nums">
           {short ? compact === 'always' ? null : <span className="hidden sm:inline"> · </span> : ' · '}

@@ -17,7 +17,11 @@ const KIND_STYLE: Record<string, string> = {
 };
 
 /** Feedback and bug reports from the floating button (testing phase), newest first. */
-export default async function AdminFeedbackPage({ searchParams }: { searchParams: Promise<{ status?: string; kind?: string }> }) {
+export default async function AdminFeedbackPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ status?: string; kind?: string }>;
+}) {
   await requireAdmin();
   const { status: rawStatus, kind } = await searchParams;
   const status: Filter = STATUSES.includes(rawStatus as Filter) ? (rawStatus as Filter) : 'new';
@@ -31,8 +35,11 @@ export default async function AdminFeedbackPage({ searchParams }: { searchParams
   const { data: people } = userIds.length
     ? await supabase.from('profiles').select('user_id, email, display_name').in('user_id', userIds)
     : { data: [] };
-  const who = new Map((people ?? []).map((p) => [p.user_id, p.display_name ? `${p.display_name} (${p.email})` : p.email]));
-  const count = (s: Filter) => (s === 'all' ? (counts ?? []).length : (counts ?? []).filter((c) => c.status === s).length);
+  const who = new Map(
+    (people ?? []).map((p) => [p.user_id, p.display_name ? `${p.display_name} (${p.email})` : p.email]),
+  );
+  const count = (s: Filter) =>
+    s === 'all' ? (counts ?? []).length : (counts ?? []).filter((c) => c.status === s).length;
   const href = (s: Filter, k = kind) => `/admin/feedback?status=${s}${k ? `&kind=${k}` : ''}`;
 
   return (
@@ -43,13 +50,27 @@ export default async function AdminFeedbackPage({ searchParams }: { searchParams
       </div>
       <nav className="flex flex-wrap items-center gap-2 text-sm" aria-label="Filter feedback">
         {STATUSES.map((s) => (
-          <Link key={s} href={href(s)} className={cn('rounded-full border px-3 py-1.5 capitalize', s === status ? 'border-action bg-action text-action-fg' : 'border-border hover:bg-surface-2')}>
+          <Link
+            key={s}
+            href={href(s)}
+            className={cn(
+              'rounded-full border px-3 py-1.5 capitalize',
+              s === status ? 'border-action bg-action text-action-fg' : 'border-border hover:bg-surface-2',
+            )}
+          >
             {s} ({count(s)})
           </Link>
         ))}
         <span className="mx-1 text-muted">·</span>
         {(['bug', 'idea', 'other'] as const).map((k) => (
-          <Link key={k} href={href(status, kind === k ? undefined : k)} className={cn('rounded-full px-3 py-1.5 capitalize', kind === k ? KIND_STYLE[k] + ' ring-1 ring-current' : 'hover:bg-surface-2')}>
+          <Link
+            key={k}
+            href={href(status, kind === k ? undefined : k)}
+            className={cn(
+              'rounded-full px-3 py-1.5 capitalize',
+              kind === k ? KIND_STYLE[k] + ' ring-1 ring-current' : 'hover:bg-surface-2',
+            )}
+          >
             {k}
           </Link>
         ))}
@@ -64,21 +85,37 @@ export default async function AdminFeedbackPage({ searchParams }: { searchParams
             return (
               <li key={r.id} className="glass flex flex-col gap-2 p-4">
                 <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-                  <span className={cn('rounded-full px-2 py-0.5 font-semibold capitalize', KIND_STYLE[r.kind] ?? KIND_STYLE.other)}>{r.kind}</span>
+                  <span
+                    className={cn(
+                      'rounded-full px-2 py-0.5 font-semibold capitalize',
+                      KIND_STYLE[r.kind] ?? KIND_STYLE.other,
+                    )}
+                  >
+                    {r.kind}
+                  </span>
                   <LocalTime iso={r.created_at} time className="font-mono" />
-                  <span>· {r.user_id ? who.get(r.user_id) ?? 'a member' : r.email ? `signed out · ${r.email}` : 'signed out'}</span>
-                  {r.page ? (
-                    <span className="font-mono">· {r.page}</span>
-                  ) : null}
+                  <span>
+                    ·{' '}
+                    {r.user_id
+                      ? (who.get(r.user_id) ?? 'a member')
+                      : r.email
+                        ? `signed out · ${r.email}`
+                        : 'signed out'}
+                  </span>
+                  {r.page ? <span className="font-mono">· {r.page}</span> : null}
                 </div>
                 <p className="text-sm whitespace-pre-wrap">{r.message}</p>
                 <details className="text-xs text-muted">
-                  <summary className="cursor-pointer">Context{errors.length ? ` · ${errors.length} recent error${errors.length === 1 ? '' : 's'}` : ''}</summary>
+                  <summary className="cursor-pointer">
+                    Context{errors.length ? ` · ${errors.length} recent error${errors.length === 1 ? '' : 's'}` : ''}
+                  </summary>
                   <dl className="mt-1 grid grid-cols-[7rem_minmax(0,1fr)] gap-x-3 gap-y-0.5">
                     {Object.entries(ctx).map(([k, v]) => (
                       <div key={k} className="contents">
                         <dt className="font-medium">{k}</dt>
-                        <dd className="break-words font-mono">{Array.isArray(v) ? (v.length ? v.join(' | ') : '—') : String(v)}</dd>
+                        <dd className="break-words font-mono">
+                          {Array.isArray(v) ? (v.length ? v.join(' | ') : '—') : String(v)}
+                        </dd>
                       </div>
                     ))}
                     {r.couple_id ? (

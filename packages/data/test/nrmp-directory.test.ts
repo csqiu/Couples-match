@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { applySeedPositions, directoryCity, directoryToPrograms, institutionName, type DirectoryRow } from '../src/nrmp-directory';
+import {
+  applySeedPositions,
+  directoryCity,
+  directoryToPrograms,
+  institutionName,
+  type DirectoryRow,
+} from '../src/nrmp-directory';
 import { SEED_PROGRAMS } from '../src/seed';
 import { stateAbbreviation, tidyCity } from '../src/us-states';
 
@@ -79,7 +85,12 @@ describe('NRMP directory import', () => {
   it('gives programs that share a name the city, then the code', () => {
     const { programs } = directoryToPrograms(
       [
-        row({ 'Program Name': 'UC San Francisco-CA', City: 'San Francisco', State: 'California', 'NRMP Code': '1062140C0' }),
+        row({
+          'Program Name': 'UC San Francisco-CA',
+          City: 'San Francisco',
+          State: 'California',
+          'NRMP Code': '1062140C0',
+        }),
         row({ 'Program Name': 'UC San Francisco-CA', City: 'Fresno', State: 'California', 'NRMP Code': '1022140C0' }),
         row({ 'Program Name': 'Kaiser-CA', City: 'Oakland', State: 'California', 'NRMP Code': '1111140C0' }),
         row({ 'Program Name': 'Kaiser-CA', City: 'Oakland', State: 'California', 'NRMP Code': '2222140C0' }),
@@ -95,9 +106,13 @@ describe('NRMP directory import', () => {
   });
 
   it('cleans names, cities and states', () => {
-    expect(institutionName('Univ of Alabama Hospital-Birmingham-AL', 'Birmingham', 'AL')).toBe('Univ of Alabama Hospital');
+    expect(institutionName('Univ of Alabama Hospital-Birmingham-AL', 'Birmingham', 'AL')).toBe(
+      'Univ of Alabama Hospital',
+    );
     expect(institutionName('Temple Univ Hosp-PA', 'PHILADELPHIA', 'PA')).toBe('Temple Univ Hosp');
-    expect(institutionName('Zucker SOM-Northwell Lenox Hill Hosp-NY', 'New York', 'NY')).toBe('Zucker SOM-Northwell Lenox Hill Hosp');
+    expect(institutionName('Zucker SOM-Northwell Lenox Hill Hosp-NY', 'New York', 'NY')).toBe(
+      'Zucker SOM-Northwell Lenox Hill Hosp',
+    );
     expect(tidyCity('LOS ANGELES')).toBe('Los Angeles');
     expect(tidyCity('WINSTON-SALEM')).toBe('Winston-Salem');
     expect(tidyCity('La Jolla')).toBe('La Jolla');
@@ -110,7 +125,11 @@ describe('NRMP directory import', () => {
 
   it('gives every track at a seed program’s hospital that hospital’s exact position', () => {
     const { programs } = directoryToPrograms(
-      [row({}), row({ Specialty: 'Psychiatry', 'NRMP Code': '1261400C0' }), row({ 'Program Name': 'Tufts Medical Center-MA', 'NRMP Code': '1263140C0' })],
+      [
+        row({}),
+        row({ Specialty: 'Psychiatry', 'NRMP Code': '1261400C0' }),
+        row({ 'Program Name': 'Tufts Medical Center-MA', 'NRMP Code': '1263140C0' }),
+      ],
       cities,
     );
     const mgh = SEED_PROGRAMS.find((p) => p.id === 'seed-mgh-internal-medicine')!;

@@ -11,15 +11,12 @@ import {
   describeLink,
   learningStatus,
   nextQuestions,
-  NO_MATCH,
   questionKey,
   runEngine,
   type Comparison,
   type Conflict,
   type EdgeReason,
-  type EngineInput,
   type Link,
-  type Pair,
 } from '@pairwise/engine';
 
 import { linkSource, pairViewer, shortNamed, type LinkSource, type PairView, type ProgramSide } from './pair-view';
@@ -139,12 +136,22 @@ export function analyze(data: CoupleData, opts: AnalyzeOptions): Analysis {
       const mine = new Set(input.comparisons.filter((c) => c.answeredBy === opts.me).map((c) => key(c.left, c.right)));
       const agreed = new Set(input.comparisons.filter((c) => c.bothAgreed).map((c) => key(c.left, c.right)));
       const pending = input.comparisons.find(
-        (c) => c.answeredBy && c.answeredBy !== opts.me && !mine.has(key(c.left, c.right)) && !agreed.has(key(c.left, c.right)),
+        (c) =>
+          c.answeredBy &&
+          c.answeredBy !== opts.me &&
+          !mine.has(key(c.left, c.right)) &&
+          !agreed.has(key(c.left, c.right)),
       );
       const l = pending && viewById(pending.left);
       const r = pending && viewById(pending.right);
       if (pending && l && r) {
-        question = { left: l, right: r, kind: 'partner', partnerAnswer: pending.winner, flagged: flaggedKeys.has(questionKey(l.id, r.id)) };
+        question = {
+          left: l,
+          right: r,
+          kind: 'partner',
+          partnerAnswer: pending.winner,
+          flagged: flaggedKeys.has(questionKey(l.id, r.id)),
+        };
       } else {
         question = toQuestion(nextQuestions(list, posterior, 1, { comparisons: input.comparisons, skip: deferred })[0]);
       }
@@ -169,7 +176,13 @@ export function analyze(data: CoupleData, opts: AnalyzeOptions): Analysis {
     if (!l || !r) continue;
     const c = counted.find((x) => questionKey(x.left, x.right) === k);
     const won = c ? (c.winner === 'tie' ? 'tie' : c.winner === 'left' ? c.left : c.right) : null;
-    flagged.push({ key: k, left: l, right: r, answer: won === null ? null : won === 'tie' ? 'tie' : won === a ? 'left' : 'right', deferred: deferred.includes(k) });
+    flagged.push({
+      key: k,
+      left: l,
+      right: r,
+      answer: won === null ? null : won === 'tie' ? 'tie' : won === a ? 'left' : 'right',
+      deferred: deferred.includes(k),
+    });
   }
 
   function toQuestion(q: ReturnType<typeof nextQuestions>[number] | undefined): QuestionView | null {
@@ -235,15 +248,32 @@ export function analyze(data: CoupleData, opts: AnalyzeOptions): Analysis {
           })),
         };
       case 'surprising_answer':
-        return { ...base, comparisonIds: [c.comparison.id], left: viewById(c.comparison.left), right: viewById(c.comparison.right), answers: [{ by: c.comparison.answeredBy === opts.me ? 'me' : 'partner', winner: c.comparison.winner }] };
+        return {
+          ...base,
+          comparisonIds: [c.comparison.id],
+          left: viewById(c.comparison.left),
+          right: viewById(c.comparison.right),
+          answers: [{ by: c.comparison.answeredBy === opts.me ? 'me' : 'partner', winner: c.comparison.winner }],
+        };
       case 'disagreement': {
         const first = c.comparisons[0];
         // Express both answers relative to the first comparison's left/right.
         const answers = c.comparisons.map((x: Comparison) => ({
           by: (x.answeredBy === opts.me ? 'me' : 'partner') as 'me' | 'partner',
-          winner: x.winner === 'tie' ? ('tie' as const) : (x.winner === 'left' ? x.left : x.right) === first.left ? ('left' as const) : ('right' as const),
+          winner:
+            x.winner === 'tie'
+              ? ('tie' as const)
+              : (x.winner === 'left' ? x.left : x.right) === first.left
+                ? ('left' as const)
+                : ('right' as const),
         }));
-        return { ...base, comparisonIds: c.comparisons.map((x: Comparison) => x.id), left: viewById(first.left), right: viewById(first.right), answers };
+        return {
+          ...base,
+          comparisonIds: c.comparisons.map((x: Comparison) => x.id),
+          left: viewById(first.left),
+          right: viewById(first.right),
+          answers,
+        };
       }
     }
   }

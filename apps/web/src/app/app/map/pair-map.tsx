@@ -154,5 +154,7 @@ function fit(m: MlMap, lines: PairLine[], padding = 48) {
 /** How many pair lines are drawn — read by the end-to-end test. */
 function expose(m: MlMap) {
   const layers = MAP_BANDS.map((b) => `line-${b}`).filter((l) => m.getLayer(l));
-  (window as unknown as { __pairwiseMapLines?: number }).__pairwiseMapLines = m.queryRenderedFeatures({ layers }).length;
+  (window as unknown as { __pairwiseMapLines?: number }).__pairwiseMapLines = m.queryRenderedFeatures({
+    layers,
+  }).length;
 }

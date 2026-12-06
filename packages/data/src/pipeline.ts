@@ -29,7 +29,9 @@ export function slug(s: string): string {
 
 /** Deterministic id: stable across re-imports of the same source row. */
 export function programId(row: StagingRow, specialtyCode: string): string {
-  return row.acgmeId ? `acgme-${row.acgmeId}` : `${slug(row.institution)}--${specialtyCode}--${slug(row.city)}-${row.state.toLowerCase()}`;
+  return row.acgmeId
+    ? `acgme-${row.acgmeId}`
+    : `${slug(row.institution)}--${specialtyCode}--${slug(row.city)}-${row.state.toLowerCase()}`;
 }
 
 function nameKey(s: string): string {

@@ -34,7 +34,8 @@ export default async function VersionsPage({ searchParams }: { searchParams: Pro
   const all = (versions ?? []).map((v) => ({ ...v, label: labelOf(v) }));
   // This page is about the open list; Compare can reach any list's versions.
   const list = all.filter((v) => v.list_id === ctx.list?.id);
-  const who = (id: string | null) => (id === ctx.user.id ? 'you' : id && id === ctx.partner?.user_id ? displayName(ctx.partner) : 'someone');
+  const who = (id: string | null) =>
+    id === ctx.user.id ? 'you' : id && id === ctx.partner?.user_id ? displayName(ctx.partner) : 'someone';
 
   // Compare two versions (or a version against the current list).
   let diff: ReturnType<typeof diffVersions> | null = null;
@@ -49,12 +50,16 @@ export default async function VersionsPage({ searchParams }: { searchParams: Pro
       : { data: [] };
     const pairsOf = new Map((frozen ?? []).map((v) => [v.id, v.pairs as unknown as VersionRow[]]));
     const rowsOf = (id: string) => (id === 'current' ? current! : (pairsOf.get(id) ?? []));
-    const nameOf = (id: string) => (id === 'current' ? 'Current list' : found(id) ? `${found(id)!.label} · ${found(id)!.name}` : '?');
+    const nameOf = (id: string) =>
+      id === 'current' ? 'Current list' : found(id) ? `${found(id)!.label} · ${found(id)!.name}` : '?';
     diff = diffVersions(rowsOf(a), rowsOf(b));
     labels = [nameOf(a), nameOf(b)];
   }
 
-  const options = [{ id: 'current', name: 'Current list' }, ...all.map((v) => ({ id: v.id, name: `${v.label} · ${v.name}` }))];
+  const options = [
+    { id: 'current', name: 'Current list' },
+    ...all.map((v) => ({ id: v.id, name: `${v.label} · ${v.name}` })),
+  ];
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -64,7 +69,9 @@ export default async function VersionsPage({ searchParams }: { searchParams: Pro
             Frozen snapshots of your list. Rename them, compare any two, print one, or restore one as your working list.
           </p>
         </div>
-        <Link href="/app/list" className={buttonVariants({ variant: 'secondary' })}>Back to the List</Link>
+        <Link href="/app/list" className={buttonVariants({ variant: 'secondary' })}>
+          Back to the List
+        </Link>
       </div>
 
       {list.length === 0 ? (
@@ -80,16 +87,21 @@ export default async function VersionsPage({ searchParams }: { searchParams: Pro
                   <StarButton id={v.id} label={v.label} starred={v.starred} />
                   <span className="font-mono font-semibold text-plum-deep">{v.label}</span>
                   <div className="min-w-0">
-                  <p className="small-title">{v.name}</p>
-                  <p className="text-xs text-muted">
-                    {v.pair_count ?? 0} ranks · saved by {who(v.created_by)} ·{' '}
-                    <LocalTime iso={v.created_at} time className="font-mono" />
-                    {v.note ? ` · ${v.note}` : ''}
-                  </p>
+                    <p className="small-title">{v.name}</p>
+                    <p className="text-xs text-muted">
+                      {v.pair_count ?? 0} ranks · saved by {who(v.created_by)} ·{' '}
+                      <LocalTime iso={v.created_at} time className="font-mono" />
+                      {v.note ? ` · ${v.note}` : ''}
+                    </p>
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-1">
-                  <Link href={`/print/list?version=${v.id}`} className={buttonVariants({ variant: 'ghost', size: 'sm' })}>Print</Link>
+                  <Link
+                    href={`/print/list?version=${v.id}`}
+                    className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+                  >
+                    Print
+                  </Link>
                   <VersionControls id={v.id} name={v.name} note={v.note} />
                 </div>
               </Card>
@@ -105,13 +117,21 @@ export default async function VersionsPage({ searchParams }: { searchParams: Pro
             <label className="flex flex-1 flex-col gap-1 text-sm">
               Older
               <Select name="a" defaultValue={a ?? list[0]?.id}>
-                {options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+                {options.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.name}
+                  </option>
+                ))}
               </Select>
             </label>
             <label className="flex flex-1 flex-col gap-1 text-sm">
               Newer
               <Select name="b" defaultValue={b ?? 'current'}>
-                {options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+                {options.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.name}
+                  </option>
+                ))}
               </Select>
             </label>
             <button className={buttonVariants()}>Compare</button>
@@ -123,8 +143,9 @@ export default async function VersionsPage({ searchParams }: { searchParams: Pro
                 const s = diffSummary(diff);
                 return (
                   <p className="mb-3 text-sm text-muted">
-                    <strong className="text-text">{labels[0]}</strong> → <strong className="text-text">{labels[1]}</strong>: {s.moved} moved,{' '}
-                    {s.added} added, {s.removed} removed, {s.same} unchanged.
+                    <strong className="text-text">{labels[0]}</strong> →{' '}
+                    <strong className="text-text">{labels[1]}</strong>: {s.moved} moved, {s.added} added, {s.removed}{' '}
+                    removed, {s.same} unchanged.
                   </p>
                 );
               })()}
@@ -144,14 +165,21 @@ export default async function VersionsPage({ searchParams }: { searchParams: Pro
                   >
                     <span className="flex items-center gap-1 font-mono text-[13px] tabular-nums">
                       {d.kind === 'up' ? <ArrowUp className="h-3.5 w-3.5 text-accent" aria-label="moved up" /> : null}
-                      {d.kind === 'down' ? <ArrowDown className="h-3.5 w-3.5 text-danger" aria-label="moved down" /> : null}
+                      {d.kind === 'down' ? (
+                        <ArrowDown className="h-3.5 w-3.5 text-danger" aria-label="moved down" />
+                      ) : null}
                       {d.kind === 'added' ? <Plus className="h-3.5 w-3.5 text-plum-deep" aria-label="added" /> : null}
                       {d.kind === 'removed' ? <Minus className="h-3.5 w-3.5" aria-label="removed" /> : null}
                       {d.before ?? '–'}→{d.after ?? '–'}
                     </span>
                     <span className="truncate">{d.row.a.name}</span>
                     <span className="col-start-2 truncate sm:col-start-auto">{d.row.b.name}</span>
-                    <BandBadge band={d.row.band} bandLabel={d.row.bandLabel} distanceMi={d.row.distanceMi} className="col-start-2 justify-self-start sm:col-start-auto" />
+                    <BandBadge
+                      band={d.row.band}
+                      bandLabel={d.row.bandLabel}
+                      distanceMi={d.row.distanceMi}
+                      className="col-start-2 justify-self-start sm:col-start-auto"
+                    />
                   </li>
                 ))}
               </ol>

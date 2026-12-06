@@ -12,7 +12,11 @@ import { LoginForm } from './login-form';
 
 export const metadata: Metadata = { title: 'Sign in' };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; email?: string; error?: string }> }) {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string; email?: string; error?: string }>;
+}) {
   const { next: rawNext, email, error } = await searchParams;
   const next = safeNext(rawNext);
   if (await getContext()) redirect(next);
@@ -42,8 +46,15 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         ) : null}
         <LoginForm next={next} email={email} devLogin={DEV_LOGIN_ENABLED} />
         <p className="mt-5 text-xs text-muted">
-          By continuing, you agree to our <Link href="/terms" className="underline underline-offset-2">Terms of Use</Link> and{' '}
-          <Link href="/privacy" className="underline underline-offset-2">Privacy Policy</Link>.
+          By continuing, you agree to our{' '}
+          <Link href="/terms" className="underline underline-offset-2">
+            Terms of Use
+          </Link>{' '}
+          and{' '}
+          <Link href="/privacy" className="underline underline-offset-2">
+            Privacy Policy
+          </Link>
+          .
         </p>
       </Card>
     </main>

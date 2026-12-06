@@ -23,7 +23,15 @@ export function AddProgramForm({
 }) {
   const id = useId();
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState<NewProgram>({ name: '', institution: '', specialty: defaultSpecialty, street: '', city: '', state: '', zip: '' });
+  const [form, setForm] = useState<NewProgram>({
+    name: '',
+    institution: '',
+    specialty: defaultSpecialty,
+    street: '',
+    city: '',
+    state: '',
+    zip: '',
+  });
   const [error, setError] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [similar, setSimilar] = useState<Similar | null>(null);
@@ -82,10 +90,19 @@ export function AddProgramForm({
     >
       <div>
         <h2 className="small-title">Add a program not listed</h2>
-        <p className="text-xs text-muted">Only you and your partner will see it until we’ve checked it. We use the address to work out distances.</p>
+        <p className="text-xs text-muted">
+          Only you and your partner will see it until we’ve checked it. We use the address to work out distances.
+        </p>
       </div>
       <Field label="Program name" htmlFor={`${id}-name`}>
-        <Input id={`${id}-name`} value={form.name} onChange={set('name')} placeholder="e.g. Tufts Medical Center Internal Medicine" required minLength={3} />
+        <Input
+          id={`${id}-name`}
+          value={form.name}
+          onChange={set('name')}
+          placeholder="e.g. Tufts Medical Center Internal Medicine"
+          required
+          minLength={3}
+        />
       </Field>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Hospital or institution" htmlFor={`${id}-inst`} hint="Optional">
@@ -94,7 +111,9 @@ export function AddProgramForm({
         <Field label="Specialty" htmlFor={`${id}-spec`}>
           <Select id={`${id}-spec`} value={form.specialty} onChange={set('specialty')}>
             {specialties.map((s) => (
-              <option key={s.code} value={s.code}>{s.name}</option>
+              <option key={s.code} value={s.code}>
+                {s.name}
+              </option>
             ))}
           </Select>
         </Field>
@@ -107,20 +126,42 @@ export function AddProgramForm({
           <Input id={`${id}-city`} value={form.city} onChange={set('city')} required />
         </Field>
         <Field label="State" htmlFor={`${id}-state`}>
-          <Input id={`${id}-state`} value={form.state} onChange={set('state')} required maxLength={2} placeholder="MA" className="uppercase" />
+          <Input
+            id={`${id}-state`}
+            value={form.state}
+            onChange={set('state')}
+            required
+            maxLength={2}
+            placeholder="MA"
+            className="uppercase"
+          />
         </Field>
         <Field label="ZIP" htmlFor={`${id}-zip`}>
           <Input id={`${id}-zip`} value={form.zip} onChange={set('zip')} inputMode="numeric" maxLength={10} />
         </Field>
       </div>
 
-      {error ? <p className="text-sm text-danger" role="alert">{error}</p> : null}
+      {error ? (
+        <p className="text-sm text-danger" role="alert">
+          {error}
+        </p>
+      ) : null}
 
       {notFound ? (
         <div className="rounded-[14px] bg-warn-soft/85 p-3 text-sm" role="alert">
           <p className="font-medium">We couldn’t find that address on the map.</p>
-          <p className="mt-1 text-muted">Check the street and city. You can also save it without a location, but then the app can’t tell how far apart you’d be.</p>
-          <Button type="button" variant="secondary" size="sm" className="mt-2" disabled={saving} onClick={() => submit({ allowNoLocation: true })}>
+          <p className="mt-1 text-muted">
+            Check the street and city. You can also save it without a location, but then the app can’t tell how far
+            apart you’d be.
+          </p>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            className="mt-2"
+            disabled={saving}
+            onClick={() => submit({ allowNoLocation: true })}
+          >
             Save Without a Location
           </Button>
         </div>
@@ -135,7 +176,8 @@ export function AddProgramForm({
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">{p.name}</p>
                   <p className="flex items-center gap-1 text-xs text-muted">
-                    <MapPin className="h-3 w-3" aria-hidden /> {p.city}, {p.state} · {p.distanceMi < 0.1 ? 'same address' : `${p.distanceMi.toFixed(1)} mi away`}
+                    <MapPin className="h-3 w-3" aria-hidden /> {p.city}, {p.state} ·{' '}
+                    {p.distanceMi < 0.1 ? 'same address' : `${p.distanceMi.toFixed(1)} mi away`}
                   </p>
                 </div>
                 <Button
@@ -155,15 +197,26 @@ export function AddProgramForm({
               </li>
             ))}
           </ul>
-          <Button type="button" variant="secondary" size="sm" className="mt-3" disabled={saving} onClick={() => submit({ notADuplicate: true })}>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            className="mt-3"
+            disabled={saving}
+            onClick={() => submit({ notADuplicate: true })}
+          >
             No, Add Mine
           </Button>
         </div>
       ) : null}
 
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
-        <Button type="submit" disabled={saving || !!similar || notFound}>{saving ? 'Finding It on the Map…' : 'Add Program'}</Button>
+        <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
+          Cancel
+        </Button>
+        <Button type="submit" disabled={saving || !!similar || notFound}>
+          {saving ? 'Finding It on the Map…' : 'Add Program'}
+        </Button>
       </div>
     </form>
   );

@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { describeActivity, type ActivityEvent } from './activity';
 
 let id = 0;
-const ev = (type: string, user: string | null, at: string, payload: Record<string, unknown> = { count: 1 }): ActivityEvent => ({
+const ev = (
+  type: string,
+  user: string | null,
+  at: string,
+  payload: Record<string, unknown> = { count: 1 },
+): ActivityEvent => ({
   id: ++id,
   type,
   user_id: user,

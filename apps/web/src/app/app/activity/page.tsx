@@ -27,13 +27,18 @@ export default async function ActivityPage() {
     <div className="flex flex-col gap-4">
       <div>
         <h1 className="page-title">Activity</h1>
-        <p className="mt-1 text-sm text-muted">What each of you has changed, newest first. Bursts of edits are grouped into one line.</p>
+        <p className="mt-1 text-sm text-muted">
+          What each of you has changed, newest first. Bursts of edits are grouped into one line.
+        </p>
       </div>
       {items.length ? (
         <Card tone="strong" className="max-w-3xl p-2 sm:p-2">
           <ol className="flex flex-col gap-1.5" aria-label="Activity">
             {items.map((i) => (
-              <li key={i.key} className="glass-row flex flex-col gap-0.5 px-3.5 py-3 text-sm sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+              <li
+                key={i.key}
+                className="glass-row flex flex-col gap-0.5 px-3.5 py-3 text-sm sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
+              >
                 <span>
                   <strong className="font-medium">{i.who}</strong> {i.text}
                 </span>
@@ -47,7 +52,9 @@ export default async function ActivityPage() {
           Nothing yet. Changes either of you makes will show up here.
         </div>
       )}
-      {(events?.length ?? 0) >= LIMIT ? <p className="text-xs text-muted">Showing the most recent {LIMIT} changes.</p> : null}
+      {(events?.length ?? 0) >= LIMIT ? (
+        <p className="text-xs text-muted">Showing the most recent {LIMIT} changes.</p>
+      ) : null}
     </div>
   );
 }

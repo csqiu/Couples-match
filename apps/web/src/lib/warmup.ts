@@ -61,7 +61,6 @@ export const WARMUP_MAX_QUESTIONS = 6;
 const SURE = 0.9;
 const SEED = 2027;
 
-const toPairId = (l: Look) => `${l.font}|${l.palette}`;
 const toLookId = (l: Look): LookId => `${l.font}.${l.palette}`;
 const fromPairId = (id: string): Look => {
   const [font, palette] = id.split('|');
@@ -74,7 +73,8 @@ export function warmupInput(fonts: FontId[], palettes: PaletteId[], answers: War
   // One shared place: every look is "together".
   for (const f of FONTS) programs[f.id] = { id: f.id, name: f.name, lat: 40, lon: -75, cbsaCode: 'warmup' };
   for (const p of PALETTES) programs[p.id] = { id: p.id, name: p.name, lat: 40, lon: -75, cbsaCode: 'warmup' };
-  const list = (ids: string[]): RankEntry[] => ids.map((programId, i) => ({ programId, rank: i + 1, tier: 'B', acceptable: true }));
+  const list = (ids: string[]): RankEntry[] =>
+    ids.map((programId, i) => ({ programId, rank: i + 1, tier: 'B', acceptable: true }));
   const comparisons: Comparison[] = answers.map((a, i) => ({
     id: `warmup-${i}`,
     left: lookIdToPair(a.left),
@@ -96,8 +96,12 @@ export function warmupInput(fonts: FontId[], palettes: PaletteId[], answers: War
 
 /** Normal CDF (Abramowitz–Stegun 7.1.26), for "how sure is the model that x beats y". */
 function phi(z: number): number {
-  const t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2);
-  const y = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-(z * z) / 2);
+  const t = 1 / (1 + (0.3275911 * Math.abs(z)) / Math.SQRT2);
+  const y =
+    1 -
+    ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) *
+      t *
+      Math.exp(-(z * z) / 2);
   return z >= 0 ? (1 + y) / 2 : (1 - y) / 2;
 }
 
@@ -105,7 +109,11 @@ export function runWarmup({ fonts, palettes, answers }: WarmupInput): WarmupResu
   const input = warmupInput(fonts, palettes, answers);
   const pairs = buildCandidates(input);
   const graph = buildConstraintGraph(pairs, input);
-  const posterior = fitModel(priorPosterior(input.seed), input.comparisons, { pairs, settings: input.settings, seed: input.seed });
+  const posterior = fitModel(priorPosterior(input.seed), input.comparisons, {
+    pairs,
+    settings: input.settings,
+    seed: input.seed,
+  });
   const scores = scorePairs(pairs, posterior, input.settings);
   const list = rankPairs(graph, scores);
   // No Match rows mean nothing for a look.

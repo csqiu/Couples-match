@@ -8,7 +8,10 @@ async function invited(db: Db, a: User, email: string) {
     `insert into couples (partner_a, match_type, match_name, match_year) values ($1, 'main', 'Main Residency Match', 2027) returning id`,
     [a.id],
   );
-  const inv = await db.one<{ invite_id: string; token: string }>('select invite_id, token from create_invite($1, $2)', [coupleId, email]);
+  const inv = await db.one<{ invite_id: string; token: string }>('select invite_id, token from create_invite($1, $2)', [
+    coupleId,
+    email,
+  ]);
   return { coupleId, ...inv };
 }
 
@@ -33,7 +36,11 @@ describe('invite join (migration 21)', () => {
         expect(await db.error('select * from invite_for_join($1)', [token])).toMatch(/permission denied/);
       }
       await db.asService();
-      expect(await db.one('select * from invite_for_join($1)', [token])).toEqual({ email: 'jordan@example.com', status: 'valid', has_account: false });
+      expect(await db.one('select * from invite_for_join($1)', [token])).toEqual({
+        email: 'jordan@example.com',
+        status: 'valid',
+        has_account: false,
+      });
       expect(await db.query('select * from invite_for_join($1)', ['not-a-token'])).toEqual([]);
       await db.as(a);
       await db.query('select revoke_invite($1)', [invite_id]);
@@ -58,7 +65,10 @@ describe('invite join (migration 21)', () => {
       const [mine] = await db.query('select invite_id, inviter_name, match_year from my_pending_invites()');
       expect(mine).toEqual({ invite_id, inviter_name: 'Maya', match_year: 2027 });
       expect(await db.one('select accept_my_invite($1) as couple', [invite_id])).toEqual({ couple: coupleId });
-      expect(await db.one('select status, partner_b from couples where id = $1', [coupleId])).toEqual({ status: 'active', partner_b: b.id });
+      expect(await db.one('select status, partner_b from couples where id = $1', [coupleId])).toEqual({
+        status: 'active',
+        partner_b: b.id,
+      });
       expect(await db.query('select * from my_pending_invites()')).toEqual([]);
       expect(await db.error('select accept_my_invite($1)', [invite_id])).toMatch(/invite_invalid/);
     }));

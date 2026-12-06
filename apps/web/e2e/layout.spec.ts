@@ -27,7 +27,13 @@ const PAGES: Array<[string, string]> = [
 test('every app page fits a phone screen, in light and dark mode', async ({ browser }) => {
   test.setTimeout(120_000);
   for (const scheme of ['light', 'dark'] as const) {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOTS ? 2 : 1, isMobile: true, hasTouch: true, colorScheme: scheme });
+    const ctx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: SHOTS ? 2 : 1,
+      isMobile: true,
+      hasTouch: true,
+      colorScheme: scheme,
+    });
     const page = await ctx.newPage();
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -41,10 +47,17 @@ test('every app page fits a phone screen, in light and dark mode', async ({ brow
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1, name: new RegExp(heading) })).toBeVisible();
       await page.waitForTimeout(500);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth), `${path} (${scheme})`).toBeLessThanOrEqual(390);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+        `${path} (${scheme})`,
+      ).toBeLessThanOrEqual(390);
       if (SHOTS && (path === '/app/rank' || path === '/app/compare' || path === '/app/list')) {
         await page.waitForTimeout(1500);
-        await page.screenshot({ path: `${SHOTS}/phone-${scheme}${path.replace(/\//g, '-')}.png`, fullPage: true, caret: 'initial' });
+        await page.screenshot({
+          path: `${SHOTS}/phone-${scheme}${path.replace(/\//g, '-')}.png`,
+          fullPage: true,
+          caret: 'initial',
+        });
       }
     }
     expect(errors).toEqual([]);
@@ -89,7 +102,9 @@ test('map of the whole list, activity feed and account page', async ({ browser }
   await expect(page.getByRole('heading', { name: 'Map of your list' })).toBeVisible();
   const pairs = page.getByRole('list', { name: 'Pairs on the map' });
   await expect(pairs.getByRole('button').first()).toBeVisible();
-  await expect.poll(() => page.evaluate(() => (window as unknown as { __pairwiseMapLines?: number }).__pairwiseMapLines ?? 0)).toBeGreaterThan(0);
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { __pairwiseMapLines?: number }).__pairwiseMapLines ?? 0))
+    .toBeGreaterThan(0);
   await pairs.getByRole('button').first().click();
   await expect(pairs.getByRole('button').first()).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByText(/^#1$/).first()).toBeVisible();

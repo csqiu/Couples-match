@@ -159,7 +159,9 @@ describe('Question selection', () => {
     for (let i = 0; i < 12; i++) {
       const [q] = nextQuestions(list, prior, 1, { comparisons: asked });
       expect(hardOrdered(closure, graph.index.get(q.left)!, graph.index.get(q.right)!)).toBe(false);
-      expect(asked.some((c) => (c.left === q.left && c.right === q.right) || (c.left === q.right && c.right === q.left))).toBe(false);
+      expect(
+        asked.some((c) => (c.left === q.left && c.right === q.right) || (c.left === q.right && c.right === q.left)),
+      ).toBe(false);
       expect(Math.abs(list.position.get(q.left)! - list.position.get(q.right)!)).toBeLessThanOrEqual(40);
       asked.push({ id: `c${i}`, left: q.left, right: q.right, winner: 'left', seq: i });
     }
@@ -169,16 +171,23 @@ describe('Question selection', () => {
 
   it('ranks questions by uncertainty × impact (with boosts for trade-offs and tier clashes)', () => {
     const asked = Array.from({ length: CALIBRATION_QUESTIONS }, (_, i) => ({
-      id: `x${i}`, left: `none${i}`, right: `none${i}b`, winner: 'left' as const,
+      id: `x${i}`,
+      left: `none${i}`,
+      right: `none${i}b`,
+      winner: 'left' as const,
     }));
     const qs = nextQuestions(list, prior, 10, { comparisons: asked });
     for (let i = 1; i < qs.length; i++) expect(qs[i - 1].value).toBeGreaterThanOrEqual(qs[i].value);
-    for (const q of qs) expect(q.value).toBeCloseTo(q.uncertainty * q.impact * (q.tradeoff ? 1.5 : 1) * (q.clash ? 1.5 : 1), 10);
+    for (const q of qs)
+      expect(q.value).toBeCloseTo(q.uncertainty * q.impact * (q.tradeoff ? 1.5 : 1) * (q.clash ? 1.5 : 1), 10);
   });
 
   it('"I\'m certain" turns an answer into a pin', () => {
     expect(certainAnswerPin({ id: 'c7', left: 'a|b', right: 'c|d', winner: 'right' })).toEqual({
-      higher: 'c|d', lower: 'a|b', source: 'comparison', comparisonId: 'c7',
+      higher: 'c|d',
+      lower: 'a|b',
+      source: 'comparison',
+      comparisonId: 'c7',
     });
     expect(certainAnswerPin({ id: 'c8', left: 'a|b', right: 'c|d', winner: 'tie' })).toBeNull();
   });
@@ -193,7 +202,10 @@ describe('Stopping', () => {
     expect(status.confidence).toBeGreaterThanOrEqual(0);
     expect(status.confidence).toBeLessThanOrEqual(1);
     const many = Array.from({ length: MAX_QUESTIONS }, (_, i) => ({
-      id: `c${i}`, left: `l${i}`, right: `r${i}`, winner: 'left' as const,
+      id: `c${i}`,
+      left: `l${i}`,
+      right: `r${i}`,
+      winner: 'left' as const,
     }));
     expect(learningStatus(list, prior, many).done).toBe(true);
   });
@@ -216,8 +228,18 @@ describe('Stopping', () => {
         if (i === 0) first.push(c);
         if (i === 20) last.push(c);
         const [q] = nextQuestions(list, posterior, 1, { comparisons });
-        const s = scorePairs(pairs.filter((p) => p.id === q.left || p.id === q.right), { particles: [truth], weights: [1] }, input.settings);
-        comparisons.push({ id: `c${i}`, left: q.left, right: q.right, winner: s.get(q.left)!.mean >= s.get(q.right)!.mean ? 'left' : 'right', seq: i });
+        const s = scorePairs(
+          pairs.filter((p) => p.id === q.left || p.id === q.right),
+          { particles: [truth], weights: [1] },
+          input.settings,
+        );
+        comparisons.push({
+          id: `c${i}`,
+          left: q.left,
+          right: q.right,
+          winner: s.get(q.left)!.mean >= s.get(q.right)!.mean ? 'left' : 'right',
+          seq: i,
+        });
         posterior = fitModel(prior, comparisons, { pairs, settings: input.settings, seed: input.seed });
       }
     }
@@ -229,22 +251,26 @@ describe('Stopping', () => {
 describe('7. Learning works (simulated couples, 40 questions, 10% noise)', () => {
   // Measured on the orderings that can change where the couple matches (kendallTauRelevant),
   // the ones that matter (DECISIONS.md #125).
-  it('reaches relevant Kendall τ ≥ 0.9 over the top 100, and active selection beats random', { timeout: 300_000 }, () => {
-    const couples = [1, 2, 3, 4, 5, 6];
-    const active: number[] = [];
-    const random: number[] = [];
-    for (const seed of couples) {
-      const input = simulatedInput(seed);
-      const truth = hiddenParams(seed);
-      active.push(simulateCouple(input, truth, { strategy: 'active' }).relevantAfter);
-      random.push(simulateCouple(input, truth, { strategy: 'random' }).relevantAfter);
-    }
-    const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
-    console.log(`relevant τ active ${active.map((t) => t.toFixed(3)).join(' ')} | mean ${mean(active).toFixed(3)}`);
-    console.log(`relevant τ random ${random.map((t) => t.toFixed(3)).join(' ')} | mean ${mean(random).toFixed(3)}`);
-    for (const t of active) expect(t).toBeGreaterThanOrEqual(0.9);
-    expect(mean(active)).toBeGreaterThan(mean(random));
-  });
+  it(
+    'reaches relevant Kendall τ ≥ 0.9 over the top 100, and active selection beats random',
+    { timeout: 300_000 },
+    () => {
+      const couples = [1, 2, 3, 4, 5, 6];
+      const active: number[] = [];
+      const random: number[] = [];
+      for (const seed of couples) {
+        const input = simulatedInput(seed);
+        const truth = hiddenParams(seed);
+        active.push(simulateCouple(input, truth, { strategy: 'active' }).relevantAfter);
+        random.push(simulateCouple(input, truth, { strategy: 'random' }).relevantAfter);
+      }
+      const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
+      console.log(`relevant τ active ${active.map((t) => t.toFixed(3)).join(' ')} | mean ${mean(active).toFixed(3)}`);
+      console.log(`relevant τ random ${random.map((t) => t.toFixed(3)).join(' ')} | mean ${mean(random).toFixed(3)}`);
+      for (const t of active) expect(t).toBeGreaterThanOrEqual(0.9);
+      expect(mean(active)).toBeGreaterThan(mean(random));
+    },
+  );
 });
 
 describe('8b. Determinism with answers', () => {
@@ -255,7 +281,13 @@ describe('8b. Determinism with answers', () => {
     input.comparisons = Array.from({ length: 15 }, (_, i) => {
       const [l, r] = [pairs[(i * 13) % pairs.length], pairs[(i * 29 + 5) % pairs.length]];
       const s = scorePairs([l, r], { particles: [truth], weights: [1] }, input.settings);
-      return { id: `c${i}`, left: l.id, right: r.id, winner: s.get(l.id)!.mean >= s.get(r.id)!.mean ? 'left' : 'right', seq: i } as Comparison;
+      return {
+        id: `c${i}`,
+        left: l.id,
+        right: r.id,
+        winner: s.get(l.id)!.mean >= s.get(r.id)!.mean ? 'left' : 'right',
+        seq: i,
+      } as Comparison;
     });
     const a = runEngine(input);
     const b = runEngine(JSON.parse(JSON.stringify(input)));
@@ -271,12 +303,19 @@ describe('9. Performance (300 candidate pairs, 2,000 particles)', () => {
     expect(pairs.length).toBeGreaterThanOrEqual(300);
     const real = pairs.filter((p) => p.band !== 'no_match');
     input.comparisons = Array.from({ length: 40 }, (_, i) => ({
-      id: `c${i}`, left: real[(i * 37) % real.length].id, right: real[(i * 53 + 11) % real.length].id,
-      winner: i % 3 ? 'left' : 'right', seq: i,
+      id: `c${i}`,
+      left: real[(i * 37) % real.length].id,
+      right: real[(i * 53 + 11) % real.length].id,
+      winner: i % 3 ? 'left' : 'right',
+      seq: i,
     }));
 
     const t0 = performance.now();
-    const posterior = fitModel(priorPosterior(input.seed), input.comparisons, { pairs, settings: input.settings, seed: input.seed });
+    const posterior = fitModel(priorPosterior(input.seed), input.comparisons, {
+      pairs,
+      settings: input.settings,
+      seed: input.seed,
+    });
     const fitMs = performance.now() - t0;
 
     const time = (fn: () => void, runs = 10) => {

@@ -2,7 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { matches, NO_CRITERIA, type BatchItem } from './batch-filter';
 import type { PairView, ProgramSide } from './pair-view';
 
-const side = (id: string, lat: number | null, lon: number | null): ProgramSide => ({ id, name: id, short: id, place: '', lat, lon, tier: 'B', rank: 1, code: '' });
+const side = (id: string, lat: number | null, lon: number | null): ProgramSide => ({
+  id,
+  name: id,
+  short: id,
+  place: '',
+  lat,
+  lon,
+  tier: 'B',
+  rank: 1,
+  code: '',
+});
 const BOSTON = { lat: 42.36, lon: -71.06, label: 'Boston, MA' };
 const item = (a: ProgramSide | null, b: ProgramSide | null, distanceMi: number | null): BatchItem => ({
   pairId: `${a?.id ?? 'NM'}|${b?.id ?? 'NM'}`,

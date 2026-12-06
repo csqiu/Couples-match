@@ -16,8 +16,17 @@ const env = Object.fromEntries(
 
 const SIGNED_OUT = ['/', '/login', '/privacy'];
 const COUPLE = [
-  '/app/setup', '/app/programs', '/app/rank', '/app/compare', '/app/conflicts', '/app/list',
-  '/app/map', '/app/versions', '/app/activity', '/app/account', '/print/list',
+  '/app/setup',
+  '/app/programs',
+  '/app/rank',
+  '/app/compare',
+  '/app/conflicts',
+  '/app/list',
+  '/app/map',
+  '/app/versions',
+  '/app/activity',
+  '/app/account',
+  '/print/list',
 ];
 const ADMIN = ['/admin', '/admin/import'];
 
@@ -33,7 +42,11 @@ async function signIn(page: Page, email: string) {
 async function scan(browser: Browser, scheme: 'light' | 'dark', paths: string[], email?: string) {
   // Reduced motion: the landing panels fade with scrolling, and axe would measure a panel
   // half-faded at the bottom of the screen. Colours are what is checked here, not motion.
-  const ctx = await browser.newContext({ colorScheme: scheme, reducedMotion: 'reduce', viewport: { width: 1280, height: 900 } });
+  const ctx = await browser.newContext({
+    colorScheme: scheme,
+    reducedMotion: 'reduce',
+    viewport: { width: 1280, height: 900 },
+  });
   const page = await ctx.newPage();
   if (email) await signIn(page, email);
   const problems: string[] = [];
@@ -47,7 +60,10 @@ async function scan(browser: Browser, scheme: 'light' | 'dark', paths: string[],
       .exclude('.maplibregl-ctrl-attrib')
       .analyze();
     for (const v of violations) {
-      for (const n of v.nodes.slice(0, 3)) problems.push(`${scheme} ${path} [${v.id}] ${v.help}: ${n.target.join(' ')} ${n.failureSummary?.split('\n')[1] ?? ''}`);
+      for (const n of v.nodes.slice(0, 3))
+        problems.push(
+          `${scheme} ${path} [${v.id}] ${v.help}: ${n.target.join(' ')} ${n.failureSummary?.split('\n')[1] ?? ''}`,
+        );
     }
   }
   await ctx.close();

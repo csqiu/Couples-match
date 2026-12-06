@@ -12,9 +12,21 @@ import { getContext } from '@/lib/context';
 
 const STEPS = [
   ['01', 'Rank', 'Each of you puts your own programs in true order and sorts them into tiers.'],
-  ['02', 'Compare', 'Answer “this or that” questions with your partner. Each answer teaches the engine your trade-offs.'],
-  ['03', 'Resolve conflicts', 'When two answers can’t both be true, it shows you the loop and you choose what gives way.'],
-  ['04', 'Double check', 'See why each pair sits where it does, try possible outcomes, and work through the R3 checklist.'],
+  [
+    '02',
+    'Compare',
+    'Answer “this or that” questions with your partner. Each answer teaches the engine your trade-offs.',
+  ],
+  [
+    '03',
+    'Resolve conflicts',
+    'When two answers can’t both be true, it shows you the loop and you choose what gives way.',
+  ],
+  [
+    '04',
+    'Double check',
+    'See why each pair sits where it does, try possible outcomes, and work through the R3 checklist.',
+  ],
 ] as const;
 
 const panel = 'landing-float relative w-full rounded-[32px] p-7 sm:p-11';
@@ -44,12 +56,20 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
           <header className="flex items-center justify-between">
             <Logo meet />
             <nav aria-label="Site" className="flex items-center gap-1">
-              <Link href="/guides" className={buttonVariants({ variant: 'ghost' })}>Guides</Link>
+              <Link href="/guides" className={buttonVariants({ variant: 'ghost' })}>
+                Guides
+              </Link>
               <ThemeToggle />
-              <Link href="/login" className={buttonVariants({ variant: 'ghost' })}>Sign In</Link>
+              <Link href="/login" className={buttonVariants({ variant: 'ghost' })}>
+                Sign In
+              </Link>
             </nav>
           </header>
-          <main id="main" tabIndex={-1} className="grid items-center gap-12 pt-12 outline-none md:pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-14">
+          <main
+            id="main"
+            tabIndex={-1}
+            className="grid items-center gap-12 pt-12 outline-none md:pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-14"
+          >
             <div className={`${panel} glass max-w-[580px] max-lg:mx-auto`}>
               {deleted ? (
                 <p className="mb-5 rounded-2xl bg-accent-soft/80 px-4 py-3 text-sm text-accent" role="status">
@@ -57,7 +77,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
                 </p>
               ) : null}
               <p className="eyebrow text-accent">For the NRMP Couples Match</p>
-              <h1 id="hero-title" className="mt-4 font-display text-[40px] leading-[1.02] font-semibold tracking-[-0.035em] text-balance sm:text-[58px]">
+              <h1
+                id="hero-title"
+                className="mt-4 font-display text-[40px] leading-[1.02] font-semibold tracking-[-0.035em] text-balance sm:text-[58px]"
+              >
                 {BRAND.tagline}
               </h1>
               <p className="mt-5 max-w-[440px] text-lg text-muted">
@@ -67,11 +90,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
                 <Link href="/login" className={buttonVariants()}>
                   Get Started <ArrowRight className="h-4 w-4" aria-hidden />
                 </Link>
-                <Link href="/guides" className={buttonVariants({ variant: 'secondary' })}>Read the Guides</Link>
+                <Link href="/guides" className={buttonVariants({ variant: 'secondary' })}>
+                  Read the Guides
+                </Link>
               </div>
               <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-muted">
-                <li className="inline-flex items-center gap-[7px]"><Heart className="h-[15px] w-[15px] text-text/75" aria-hidden />Free to use</li>
-                <li className="inline-flex items-center gap-[7px]"><Lock className="h-[15px] w-[15px] text-text/75" aria-hidden />Your lists are shared only with your partner</li>
+                <li className="inline-flex items-center gap-[7px]">
+                  <Heart className="h-[15px] w-[15px] text-text/75" aria-hidden />
+                  Free to use
+                </li>
+                <li className="inline-flex items-center gap-[7px]">
+                  <Lock className="h-[15px] w-[15px] text-text/75" aria-hidden />
+                  Your lists are shared only with your partner
+                </li>
               </ul>
             </div>
             <ShuffleStack className="landing-float max-sm:hidden" />
@@ -79,17 +110,24 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         </section>
 
         <section aria-labelledby="couples-title" className={band}>
-          <article className={`${panel} glass glass-strong ml-auto grid max-w-[1040px] items-start gap-x-11 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]`}>
+          <article
+            className={`${panel} glass glass-strong ml-auto grid max-w-[1040px] items-start gap-x-11 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]`}
+          >
             <div className="max-w-[720px] lg:col-span-2">
-              <h2 id="couples-title" className={h2}>Built for couples at any stage of their relationship.</h2>
+              <h2 id="couples-title" className={h2}>
+                Built for couples at any stage of their relationship.
+              </h2>
               <p className="mt-4 max-w-[52ch] text-[17px] text-muted">
-                For married-with-kids, just-met-during-electives, and everyone in between. Give yourselves a chance at matching
-                together without sacrificing your match outcome.
+                For married-with-kids, just-met-during-electives, and everyone in between. Give yourselves a chance at
+                matching together without sacrificing your match outcome.
               </p>
               <p className="mt-3 max-w-[62ch] text-[15px] text-muted">
-                Pairwise builds in your personal preferences while ensuring that your chances of matching are as good as if
-                you applied separately (with some exceptions, see our{' '}
-                <Link href="/guides/technical-guide-to-the-couples-match" className="text-text underline underline-offset-2">
+                Pairwise builds in your personal preferences while ensuring that your chances of matching are as good as
+                if you applied separately (with some exceptions, see our{' '}
+                <Link
+                  href="/guides/technical-guide-to-the-couples-match"
+                  className="text-text underline underline-offset-2"
+                >
                   technical guide
                 </Link>
                 ).
@@ -104,7 +142,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
                 UCSF is Maya’s dream program, but if Jordan ends up at CHOP she would rather go to Penn.
               </li>
               <li className="relative pl-6 before:absolute before:top-[0.5em] before:left-0.5 before:h-2 before:w-2 before:rounded-full before:bg-text">
-                If Maya ends up at Penn, Jordan would rather go to CHOP, then Boston Children’s (drivable), before UCSF Benioff.
+                If Maya ends up at Penn, Jordan would rather go to CHOP, then Boston Children’s (drivable), before UCSF
+                Benioff.
               </li>
             </ul>
             <PairReorder />
@@ -113,16 +152,25 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
 
         <section aria-labelledby="engine-title" className={band}>
           <article className={`${panel} lp-engine mx-auto max-w-[1040px]`}>
-            <h2 id="engine-title" className={h2}>A logic engine to keep your list clear and true</h2>
+            <h2 id="engine-title" className={h2}>
+              A logic engine to keep your list clear and true
+            </h2>
             <p className="mt-4 max-w-[60ch] text-[17px] text-[#f3f4ef]/75">
-              No need to discuss hundreds of possibilities and comparisons. Pairwise prioritizes the comparisons that matter
-              most, saving you time and energy.
+              No need to discuss hundreds of possibilities and comparisons. Pairwise prioritizes the comparisons that
+              matter most, saving you time and energy.
             </p>
             <ol className="lp-track mt-8 grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-4 lg:gap-6">
               {STEPS.map(([k, title, body]) => (
                 <li key={k} className="relative flex flex-col gap-2">
-                  <span className="font-display text-[34px] leading-none font-semibold tracking-[-0.03em] lg:text-[46px]" aria-hidden>{k}</span>
-                  <h3 className="font-display text-[17px] leading-tight font-semibold tracking-[-0.01em] lg:mt-1.5 lg:text-[20px]">{title}</h3>
+                  <span
+                    className="font-display text-[34px] leading-none font-semibold tracking-[-0.03em] lg:text-[46px]"
+                    aria-hidden
+                  >
+                    {k}
+                  </span>
+                  <h3 className="font-display text-[17px] leading-tight font-semibold tracking-[-0.01em] lg:mt-1.5 lg:text-[20px]">
+                    {title}
+                  </h3>
                   <p className="text-[13px] leading-normal text-[#f3f4ef]/70 lg:text-[13.5px]">{body}</p>
                 </li>
               ))}
@@ -131,11 +179,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         </section>
 
         <section aria-labelledby="warmup-title" className={band}>
-          <article className={`${panel} glass glass-strong grid max-w-[1040px] items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]`}>
+          <article
+            className={`${panel} glass glass-strong grid max-w-[1040px] items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]`}
+          >
             <div>
-              <h2 id="warmup-title" className={h2}>See how it works by couples-matching your Pairwise theme.</h2>
+              <h2 id="warmup-title" className={h2}>
+                See how it works by couples-matching your Pairwise theme.
+              </h2>
               <p className="mt-4 text-base text-muted">
-                Tap any tile to try it on this page. Then rank fonts and colors with the same engine you’ll use for programs.
+                Tap any tile to try it on this page. Then rank fonts and colors with the same engine you’ll use for
+                programs.
               </p>
               <div className="mt-7">
                 <Link href="/warmup" className={buttonVariants()}>

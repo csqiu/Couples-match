@@ -24,7 +24,9 @@ const NM = NO_MATCH;
 // like (q, q) need two positions at q at once.
 const P1 = ['p', 'q', 'r'];
 const P2 = ['q', 'r', 's'];
-const ALL_ROWS: Row[] = [...P1, NM].flatMap((a) => [...P2, NM].map((b): Row => [a, b])).filter(([a, b]) => !(a === NM && b === NM));
+const ALL_ROWS: Row[] = [...P1, NM]
+  .flatMap((a) => [...P2, NM].map((b): Row => [a, b]))
+  .filter(([a, b]) => !(a === NM && b === NM));
 
 function subsets<T>(xs: T[]): T[][] {
   return xs.reduce<T[][]>((acc, x) => acc.concat(acc.map((s) => [...s, x])), [[]]);
@@ -33,7 +35,9 @@ function subsets<T>(xs: T[]): T[][] {
 /** Every way the Match could turn out: each partner's reachable programs, and where both fit at once. */
 const SCENARIOS: Reachable[] = subsets(P1).flatMap((f1) =>
   subsets(P2).flatMap((f2) =>
-    subsets(f1.filter((x) => f2.includes(x))).map((both) => ({ partners: [new Set(f1), new Set(f2)], both: new Set(both) }) as Reachable),
+    subsets(f1.filter((x) => f2.includes(x))).map(
+      (both) => ({ partners: [new Set(f1), new Set(f2)], both: new Set(both) }) as Reachable,
+    ),
   ),
 );
 
@@ -56,8 +60,16 @@ function randomList(seed: number): Row[] {
 
 describe('Match outcome model', () => {
   it('matches on the first row where both sides are reachable', () => {
-    const rows: Row[] = [['p', 's'], ['q', 'q'], ['q', 'r'], ['p', NM]];
-    const reach = (f1: string[], f2: string[], both: string[] = []): Reachable => ({ partners: [new Set(f1), new Set(f2)], both: new Set(both) });
+    const rows: Row[] = [
+      ['p', 's'],
+      ['q', 'q'],
+      ['q', 'r'],
+      ['p', NM],
+    ];
+    const reach = (f1: string[], f2: string[], both: string[] = []): Reachable => ({
+      partners: [new Set(f1), new Set(f2)],
+      both: new Set(both),
+    });
     expect(matchOutcome(rows, reach(['p'], ['s']))).toBe(0);
     // q is reachable for each partner, but there is room for only one of them.
     expect(matchOutcome(rows, reach(['q'], ['q', 'r']))).toBe(2);
@@ -78,7 +90,9 @@ describe('Moot comparisons (brute force over every scenario)', () => {
         if (!moot) continue;
         const swapped = rows.slice();
         [swapped[i], swapped[i + 1]] = [swapped[i + 1], swapped[i]];
-        expect(sameOutcomes(rows, swapped), `${pairId(...rows[i])} vs ${pairId(...rows[i + 1])} in list ${seed}`).toBe(true);
+        expect(sameOutcomes(rows, swapped), `${pairId(...rows[i])} vs ${pairId(...rows[i + 1])} in list ${seed}`).toBe(
+          true,
+        );
         checked++;
       }
     }
@@ -104,20 +118,40 @@ describe('Moot comparisons (brute force over every scenario)', () => {
   it('a pair with both partners at one program is never a witness', () => {
     // Being reachable at q separately doesn't mean there's room for both at q.
     expect(mootWitnesses(['q', 's'], ['p', 'q'])).not.toContain(pairId('q', 'q'));
-    const rows: Row[] = [['q', 'q'], ['q', 's'], ['p', 'q']];
-    const swapped: Row[] = [['q', 'q'], ['p', 'q'], ['q', 's']];
+    const rows: Row[] = [
+      ['q', 'q'],
+      ['q', 's'],
+      ['p', 'q'],
+    ];
+    const swapped: Row[] = [
+      ['q', 'q'],
+      ['p', 'q'],
+      ['q', 's'],
+    ];
     expect(sameOutcomes(rows, swapped)).toBe(false);
     expect(isSameProgramPair(['q', 'q'])).toBe(true);
     expect(isSameProgramPair([NM, 's'])).toBe(false);
   });
 
-  it('isMootComparison: same-program pairs don\'t count, half-No-Match pairs do', () => {
+  it("isMootComparison: same-program pairs don't count, half-No-Match pairs do", () => {
     const input = emptyInput({ tierARule: ['off', 'off'], noMatchAtBottom: false });
     for (const id of ['p', 'q', 's']) input.programs[id] = program(id, METROS[2]);
-    input.lists = [list([['q', 'B'], ['p', 'B']]), list([['q', 'B'], ['s', 'B']])];
+    input.lists = [
+      list([
+        ['q', 'B'],
+        ['p', 'B'],
+      ]),
+      list([
+        ['q', 'B'],
+        ['s', 'B'],
+      ]),
+    ];
     const graph = buildConstraintGraph(buildCandidates(input), input);
     const i = (a: string, b: string) => graph.index.get(pairId(a, b))!;
-    const aboveIf = (...higher: number[]) => (c: number) => higher.includes(c);
+    const aboveIf =
+      (...higher: number[]) =>
+      (c: number) =>
+        higher.includes(c);
     // (q, q) above (q, s) and (p, q): not moot, since there may be room at q for only one.
     expect(isMootComparison(graph, i('q', 's'), i('p', 'q'), aboveIf(i('q', 'q')))).toBe(false);
     // (p, s), the other swapped pair, still makes it moot.
@@ -133,7 +167,16 @@ describe('Moot comparisons (brute force over every scenario)', () => {
 
 describe('Unreachable rows', () => {
   it('flags rows below (A, No Match), (No Match, B) or a copy of themselves', () => {
-    const rows: Row[] = [['p', 's'], ['p', NM], ['q', 's'], ['p', 'q'], [NM, 's'], ['r', 's'], ['p', 's'], ['p', NM]];
+    const rows: Row[] = [
+      ['p', 's'],
+      ['p', NM],
+      ['q', 's'],
+      ['p', 'q'],
+      [NM, 's'],
+      ['r', 's'],
+      ['p', 's'],
+      ['p', NM],
+    ];
     expect(unreachableRows(rows).map((u) => [u.index, u.blockedByIndex])).toEqual([
       [3, 1], // (p, q) below (p, No Match)
       [5, 4], // (r, s) below (No Match, s)
@@ -153,11 +196,14 @@ describe('Unreachable rows', () => {
     }
   });
 
-  it('the engine\'s default list (No Match at the bottom) has none', () => {
+  it("the engine's default list (No Match at the bottom) has none", () => {
     const input = emptyInput();
     METROS.slice(0, 6).forEach((m, k) => (input.programs[`a${k}`] = program(`a${k}`, m)));
     METROS.slice(3, 9).forEach((m, k) => (input.programs[`b${k}`] = program(`b${k}`, m)));
-    input.lists = [list([0, 1, 2, 3, 4, 5].map((k) => [`a${k}`, k < 2 ? 'A' : 'B'])), list([0, 1, 2, 3, 4, 5].map((k) => [`b${k}`, 'B']))];
+    input.lists = [
+      list([0, 1, 2, 3, 4, 5].map((k) => [`a${k}`, k < 2 ? 'A' : 'B'])),
+      list([0, 1, 2, 3, 4, 5].map((k) => [`b${k}`, 'B'])),
+    ];
     const { list: ranked } = runEngine(input);
     expect(ranked.rows.length).toBe(48);
     expect(unreachableRows(ranked.rows.map((r) => r.pair.programs))).toEqual([]);
@@ -166,7 +212,8 @@ describe('Unreachable rows', () => {
 
 describe('Readable order (tidyOrder)', () => {
   const rankOf = (k: 0 | 1, p: ProgramRef) => (p === NM ? 99 : (k === 0 ? P1 : P2).indexOf(p) + 1);
-  const toRows = (rows: Row[]): TidyRow[] => rows.map(([a, b]) => ({ id: pairId(a, b), programs: [a, b], rank: [rankOf(0, a), rankOf(1, b)] }));
+  const toRows = (rows: Row[]): TidyRow[] =>
+    rows.map(([a, b]) => ({ id: pairId(a, b), programs: [a, b], rank: [rankOf(0, a), rankOf(1, b)] }));
   const back = (rows: TidyRow[]): Row[] => rows.map((r) => [r.programs[0], r.programs[1]]);
 
   it('never changes the outcome, for any key (brute force)', () => {
@@ -193,12 +240,20 @@ describe('Readable order (tidyOrder)', () => {
   });
 
   it('leaves locked rows and ordered neighbours alone', () => {
-    const all = toRows([['p', 'q'], ['r', 'q'], ['p', 's']]);
+    const all = toRows([
+      ['p', 'q'],
+      ['r', 'q'],
+      ['p', 's'],
+    ]);
     // (r, q) and (p, s): (p, q) is above both, so partner 1's order may swap them…
     expect(tidyOrder(all, 'partner1').map((r) => r.id)).toEqual(['p|q', 'p|s', 'r|q']);
     // …unless one of them is locked, or something orders them.
     const locked = all.map((r, i) => (i === 2 ? { ...r, locked: true } : r));
     expect(tidyOrder(locked, 'partner1').map((r) => r.id)).toEqual(['p|q', 'r|q', 'p|s']);
-    expect(tidyOrder(all, 'partner1', (h, l) => h === 'r|q' && l === 'p|s').map((r) => r.id)).toEqual(['p|q', 'r|q', 'p|s']);
+    expect(tidyOrder(all, 'partner1', (h, l) => h === 'r|q' && l === 'p|s').map((r) => r.id)).toEqual([
+      'p|q',
+      'r|q',
+      'p|s',
+    ]);
   });
 });

@@ -9,7 +9,12 @@ import { browserClient } from '@/lib/supabase/client';
 import { useFooterLift } from '@/lib/use-footer-lift';
 
 const KINDS: Array<{ id: FeedbackInput['kind']; label: string; icon: typeof Bug; prompt: string }> = [
-  { id: 'bug', label: 'Bug', icon: Bug, prompt: 'What happened, and what did you expect? Steps to repeat it help a lot.' },
+  {
+    id: 'bug',
+    label: 'Bug',
+    icon: Bug,
+    prompt: 'What happened, and what did you expect? Steps to repeat it help a lot.',
+  },
   { id: 'idea', label: 'Idea', icon: Lightbulb, prompt: 'What would make this better?' },
   { id: 'other', label: 'Other', icon: MessageSquare, prompt: 'Anything you’d like us to know.' },
 ];
@@ -50,7 +55,8 @@ export function FeedbackButton() {
 
   useEffect(() => {
     const onError = (e: ErrorEvent) => remember(e.message || 'Error');
-    const onRejection = (e: PromiseRejectionEvent) => remember(`Unhandled: ${e.reason instanceof Error ? e.reason.message : String(e.reason)}`);
+    const onRejection = (e: PromiseRejectionEvent) =>
+      remember(`Unhandled: ${e.reason instanceof Error ? e.reason.message : String(e.reason)}`);
     window.addEventListener('error', onError);
     window.addEventListener('unhandledrejection', onRejection);
     return () => {
@@ -106,7 +112,12 @@ export function FeedbackButton() {
 
   const k = KINDS.find((x) => x.id === kind)!;
   return (
-    <div ref={root} data-floating style={{ marginBottom: lift }} className="fixed bottom-4 left-4 z-40 print:hidden sm:bottom-6 sm:left-6">
+    <div
+      ref={root}
+      data-floating
+      style={{ marginBottom: lift }}
+      className="fixed bottom-4 left-4 z-40 print:hidden sm:bottom-6 sm:left-6"
+    >
       {open ? (
         <div
           role="dialog"
@@ -116,10 +127,16 @@ export function FeedbackButton() {
         >
           <div className="flex items-start justify-between gap-2">
             <div>
-              <p id={`${id}-title`} className="small-title">Send Feedback</p>
+              <p id={`${id}-title`} className="small-title">
+                Send Feedback
+              </p>
               <p className="text-xs text-muted">We’re testing. Bugs, ideas, anything: it all helps.</p>
             </div>
-            <button onClick={() => setOpen(false)} className="flex min-h-8 min-w-8 items-center justify-center rounded-[10px] text-muted hover:bg-surface-2" aria-label="Close feedback">
+            <button
+              onClick={() => setOpen(false)}
+              className="flex min-h-8 min-w-8 items-center justify-center rounded-[10px] text-muted hover:bg-surface-2"
+              aria-label="Close feedback"
+            >
               <X className="h-4 w-4" aria-hidden />
             </button>
           </div>
@@ -129,8 +146,19 @@ export function FeedbackButton() {
                 <Check className="h-4 w-4" aria-hidden /> Thanks, it’s on its way.
               </p>
               <div className="flex gap-2">
-                <Button size="sm" variant="secondary" onClick={() => setSent(false)}>Send Another</Button>
-                <Button size="sm" variant="ghost" onClick={() => { setSent(false); setOpen(false); }}>Close</Button>
+                <Button size="sm" variant="secondary" onClick={() => setSent(false)}>
+                  Send Another
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    setSent(false);
+                    setOpen(false);
+                  }}
+                >
+                  Close
+                </Button>
               </div>
             </div>
           ) : (
@@ -141,7 +169,11 @@ export function FeedbackButton() {
                 void send();
               }}
             >
-              <div className="flex gap-1 rounded-[14px] bg-surface-2 p-1" role="radiogroup" aria-label="Kind of feedback">
+              <div
+                className="flex gap-1 rounded-[14px] bg-surface-2 p-1"
+                role="radiogroup"
+                aria-label="Kind of feedback"
+              >
                 {KINDS.map((x) => (
                   <button
                     key={x.id}
@@ -149,7 +181,10 @@ export function FeedbackButton() {
                     role="radio"
                     aria-checked={kind === x.id}
                     onClick={() => setKind(x.id)}
-                    className={cn('flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-[10px] text-sm font-medium', kind === x.id ? 'bg-surface shadow-glass' : 'text-muted hover:text-text')}
+                    className={cn(
+                      'flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-[10px] text-sm font-medium',
+                      kind === x.id ? 'bg-surface shadow-glass' : 'text-muted hover:text-text',
+                    )}
                   >
                     <x.icon className="h-4 w-4" aria-hidden /> {x.label}
                   </button>
@@ -180,9 +215,14 @@ export function FeedbackButton() {
                 </label>
               )}
               <p className="text-[11px] leading-snug text-muted">
-                Sent with this page’s address, your browser and window size, and any recent errors, to help us find the problem.
+                Sent with this page’s address, your browser and window size, and any recent errors, to help us find the
+                problem.
               </p>
-              {error ? <p className="text-xs text-danger" role="alert">{error}</p> : null}
+              {error ? (
+                <p className="text-xs text-danger" role="alert">
+                  {error}
+                </p>
+              ) : null}
               <Button type="submit" disabled={sending || !message.trim()} className="self-end">
                 {sending ? 'Sending…' : 'Send'}
               </Button>

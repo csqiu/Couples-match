@@ -14,7 +14,11 @@ export const metadata: Metadata = { title: 'Sign in', robots: { index: false, fo
  * Email scanners open links but don't press buttons, so the link still works for the
  * person (DECISIONS #143).
  */
-export default async function ConfirmPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+export default async function ConfirmPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
   const params = await searchParams;
   const link = parseEmailLink({ get: (name) => params[name] });
   if (!link) redirect('/login?error=link');
@@ -32,7 +36,9 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
           <input type="hidden" name="token_hash" value={link.tokenHash} />
           <input type="hidden" name="type" value={link.type} />
           <input type="hidden" name="next" value={link.next} />
-          <Button type="submit" className="w-full">Sign In to Pairwise</Button>
+          <Button type="submit" className="w-full">
+            Sign In to Pairwise
+          </Button>
         </form>
       </Card>
     </main>

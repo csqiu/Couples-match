@@ -43,7 +43,9 @@ const ms = performance.now() - t0;
 const top = Number(flag('top') ?? 30);
 const pad = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + '…' : s.padEnd(n));
 
-console.log(`\n${pairs.length} candidate pairs, ${edgeCount(graph)} constraints (${graph.reasons.size} stored edges), built in ${ms.toFixed(1)} ms\n`);
+console.log(
+  `\n${pairs.length} candidate pairs, ${edgeCount(graph)} constraints (${graph.reasons.size} stored edges), built in ${ms.toFixed(1)} ms\n`,
+);
 console.log(`${'#'.padStart(4)}  ${pad(n1, 34)} ${pad(n2, 34)} ${'miles'.padStart(6)}  band`);
 console.log('-'.repeat(96));
 for (const row of list.rows.slice(0, top)) {
@@ -64,7 +66,9 @@ console.log(
     `${n2} $${fees.partners[1].totalUsd} (${fees.partners[1].uniqueCodes} unique codes)`,
 );
 if (fees.tierWarning) {
-  console.log(`  Tip: cutting ${fees.tierWarning.pairsToCut} pair(s) saves $${fees.tierWarning.saveUsdPerPartner} per partner.`);
+  console.log(
+    `  Tip: cutting ${fees.tierWarning.pairsToCut} pair(s) saves $${fees.tierWarning.saveUsdPerPartner} per partner.`,
+  );
 }
 
 const inv = inversionReport(list, 3);

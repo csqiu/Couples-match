@@ -12,12 +12,17 @@ export function DeclineForm({ action: serverAction, stayWith }: { action: Declin
   const [state, action, pending] = useActionState(serverAction, {});
   return (
     <form action={action} className="flex flex-col gap-2 border-t border-border pt-4">
-      {state.error ? <p className="text-sm text-danger" role="alert">{state.error}</p> : null}
+      {state.error ? (
+        <p className="text-sm text-danger" role="alert">
+          {state.error}
+        </p>
+      ) : null}
       <Button type="submit" variant="secondary" disabled={pending}>
         {pending ? 'Declining…' : stayWith ? `Decline and Stay with ${stayWith}` : 'Decline Invite'}
       </Button>
       <p className="text-xs text-muted">
-        {stayWith ? `Nothing changes in your couple with ${stayWith}. ` : ''}The invite stops working, and whoever sent it sees that you declined.
+        {stayWith ? `Nothing changes in your couple with ${stayWith}. ` : ''}The invite stops working, and whoever sent
+        it sees that you declined.
       </p>
     </form>
   );

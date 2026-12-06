@@ -17,9 +17,10 @@ describe('A program list belongs to its person, not the couple (bug log #1)', ()
       const { a, b, coupleId } = await activeCouple(db);
       await db.as(a);
       for (const [i, id] of IM.entries()) {
-        await db.query(`insert into individual_ranks (couple_id, user_id, program_id, rank, tier, note) values ($1, $2, $3, $4, $5, $6)`, [
-          coupleId, a.id, id, i + 1, i === 0 ? 'A' : 'B', i === 1 ? 'great call schedule' : null,
-        ]);
+        await db.query(
+          `insert into individual_ranks (couple_id, user_id, program_id, rank, tier, note) values ($1, $2, $3, $4, $5, $6)`,
+          [coupleId, a.id, id, i + 1, i === 0 ? 'A' : 'B', i === 1 ? 'great call schedule' : null],
+        );
       }
       // A program the couple added themselves goes with that couple.
       const { id: own } = await db.one<{ id: string }>(
@@ -27,14 +28,22 @@ describe('A program list belongs to its person, not the couple (bug log #1)', ()
          values ('Community — IM', 'Community', 'internal-medicine', 'Internal Medicine', 'main', 'Main Residency Match', 'Quincy', 'MA', 'user', false, $1) returning id`,
         [coupleId],
       );
-      await db.query(`insert into individual_ranks (couple_id, user_id, program_id, rank, tier) values ($1, $2, $3, 4, 'C')`, [coupleId, a.id, own]);
+      await db.query(
+        `insert into individual_ranks (couple_id, user_id, program_id, rank, tier) values ($1, $2, $3, 4, 'C')`,
+        [coupleId, a.id, own],
+      );
       await db.as(b);
       for (const [i, id] of PEDS.entries()) {
-        await db.query(`insert into individual_ranks (couple_id, user_id, program_id, rank, tier) values ($1, $2, $3, $4, 'B')`, [coupleId, b.id, id, i + 1]);
+        await db.query(
+          `insert into individual_ranks (couple_id, user_id, program_id, rank, tier) values ($1, $2, $3, $4, 'B')`,
+          [coupleId, b.id, id, i + 1],
+        );
       }
 
       await db.one('select leave_couple($1)', [coupleId]);
-      expect(await db.query('select from_couple from saved_rank_lists where user_id = $1', [b.id])).toEqual([{ from_couple: coupleId }]);
+      expect(await db.query('select from_couple from saved_rank_lists where user_id = $1', [b.id])).toEqual([
+        { from_couple: coupleId },
+      ]);
 
       // A starts a new couple: their list is already there, minus the couple's own program.
       await db.as(a);
@@ -63,11 +72,16 @@ describe('A program list belongs to its person, not the couple (bug log #1)', ()
     tx(async (db) => {
       const first = await activeCouple(db);
       await db.as(first.a);
-      await db.query(`insert into individual_ranks (couple_id, user_id, program_id, rank, tier) values ($1, $2, $3, 1, 'A')`, [first.coupleId, first.a.id, IM[0]]);
+      await db.query(
+        `insert into individual_ranks (couple_id, user_id, program_id, rank, tier) values ($1, $2, $3, 1, 'A')`,
+        [first.coupleId, first.a.id, IM[0]],
+      );
       await db.one('select leave_couple($1)', [first.coupleId]);
       const second = await activeCouple(db);
       await db.as(second.a);
-      expect(await db.one<{ n: number }>('select restore_saved_rank_list($1) as n', [second.coupleId])).toEqual({ n: 0 }); // not their saved list
+      expect(await db.one<{ n: number }>('select restore_saved_rank_list($1) as n', [second.coupleId])).toEqual({
+        n: 0,
+      }); // not their saved list
       await db.as(first.a);
       await expect(db.query('select restore_saved_rank_list($1)', [second.coupleId])).rejects.toThrow(/not_allowed/);
     }));

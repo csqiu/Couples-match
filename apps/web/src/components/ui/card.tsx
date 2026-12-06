@@ -8,11 +8,23 @@ const tones = {
   danger: 'border-danger/35 bg-danger-soft/60',
 } as const;
 
-export function Card({ className, tone = 'default', ...props }: HTMLAttributes<HTMLDivElement> & { tone?: keyof typeof tones }) {
+export function Card({
+  className,
+  tone = 'default',
+  ...props
+}: HTMLAttributes<HTMLDivElement> & { tone?: keyof typeof tones }) {
   return <div className={cn('glass p-5 sm:p-6', tones[tone], className)} {...props} />;
 }
 
-export function CardHeader({ title, description, action }: { title: ReactNode; description?: ReactNode; action?: ReactNode }) {
+export function CardHeader({
+  title,
+  description,
+  action,
+}: {
+  title: ReactNode;
+  description?: ReactNode;
+  action?: ReactNode;
+}) {
   return (
     <div className="mb-4 flex items-start justify-between gap-4">
       <div>

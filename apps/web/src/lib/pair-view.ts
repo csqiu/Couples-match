@@ -4,7 +4,19 @@
  * runs in the Web Worker and in unit tests.
  */
 import { shortProgramName } from '@pairwise/data';
-import { BAND_LABEL, NO_MATCH, normalizeList, type Band, type EdgeReason, type EngineInput, type Link, type Pair, type ProgramInfo, type Reason, type Tier } from '@pairwise/engine';
+import {
+  BAND_LABEL,
+  NO_MATCH,
+  normalizeList,
+  type Band,
+  type EdgeReason,
+  type EngineInput,
+  type Link,
+  type Pair,
+  type ProgramInfo,
+  type Reason,
+  type Tier,
+} from '@pairwise/engine';
 
 export interface ProgramSide {
   id: string;
@@ -94,10 +106,19 @@ export function linkSource(link: Pick<Link, 'reasons'>, names: [string, string])
  * builders: explanations read "MGH IM + BCH Peds", not two full hospital names. A name a
  * partner set for a program on their list wins (partner A's first, for a shared program).
  */
-export function shortNamed(programs: Record<string, ProgramInfo>, lists?: EngineInput['lists']): Record<string, ProgramInfo> {
+export function shortNamed(
+  programs: Record<string, ProgramInfo>,
+  lists?: EngineInput['lists'],
+): Record<string, ProgramInfo> {
   const own = new Map<string, string>();
-  for (const list of [...(lists ?? [])].reverse()) for (const e of list) if (e.shortName) own.set(e.programId, e.shortName);
-  return Object.fromEntries(Object.entries(programs).map(([id, p]) => [id, { ...p, name: shortProgramName(p.name, own.get(id) ?? p.shortName) }]));
+  for (const list of [...(lists ?? [])].reverse())
+    for (const e of list) if (e.shortName) own.set(e.programId, e.shortName);
+  return Object.fromEntries(
+    Object.entries(programs).map(([id, p]) => [
+      id,
+      { ...p, name: shortProgramName(p.name, own.get(id) ?? p.shortName) },
+    ]),
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -133,14 +154,20 @@ export function reasonPhrase(r: EdgeReason, names: [string, string]): string {
 type ViewOf = (pairId: string) => PairView | null | undefined;
 
 /** Each "above" link as a part. A link whose pairs can't be shown becomes nothing. */
-export function whyFromLinks(links: Array<Pick<Link, 'from' | 'to' | 'reasons'>>, view: ViewOf, names: [string, string]): WhyPart[] {
+export function whyFromLinks(
+  links: Array<Pick<Link, 'from' | 'to' | 'reasons'>>,
+  view: ViewOf,
+  names: [string, string],
+): WhyPart[] {
   return links.flatMap((l): WhyPart[] => {
     const higher = view(l.from);
     const lower = view(l.to);
     if (!higher || !lower) return [];
     // "because of Sam’s Tier A rule, and because you both like it…": the "of …" reasons first,
     // so each one reads after "because".
-    const phrases = [...new Set(l.reasons.map((r) => reasonPhrase(r, names)))].sort((a, b) => Number(!a.startsWith('of ')) - Number(!b.startsWith('of ')));
+    const phrases = [...new Set(l.reasons.map((r) => reasonPhrase(r, names)))].sort(
+      (a, b) => Number(!a.startsWith('of ')) - Number(!b.startsWith('of ')),
+    );
     const because = phrases.map((p, i) => (i ? `because ${p}` : p)).join(', and ');
     return [{ kind: 'link', higher, lower, because }];
   });

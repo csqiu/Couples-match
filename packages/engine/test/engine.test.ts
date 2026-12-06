@@ -72,7 +72,13 @@ describe('1. Dominance holds', () => {
       a2: program('a2', METROS[4]),
       b1: program('b1', METROS[0]),
     };
-    input.lists = [list([['a1', 'B'], ['a2', 'B']]), list([['b1', 'B']])];
+    input.lists = [
+      list([
+        ['a1', 'B'],
+        ['a2', 'B'],
+      ]),
+      list([['b1', 'B']]),
+    ];
     // Make "apart" free and partner 1's #2 hugely valuable: dominance must still win.
     const params = randomParams(3);
     params.pen.apart = -100;
@@ -113,7 +119,9 @@ describe('3. Tier A rule', () => {
           if (!top(x, k)) continue;
           for (const y of pairs) {
             if (!bottom(y, k) || (bottom(x, o) && top(y, o))) continue; // a clash: left to the score
-            expect(list.position.get(x.id)!, `seed ${seed}: ${x.id} above ${y.id}`).toBeLessThan(list.position.get(y.id)!);
+            expect(list.position.get(x.id)!, `seed ${seed}: ${x.id} above ${y.id}`).toBeLessThan(
+              list.position.get(y.id)!,
+            );
             checked++;
           }
         }
@@ -133,7 +141,16 @@ describe('4. Tier rules that clash are left to this-or-that', () => {
       b1: program('b1', METROS[5]),
       b2: program('b2', METROS[0]),
     };
-    input.lists = [list([['a1', 'A'], ['a2', 'B']]), list([['b1', 'A'], ['b2', 'B']])];
+    input.lists = [
+      list([
+        ['a1', 'A'],
+        ['a2', 'B'],
+      ]),
+      list([
+        ['b1', 'A'],
+        ['b2', 'B'],
+      ]),
+    ];
     return input;
   };
 
@@ -143,7 +160,10 @@ describe('4. Tier rules that clash are left to this-or-that', () => {
     expect(violatedEdges(list)).toHaveLength(0);
     expect(shortestPath(graph, graph.index.get('a1|b2')!, graph.index.get('a2|b1')!)).toBeNull();
     expect(shortestPath(graph, graph.index.get('a2|b1')!, graph.index.get('a1|b2')!)).toBeNull();
-    for (const [won, lost] of [['a1|b2', 'a2|b1'], ['a2|b1', 'a1|b2']]) {
+    for (const [won, lost] of [
+      ['a1|b2', 'a2|b1'],
+      ['a2|b1', 'a1|b2'],
+    ]) {
       const input = clash();
       input.comparisons = [{ id: 'c', left: won, right: lost, winner: 'left', seq: 1 }];
       const r = runEngine(input);
@@ -158,7 +178,18 @@ describe('5. Cycle found and explained', () => {
   const base = () => {
     const input = emptyInput({ tierARule: ['off', 'off'] });
     for (const id of ['a1', 'a2', 'a3', 'b1', 'b2', 'b3']) input.programs[id] = program(id, METROS[1]);
-    input.lists = [list([['a1', 'B'], ['a2', 'B'], ['a3', 'B']]), list([['b1', 'B'], ['b2', 'B'], ['b3', 'B']])];
+    input.lists = [
+      list([
+        ['a1', 'B'],
+        ['a2', 'B'],
+        ['a3', 'B'],
+      ]),
+      list([
+        ['b1', 'B'],
+        ['b2', 'B'],
+        ['b3', 'B'],
+      ]),
+    ];
     return input;
   };
   const A = pairId('a1', 'b3');
@@ -345,12 +376,24 @@ describe('Explanations and manual moves', () => {
   it('a drag that breaks a hard edge is blocked with reasons; an allowed drag yields a pin', () => {
     const input = emptyInput({ tierARule: ['off', 'off'] });
     for (const id of ['a1', 'a2', 'b1', 'b2']) input.programs[id] = program(id, METROS[2]);
-    input.lists = [list([['a1', 'B'], ['a2', 'B']]), list([['b1', 'B'], ['b2', 'B']])];
+    input.lists = [
+      list([
+        ['a1', 'B'],
+        ['a2', 'B'],
+      ]),
+      list([
+        ['b1', 'B'],
+        ['b2', 'B'],
+      ]),
+    ];
     const { list: ranked } = runEngine(input);
     const blocked = proposeMove(ranked, 'a2|b2', 'a1|b1');
     expect(blocked.ok).toBe(false);
     const allowed = proposeMove(ranked, 'a2|b1', 'a1|b2');
-    expect(allowed).toEqual({ ok: true, pin: { higher: 'a2|b1', lower: 'a1|b2', source: 'manual_drag', moved: 'higher' } });
+    expect(allowed).toEqual({
+      ok: true,
+      pin: { higher: 'a2|b1', lower: 'a1|b2', source: 'manual_drag', moved: 'higher' },
+    });
   });
 
   it('disagreements in separate mode are reported and not counted', () => {

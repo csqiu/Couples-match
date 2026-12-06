@@ -184,7 +184,8 @@ function dominanceReduction(pairs: Pair[]): Array<[number, number]> {
     for (let i = at[x] + 1; i < n; i++) {
       const y = order[i];
       // dominates(): no worse for either partner, strictly better for one, no farther apart.
-      if (r0[x] <= r0[y] && r1[x] <= r1[y] && bd[x] <= bd[y] && (r0[x] < r0[y] || r1[x] < r1[y])) bits[y >>> 5] |= 1 << (y & 31);
+      if (r0[x] <= r0[y] && r1[x] <= r1[y] && bd[x] <= bd[y] && (r0[x] < r0[y] || r1[x] < r1[y]))
+        bits[y >>> 5] |= 1 << (y & 31);
     }
     dom[x] = bits;
   }
@@ -294,7 +295,11 @@ export function buildConstraintGraph(pairs: Pair[], input: EngineInput): Graph {
     for (const [mask, group] of groups) {
       // Leave out the bottoms the other partner's rules put above this group: those clash.
       const clashing = opposing.filter((_, j) => mask & (1 << j));
-      completeRule(group, clashing.length ? bottoms.filter((y) => !clashing.some((r) => r.top[y])) : bottoms, rule.reason);
+      completeRule(
+        group,
+        clashing.length ? bottoms.filter((y) => !clashing.some((r) => r.top[y])) : bottoms,
+        rule.reason,
+      );
     }
   }
 

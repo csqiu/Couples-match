@@ -9,7 +9,11 @@ export function LocalTime({ iso, time = false, className }: { iso: string; time?
   const [text, setText] = useState<string | null>(null);
   useEffect(() => {
     setText(
-      new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', ...(time ? { hour: 'numeric', minute: '2-digit' } : {}) }),
+      new Date(iso).toLocaleString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        ...(time ? { hour: 'numeric', minute: '2-digit' } : {}),
+      }),
     );
   }, [iso, time]);
   return (

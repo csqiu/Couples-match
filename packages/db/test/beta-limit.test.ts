@@ -30,10 +30,12 @@ describe('Beta signup limit (migrations 16–17)', () => {
     tx(async (db) => {
       const counted = async () => {
         await db.asAdmin();
-        return (await db.one<{ n: number }>(
-          `select count(*)::int as n from auth.users u where u.email not like '%@example.test'
+        return (
+          await db.one<{ n: number }>(
+            `select count(*)::int as n from auth.users u where u.email not like '%@example.test'
              and not exists (select 1 from beta_invited_signups b where b.user_id = u.id)`,
-        )).n;
+          )
+        ).n;
       };
       const a = await db.createUser('starter@beta.test', { specialty: 'internal-medicine' });
       await db.asAdmin();
@@ -45,7 +47,10 @@ describe('Beta signup limit (migrations 16–17)', () => {
         `insert into couples (partner_a, match_type, match_name, match_year) values ($1, 'main', 'Main Residency Match', 2027) returning id`,
         [a.id],
       );
-      const { token } = await db.one<{ token: string }>('select token from create_invite($1, $2)', [coupleId, 'Partner@Beta.test']);
+      const { token } = await db.one<{ token: string }>('select token from create_invite($1, $2)', [
+        coupleId,
+        'Partner@Beta.test',
+      ]);
       const before = await counted();
       const b = await db.createUser('partner@beta.test', { specialty: 'pediatrics' }); // full, but invited
       await db.as(b);

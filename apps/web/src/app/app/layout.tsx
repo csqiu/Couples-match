@@ -30,7 +30,13 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       ? supabase.from('comparisons').select('id', { count: 'exact', head: true }).eq('couple_id', ctx.couple.id)
       : Promise.resolve({ count: 0 }),
     ctx.list
-      ? supabase.from('list_versions').select('minor').eq('list_id', ctx.list.id).order('minor', { ascending: false }).limit(1).maybeSingle()
+      ? supabase
+          .from('list_versions')
+          .select('minor')
+          .eq('list_id', ctx.list.id)
+          .order('minor', { ascending: false })
+          .limit(1)
+          .maybeSingle()
       : Promise.resolve({ data: null }),
     // Invites to my address, for the banner (DECISIONS #146). Anyone can be invited, even
     // while in a couple: accepting moves them (DECISIONS #152).
@@ -51,10 +57,17 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         <Logo href="/app" compact />
         <div className="flex items-center gap-1">
           {ctx.couple ? (
-            <Live coupleId={ctx.couple.id} partnerSlot={ctx.role === 'b' ? 1 : 2} me={{ userId: ctx.user.id, displayName: displayName(ctx.profile, 'Your partner') }} />
+            <Live
+              coupleId={ctx.couple.id}
+              partnerSlot={ctx.role === 'b' ? 1 : 2}
+              me={{ userId: ctx.user.id, displayName: displayName(ctx.profile, 'Your partner') }}
+            />
           ) : null}
           {ctx.profile.is_admin ? (
-            <Link href="/admin" className="inline-flex min-h-11 items-center rounded-[14px] px-3 text-sm text-muted hover:bg-glass hover:text-text">
+            <Link
+              href="/admin"
+              className="inline-flex min-h-11 items-center rounded-[14px] px-3 text-sm text-muted hover:bg-glass hover:text-text"
+            >
               Admin
             </Link>
           ) : null}
@@ -81,10 +94,20 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       <ProgressRail
         done={done}
         locked={!setupDone}
-        list={ctx.list ? { number: ctx.list.number, name: ctx.list.name, lastSaved: lastVersion ? versionLabel(ctx.list.number, lastVersion.minor) : null } : null}
+        list={
+          ctx.list
+            ? {
+                number: ctx.list.number,
+                name: ctx.list.name,
+                lastSaved: lastVersion ? versionLabel(ctx.list.number, lastVersion.minor) : null,
+              }
+            : null
+        }
       />
       <InviteBanner invites={invites ?? []} />
-      <main id="main" tabIndex={-1} className="min-w-0 pb-12 outline-none">{children}</main>
+      <main id="main" tabIndex={-1} className="min-w-0 pb-12 outline-none">
+        {children}
+      </main>
     </AppShell>
   );
 }

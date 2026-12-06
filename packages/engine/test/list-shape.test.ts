@@ -31,7 +31,16 @@ describe('Moot comparisons', () => {
     const input = emptyInput({ tierARule: ['off', 'off'] });
     // All in one metro, so (Hopkins, Penn) is as close as the others and dominates both.
     for (const id of ['hopkins', 'y', 'penn', 'x']) input.programs[id] = program(id, METROS[2]);
-    input.lists = [list([['hopkins', 'B'], ['y', 'B']]), list([['penn', 'B'], ['x', 'B']])];
+    input.lists = [
+      list([
+        ['hopkins', 'B'],
+        ['y', 'B'],
+      ]),
+      list([
+        ['penn', 'B'],
+        ['x', 'B'],
+      ]),
+    ];
     const { graph } = setup(input);
     const closure = hardClosure(graph);
     const i = (id: string) => graph.index.get(id)!;
@@ -45,8 +54,23 @@ describe('Moot comparisons', () => {
 
   it('is not moot when the swapped pair is excluded', () => {
     const input = emptyInput({ tierARule: ['off', 'off'] });
-    for (const [id, m] of [['hopkins', 2], ['y', 8], ['penn', 8], ['x', 2]] as const) input.programs[id] = program(id, METROS[m]);
-    input.lists = [list([['hopkins', 'B'], ['y', 'B']]), list([['penn', 'B'], ['x', 'B']])];
+    for (const [id, m] of [
+      ['hopkins', 2],
+      ['y', 8],
+      ['penn', 8],
+      ['x', 2],
+    ] as const)
+      input.programs[id] = program(id, METROS[m]);
+    input.lists = [
+      list([
+        ['hopkins', 'B'],
+        ['y', 'B'],
+      ]),
+      list([
+        ['penn', 'B'],
+        ['x', 'B'],
+      ]),
+    ];
     input.exclusions = [{ programA: 'hopkins', programB: 'penn' }];
     const { graph } = setup(input);
     const closure = hardClosure(graph);
@@ -118,7 +142,17 @@ describe('No Match order', () => {
   it('No Match pairs end the list as 1–NM, 2–NM, …, then NM–1, NM–2, …; never NM–NM', () => {
     const input = emptyInput({ tierARule: ['off', 'off'] });
     for (const id of ['a1', 'a2', 'a3', 'b1', 'b2']) input.programs[id] = program(id, METROS[0]);
-    input.lists = [list([['a1', 'B'], ['a2', 'B'], ['a3', 'C']]), list([['b1', 'B'], ['b2', 'B']])];
+    input.lists = [
+      list([
+        ['a1', 'B'],
+        ['a2', 'B'],
+        ['a3', 'C'],
+      ]),
+      list([
+        ['b1', 'B'],
+        ['b2', 'B'],
+      ]),
+    ];
     const order = runEngine(input).list.order;
     const nm = order.filter((id) => id.includes(NO_MATCH));
     expect(nm).toEqual([`a1|${NO_MATCH}`, `a2|${NO_MATCH}`, `a3|${NO_MATCH}`, `${NO_MATCH}|b1`, `${NO_MATCH}|b2`]);
@@ -130,15 +164,28 @@ describe('A drag that breaks a rule stays where it was dropped until resolved', 
   it('up and down, while the clash is a conflict', () => {
     const input = emptyInput({ tierARule: ['off', 'off'] });
     for (const id of ['a1', 'a2', 'a3', 'b1']) input.programs[id] = program(id, METROS[0]);
-    input.lists = [list([['a1', 'B'], ['a2', 'B'], ['a3', 'B']]), list([['b1', 'B']])];
+    input.lists = [
+      list([
+        ['a1', 'B'],
+        ['a2', 'B'],
+        ['a3', 'B'],
+      ]),
+      list([['b1', 'B']]),
+    ];
     const before = runEngine(input).list.order;
     expect(before.slice(0, 3)).toEqual(['a1|b1', 'a2|b1', 'a3|b1']);
     // a3|b1 is dominated by a1|b1 and a2|b1; drag it to the top anyway.
-    const up = runEngine({ ...input, pins: [{ higher: 'a3|b1', lower: 'a1|b1', source: 'manual_drag', moved: 'higher' }] });
+    const up = runEngine({
+      ...input,
+      pins: [{ higher: 'a3|b1', lower: 'a1|b1', source: 'manual_drag', moved: 'higher' }],
+    });
     expect(up.conflicts.some((c) => c.kind === 'cycle')).toBe(true);
     expect(up.list.order.slice(0, 3)).toEqual(['a3|b1', 'a1|b1', 'a2|b1']);
     // a1|b1 dragged to the bottom (below a3|b1).
-    const down = runEngine({ ...input, pins: [{ higher: 'a3|b1', lower: 'a1|b1', source: 'manual_drag', moved: 'lower' }] });
+    const down = runEngine({
+      ...input,
+      pins: [{ higher: 'a3|b1', lower: 'a1|b1', source: 'manual_drag', moved: 'lower' }],
+    });
     expect(down.list.order.slice(0, 3)).toEqual(['a2|b1', 'a3|b1', 'a1|b1']);
   });
 });

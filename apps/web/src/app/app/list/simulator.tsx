@@ -34,7 +34,13 @@ export function simulate(rows: ListRow[], scenario: Scenario) {
   const index = matchOutcome(sides.slice(0, RANK_LIMIT), { partners: scenario.reach, both: scenario.both });
   const ok = (k: 0 | 1, id: string) => id === NO_MATCH || scenario.reach[k].has(id);
   const reach: RowReach[] = sides.map(([a, b], i) =>
-    i === index ? 'match' : i >= RANK_LIMIT ? 'out' : ok(0, a) && ok(1, b) && (a !== b || a === NO_MATCH || scenario.both.has(a)) ? 'in' : 'out',
+    i === index
+      ? 'match'
+      : i >= RANK_LIMIT
+        ? 'out'
+        : ok(0, a) && ok(1, b) && (a !== b || a === NO_MATCH || scenario.both.has(a))
+          ? 'in'
+          : 'out',
   );
   return { index, reach };
 }
@@ -89,22 +95,42 @@ export function SimulatorPanel({
             reach; rows out of reach are dimmed.
           </p>
         </div>
-        <button onClick={onClose} className="flex min-h-9 min-w-9 items-center justify-center rounded-[10px] text-muted hover:bg-glass-strong hover:text-text" aria-label="Close the outcome simulator">
+        <button
+          onClick={onClose}
+          className="flex min-h-9 min-w-9 items-center justify-center rounded-[10px] text-muted hover:bg-glass-strong hover:text-text"
+          aria-label="Close the outcome simulator"
+        >
           <X className="h-4 w-4" aria-hidden />
         </button>
       </div>
 
-      <div role="status" aria-live="polite" className={cn('mt-3 rounded-2xl border border-glass-border px-4 py-3 text-sm', row ? 'bg-accent-soft/80' : 'bg-warn-soft/85 text-warn')} data-testid="sim-outcome">
+      <div
+        role="status"
+        aria-live="polite"
+        className={cn(
+          'mt-3 rounded-2xl border border-glass-border px-4 py-3 text-sm',
+          row ? 'bg-accent-soft/80' : 'bg-warn-soft/85 text-warn',
+        )}
+        data-testid="sim-outcome"
+      >
         {row ? (
           <>
             <span className="font-semibold">You match at #{row.rank}:</span> <PairChip pair={row.pair} names={names} />
-            {row.band !== 'no_match' ? <BandBadge band={row.band} bandLabel={row.bandLabel} distanceMi={row.distanceMi} className="ml-2 align-middle" /> : null}
+            {row.band !== 'no_match' ? (
+              <BandBadge
+                band={row.band}
+                bandLabel={row.bandLabel}
+                distanceMi={row.distanceMi}
+                className="ml-2 align-middle"
+              />
+            ) : null}
           </>
         ) : (
           <span className="font-semibold">Neither of you matches: no row on the list has both sides within reach.</span>
         )}
         <span className="mt-1 block text-xs text-muted">
-          Applying separately, {names[0]} would get {alone[0] ? <ProgramChip side={asSide(alone[0])} slot={0} /> : 'nothing'} and {names[1]}{' '}
+          Applying separately, {names[0]} would get{' '}
+          {alone[0] ? <ProgramChip side={asSide(alone[0])} slot={0} /> : 'nothing'} and {names[1]}{' '}
           {alone[1] ? <ProgramChip side={asSide(alone[1])} slot={1} /> : 'nothing'}.
         </span>
       </div>
@@ -114,20 +140,36 @@ export function SimulatorPanel({
           <fieldset key={k} className="min-w-0">
             <legend className="mb-1 flex w-full items-center justify-between gap-2 text-sm font-medium">
               <span>
-                {names[k]} could get into <span className="font-normal text-muted">· {scenario.reach[k].size} of {programs[k].length}</span>
+                {names[k]} could get into{' '}
+                <span className="font-normal text-muted">
+                  · {scenario.reach[k].size} of {programs[k].length}
+                </span>
               </span>
               <span className="flex gap-1">
-                <Button size="sm" variant="ghost" onClick={() => setAll(k, true)}>All</Button>
-                <Button size="sm" variant="ghost" onClick={() => setAll(k, false)}>None</Button>
+                <Button size="sm" variant="ghost" onClick={() => setAll(k, true)}>
+                  All
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setAll(k, false)}>
+                  None
+                </Button>
               </span>
             </legend>
             <ScrollBox count={programs[k].length}>
               {programs[k].map((p) => (
                 <li key={p.id}>
                   <label className="flex min-h-9 cursor-pointer items-center gap-2 rounded-[10px] px-1 text-sm hover:bg-glass-strong">
-                    <input type="checkbox" className="h-4 w-4 accent-[var(--action)]" checked={scenario.reach[k].has(p.id)} onChange={() => toggle(k, p.id)} />
-                    <span className="w-6 shrink-0 text-right font-mono text-xs tabular-nums text-plum-deep">{p.rank}</span>
-                    <span className="min-w-0 truncate" title={`${p.name}${p.place ? ` · ${p.place}` : ''}`}>{p.short}</span>
+                    <input
+                      type="checkbox"
+                      className="h-4 w-4 accent-[var(--action)]"
+                      checked={scenario.reach[k].has(p.id)}
+                      onChange={() => toggle(k, p.id)}
+                    />
+                    <span className="w-6 shrink-0 text-right font-mono text-xs tabular-nums text-plum-deep">
+                      {p.rank}
+                    </span>
+                    <span className="min-w-0 truncate" title={`${p.name}${p.place ? ` · ${p.place}` : ''}`}>
+                      {p.short}
+                    </span>
                   </label>
                 </li>
               ))}
@@ -139,12 +181,19 @@ export function SimulatorPanel({
       {shared.length ? (
         <fieldset className="mt-3">
           <legend className="text-sm font-medium">Room for both of you at once</legend>
-          <p className="text-xs text-muted">On both your lists. A row with both of you there needs two open positions.</p>
+          <p className="text-xs text-muted">
+            On both your lists. A row with both of you there needs two open positions.
+          </p>
           <ul className="mt-1 flex flex-wrap gap-x-4">
             {shared.map((p) => (
               <li key={p.id}>
                 <label className="flex min-h-9 cursor-pointer items-center gap-2 text-sm">
-                  <input type="checkbox" className="h-4 w-4 accent-[var(--action)]" checked={scenario.both.has(p.id)} onChange={() => toggleBoth(p.id)} />
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 accent-[var(--action)]"
+                    checked={scenario.both.has(p.id)}
+                    onChange={() => toggleBoth(p.id)}
+                  />
                   {p.short}
                 </label>
               </li>
@@ -158,7 +207,17 @@ export function SimulatorPanel({
 
 /** A program option in the shape the chips take. */
 function asSide(p: ProgramOption): ProgramSide {
-  return { id: p.id, name: p.name, short: p.short, place: p.place, lat: null, lon: null, tier: p.tier, rank: p.rank, code: '' };
+  return {
+    id: p.id,
+    name: p.name,
+    short: p.short,
+    place: p.place,
+    lat: null,
+    lon: null,
+    tier: p.tier,
+    rank: p.rank,
+    code: '',
+  };
 }
 
 /**
@@ -173,7 +232,10 @@ function ScrollBox({ count, children }: { count: number; children: ReactNode }) 
     if (!el) return;
     // Rows whose bottom edge is below the visible part of the box.
     const bottom = el.scrollTop + el.clientHeight;
-    setMore([...el.children].filter((c) => (c as HTMLElement).offsetTop + (c as HTMLElement).offsetHeight > bottom + 2).length);
+    setMore(
+      [...el.children].filter((c) => (c as HTMLElement).offsetTop + (c as HTMLElement).offsetHeight > bottom + 2)
+        .length,
+    );
   };
   useEffect(() => {
     measure();
@@ -182,7 +244,13 @@ function ScrollBox({ count, children }: { count: number; children: ReactNode }) 
   }, [count]);
   return (
     <div className="relative rounded-[14px] border border-border bg-surface/60">
-      <ul ref={ref} onScroll={measure} className="flex max-h-56 flex-col gap-0.5 overflow-y-auto p-1 pr-2" tabIndex={0} aria-label="Programs (scrolls)">
+      <ul
+        ref={ref}
+        onScroll={measure}
+        className="flex max-h-56 flex-col gap-0.5 overflow-y-auto p-1 pr-2"
+        tabIndex={0}
+        aria-label="Programs (scrolls)"
+      >
         {children}
       </ul>
       {more ? (

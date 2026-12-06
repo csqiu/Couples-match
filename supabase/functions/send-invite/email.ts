@@ -35,7 +35,7 @@ export function inviteText({ inviterName, email, link }: InviteEmail): string {
     '',
     `Sign in with ${email}. The link works once and expires in 7 days.`,
     '',
-    "Not expecting this? You can ignore this email. Nothing happens unless you accept.",
+    'Not expecting this? You can ignore this email. Nothing happens unless you accept.',
     'Pairwise is a planning tool and is not affiliated with the NRMP.',
   ].join('\n');
 }

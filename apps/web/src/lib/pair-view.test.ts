@@ -31,8 +31,13 @@ describe('pair views', () => {
   it('labels where a conflict statement comes from', () => {
     expect(linkSource({ reasons: [{ kind: 'answer', comparisonId: 'c1' }] }, names).label).toBe('Your answer');
     expect(linkSource({ reasons: [{ kind: 'pin', source: 'manual_drag' }] }, names).label).toBe('You moved it');
-    expect(linkSource({ reasons: [{ kind: 'tier_a', partner: 1 }] }, names)).toEqual({ label: 'Tier A rule', detail: 'Sam’s Tier A programs come first.' });
-    expect(linkSource({ reasons: [{ kind: 'dominance' }, { kind: 'answer', comparisonId: 'c' }] }, names).label).toBe('Rule + Your answer');
+    expect(linkSource({ reasons: [{ kind: 'tier_a', partner: 1 }] }, names)).toEqual({
+      label: 'Tier A rule',
+      detail: 'Sam’s Tier A programs come first.',
+    });
+    expect(linkSource({ reasons: [{ kind: 'dominance' }, { kind: 'answer', comparisonId: 'c' }] }, names).label).toBe(
+      'Rule + Your answer',
+    );
   });
 
   it('a circle of statements comes with both pairs of every link', () => {
@@ -41,7 +46,18 @@ describe('pair views', () => {
     const r0 = analyze(data, { me: A, names, answerMode: 'together' });
     const better = 'seed-mgh-internal-medicine|seed-bch-pediatrics';
     const worse = 'seed-jhh-internal-medicine|seed-bch-pediatrics';
-    data.comparisons = [{ id: 'c1', pair_left: worse, pair_right: better, winner: 'left', answered_by: A, both_agreed: true, locked: false, seq: 1 }];
+    data.comparisons = [
+      {
+        id: 'c1',
+        pair_left: worse,
+        pair_right: better,
+        winner: 'left',
+        answered_by: A,
+        both_agreed: true,
+        locked: false,
+        seq: 1,
+      },
+    ];
     const r = analyze(data, { me: A, names, answerMode: 'together' });
     const cycle = r.conflicts.find((c) => c.kind === 'cycle');
     expect(r0.conflicts.some((c) => c.kind === 'cycle')).toBe(false);

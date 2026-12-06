@@ -4,12 +4,22 @@
   "version": "0.0.0",
   "packageManager": "pnpm@10.28.0",
   "scripts": {
-    "check": "pnpm check:migrations && pnpm check:docs && pnpm typecheck && pnpm test",
+    "check": "pnpm check:migrations && pnpm check:docs && pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
     "check:migrations": "node scripts/check-migrations.mjs",
     "check:docs": "node scripts/check-docs.mjs",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test": "pnpm -r test",
     "test:db": "pnpm --filter @pairwise/db test:db",
     "typecheck": "pnpm -r typecheck",
     "engine:cli": "pnpm --filter @pairwise/engine cli"
+  },
+  "devDependencies": {
+    "eslint": "^9.39.5",
+    "eslint-config-next": "16.4.6",
+    "eslint-config-prettier": "^10.1.9",
+    "prettier": "^3.10.2",
+    "typescript-eslint": "^8.74.0"
   }
 }

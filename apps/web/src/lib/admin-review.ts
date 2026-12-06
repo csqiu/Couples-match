@@ -7,8 +7,22 @@ import type { ProgramRow } from '@pairwise/db';
 
 export type ReviewProgram = Pick<
   ProgramRow,
-  | 'id' | 'name' | 'institution' | 'specialty_code' | 'specialty_name' | 'city' | 'state' | 'address'
-  | 'lat' | 'lon' | 'geocode_confidence' | 'geocode_source' | 'source' | 'verified' | 'created_by_couple' | 'created_at'
+  | 'id'
+  | 'name'
+  | 'institution'
+  | 'specialty_code'
+  | 'specialty_name'
+  | 'city'
+  | 'state'
+  | 'address'
+  | 'lat'
+  | 'lon'
+  | 'geocode_confidence'
+  | 'geocode_source'
+  | 'source'
+  | 'verified'
+  | 'created_by_couple'
+  | 'created_at'
 >;
 
 export const REVIEW_COLUMNS =
@@ -61,7 +75,8 @@ export function reasonsFor(p: ReviewProgram, duplicateIds: Set<string>): ReviewR
   const reasons: ReviewReason[] = [];
   if (p.created_by_couple) reasons.push('added_by_couple');
   if (p.lat == null) reasons.push('no_location');
-  else if (p.geocode_confidence == null || p.geocode_confidence < GEOCODE_REVIEW_THRESHOLD) reasons.push('low_confidence');
+  else if (p.geocode_confidence == null || p.geocode_confidence < GEOCODE_REVIEW_THRESHOLD)
+    reasons.push('low_confidence');
   if (duplicateIds.has(p.id)) reasons.push('possible_duplicate');
   return reasons;
 }
@@ -77,7 +92,11 @@ export function buildQueue(
     return a && b && looksLikeDuplicate(a, b, d.distance_mi) ? [{ a, b, distanceMi: d.distance_mi }] : [];
   });
   // Name similarity isn't checked in the database; show the likeliest pairs first.
-  pairs.sort((x, y) => nameSimilarity(y.a.name, y.b.name, y.a.specialty_name) - nameSimilarity(x.a.name, x.b.name, x.a.specialty_name) || x.distanceMi - y.distanceMi);
+  pairs.sort(
+    (x, y) =>
+      nameSimilarity(y.a.name, y.b.name, y.a.specialty_name) - nameSimilarity(x.a.name, x.b.name, x.a.specialty_name) ||
+      x.distanceMi - y.distanceMi,
+  );
   const dupIds = new Set(pairs.flatMap((p) => [p.a.id, p.b.id]));
   const attention: ReviewQueue['attention'] = [];
   const routine: ReviewProgram[] = [];
@@ -102,7 +121,12 @@ const words = (s: string, ignore = '') => {
       .toLowerCase()
       .replace(/[^a-z0-9 ]/g, ' ')
       .split(/\s+/)
-      .filter((w) => w.length > 2 && !skip.has(w) && !['the', 'and', 'program', 'residency', 'hospital', 'medical', 'center'].includes(w)),
+      .filter(
+        (w) =>
+          w.length > 2 &&
+          !skip.has(w) &&
+          !['the', 'and', 'program', 'residency', 'hospital', 'medical', 'center'].includes(w),
+      ),
   );
 };
 
@@ -118,7 +142,10 @@ export function nameSimilarity(a: string, b: string, ignore = ''): number {
 
 /** Splits a stored "street, city, ST 12345" address back into geocoder fields. */
 export function parseAddress(p: Pick<ReviewProgram, 'address' | 'city' | 'state'>) {
-  const parts = p.address.split(',').map((s) => s.trim()).filter(Boolean);
+  const parts = p.address
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
   const zip = parts.at(-1)?.match(/\b(\d{5})(?:-\d{4})?$/)?.[1];
   const street = parts.length >= 3 ? parts.slice(0, -2).join(', ') : '';
   return { street, city: p.city, state: p.state, zip };

@@ -32,7 +32,9 @@ for (const doc of DOCS) {
 }
 
 if (missing.length) {
-  console.error(`✗ Paths in the docs that don't exist (moved or renamed? update the doc):\n${missing.map((m) => `  - ${m}`).join('\n')}`);
+  console.error(
+    `✗ Paths in the docs that don't exist (moved or renamed? update the doc):\n${missing.map((m) => `  - ${m}`).join('\n')}`,
+  );
   process.exit(1);
 }
 console.log(`✓ ${checked} doc paths OK`);

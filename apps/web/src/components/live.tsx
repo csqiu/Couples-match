@@ -24,7 +24,15 @@ const LABEL: Record<Activity, string> = {
  * Keeps the page in sync with the partner: refreshes server data when the
  * couple's rows change, and shows what the partner is doing right now.
  */
-export function Live({ coupleId, me, partnerSlot }: { coupleId: string; me: { userId: string; displayName: string }; partnerSlot: 1 | 2 }) {
+export function Live({
+  coupleId,
+  me,
+  partnerSlot,
+}: {
+  coupleId: string;
+  me: { userId: string; displayName: string };
+  partnerSlot: 1 | 2;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const [others, setOthers] = useState<PresenceState[]>([]);
@@ -44,22 +52,18 @@ export function Live({ coupleId, me, partnerSlot }: { coupleId: string; me: { us
     (async () => {
       await supabase.realtime.setAuth();
       if (cancelled) return;
-      channel = subscribeToCouple(
-        supabase,
-        coupleId,
-        () => ({ ...me, activity: activityRef.current }),
-        {
-          onChange: () => {
-            if (timer.current) clearTimeout(timer.current);
-            timer.current = setTimeout(() => router.refresh(), 400);
-          },
-          onPresence: setOthers,
-          onStatus: (status, err) => {
-            subscribed.current = status === 'SUBSCRIBED';
-            if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') console.warn(`[live] ${status}`, err?.message ?? '');
-          },
+      channel = subscribeToCouple(supabase, coupleId, () => ({ ...me, activity: activityRef.current }), {
+        onChange: () => {
+          if (timer.current) clearTimeout(timer.current);
+          timer.current = setTimeout(() => router.refresh(), 400);
         },
-      );
+        onPresence: setOthers,
+        onStatus: (status, err) => {
+          subscribed.current = status === 'SUBSCRIBED';
+          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT')
+            console.warn(`[live] ${status}`, err?.message ?? '');
+        },
+      });
       channelRef.current = channel;
     })();
     return () => {
@@ -80,12 +84,19 @@ export function Live({ coupleId, me, partnerSlot }: { coupleId: string; me: { us
   const partner = others[0];
   if (!partner) return null;
   return (
-    <p className="glass flex min-h-9 items-center gap-2 rounded-full py-1 pr-3 pl-1 text-xs text-muted" title={`${partner.displayName} ${LABEL[partner.activity] ?? 'is here'}`} aria-live="polite">
+    <p
+      className="glass flex min-h-9 items-center gap-2 rounded-full py-1 pr-3 pl-1 text-xs text-muted"
+      title={`${partner.displayName} ${LABEL[partner.activity] ?? 'is here'}`}
+      aria-live="polite"
+    >
       <Avatar name={partner.displayName} slot={partnerSlot} size="sm" className="h-6 w-6" />
       <span className="sr-only whitespace-nowrap sm:not-sr-only">
         <span className="font-medium text-text">{partner.displayName}</span> {LABEL[partner.activity] ?? 'is here'}
       </span>
-      <span className="h-2 w-2 rounded-full bg-band-together shadow-[0_0_0_3px_color-mix(in_srgb,var(--band-together)_18%,transparent)]" aria-hidden />
+      <span
+        className="h-2 w-2 rounded-full bg-band-together shadow-[0_0_0_3px_color-mix(in_srgb,var(--band-together)_18%,transparent)]"
+        aria-hidden
+      />
     </p>
   );
 }

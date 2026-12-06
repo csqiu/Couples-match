@@ -36,7 +36,9 @@ async function shot(page: Page, name: string) {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true, caret: 'initial' });
 }
 
-test('two partners: setup, invite, accept, choose programs, rank and tier, compare, resolve conflicts', async ({ browser }) => {
+test('two partners: setup, invite, accept, choose programs, rank and tier, compare, resolve conflicts', async ({
+  browser,
+}) => {
   test.setTimeout(240_000);
   // --- Alex: sign in, profile, start the couple, invite Sam ---------------------------------
   const alex = await newUser(browser);
@@ -115,9 +117,13 @@ test('two partners: setup, invite, accept, choose programs, rank and tier, compa
   await expect(alex.locator('.maplibregl-canvas')).toBeVisible();
   // The pins rendered (the map's worker loaded and the program layer is drawn).
   await expect
-    .poll(() => alex.evaluate(() => document.querySelector('[role=region][aria-label^="Map of"]')?.getAttribute('aria-label')))
+    .poll(() =>
+      alex.evaluate(() => document.querySelector('[role=region][aria-label^="Map of"]')?.getAttribute('aria-label')),
+    )
     .toBe('Map of 4 programs');
-  await expect.poll(() => alex.evaluate(() => (window as unknown as { __pairwiseMapPins?: number }).__pairwiseMapPins ?? 0)).toBe(4);
+  await expect
+    .poll(() => alex.evaluate(() => (window as unknown as { __pairwiseMapPins?: number }).__pairwiseMapPins ?? 0))
+    .toBe(4);
   await expect(alex.getByText('Mine (4)')).toBeVisible();
   await alex.waitForTimeout(1500); // let tiles paint for the screenshot
   await shot(alex, '04-programs-map');
@@ -128,7 +134,9 @@ test('two partners: setup, invite, accept, choose programs, rank and tier, compa
   await expect(board.getByTestId('tier-B').getByRole('listitem')).toHaveCount(4);
 
   await alex.getByLabel('Tier for MGB-Massachusetts Gen Hosp — Internal Medicine').selectOption('A');
-  await expect(board.getByTestId('tier-A').getByText('MGB-Massachusetts Gen Hosp — Internal Medicine', { exact: true })).toBeVisible();
+  await expect(
+    board.getByTestId('tier-A').getByText('MGB-Massachusetts Gen Hosp — Internal Medicine', { exact: true }),
+  ).toBeVisible();
 
   await alex.getByLabel('Tier for UC San Francisco — Internal Medicine').selectOption('A');
   await alex.getByRole('button', { name: 'Move UC San Francisco — Internal Medicine up' }).click();
@@ -138,7 +146,9 @@ test('two partners: setup, invite, accept, choose programs, rank and tier, compa
   await alex.getByRole('switch', { name: 'B I Deaconess Med Ctr — Internal Medicine is acceptable' }).click();
 
   // Directory programs come with their official NRMP code: shown, nothing to type.
-  await expect(board.getByRole('listitem').filter({ hasText: 'Johns Hopkins Hosp — Internal Medicine' }).getByText('1242140C0')).toBeVisible();
+  await expect(
+    board.getByRole('listitem').filter({ hasText: 'Johns Hopkins Hosp — Internal Medicine' }).getByText('1242140C0'),
+  ).toBeVisible();
 
   // Keyboard drag: pick up Hopkins, move it up into Tier A, drop.
   const handle = alex.getByRole('button', { name: 'Drag Johns Hopkins Hosp — Internal Medicine' });
@@ -149,8 +159,12 @@ test('two partners: setup, invite, accept, choose programs, rank and tier, compa
   await alex.keyboard.press('ArrowUp');
   await alex.waitForTimeout(300);
   await alex.keyboard.press('Space');
-  await expect(board.getByTestId('tier-A').getByText('Johns Hopkins Hosp — Internal Medicine', { exact: true })).toBeVisible();
-  await expect(board.getByTestId('tier-A').getByText('Johns Hopkins Hosp — Internal Medicine', { exact: true })).toBeVisible();
+  await expect(
+    board.getByTestId('tier-A').getByText('Johns Hopkins Hosp — Internal Medicine', { exact: true }),
+  ).toBeVisible();
+  await expect(
+    board.getByTestId('tier-A').getByText('Johns Hopkins Hosp — Internal Medicine', { exact: true }),
+  ).toBeVisible();
 
   // Everything persisted: reload and check the order.
   await alex.reload();
@@ -176,16 +190,24 @@ test('two partners: setup, invite, accept, choose programs, rank and tier, compa
   await shot(sam, '08-partner-view-live');
 
   // --- Phase 6: Sam builds a list so there are pairs to compare ------------------------------
-  for (const name of ['Boston Childrens Hospital — Pediatrics', 'Childrens National Med Ctr — Pediatrics', 'UC San Francisco — Pediatrics']) {
+  for (const name of [
+    'Boston Childrens Hospital — Pediatrics',
+    'Childrens National Med Ctr — Pediatrics',
+    'UC San Francisco — Pediatrics',
+  ]) {
     await sam.getByLabel('Search programs').fill(name.split(' — ')[0]);
     await sam.getByRole('button', { name: `Add ${name}`, exact: true }).click();
     await expect(sam.getByRole('button', { name: `Remove ${name}` }).first()).toBeVisible();
   }
   await sam.goto('/app/rank');
   await sam.getByLabel('Tier for Boston Childrens Hospital — Pediatrics').selectOption('A');
-  await expect(sam.getByTestId('tier-A').getByText('Boston Childrens Hospital — Pediatrics', { exact: true })).toBeVisible();
+  await expect(
+    sam.getByTestId('tier-A').getByText('Boston Childrens Hospital — Pediatrics', { exact: true }),
+  ).toBeVisible();
   await alex.getByLabel('Tier for MGB-Massachusetts Gen Hosp — Internal Medicine').selectOption('B');
-  await expect(alex.getByTestId('tier-B').getByText('MGB-Massachusetts Gen Hosp — Internal Medicine', { exact: true })).toBeVisible();
+  await expect(
+    alex.getByTestId('tier-B').getByText('MGB-Massachusetts Gen Hosp — Internal Medicine', { exact: true }),
+  ).toBeVisible();
 
   // --- Step 4: this or that ---------------------------------------------------------------------
   await alex.goto('/app/compare');
@@ -220,7 +242,10 @@ test('two partners: setup, invite, accept, choose programs, rank and tier, compa
   await expect(sam.getByTestId('save-status')).toHaveText('All answers saved.');
   await sam.goto('/app/conflicts');
   // Shown as a plain "this or that" to settle together: no "who picked this" tags.
-  const disagreement = sam.getByTestId('conflicts').getByRole('listitem').filter({ has: sam.getByRole('heading', { name: 'Decide this one together' }) });
+  const disagreement = sam
+    .getByTestId('conflicts')
+    .getByRole('listitem')
+    .filter({ has: sam.getByRole('heading', { name: 'Decide this one together' }) });
   await expect(disagreement).toBeVisible();
   await expect(disagreement.getByText('You and Alex answered this one differently.', { exact: false })).toBeVisible();
   await shot(sam, '10-conflicts');
@@ -232,7 +257,10 @@ test('two partners: setup, invite, accept, choose programs, rank and tier, compa
   const finalList = alex.getByTestId('final-list');
   await expect(finalList.getByRole('listitem').first()).toBeVisible();
   expect(await finalList.getByRole('listitem').count()).toBeGreaterThan(5);
-  await expect(finalList.getByRole('listitem').first()).toHaveAttribute('data-band', /together|commutable|drivable|apart/);
+  await expect(finalList.getByRole('listitem').first()).toHaveAttribute(
+    'data-band',
+    /together|commutable|drivable|apart/,
+  );
   // A row opens its details card (full names, codes, why it's there) on tap.
   await finalList.getByRole('button', { name: /^Rank 2: .*Show details\.$/ }).click();
   const details = alex.getByRole('dialog', { name: /^Rank 2:/ });
@@ -259,7 +287,10 @@ test('two partners: setup, invite, accept, choose programs, rank and tier, compa
   await expect(finalList.getByRole('listitem').filter({ has: alex.getByLabel('Locked') })).toHaveCount(min);
   await expect(alex.getByTestId('available')).toContainText('other pair');
 
-  const [csvDownload] = await Promise.all([alex.waitForEvent('download'), alex.getByRole('button', { name: 'CSV' }).click()]);
+  const [csvDownload] = await Promise.all([
+    alex.waitForEvent('download'),
+    alex.getByRole('button', { name: 'CSV' }).click(),
+  ]);
   const csv = readFileSync(await csvDownload.path(), 'utf8');
   expect(csv.split('\n')[0]).toBe('Rank,Alex program,Alex NRMP code,Sam program,Sam NRMP code,Distance (mi),Band');
   expect(csv.trim().split('\n')).toHaveLength(n + 1);
@@ -296,7 +327,9 @@ test('two partners: setup, invite, accept, choose programs, rank and tier, compa
   await alex.goto('/app/versions');
   await expect(alex.getByTestId('versions').getByRole('listitem')).toHaveCount(2);
   // Versions freeze exactly the ranks shown, even though the slider saves after a pause.
-  await expect(alex.getByTestId('versions').getByRole('listitem').filter({ hasText: 'v1' })).toContainText(`${n} ranks`);
+  await expect(alex.getByTestId('versions').getByRole('listitem').filter({ hasText: 'v1' })).toContainText(
+    `${n} ranks`,
+  );
   await alex.getByLabel('Older').selectOption({ label: '1.1 · v1' });
   await alex.getByLabel('Newer').selectOption({ label: '1.2 · v2' });
   await alex.getByRole('button', { name: 'Compare' }).click();
@@ -326,5 +359,4 @@ test('two partners: setup, invite, accept, choose programs, rank and tier, compa
   await expect(alex.getByTestId('open-list')).toContainText('List 1');
 
   expect(browserErrors).toEqual([]);
-
 });

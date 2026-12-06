@@ -6,7 +6,15 @@ export function toCsv(rows: ListRow[], names: [string, string]): string {
     const s = v == null ? '' : String(v);
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  const header = ['Rank', `${names[0]} program`, `${names[0]} NRMP code`, `${names[1]} program`, `${names[1]} NRMP code`, 'Distance (mi)', 'Band'];
+  const header = [
+    'Rank',
+    `${names[0]} program`,
+    `${names[0]} NRMP code`,
+    `${names[1]} program`,
+    `${names[1]} NRMP code`,
+    'Distance (mi)',
+    'Band',
+  ];
   const lines = rows.map((r) => [
     r.rank,
     r.sides[0].name,
@@ -18,4 +26,3 @@ export function toCsv(rows: ListRow[], names: [string, string]): string {
   ]);
   return [header, ...lines].map((l) => l.map(q).join(',')).join('\n') + '\n';
 }
-

@@ -1,6 +1,20 @@
 'use client';
-import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
-import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import {
+  closestCenter,
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { ArrowRight, Check, ChevronDown, ChevronUp, GripVertical, Undo2 } from 'lucide-react';
 import Link from 'next/link';
@@ -50,7 +64,13 @@ interface Progress {
   answers: WarmupAnswer[];
 }
 
-const START: Progress = { step: 'intro', reached: 0, fonts: FONTS.map((f) => f.id), palettes: PALETTES.map((p) => p.id), answers: [] };
+const START: Progress = {
+  step: 'intro',
+  reached: 0,
+  fonts: FONTS.map((f) => f.id),
+  palettes: PALETTES.map((p) => p.id),
+  answers: [],
+};
 
 export function WarmupFlow({ signedIn }: { signedIn: boolean }) {
   const [p, setP] = useState<Progress>(START);
@@ -91,7 +111,10 @@ export function WarmupFlow({ signedIn }: { signedIn: boolean }) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const result = useMemo(() => runWarmup({ fonts: p.fonts, palettes: p.palettes, answers: p.answers }), [p.fonts, p.palettes, p.answers]);
+  const result = useMemo(
+    () => runWarmup({ fonts: p.fonts, palettes: p.palettes, answers: p.answers }),
+    [p.fonts, p.palettes, p.answers],
+  );
 
   function finish() {
     const order = result.order.map(lookId);
@@ -114,7 +137,11 @@ export function WarmupFlow({ signedIn }: { signedIn: boolean }) {
                 <span
                   className={cn(
                     'flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-mono text-xs font-semibold',
-                    isCurrent ? 'bg-action text-action-fg' : isDone ? 'bg-accent-soft text-accent' : 'bg-text/6 text-muted',
+                    isCurrent
+                      ? 'bg-action text-action-fg'
+                      : isDone
+                        ? 'bg-accent-soft text-accent'
+                        : 'bg-text/6 text-muted',
                   )}
                 >
                   {isDone ? <Check className="h-3.5 w-3.5" aria-hidden /> : s.n}
@@ -125,13 +152,21 @@ export function WarmupFlow({ signedIn }: { signedIn: boolean }) {
             return (
               <li key={s.id}>
                 {locked ? (
-                  <span className="flex min-h-10 items-center gap-2 rounded-full pr-3.5 pl-1.5 opacity-50" aria-disabled>{inner}</span>
+                  <span
+                    className="flex min-h-10 items-center gap-2 rounded-full pr-3.5 pl-1.5 opacity-50"
+                    aria-disabled
+                  >
+                    {inner}
+                  </span>
                 ) : (
                   <button
                     type="button"
                     onClick={() => (s.id === 'themes' && p.step !== 'themes' ? finish() : go(s.id))}
                     aria-current={isCurrent ? 'step' : undefined}
-                    className={cn('flex min-h-10 items-center gap-2 rounded-full pr-3.5 pl-1.5 transition-colors duration-150', isCurrent ? 'bg-surface shadow-soft' : 'hover:bg-glass-strong')}
+                    className={cn(
+                      'flex min-h-10 items-center gap-2 rounded-full pr-3.5 pl-1.5 transition-colors duration-150',
+                      isCurrent ? 'bg-surface shadow-soft' : 'hover:bg-glass-strong',
+                    )}
                   >
                     {inner}
                   </button>
@@ -154,7 +189,11 @@ export function WarmupFlow({ signedIn }: { signedIn: boolean }) {
           onChange={(fonts) => update({ fonts: fonts as FontId[], answers: [] })}
           render={(id) => <FontRow id={id as FontId} />}
           label={(id) => fontOf(id as FontId).name}
-          next={<Button onClick={() => go('colors')}>Next: Rank Colors <ArrowRight className="h-4 w-4" aria-hidden /></Button>}
+          next={
+            <Button onClick={() => go('colors')}>
+              Next: Rank Colors <ArrowRight className="h-4 w-4" aria-hidden />
+            </Button>
+          }
         />
       ) : null}
 
@@ -168,7 +207,11 @@ export function WarmupFlow({ signedIn }: { signedIn: boolean }) {
           onChange={(palettes) => update({ palettes: palettes as PaletteId[], answers: [] })}
           render={(id) => <PaletteRow id={id as PaletteId} font={current.font} />}
           label={(id) => paletteOf(id as PaletteId).name}
-          next={<Button onClick={() => go('compare')}>Next: This or That <ArrowRight className="h-4 w-4" aria-hidden /></Button>}
+          next={
+            <Button onClick={() => go('compare')}>
+              Next: This or That <ArrowRight className="h-4 w-4" aria-hidden />
+            </Button>
+          }
         />
       ) : null}
 
@@ -220,8 +263,8 @@ function Intro({ onStart }: { onStart: () => void }) {
           Pick your Pairwise theme the same way you’ll pick your programs.
         </h1>
         <p className="mt-3 max-w-2xl text-muted">
-          Rank four fonts, rank four color schemes, then answer a few “this or that” questions. You get all 16 combinations
-          in order, and the top one becomes your Pairwise theme.
+          Rank four fonts, rank four color schemes, then answer a few “this or that” questions. You get all 16
+          combinations in order, and the top one becomes your Pairwise theme.
         </p>
       </div>
       <Button className="self-start" onClick={onStart}>
@@ -256,7 +299,10 @@ function RankStep({
   next: ReactNode;
 }) {
   const dndId = useId();
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
   const onDragEnd = (e: DragEndEvent) => {
     if (!e.over || e.active.id === e.over.id) return;
     onChange(arrayMove(ids, ids.indexOf(String(e.active.id)), ids.indexOf(String(e.over.id))));
@@ -285,14 +331,23 @@ function RankStep({
           onDragEnd={onDragEnd}
           accessibility={{
             screenReaderInstructions: {
-              draggable: 'To pick up an item, press space or enter. Use the arrow keys to move it. Press space or enter to drop, or escape to cancel.',
+              draggable:
+                'To pick up an item, press space or enter. Use the arrow keys to move it. Press space or enter to drop, or escape to cancel.',
             },
           }}
         >
           <SortableContext items={ids} strategy={verticalListSortingStrategy}>
             <ol className="glass flex flex-col gap-2 p-3 sm:p-4">
               {ids.map((id, i) => (
-                <SortableRow key={id} id={id} rank={i + 1} label={label(id)} first={i === 0} last={i === ids.length - 1} onNudge={(d) => nudge(id, d)}>
+                <SortableRow
+                  key={id}
+                  id={id}
+                  rank={i + 1}
+                  label={label(id)}
+                  first={i === 0}
+                  last={i === ids.length - 1}
+                  onNudge={(d) => nudge(id, d)}
+                >
                   {render(id)}
                 </SortableRow>
               ))}
@@ -314,13 +369,34 @@ function RankStep({
   );
 }
 
-function SortableRow({ id, rank, label, first, last, onNudge, children }: { id: string; rank: number; label: string; first: boolean; last: boolean; onNudge: (d: -1 | 1) => void; children: ReactNode }) {
-  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id });
+function SortableRow({
+  id,
+  rank,
+  label,
+  first,
+  last,
+  onNudge,
+  children,
+}: {
+  id: string;
+  rank: number;
+  label: string;
+  first: boolean;
+  last: boolean;
+  onNudge: (d: -1 | 1) => void;
+  children: ReactNode;
+}) {
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
+    id,
+  });
   return (
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={cn('glass-row flex flex-wrap items-center gap-2 py-2 pr-2 pl-1 sm:flex-nowrap', isDragging && 'relative z-10 border-action bg-surface shadow-glass')}
+      className={cn(
+        'glass-row flex flex-wrap items-center gap-2 py-2 pr-2 pl-1 sm:flex-nowrap',
+        isDragging && 'relative z-10 border-action bg-surface shadow-glass',
+      )}
     >
       <button
         ref={setActivatorNodeRef}
@@ -331,13 +407,28 @@ function SortableRow({ id, rank, label, first, last, onNudge, children }: { id: 
       >
         <GripVertical className="h-5 w-5" aria-hidden />
       </button>
-      <span className="w-6 shrink-0 text-right font-mono text-[15px] font-semibold tabular-nums text-plum-deep" aria-label={`Rank ${rank}`}>{rank}</span>
+      <span
+        className="w-6 shrink-0 text-right font-mono text-[15px] font-semibold tabular-nums text-plum-deep"
+        aria-label={`Rank ${rank}`}
+      >
+        {rank}
+      </span>
       <div className="min-w-0 flex-1">{children}</div>
       <span className="flex shrink-0 flex-col">
-        <button className="flex h-5.5 w-9 items-center justify-center rounded-md text-muted hover:bg-glass-strong disabled:opacity-30" disabled={first} onClick={() => onNudge(-1)} aria-label={`Move ${label} up`}>
+        <button
+          className="flex h-5.5 w-9 items-center justify-center rounded-md text-muted hover:bg-glass-strong disabled:opacity-30"
+          disabled={first}
+          onClick={() => onNudge(-1)}
+          aria-label={`Move ${label} up`}
+        >
           <ChevronUp className="h-4 w-4" aria-hidden />
         </button>
-        <button className="flex h-5.5 w-9 items-center justify-center rounded-md text-muted hover:bg-glass-strong disabled:opacity-30" disabled={last} onClick={() => onNudge(1)} aria-label={`Move ${label} down`}>
+        <button
+          className="flex h-5.5 w-9 items-center justify-center rounded-md text-muted hover:bg-glass-strong disabled:opacity-30"
+          disabled={last}
+          onClick={() => onNudge(1)}
+          aria-label={`Move ${label} down`}
+        >
           <ChevronDown className="h-4 w-4" aria-hidden />
         </button>
       </span>
@@ -349,9 +440,16 @@ function FontRow({ id }: { id: FontId }) {
   const f = fontOf(id);
   return (
     <div data-font={id} className="flex items-center gap-4 py-1">
-      <span className="hidden w-16 shrink-0 font-display text-[36px] leading-none font-semibold tracking-[-0.02em] sm:block" aria-hidden>Aa</span>
+      <span
+        className="hidden w-16 shrink-0 font-display text-[36px] leading-none font-semibold tracking-[-0.02em] sm:block"
+        aria-hidden
+      >
+        Aa
+      </span>
       <div className="min-w-0">
-        <p className="font-display text-[18px] leading-tight font-semibold tracking-[-0.01em]">The smart way to couples match.</p>
+        <p className="font-display text-[18px] leading-tight font-semibold tracking-[-0.01em]">
+          The smart way to couples match.
+        </p>
         <p className="mt-0.5 text-sm text-muted">
           <span className="font-semibold text-text">{f.name}</span> · {f.faces}. {f.blurb}
         </p>
@@ -368,7 +466,11 @@ function PaletteRow({ id, font }: { id: PaletteId; font: FontId }) {
       <div className="min-w-0 flex-[1_1_12rem]">
         <p className="font-semibold">{pal.name}</p>
         <p className="text-sm text-muted">{pal.blurb}</p>
-        <span data-palette={id} className="mt-2 flex h-7 w-44 overflow-hidden rounded-[8px] border border-border" aria-hidden>
+        <span
+          data-palette={id}
+          className="mt-2 flex h-7 w-44 overflow-hidden rounded-[8px] border border-border"
+          aria-hidden
+        >
           <i className="flex-1 bg-bg" />
           <i className="flex-1 bg-partner-1" />
           <i className="flex-1 bg-partner-2" />
@@ -402,7 +504,8 @@ function Compare({
 }) {
   const q = result.question;
   const pct = Math.round(result.confidence * 100);
-  const answer = (winner: WarmupAnswer['winner']) => q && onAnswer({ left: lookId(q.left), right: lookId(q.right), winner });
+  const answer = (winner: WarmupAnswer['winner']) =>
+    q && onAnswer({ left: lookId(q.left), right: lookId(q.right), winner });
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -410,11 +513,13 @@ function Compare({
           <p className="eyebrow text-muted">Warm-up · step 3 of 4</p>
           <h1 className="page-title mt-2">Which would you rather look at every day?</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted">
-            Your favorite font and your favorite colors don’t always look best together. Each answer teaches the engine how much
-            the font matters against the colors, the way the real questions teach it how much distance matters.
+            Your favorite font and your favorite colors don’t always look best together. Each answer teaches the engine
+            how much the font matters against the colors, the way the real questions teach it how much distance matters.
           </p>
         </div>
-        <Button variant="secondary" onClick={onFinish}>See Your Themes</Button>
+        <Button variant="secondary" onClick={onFinish}>
+          See Your Themes
+        </Button>
       </div>
 
       <div className="glass p-4 sm:p-5">
@@ -422,12 +527,22 @@ function Compare({
           <span className="font-medium">Theme list confidence</span>
           <span className="font-mono tabular-nums text-muted">{pct}%</span>
         </div>
-        <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-text/8" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Theme list confidence">
-          <div className="h-full rounded-full bg-[linear-gradient(90deg,var(--partner-1),var(--partner-2))] transition-[width] duration-500" style={{ width: `${pct}%` }} />
+        <div
+          className="mt-2 h-2.5 overflow-hidden rounded-full bg-text/8"
+          role="progressbar"
+          aria-valuenow={pct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label="Theme list confidence"
+        >
+          <div
+            className="h-full rounded-full bg-[linear-gradient(90deg,var(--partner-1),var(--partner-2))] transition-[width] duration-500"
+            style={{ width: `${pct}%` }}
+          />
         </div>
         <p className="mt-2 text-xs text-muted">
-          {result.answered} answer{result.answered === 1 ? '' : 's'} so far. The common-sense rule already settles {result.settledByRule} of the 15
-          neighbouring places.{q ? ` At most ${WARMUP_MAX_QUESTIONS} questions.` : ''}
+          {result.answered} answer{result.answered === 1 ? '' : 's'} so far. The common-sense rule already settles{' '}
+          {result.settledByRule} of the 15 neighbouring places.{q ? ` At most ${WARMUP_MAX_QUESTIONS} questions.` : ''}
         </p>
       </div>
 
@@ -436,7 +551,9 @@ function Compare({
           <div className="grid gap-4 md:grid-cols-[1fr_auto_1fr] md:items-stretch">
             <LookChoice look={q.left} fonts={fonts} palettes={palettes} onChoose={() => answer('left')} />
             <div className="flex items-center justify-center">
-              <span className="glass glass-strong flex h-[52px] w-[52px] items-center justify-center rounded-full font-display text-base font-semibold text-muted">or</span>
+              <span className="glass glass-strong flex h-[52px] w-[52px] items-center justify-center rounded-full font-display text-base font-semibold text-muted">
+                or
+              </span>
             </div>
             <LookChoice look={q.right} fonts={fonts} palettes={palettes} onChoose={() => answer('right')} />
           </div>
@@ -446,20 +563,26 @@ function Compare({
                 <Undo2 className="h-4 w-4" aria-hidden /> Undo Last
               </Button>
             ) : null}
-            <Button variant="secondary" onClick={() => answer('tie')}>Too Close to Call</Button>
+            <Button variant="secondary" onClick={() => answer('tie')}>
+              Too Close to Call
+            </Button>
           </div>
         </section>
       ) : (
         <div className="glass flex flex-col items-center gap-3 border-dashed p-10 text-center">
           <p className="card-title">That’s all it needs</p>
-          <p className="max-w-md text-sm text-muted">Your answers and the common-sense rule settle the order of all 16 looks.</p>
+          <p className="max-w-md text-sm text-muted">
+            Your answers and the common-sense rule settle the order of all 16 looks.
+          </p>
           <div className="flex gap-2">
             {answers.length ? (
               <Button variant="ghost" onClick={onUndo}>
                 <Undo2 className="h-4 w-4" aria-hidden /> Undo Last
               </Button>
             ) : null}
-            <Button onClick={onFinish}>See Your Themes <ArrowRight className="h-4 w-4" aria-hidden /></Button>
+            <Button onClick={onFinish}>
+              See Your Themes <ArrowRight className="h-4 w-4" aria-hidden />
+            </Button>
           </div>
         </div>
       )}
@@ -467,7 +590,17 @@ function Compare({
   );
 }
 
-function LookChoice({ look, fonts, palettes, onChoose }: { look: Look; fonts: FontId[]; palettes: PaletteId[]; onChoose: () => void }) {
+function LookChoice({
+  look,
+  fonts,
+  palettes,
+  onChoose,
+}: {
+  look: Look;
+  fonts: FontId[];
+  palettes: PaletteId[];
+  onChoose: () => void;
+}) {
   return (
     <div className="glass glass-strong flex flex-col gap-3 p-4 sm:p-5">
       <p className="flex flex-wrap gap-1.5">
@@ -518,13 +651,19 @@ function Themes({
           <p className="eyebrow text-muted">Warm-up · done</p>
           <h1 className="page-title mt-2">Your themes, in order</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted">
-            All 16 font and color combinations, ranked from your answers. Use any of them, any time. Find this list again in
-            Account › Appearance.
+            All 16 font and color combinations, ranked from your answers. Use any of them, any time. Find this list
+            again in Account › Appearance.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {canAskMore ? <Button variant="secondary" size="sm" onClick={onMore}>Answer More</Button> : null}
-          <Button variant="ghost" size="sm" onClick={onRestart}>Start Over</Button>
+          {canAskMore ? (
+            <Button variant="secondary" size="sm" onClick={onMore}>
+              Answer More
+            </Button>
+          ) : null}
+          <Button variant="ghost" size="sm" onClick={onRestart}>
+            Start Over
+          </Button>
         </div>
       </div>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -547,7 +686,9 @@ function Themes({
                     inUse && 'border-action bg-surface ring-2 ring-action/20',
                   )}
                 >
-                  <span className="text-right font-mono text-[15px] font-semibold tabular-nums text-plum-deep">{i + 1}</span>
+                  <span className="text-right font-mono text-[15px] font-semibold tabular-nums text-plum-deep">
+                    {i + 1}
+                  </span>
                   <LookSwatch font={look.font} palette={look.palette} />
                   <span className="min-w-0 text-sm">
                     <span className="font-semibold">{fontOf(look.font).name}</span>{' '}
@@ -563,9 +704,18 @@ function Themes({
                   </span>
                   <span className="flex justify-end">
                     {inUse ? (
-                      <span className="rounded-full bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent">In use</span>
+                      <span className="rounded-full bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent">
+                        In use
+                      </span>
                     ) : (
-                      <Button variant="secondary" size="sm" onClick={() => onUse(look)} aria-label={`Use ${lookName(look)}`}>Use This</Button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => onUse(look)}
+                        aria-label={`Use ${lookName(look)}`}
+                      >
+                        Use This
+                      </Button>
                     )}
                   </span>
                 </li>
@@ -578,8 +728,8 @@ function Themes({
             <p className="eyebrow text-muted">In use now</p>
             <LookPreview look={current} />
             <p className="text-[13.5px] text-muted">
-              {lookName(current)}. Saved on this device, so the landing page and the app open in it next time. Light and dark mode
-              still follow your setting.
+              {lookName(current)}. Saved on this device, so the landing page and the app open in it next time. Light and
+              dark mode still follow your setting.
             </p>
             {currentId !== lookId(DEFAULT_LOOK) ? (
               <Button variant="ghost" size="sm" className="self-start" onClick={() => onUse(DEFAULT_LOOK)}>
@@ -590,7 +740,8 @@ function Themes({
           <Card className="flex flex-col gap-3">
             <h2 className="small-title">Now do it for real</h2>
             <p className="text-[13.5px] text-muted">
-              You just ranked, compared and got an ordered list. Pairwise does the same with your programs and your partner’s.
+              You just ranked, compared and got an ordered list. Pairwise does the same with your programs and your
+              partner’s.
             </p>
             <Link href={signedIn ? '/app' : '/login'} className={buttonVariants({ className: 'self-start' })}>
               {signedIn ? 'Back to Your Lists' : 'Start Your Match List'} <ArrowRight className="h-4 w-4" aria-hidden />

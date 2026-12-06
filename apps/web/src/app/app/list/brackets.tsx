@@ -51,7 +51,8 @@ export function Brackets({
       return;
     }
     let frame = 0;
-    const find = (id: string) => container.current?.querySelector<HTMLElement>(`[data-pair-id="${CSS.escape(id)}"]`) ?? null;
+    const find = (id: string) =>
+      container.current?.querySelector<HTMLElement>(`[data-pair-id="${CSS.escape(id)}"]`) ?? null;
     const measure = () => {
       frame = requestAnimationFrame(measure);
       const box = container.current?.getBoundingClientRect();
@@ -88,13 +89,32 @@ export function Brackets({
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 z-20">
       {lines.map((l) => (
-        <Bracket key={l.side} line={l} label={tieLabel(l.hold.source, names)} rank={rankOf(l.hold.id)} rows={Math.abs(rankOf(l.hold.id) - rankOf(focus))} container={container} />
+        <Bracket
+          key={l.side}
+          line={l}
+          label={tieLabel(l.hold.source, names)}
+          rank={rankOf(l.hold.id)}
+          rows={Math.abs(rankOf(l.hold.id) - rankOf(focus))}
+          container={container}
+        />
       ))}
     </div>
   );
 }
 
-function Bracket({ line, label, rank, rows, container }: { line: Line; label: string; rank: number; rows: number; container: RefObject<HTMLElement | null> }) {
+function Bracket({
+  line,
+  label,
+  rank,
+  rows,
+  container,
+}: {
+  line: Line;
+  label: string;
+  rank: number;
+  rows: number;
+  container: RefObject<HTMLElement | null>;
+}) {
   const { hold, from, to, off, rowLeft } = line;
   const tone = hold.crossed ? 'border-warn' : isUserSet(hold.source) ? 'border-action' : 'border-muted';
   const style = hold.crossed || isUserSet(hold.source) ? 'border-solid' : 'border-dashed';
@@ -102,11 +122,20 @@ function Bracket({ line, label, rank, rows, container }: { line: Line; label: st
   const height = Math.abs(to - from);
   const x = 'left-[7px] sm:left-[9px]';
   const tick = (y: number, hide = false) =>
-    hide ? null : <div className={cn('absolute border-t-[1.5px] sm:border-t-2', tone, style, x)} style={{ top: y - 1, width: `calc(${rowLeft}px - 8px)` }} />;
+    hide ? null : (
+      <div
+        className={cn('absolute border-t-[1.5px] sm:border-t-2', tone, style, x)}
+        style={{ top: y - 1, width: `calc(${rowLeft}px - 8px)` }}
+      />
+    );
   const text = hold.crossed ? `Crossing · ${label}` : label;
   const pill = cn(
     'absolute left-0 -translate-y-1/2 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] leading-4 font-semibold shadow-glass',
-    hold.crossed ? 'border-warn bg-warn text-surface' : isUserSet(hold.source) ? 'border-action bg-action text-action-fg' : 'border-border bg-surface-2 text-muted',
+    hold.crossed
+      ? 'border-warn bg-warn text-surface'
+      : isUserSet(hold.source)
+        ? 'border-action bg-action text-action-fg'
+        : 'border-border bg-surface-2 text-muted',
   );
   return (
     <>
@@ -126,7 +155,8 @@ function Bracket({ line, label, rank, rows, container }: { line: Line; label: st
           }}
           aria-label={`Go to rank ${rank}: ${label}`}
         >
-          {off === 'up' ? <ArrowUp className="h-3 w-3" aria-hidden /> : <ArrowDown className="h-3 w-3" aria-hidden />}#{rank} · {rows} rows {off === 'up' ? 'up' : 'down'} · {text}
+          {off === 'up' ? <ArrowUp className="h-3 w-3" aria-hidden /> : <ArrowDown className="h-3 w-3" aria-hidden />}#
+          {rank} · {rows} rows {off === 'up' ? 'up' : 'down'} · {text}
         </button>
       ) : hold.crossed ? (
         // While dragging, the crossing warning reads across, where it can't be missed.
@@ -152,13 +182,27 @@ function Bracket({ line, label, rank, rows, container }: { line: Line; label: st
 }
 
 /** The same brackets in words, for the details card (and screen readers). */
-export function HoldsText({ holds, rankOf, labelOf, names }: { holds: Holds; rankOf: (id: string) => number; labelOf: (id: string) => string; names: [string, string] }) {
+export function HoldsText({
+  holds,
+  rankOf,
+  labelOf,
+  names,
+}: {
+  holds: Holds;
+  rankOf: (id: string) => number;
+  labelOf: (id: string) => string;
+  names: [string, string];
+}) {
   const items = (['above', 'below'] as const).flatMap((side) => {
     const h = holds[side];
     return h ? [{ side, h }] : [];
   });
   if (!items.length) {
-    return <p className="text-xs text-muted">Nothing you set holds this row in place: it sits here because it fits your answers best.</p>;
+    return (
+      <p className="text-xs text-muted">
+        Nothing you set holds this row in place: it sits here because it fits your answers best.
+      </p>
+    );
   }
   return (
     <div className="flex flex-col gap-2" data-testid="holds">
@@ -178,7 +222,9 @@ export function HoldsText({ holds, rankOf, labelOf, names }: { holds: Holds; ran
             </span>
             <span className="block text-muted">
               {tieLabel(h.source, names)}
-              {h.crossed ? ' — this row is on the wrong side of it.' : ` — ${tieDetail(h.source, names, side === 'above')}`}
+              {h.crossed
+                ? ' — this row is on the wrong side of it.'
+                : ` — ${tieDetail(h.source, names, side === 'above')}`}
             </span>
           </span>
         </div>

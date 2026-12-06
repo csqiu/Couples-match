@@ -19,7 +19,14 @@ describe('remembered sign-in email', () => {
     expect(rememberedEmail(s)).toBeNull();
   });
   it('survives storage that throws or is missing', () => {
-    const broken = { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } };
+    const broken = {
+      getItem: () => {
+        throw new Error('blocked');
+      },
+      setItem: () => {
+        throw new Error('blocked');
+      },
+    };
     expect(() => rememberEmail('you@gmail.com', broken)).not.toThrow();
     expect(rememberedEmail(broken)).toBeNull();
     expect(rememberedEmail(null)).toBeNull();

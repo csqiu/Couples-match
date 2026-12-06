@@ -35,35 +35,38 @@ export const getContext = cache(async (): Promise<AppContext | null> => {
   const role = couple ? (couple.partner_a === user.id ? 'a' : 'b') : null;
   const partnerId = couple ? (role === 'a' ? couple.partner_b : couple.partner_a) : null;
 
-  const [{ data: specialty }, { data: partner }, { data: invites }, { data: list }, { data: declined }] = await Promise.all([
-    profile.specialty
-      ? supabase.from('specialties').select('*').eq('code', profile.specialty).single()
-      : Promise.resolve({ data: null }),
-    partnerId ? supabase.from('profiles').select('*').eq('user_id', partnerId).single() : Promise.resolve({ data: null }),
-    couple && couple.status === 'pending'
-      ? supabase
-          .from('invites')
-          .select('id, email, expires_at, created_at')
-          .eq('couple_id', couple.id)
-          .is('accepted_at', null)
-          .is('revoked_at', null)
-          .gt('expires_at', new Date().toISOString())
-          .order('created_at', { ascending: false })
-          .limit(1)
-      : Promise.resolve({ data: [] }),
-    couple?.active_list
-      ? supabase.from('rank_lists').select('id, number, name').eq('id', couple.active_list).maybeSingle()
-      : Promise.resolve({ data: null }),
-    couple && couple.status === 'pending'
-      ? supabase
-          .from('invites')
-          .select('email, declined_at')
-          .eq('couple_id', couple.id)
-          .not('declined_at', 'is', null)
-          .order('declined_at', { ascending: false })
-          .limit(1)
-      : Promise.resolve({ data: [] }),
-  ]);
+  const [{ data: specialty }, { data: partner }, { data: invites }, { data: list }, { data: declined }] =
+    await Promise.all([
+      profile.specialty
+        ? supabase.from('specialties').select('*').eq('code', profile.specialty).single()
+        : Promise.resolve({ data: null }),
+      partnerId
+        ? supabase.from('profiles').select('*').eq('user_id', partnerId).single()
+        : Promise.resolve({ data: null }),
+      couple && couple.status === 'pending'
+        ? supabase
+            .from('invites')
+            .select('id, email, expires_at, created_at')
+            .eq('couple_id', couple.id)
+            .is('accepted_at', null)
+            .is('revoked_at', null)
+            .gt('expires_at', new Date().toISOString())
+            .order('created_at', { ascending: false })
+            .limit(1)
+        : Promise.resolve({ data: [] }),
+      couple?.active_list
+        ? supabase.from('rank_lists').select('id, number, name').eq('id', couple.active_list).maybeSingle()
+        : Promise.resolve({ data: null }),
+      couple && couple.status === 'pending'
+        ? supabase
+            .from('invites')
+            .select('email, declined_at')
+            .eq('couple_id', couple.id)
+            .not('declined_at', 'is', null)
+            .order('declined_at', { ascending: false })
+            .limit(1)
+        : Promise.resolve({ data: [] }),
+    ]);
 
   return {
     user: { id: user.id, email: user.email ?? profile.email },
@@ -91,6 +94,9 @@ export async function requireCouple(): Promise<AppContext & { couple: CoupleRow 
   return ctx as AppContext & { couple: CoupleRow };
 }
 
-export function displayName(p: Pick<ProfileRow, 'display_name' | 'email'> | null | undefined, fallback = 'Your partner') {
+export function displayName(
+  p: Pick<ProfileRow, 'display_name' | 'email'> | null | undefined,
+  fallback = 'Your partner',
+) {
   return p?.display_name || p?.email?.split('@')[0] || fallback;
 }

@@ -57,7 +57,10 @@ export class Db {
    * A new account. Unless `attest: false`, it has already agreed to the applicant
    * statement (migration 18) for match years 2026–2029, so it can start or join couples.
    */
-  async createUser(email: string, opts: { specialty?: string; admin?: boolean; name?: string; attest?: boolean } = {}): Promise<User> {
+  async createUser(
+    email: string,
+    opts: { specialty?: string; admin?: boolean; name?: string; attest?: boolean } = {},
+  ): Promise<User> {
     await this.asAdmin();
     const { id } = await this.one<{ id: string }>('insert into auth.users (email) values ($1) returning id', [email]);
     if (opts.attest !== false) {
@@ -67,12 +70,10 @@ export class Db {
       );
     }
     if (opts.specialty || opts.admin || opts.name) {
-      await this.query('update public.profiles set specialty = $2, is_admin = $3, display_name = coalesce($4, display_name) where user_id = $1', [
-        id,
-        opts.specialty ?? null,
-        !!opts.admin,
-        opts.name ?? null,
-      ]);
+      await this.query(
+        'update public.profiles set specialty = $2, is_admin = $3, display_name = coalesce($4, display_name) where user_id = $1',
+        [id, opts.specialty ?? null, !!opts.admin, opts.name ?? null],
+      );
     }
     return { id, email };
   }

@@ -45,7 +45,9 @@ const cache = new Map<string, GeocodeResult | null>(
   existsSync(cachePath) ? Object.entries(JSON.parse(readFileSync(cachePath, 'utf8'))) : [],
 );
 const cbsaPath = flag('cbsa');
-const cbsa = cbsaPath ? CbsaIndex.fromGeoJSON(JSON.parse(readFileSync(cbsaPath, 'utf8')), { metroOnly: false }) : undefined;
+const cbsa = cbsaPath
+  ? CbsaIndex.fromGeoJSON(JSON.parse(readFileSync(cbsaPath, 'utf8')), { metroOnly: false })
+  : undefined;
 
 const result = await importPrograms(rows, { geocoder: defaultGeocoder(cache), cbsa });
 
@@ -53,7 +55,8 @@ mkdirSync(dirname(cachePath), { recursive: true });
 writeFileSync(cachePath, JSON.stringify(Object.fromEntries(cache), null, 2));
 const out = flag('out') ?? 'out';
 mkdirSync(out, { recursive: true });
-for (const [name, data] of Object.entries(result)) writeFileSync(join(out, `${name}.json`), JSON.stringify(data, null, 2));
+for (const [name, data] of Object.entries(result))
+  writeFileSync(join(out, `${name}.json`), JSON.stringify(data, null, 2));
 console.log(
   `${rows.length} rows → ${result.programs.length} programs, ${result.review.length} for review, ${result.rejected.length} rejected (written to ${out}/)`,
 );

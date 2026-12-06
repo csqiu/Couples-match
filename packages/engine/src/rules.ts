@@ -49,7 +49,10 @@ export const NRMP_RULES = {
   programCodePattern: /^[0-9]{7}[A-Z0-9][0-9]{1,2}$/,
 
   sources: [
-    { label: 'NRMP — Couples in the Match', url: 'https://www.nrmp.org/intro-to-the-match/the-match-algorithm/couples-in-the-match/' },
+    {
+      label: 'NRMP — Couples in the Match',
+      url: 'https://www.nrmp.org/intro-to-the-match/the-match-algorithm/couples-in-the-match/',
+    },
     { label: 'NRMP — Match Fees', url: 'https://www.nrmp.org/match-fees/' },
     { label: 'NRMP — How many programs can I rank?', url: 'https://www.nrmp.org/' },
   ],

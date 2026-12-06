@@ -21,7 +21,11 @@ describe('theme warm-up on the engine', () => {
     const pos = new Map(r.order.map((l, i) => [id(l), i]));
     for (const a of r.order) {
       for (const b of r.order) {
-        if (fonts.indexOf(a.font) <= fonts.indexOf(b.font) && palettes.indexOf(a.palette) <= palettes.indexOf(b.palette) && id(a) !== id(b)) {
+        if (
+          fonts.indexOf(a.font) <= fonts.indexOf(b.font) &&
+          palettes.indexOf(a.palette) <= palettes.indexOf(b.palette) &&
+          id(a) !== id(b)
+        ) {
           expect(pos.get(id(a))!).toBeLessThan(pos.get(id(b))!);
         }
       }

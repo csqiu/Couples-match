@@ -53,7 +53,11 @@ function before(x: TidyRow, y: TidyRow, key: TidyKey): boolean {
 }
 
 /** The highest row above position `i` (exclusive) that comes from the box of rows i and i+1, or null. */
-export function witnessAbove(order: readonly TidyRow[], position: ReadonlyMap<PairId, number>, i: number): PairId | null {
+export function witnessAbove(
+  order: readonly TidyRow[],
+  position: ReadonlyMap<PairId, number>,
+  i: number,
+): PairId | null {
   let best: PairId | null = null;
   let bestAt = Infinity;
   for (const w of mootWitnesses(order[i].programs, order[i + 1].programs)) {

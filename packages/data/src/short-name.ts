@@ -53,10 +53,49 @@ const INSTITUTIONS: Array<[RegExp, string]> = [
 
 /** Words that only lengthen an institution name. */
 const FILLER = new Set([
-  'hosp', 'hosps', 'hospital', 'hospitals', 'med', 'medical', 'ctr', 'center', 'centre', 'health', 'healthcare', 'care',
-  'system', 'sys', 'hlth', 'school', 'som', 'com', 'of', 'the', 'medicine', 'college', 'coll', 'affil', 'affiliated',
-  'teach', 'teaching', 'program', 'programs', 'inc', 'corp', 'fdn', 'foundation', 'and', '&', 'clinics', 'gme', 'educ',
-  'education', 'grad', 'main', 'campus', 'network',
+  'hosp',
+  'hosps',
+  'hospital',
+  'hospitals',
+  'med',
+  'medical',
+  'ctr',
+  'center',
+  'centre',
+  'health',
+  'healthcare',
+  'care',
+  'system',
+  'sys',
+  'hlth',
+  'school',
+  'som',
+  'com',
+  'of',
+  'the',
+  'medicine',
+  'college',
+  'coll',
+  'affil',
+  'affiliated',
+  'teach',
+  'teaching',
+  'program',
+  'programs',
+  'inc',
+  'corp',
+  'fdn',
+  'foundation',
+  'and',
+  '&',
+  'clinics',
+  'gme',
+  'educ',
+  'education',
+  'grad',
+  'main',
+  'campus',
+  'network',
 ]);
 
 /** Specialty display names → the abbreviation residents use. */
@@ -91,7 +130,12 @@ const SPECIALTIES: Array<[RegExp, string]> = [
   [/^nuclear medicine$/i, 'Nuc Med'],
 ];
 
-const TRACKS: Record<string, string> = { Advanced: 'Adv', Preliminary: 'Prelim', 'Physician only': 'Res', 'Primary care': 'PC' };
+const TRACKS: Record<string, string> = {
+  Advanced: 'Adv',
+  Preliminary: 'Prelim',
+  'Physician only': 'Res',
+  'Primary care': 'PC',
+};
 
 /** "Ohio State University Med Ctr" → "Ohio State University"; at most three words. */
 function shortInstitution(institution: string): string {
@@ -140,6 +184,8 @@ export function shortProgramName(name: string, override?: string | null): string
   // Track and city qualifiers come in parentheses at the end: "(Advanced, track 2) (Fresno)".
   const qualifiers = [...rest.matchAll(/\(([^)]*)\)/g)].map((x) => x[1]);
   const specialty = (m?.[1] ?? rest).replace(/\s*\([^)]*\)/g, '').trim();
-  const extra = qualifiers.map((q) => (/^(Advanced|Preliminary|Physician only|Primary care|track \d+)/.test(q) ? shortTrack(q) : q));
+  const extra = qualifiers.map((q) =>
+    /^(Advanced|Preliminary|Physician only|Primary care|track \d+)/.test(q) ? shortTrack(q) : q,
+  );
   return [shortInstitution(inst), shortSpecialty(specialty), ...extra].filter(Boolean).join(' ');
 }

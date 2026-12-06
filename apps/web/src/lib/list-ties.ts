@@ -98,14 +98,16 @@ export function indexTies(ties: ListTies): TieIndex {
     for (const id of g.tops) topOf.set(id, [...(topOf.get(id) ?? []), i]);
     for (const id of g.bottoms) bottomOf.set(id, [...(bottomOf.get(id) ?? []), i]);
   });
-  const merged = (direct: Map<string, Map<string, TieSource>>, member: Map<string, number[]>, other: 'tops' | 'bottoms') => (id: string) => {
-    const out = new Map(direct.get(id) ?? []);
-    for (const gi of member.get(id) ?? []) {
-      const g = ties.groups[gi];
-      for (const x of g[other]) if (x !== id) out.set(x, out.has(x) ? betterSource(out.get(x)!, g.source) : g.source);
-    }
-    return out;
-  };
+  const merged =
+    (direct: Map<string, Map<string, TieSource>>, member: Map<string, number[]>, other: 'tops' | 'bottoms') =>
+    (id: string) => {
+      const out = new Map(direct.get(id) ?? []);
+      for (const gi of member.get(id) ?? []) {
+        const g = ties.groups[gi];
+        for (const x of g[other]) if (x !== id) out.set(x, out.has(x) ? betterSource(out.get(x)!, g.source) : g.source);
+      }
+      return out;
+    };
   return { above: merged(up, bottomOf, 'tops'), below: merged(down, topOf, 'bottoms') };
 }
 
