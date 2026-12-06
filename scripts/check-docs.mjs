@@ -14,7 +14,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = join(import.meta.dirname, '..');
-const DOCS = ['docs/FEATURES.md', 'CLAUDE.md'];
+const DOCS = ['docs/FEATURES.md', 'docs/DECISIONS-SUMMARY.md', 'CLAUDE.md'];
 const BASES = ['', 'apps/web/src/', 'apps/web/e2e/', 'packages/engine/src/', 'packages/engine/test/'];
 const LOOKS_LIKE_PATH = /^[\w.@[\]-]+(\/[\w.@[\]-]*)*$/;
 const FILE_EXT = /\.(ts|tsx|mjs|js|sql|md|json|yml|html)$/;

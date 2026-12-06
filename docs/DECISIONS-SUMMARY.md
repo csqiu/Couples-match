@@ -1,0 +1,122 @@
+# Decisions: what's true today
+
+`DECISIONS.md` is the full history: 159 numbered entries in the order they were made,
+and later ones often change earlier ones. This page is the short version: the rules
+that hold **now**, each linked to the entries to read for details. When the two
+disagree, the newer numbered entry wins; fix this page.
+
+**Keep it current.** When a new `DECISIONS.md` entry changes something below, update
+the bullet here in the same PR. If it replaces an older entry, add a row to
+[Replaced entries](#replaced-entries) and mark the old entry in `DECISIONS.md`.
+
+## Ranking engine (`packages/engine`)
+
+- **Two layers.** Hard rules form a graph the score can never break; a learned score
+  orders everything else (#16).
+- **Hard rules:**
+  - common sense ("dominance"): at least as good for both and no farther apart goes higher (#4, #11);
+  - Tier A rule: a pair giving you Tier A (partner matched) goes above every pair that
+    doesn't (#5, #12). "Strong" mode is a +4.0 score bonus instead of a rule (#6, #125);
+  - No Match pairs go last, in a fixed order, unless the couple turns that off (#12, #114);
+  - **every counted answer is a rule** (#118). There is no "strong preference" answer (#124);
+  - manual drags are pins, replayed where they were dropped (#113, #136).
+- **Tiers outrank ranks** within a partner's list (#2). There is **no Tier C rule**: it
+  was tried and removed (#125, #126). When the partners' Tier A rules point opposite
+  ways, neither applies; the score and answers decide, and those questions are asked
+  early (#126).
+- **Learning:** 12 parameters, particle filter with resample-move, seeded so a saved
+  version reproduces exactly (#16–#19, #25). Per-program values were built and left off
+  (#119). "Scenarios" were tried and dropped (#158).
+- **Questions:** 5 calibration questions first (#22), then the most uncertain ones
+  near the top (#20, #23). Questions whose answer can't change the match ("moot") are
+  never asked (#112, #117).
+- **Conflicts:** circles and rule breaks are shown, never block the list (#10), and are
+  resolved with rule exceptions (#69, #118). Disagreements between partners don't count
+  until settled (#9, #68).
+- **The list** is the engine's full order, up to 300 rows (#72, #73), shown in a
+  readable order that matches exactly the same way (#120). Unreachable rows are flagged
+  (#117).
+- **Unknown distance counts as apart** (#3). Locations are city-level for directory
+  programs (#105).
+- **NRMP numbers live in `rules.ts` and are unverified** (`lastVerified: null`) (#1).
+- Performance: the engine runs in a Web Worker in the browser (#65); the graph build
+  was rewritten for speed (#153).
+
+## The app (`apps/web`)
+
+- Next.js 16 App Router: server components read, server actions write (#53).
+  Hand-written shadcn-style UI (#54). Branding in `apps/web/src/brand.ts` (#55).
+- **Flow:** Setup and Programs once, then a dashboard of lists; inside a list: Rank,
+  This or that, Conflicts, Final list (#130).
+- **Lists and versions:** one open list per couple, shared by both partners; other lists
+  are parked as JSON drafts (#132). Versions are numbered X.Y and frozen; saving runs the
+  engine on the server (#77, #131). Restore saves the current state first (#78).
+- **This or that** includes "Make a specific comparison", which replaced Explore (#134).
+  It tells couples how to answer (#157). Questions can be deferred or flagged (#123).
+- **Final list:** dragging against a rule keeps the move and opens a conflict (#136).
+  "Try an outcome" simulates the match (#121). Export is CSV and a printable PDF page (#80).
+- **Private tiers** are hidden in the UI only; both partners' rows are readable (#42, #62).
+- **One way to show a pair**, in four sizes (#128). Short names are derived, and each
+  person can set their own (#115, #129).
+- **Looks:** 16 font and colour combinations, picked in the warm-up, saved on the device
+  (#140). The default is Sage & Plum (#127). Landing page: #142.
+- **Accessibility:** axe on every page in light and dark mode; colour is never the only
+  signal (#75, #93, #96).
+- **Security headers:** strict CSP, no third-party scripts (#98).
+
+## Accounts, sign-in and invites
+
+- **Email only.** No Google sign-in for users (#135). Each email has a link *and* a
+  6-digit code (#145, #149); the code is in the subject and signs you in by itself (#151).
+  The link opens a page with a button, so mail scanners can't use it up (#143).
+- Sign-out is per device (#150). The sign-in address is remembered on the device (#151).
+  We recommend personal email addresses (#148).
+- **Beta cap:** new accounts are limited; invited partners always get in (#144,
+  `docs/deploy.md`).
+- **Invites work like joining a party.** Accepting moves you out of your current couple,
+  and your own list comes with you (#116, #152). New partners join in one press via the
+  `join-invite` edge function; existing accounts accept from an in-app banner (#146). Invites
+  can be declined (#154). There are no copyable invite links except in local development
+  (#152). A couple ending closes its invites (#155).
+- **A program list belongs to its person**, saved when a couple ends (#116).
+- Leaving dissolves the couple; it's deleted after 30 days (#41, #95).
+- Dev-only password sign-in exists for tests and is never on in production (#57).
+
+## Data and database
+
+- **Programs come from the NRMP Main Match directory:** one program per track, official
+  codes win, only rankable tracks (#100–#108). Fellowships (SMS) aren't loaded (#110).
+- **Metro areas (CBSA) are not assigned yet**; "same metro" falls back to distance (#91).
+- Couple-added programs are private until an admin approves them (#34, #84, #89).
+  Admins merge duplicates and import CSVs (#85–#90).
+- **Row-level security** everywhere; membership changes only through security-definer
+  functions (#39, #51).
+- **Types are generated:** `packages/db/src/supabase.types.ts` comes from
+  `supabase gen types`. Regenerate it after every migration;
+  `packages/db/src/database.types.ts` holds friendly names on top (#48 is out of date).
+- Hosted Supabase project, publishable key only, no service-role key in the app (#50, #111).
+- **Deployed** on Vercel from `main` (`docs/deploy.md`; #99 is out of date).
+- Tooling: CI, migration and doc checks, the feature map (#159).
+
+## Replaced entries
+
+Entries whose main point no longer holds. Read the newer entry instead.
+
+| Entry | What it said | Now |
+|---|---|---|
+| #5, #69 (part) | Tier A collisions ask the couple which partner gets priority | No priority question; clashes go to score and answers (#125, #126) |
+| #8 | Pins come only from the `pins` input | Every counted answer is also a rule (#118) |
+| #29 | 57 hand-entered seed programs | Geocoded (#83), then merged into NRMP tracks (#100–#106) |
+| #38, #49 | No Supabase project; two pieces untested | Hosted project, both pieces checked (#50) |
+| #48 | Database types are hand-written | Generated into `packages/db/src/supabase.types.ts` |
+| #56 | Copyable invite link when email isn't set up | Email only, except local development (#152) |
+| #57 (part) | Real users sign in with magic links or Google | Email only: link or code (#135, #145, #151) |
+| #63 | User-added programs come later | Built (#84) |
+| #67 | "I'm certain" locks an answer and pins it | No strong preference; every answer is a rule (#124) |
+| #74 (part) | A blocked drag is refused unless overridden | The move is kept and becomes a conflict (#136) |
+| #82 | Map, activity and account pages not built | Built (#93–#95) |
+| #97, #135 (part), #141 | Earlier landing pages | Landing page v2 (#142) |
+| #99 | Deploy prepared, not done | Deployed on Vercel from `main` |
+| #122 | Explore page | Merged into This or that (#134) |
+| #125 (part) | Tier C rule | Removed (#126) |
+| #145 (part) | Codes of 6–10 digits | Exactly 6 digits (#149) |

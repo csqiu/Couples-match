@@ -1,8 +1,9 @@
 # Feature map
 
 Where each feature lives: page, logic, database, tests and the decisions behind it.
-Start here when you need to change something. Read the matching `DECISIONS.md` entries
-(`#n`) before changing behaviour.
+Start here when you need to change something. For the rules that hold today, see
+`docs/DECISIONS-SUMMARY.md`; read the matching `DECISIONS.md` entries (`#n`) before
+changing behaviour.
 
 **Keep it current.** When you add, move or rename a feature's files, update its entry in
 the same PR. `pnpm check:docs` (also run in CI) fails if a path in backticks here no
@@ -198,8 +199,8 @@ Builds `supabase/seed/programs.sql` from the NRMP directory. Never edit that fil
 ## Database
 
 - **Migrations:** `supabase/migrations/`. Never edit one that is on `main`; add a new one
-  with the next number. `pnpm check:migrations` enforces this. Then update
-  `packages/db/src/database.types.ts` (#48).
+  with the next number. `pnpm check:migrations` enforces this. Then regenerate
+  `packages/db/src/supabase.types.ts`; friendly names are in `packages/db/src/database.types.ts`.
 - **Engine input from database rows:** `packages/db/src/engine-input.ts` (tested in `packages/db/test/engine-input.test.ts`)
 - **Live sync:** `packages/db/src/realtime.ts`, `components/live.tsx` (#46, #61)
 - **Row-level security:** `supabase/migrations/20261120000002_security.sql`, tested in `packages/db/test/rls.test.ts`
