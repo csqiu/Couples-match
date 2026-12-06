@@ -3,6 +3,10 @@
 These are choices made where the spec was silent or ambiguous. In each case the simpler
 option was taken. Newest phases are at the bottom.
 
+**Start with [`docs/DECISIONS-SUMMARY.md`](docs/DECISIONS-SUMMARY.md)**: what holds today,
+linked to the entries below. Later entries often change earlier ones; entries marked
+*(Replaced …)* no longer hold.
+
 ## Phase 1: Engine core
 
 1. **NRMP values are unverified.** nrmp.org couldn't be reached from the build
@@ -22,7 +26,7 @@ option was taken. Newest phases are at the bottom.
    so for the dominance rule it sits at the "Together" level. For example,
    (MGH, Boston Children's) dominates (MGH, No Match), but (MGH, far-away program) does
    not. The separate No-Match-at-bottom rule is what pushes No Match pairs down.
-5. **Tier A collisions.** The collision exists when both partners' Tier A rules are hard
+5. *(Replaced by #125–#126; see docs/DECISIONS-SUMMARY.md.)* **Tier A collisions.** The collision exists when both partners' Tier A rules are hard
    and both have Tier A programs and non-A programs. In that case the contested edges are
    dropped from the graph. Those edges are (P1 gets A, P2 doesn't) vs. (P2 gets A, P1
    doesn't).
@@ -143,7 +147,7 @@ option was taken. Newest phases are at the bottom.
     `docs/data-sources.md` lists what it must answer. Until then, the pipeline only takes
     hand-assembled CSV files and never fetches program lists itself. The sites involved
     (acgme.org, FREIDA, nrmp.org) are blocked from the build environment anyway.
-29. **The seed is entered by hand and unverified.**
+29. *(Replaced by #83 and #100–#106; see docs/DECISIONS-SUMMARY.md.)* **The seed is entered by hand and unverified.**
     - It has 57 real programs (IM, Peds, General Surgery, EM, Psychiatry) at 30 teaching
       hospitals in the six required metros.
     - Coordinates are approximations of each primary teaching hospital, entered from
@@ -190,7 +194,7 @@ option was taken. Newest phases are at the bottom.
 
 ## Phase 4: Backend
 
-38. **No Supabase project yet.** Creating one could cost money, and the spec says to ask
+38. *(Replaced by #50; see docs/DECISIONS-SUMMARY.md.)* **No Supabase project yet.** Creating one could cost money, and the spec says to ask
     first. Everything was therefore built as standard Supabase migrations
     (`supabase/migrations`) and tested against a plain local Postgres 16 + PostGIS.
     - `supabase/tests/supabase-shim.sql` supplies the bits of Supabase the migrations
@@ -251,9 +255,9 @@ option was taken. Newest phases are at the bottom.
       edits (the undo toast is UI, Phase 5).
 47. **The rank-uniqueness constraint is deferrable,** so a drag-and-drop reorder can
     rewrite many ranks in one statement.
-48. **Database types (`packages/db/src/database.types.ts`) are hand-written** in the shape
+48. *(Out of date: types are now generated into `supabase.types.ts`; see docs/DECISIONS-SUMMARY.md.)* **Database types (`packages/db/src/database.types.ts`) are hand-written** in the shape
     `supabase gen types` produces. Regenerate them once a project exists.
-49. **Two pieces are not tested here:**
+49. *(Replaced by #50; see docs/DECISIONS-SUMMARY.md.)* **Two pieces are not tested here:**
     - The `send-invite` Edge Function: no Deno or email service in this environment.
     - The `realtime.messages` policy: no Supabase Realtime here.
 
@@ -297,13 +301,13 @@ option was taken. Newest phases are at the bottom.
     - One accent color (teal), and touch targets of at least 44px.
 55. **Branding is in one file, `src/brand.ts`** (name, tagline, description, support
     email).
-56. **Invite fallback while email isn't set up.** Partner A first tries the
+56. *(Replaced by #152; see docs/DECISIONS-SUMMARY.md.)* **Invite fallback while email isn't set up.** Partner A first tries the
     `send-invite` Edge Function. If it replies `email_not_configured`, the server creates
     the invite itself and shows partner A a copyable link to send.
     - The link still works only once, only for the invited email, and only for 7 days.
       The email-match check at accept time is what protects it.
     - Once email is configured, the token goes only into the email again.
-57. **Dev-only password sign-in.** It is used by automated tests and is enabled only
+57. *(Partly replaced: users sign in by email only (#135, #145, #151); see docs/DECISIONS-SUMMARY.md.)* **Dev-only password sign-in.** It is used by automated tests and is enabled only
     when `PAIRWISE_DEV_LOGIN=1` *and* `NODE_ENV` isn't production.
     - The two test accounts were created directly in `auth.users` with a random password
       kept in the git-ignored `apps/web/.env.local`.
@@ -336,7 +340,7 @@ option was taken. Newest phases are at the bottom.
 62. **"Private tiers" is a UI promise, as noted in decision 42.** The programs page shows
     the partner's programs but never their tiers. Phase 5 shows only my own tiers
     anyway.
-63. **User-added programs ("Add a program not listed") are in Phase 8**, as the spec's
+63. *(Done in #84; see docs/DECISIONS-SUMMARY.md.)* **User-added programs ("Add a program not listed") are in Phase 8**, as the spec's
     build plan says. Phase 5 searches the shared program list only.
 64. **End-to-end test** (`apps/web/e2e/couple-flow.spec.ts`). It drives two browsers
     against the real Supabase project.
@@ -360,7 +364,7 @@ option was taken. Newest phases are at the bottom.
 66. **Answers appear immediately** and save in the background. A "Saving… / All
     answers saved" status shows when it's safe to leave; leaving mid-save can lose the
     answer, which the e2e test caught. "Undo last" deletes the saved answer and its pin.
-67. **"I'm certain"** saves the answer as `locked` and adds a pin (`source =
+67. *(Replaced by #124; see docs/DECISIONS-SUMMARY.md.)* **"I'm certain"** saves the answer as `locked` and adds a pin (`source =
     comparison`). Breaking that pin in a cycle deletes the pin and unlocks the answer,
     which stays as a soft answer.
 68. **Answering together vs. separately.**
@@ -371,7 +375,7 @@ option was taken. Newest phases are at the bottom.
       on the conflicts page (an agreed answer is added).
     - In separate mode a lone answer counts until the other partner answers differently
       (decision 9).
-69. **Conflict actions:**
+69. *(Partly replaced: the Tier A priority choice is gone (#125–#126); see docs/DECISIONS-SUMMARY.md.)* **Conflict actions:**
     - *Cycle:* tap one statement to drop it. A pin is deleted; an automatic or rule link
       gets a `rule_exceptions` row scoped to those two pairs.
     - *Tier A collision:* "<Partner 1> / <Partner 2> gets priority" or "Decide case by
@@ -399,7 +403,7 @@ option was taken. Newest phases are at the bottom.
     300 rows render quickly without it, and drag-and-drop, keyboard navigation and
     find-in-page keep working. CSS `content-visibility` was tried; it was removed
     because rows of different heights on phones jumped and left blank gaps.
-74. **Drag to reorder.** Dropping a row above (or below) another asks the engine
+74. *(Partly replaced by #136; see docs/DECISIONS-SUMMARY.md.)* **Drag to reorder.** Dropping a row above (or below) another asks the engine
     (`proposeMove`):
     - If allowed, it saves a `manual_drag` pin, with Undo.
     - If blocked, it shows the blocking reasons in plain English with **Override with
@@ -443,7 +447,7 @@ option was taken. Newest phases are at the bottom.
 81. **The pre-certification checklist** checks: equal lengths (always true for a pair
     list), NRMP codes present for every program per partner (naming the missing ones),
     No Match pairs at the bottom, and no unresolved conflicts.
-82. **Not in Phase 7:** the whole-list map view, activity feed and account page that the
+82. *(Done in #93–#95; see docs/DECISIONS-SUMMARY.md.)* **Not in Phase 7:** the whole-list map view, activity feed and account page that the
     spec lists under "other screens". They aren't in the Phase 7 plan; they belong to
     Phase 9 polish.
 
@@ -565,7 +569,7 @@ option was taken. Newest phases are at the bottom.
 
     Also added a skip link, a `main` landmark on every page, and support for
     reduced-motion settings. The keyboard drag sensor dates from Phase 5.
-97. **Landing page.** Added a six-step "How it works", matching the app's steps. I
+97. *(Replaced by #142; see docs/DECISIONS-SUMMARY.md.)* **Landing page.** Added a six-step "How it works", matching the app's steps. I
     dropped a time estimate ("about an hour"), because nothing backs it up.
 98. **Security headers** on every response:
     - a content security policy allowing only the app itself, its Supabase project
@@ -575,7 +579,7 @@ option was taken. Newest phases are at the bottom.
 
     Next needs inline scripts for hydration, so `'unsafe-inline'` stays. A
     nonce-based policy would force every page to render dynamically; revisit if needed.
-99. **Deploy prepared, not done.** Deploying needs the co-founders' Vercel account, and
+99. *(Out of date: deployed on Vercel from `main`; see docs/DECISIONS-SUMMARY.md.)* **Deploy prepared, not done.** Deploying needs the co-founders' Vercel account, and
     for a commercial product Vercel's paid plan (Hobby is non-commercial only). Per the
     rule "ask before anything that costs money", `docs/deploy.md` lists the steps and
     costs instead.
@@ -795,7 +799,7 @@ option was taken. Newest phases are at the bottom.
      The list dims rows out of reach, rings the row they would match on (`matchOutcome`), and
      says where each would have matched applying separately. Only rows up to the NRMP limit
      count. Nothing is saved.
-122. **Explore** (`/app/explore`, `apps/web/src/lib/explore.ts`). Drag (or send) any two pairs
+122. *(Replaced by #134; see docs/DECISIONS-SUMMARY.md.)* **Explore** (`/app/explore`, `apps/web/src/lib/explore.ts`). Drag (or send) any two pairs
      into "This" and "That". It shows their ranks, which is higher and why, whether a rule or
      answer fixes it, whether their order is moot, the answer so far and the model's guess.
      For each way round it previews what answering would do, by re-running the list with
@@ -813,7 +817,7 @@ option was taken. Newest phases are at the bottom.
      could be overruled. This or that and Explore now save every answer the same way (not
      locked, no pin). "Still true?" → "Yes" still locks an answer so it isn't asked again;
      older strong answers keep their pins.
-125. **Tier C rule; tier clashes go to "this or that"; wider B–C gap.**
+125. *(Partly replaced: the Tier C rule was removed (#126); see docs/DECISIONS-SUMMARY.md.)* **Tier C rule; tier clashes go to "this or that"; wider B–C gap.**
      - Tier meanings: A, almost no distance makes you drop to B; B, most programs, and only
        rarely would you drop to C to be together; C, you'd rather be long distance than
        match here.
@@ -956,7 +960,7 @@ option was taken. Newest phases are at the bottom.
        row's pair fills "This"); flagged questions link here with both pairs. `/app/explore`
        redirects, so old links still work.
 
-135. **A simpler front door, and email-only sign-in.**
+135. *(Partly replaced: the landing page is now #142; see docs/DECISIONS-SUMMARY.md.)* **A simpler front door, and email-only sign-in.**
      - The landing page is one panel ("The smart way to couples match." and the line under it,
        from `brand.ts`) over an animated background; the feature cards, "How it works" and the
        preview cards are gone.
@@ -1019,7 +1023,7 @@ option was taken. Newest phases are at the bottom.
        no flash, including on the landing page. Account › Appearance lists the 16 looks to switch
        between. Not yet synced to the profile across devices.
 
-141. **Landing page: swirling background and floating panels** (`app/page.tsx`, globals.css
+141. *(Replaced by #142; see docs/DECISIONS-SUMMARY.md.)* **Landing page: swirling background and floating panels** (`app/page.tsx`, globals.css
      `.landing-swirl`, `.landing-float`). Four panels (the hero; built for couples; the logic
      engine's four steps; the theme warm-up with all 16 looks) float in and out as you scroll,
      using CSS scroll-driven animations (`animation-timeline: view()`), fading only at the screen
@@ -1066,7 +1070,7 @@ option was taken. Newest phases are at the bottom.
      never creates an account (that happens when the email is sent), so it never shows the
      beta message.
 
-145. **Sign-in emails carry a 6-digit code too** (`supabase/templates/magic_link.html`,
+145. *(Partly replaced: codes are exactly 6 digits (#149); see docs/DECISIONS-SUMMARY.md.)* **Sign-in emails carry a 6-digit code too** (`supabase/templates/magic_link.html`,
      `confirm_signup.html`, `lib/otp-code.ts`). The confirm page (#143) beats scanners that
      only open links. Some scanners also run the page in a full browser, and a link opened
      on one device leaves the other signed out. A code typed on the sign-in page avoids
@@ -1331,6 +1335,15 @@ option was taken. Newest phases are at the bottom.
        **`pnpm check:docs`** fails if a path it names no longer exists.
      - **`pnpm check`** runs all of the above except the build; `CLAUDE.md` asks for it
        before every commit.
+
+160. **A summary of what holds today** (`docs/DECISIONS-SUMMARY.md`). This file is about
+     95 KB, and later entries often change earlier ones, so reading it in order gives
+     agents (and people) wrong ideas about the current design. The summary gives the
+     rules that hold now, by area, each linked to its entries, plus a table of replaced
+     entries. Replaced entries here are marked at their start, and nothing else in them
+     changed. `pnpm check:docs` checks the summary's file paths. Found while writing it:
+     `docs/deploy.md` still named an old production branch (Vercel now deploys `main`),
+     and the database types are generated now (`supabase.types.ts`), not hand-written (#48).
 
 161. **ESLint and Prettier** (`eslint.config.mjs`, `.prettierrc.json`; `pnpm lint`,
      `pnpm format`, both in `pnpm check` and CI).
