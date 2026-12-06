@@ -8,9 +8,8 @@ Supabase where it lives. About 20 minutes, mostly clicking.
 
 - **Live at https://couples-match-ranker.vercel.app** (Vercel project
   `couples-match-ranker`).
-- It deploys automatically on every push to `claude/serene-turing-wb23i7`, which is set
-  as the production branch. Once that work is merged, point the production branch at
-  `main` in Vercel → Settings → Git.
+- It deploys automatically on every push to `main` (the production branch in Vercel →
+  Settings → Git). Every other branch gets a preview deployment.
 - Environment variables set: `NEXT_PUBLIC_SUPABASE_URL`,
   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `APP_URL`. The legacy
   `NEXT_PUBLIC_SUPABASE_ANON_KEY` was removed.
