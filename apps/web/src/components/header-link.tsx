@@ -8,7 +8,17 @@ export const headerIcon =
   'inline-flex min-h-11 min-w-11 items-center justify-center rounded-[14px] border border-transparent text-muted transition-colors duration-150 hover:border-glass-border hover:bg-glass hover:text-text';
 
 /** A header icon link that marks itself as the current page. */
-export function HeaderLink({ href, label, children, className }: { href: string; label: string; children: ReactNode; className?: string }) {
+export function HeaderLink({
+  href,
+  label,
+  children,
+  className,
+}: {
+  href: string;
+  label: string;
+  children: ReactNode;
+  className?: string;
+}) {
   const current = usePathname().startsWith(href);
   return (
     <Link

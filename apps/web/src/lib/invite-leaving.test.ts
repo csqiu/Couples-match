@@ -13,7 +13,9 @@ describe('leavingNotice', () => {
     expect(n.text).toContain('ends that couple for both of you');
   });
   it('a couple still waiting for a partner closes quietly', () => {
-    expect(leavingNotice({ status: 'pending', match_year: 2027 }, null, 2027)!.text).toContain('still waiting for a partner');
+    expect(leavingNotice({ status: 'pending', match_year: 2027 }, null, 2027)!.text).toContain(
+      'still waiting for a partner',
+    );
   });
 });
 

@@ -19,7 +19,9 @@ describe('Feedback (testing phase)', () => {
       expect(await db.query('select id from feedback')).toEqual([]);
       const admin = await db.createUser('admin@example.com', { admin: true });
       await db.as(admin);
-      const rows = await db.query<{ id: string; kind: string; status: string }>('select id, kind, status from feedback');
+      const rows = await db.query<{ id: string; kind: string; status: string }>(
+        'select id, kind, status from feedback',
+      );
       expect(rows.map((r) => [r.kind, r.status])).toEqual([['bug', 'new']]);
       await db.query(`update feedback set status = 'done', admin_note = 'fixed' where id = $1`, [rows[0].id]);
       expect(await db.one('select status from feedback where id = $1', [rows[0].id])).toEqual({ status: 'done' });
@@ -33,10 +35,14 @@ describe('Feedback (testing phase)', () => {
   it('signed-out visitors can send it anonymously, with an email if they like', () =>
     tx(async (db) => {
       await db.as(null);
-      await db.query(`insert into feedback (kind, message, page, email) values ('bug', 'Landing page overlaps', '/', 'tester@example.com')`);
+      await db.query(
+        `insert into feedback (kind, message, page, email) values ('bug', 'Landing page overlaps', '/', 'tester@example.com')`,
+      );
       const someone = await db.createUser('x@example.com');
       await db.as(null);
-      expect(await db.error(`insert into feedback (user_id, kind, message) values ($1, 'bug', 'x')`, [someone.id])).toMatch(/row-level security/);
+      expect(
+        await db.error(`insert into feedback (user_id, kind, message) values ($1, 'bug', 'x')`, [someone.id]),
+      ).toMatch(/row-level security/);
       expect(await db.error(`insert into feedback (kind, message) values ('bug', '   ')`)).toMatch(/check constraint/);
     }));
 

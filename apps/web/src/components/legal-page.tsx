@@ -17,9 +17,13 @@ export function LegalPage({ title, markdown }: { title: string; markdown: string
           <div className="guide mt-8" dangerouslySetInnerHTML={{ __html: guideHtml(markdown) }} />
         </article>
         <p className="mt-6 text-sm text-muted">
-          <Link href="/privacy" className="underline underline-offset-2">Privacy Policy</Link>
+          <Link href="/privacy" className="underline underline-offset-2">
+            Privacy Policy
+          </Link>
           {' · '}
-          <Link href="/terms" className="underline underline-offset-2">Terms of Use</Link>
+          <Link href="/terms" className="underline underline-offset-2">
+            Terms of Use
+          </Link>
         </p>
       </main>
     </div>

@@ -16,7 +16,8 @@ describe('guides', () => {
   it('link to each other by /guides paths, never to the draft docs', () => {
     for (const g of GUIDES) {
       expect(g.body, g.slug).not.toMatch(/claude\.ai/);
-      for (const [, path] of g.body.matchAll(/\]\(\/guides\/([^)#]+)/g)) expect(slugs.has(path), `${g.slug} → ${path}`).toBe(true);
+      for (const [, path] of g.body.matchAll(/\]\(\/guides\/([^)#]+)/g))
+        expect(slugs.has(path), `${g.slug} → ${path}`).toBe(true);
     }
   });
 

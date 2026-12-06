@@ -43,7 +43,21 @@ describe('comparison explorer', () => {
         }
       }
     }
-    const answered = { ...data, comparisons: [{ id: 'x', pair_left: b.id, pair_right: a.id, winner: 'left' as const, answered_by: A, both_agreed: true, locked: false, seq: 1 }] };
+    const answered = {
+      ...data,
+      comparisons: [
+        {
+          id: 'x',
+          pair_left: b.id,
+          pair_right: a.id,
+          winner: 'left' as const,
+          answered_by: A,
+          both_agreed: true,
+          locked: false,
+          seq: 1,
+        },
+      ],
+    };
     const d = explore(answered, { ...opts, a: a.id, b: b.id }).detail!;
     expect(d.answer).toEqual({ winner: 'b', locked: false });
     expect(d.higher).toBe('b');

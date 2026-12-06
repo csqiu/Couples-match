@@ -26,7 +26,9 @@ const PARTNER_BAR = ['border-partner-1', 'border-partner-2'] as const;
 const PARTNER_EYEBROW = PARTNER_TEXT;
 
 function eyebrow(name: string, side: ProgramSide | null, showTier: boolean) {
-  return [name, side?.rank ? `#${side.rank}` : null, side?.tier && showTier ? `Tier ${side.tier}` : null].filter(Boolean).join(' · ');
+  return [name, side?.rank ? `#${side.rank}` : null, side?.tier && showTier ? `Tier ${side.tier}` : null]
+    .filter(Boolean)
+    .join(' · ');
 }
 
 // ---------------------------------------------------------------------------
@@ -34,9 +36,24 @@ function eyebrow(name: string, side: ProgramSide | null, showTier: boolean) {
 
 /** One program inside a sentence, in its partner's colour. */
 export function ProgramChip({ side, slot, className }: { side: ProgramSide | null; slot: Slot; className?: string }) {
-  if (!side) return <span className={cn('rounded-md px-1.5 py-0.5 font-semibold text-warn ring-1 ring-inset ring-warn/50', className)}>No Match</span>;
+  if (!side)
+    return (
+      <span
+        className={cn('rounded-md px-1.5 py-0.5 font-semibold text-warn ring-1 ring-inset ring-warn/50', className)}
+      >
+        No Match
+      </span>
+    );
   return (
-    <span className={cn('rounded-md px-1.5 py-0.5 font-semibold whitespace-nowrap', PARTNER_SOFT[slot], PARTNER_TEXT[slot], className)} title={side.name}>
+    <span
+      className={cn(
+        'rounded-md px-1.5 py-0.5 font-semibold whitespace-nowrap',
+        PARTNER_SOFT[slot],
+        PARTNER_TEXT[slot],
+        className,
+      )}
+      title={side.name}
+    >
       {side.short}
     </span>
   );
@@ -44,13 +61,21 @@ export function ProgramChip({ side, slot, className }: { side: ProgramSide | nul
 
 /** A whole pair inside a sentence: two joined chips, partner 1's first. */
 export function PairChip({ pair, names, className }: { pair: PairView; names?: [string, string]; className?: string }) {
-  const label = names ? `${names[0]}: ${pair.sides[0]?.name ?? 'No Match'}; ${names[1]}: ${pair.sides[1]?.name ?? 'No Match'}` : undefined;
+  const label = names
+    ? `${names[0]}: ${pair.sides[0]?.name ?? 'No Match'}; ${names[1]}: ${pair.sides[1]?.name ?? 'No Match'}`
+    : undefined;
   return (
-    <span className={cn('inline-flex max-w-full overflow-hidden rounded-lg align-middle leading-normal', className)} title={label}>
+    <span
+      className={cn('inline-flex max-w-full overflow-hidden rounded-lg align-middle leading-normal', className)}
+      title={label}
+    >
       {pair.sides.map((s, k) => (
         <span
           key={k}
-          className={cn('min-w-0 truncate px-1.5 py-0.5 font-semibold', s ? [PARTNER_SOFT[k], PARTNER_TEXT[k]] : 'bg-warn-soft text-warn')}
+          className={cn(
+            'min-w-0 truncate px-1.5 py-0.5 font-semibold',
+            s ? [PARTNER_SOFT[k], PARTNER_TEXT[k]] : 'bg-warn-soft text-warn',
+          )}
         >
           {s?.short ?? 'No Match'}
           {/* A space between the two names, so their text reads "MGH IM JHH IM" and matches the row's label (WCAG 2.5.3). */}
@@ -65,7 +90,17 @@ export function PairChip({ pair, names, className }: { pair: PairView; names?: [
  * An explanation with its pairs as chips: "[MGB Plastics · NYU Derm] is above
  * [Hopkins Plastics · Hopkins Derm] because of Cecil's Tier A rule."
  */
-export function WhyText({ parts, names, fallback, className }: { parts: WhyPart[]; names?: [string, string]; fallback?: string; className?: string }) {
+export function WhyText({
+  parts,
+  names,
+  fallback,
+  className,
+}: {
+  parts: WhyPart[];
+  names?: [string, string];
+  fallback?: string;
+  className?: string;
+}) {
   if (!parts.length) return fallback ? <span className={className}>{fallback}</span> : null;
   return (
     <span className={cn('leading-loose', className)}>
@@ -75,14 +110,18 @@ export function WhyText({ parts, names, fallback, className }: { parts: WhyPart[
           {p.kind === 'text' ? (
             p.text
           ) : p.kind === 'mixed' ? (
-            p.bits.map((b, j) => (typeof b === 'string' ? <span key={j}>{b}</span> : <PairChip key={j} pair={b} names={names} />))
+            p.bits.map((b, j) =>
+              typeof b === 'string' ? <span key={j}>{b}</span> : <PairChip key={j} pair={b} names={names} />,
+            )
           ) : p.kind === 'link' ? (
             <>
-              <PairChip pair={p.higher} names={names} /> is above <PairChip pair={p.lower} names={names} /> because {p.because}.
+              <PairChip pair={p.higher} names={names} /> is above <PairChip pair={p.lower} names={names} /> because{' '}
+              {p.because}.
             </>
           ) : (
             <>
-              <PairChip pair={p.higher} names={names} /> fits your answers better than <PairChip pair={p.lower} names={names} />.
+              <PairChip pair={p.higher} names={names} /> fits your answers better than{' '}
+              <PairChip pair={p.lower} names={names} />.
             </>
           )}
         </span>
@@ -95,11 +134,29 @@ export function WhyText({ parts, names, fallback, className }: { parts: WhyPart[
 // Small
 
 /** The two short names, partner 1 on top (or in the first column with `columns`). */
-export function PairNames({ pair, columns = false, className }: { pair: PairView; columns?: boolean; className?: string }) {
+export function PairNames({
+  pair,
+  columns = false,
+  className,
+}: {
+  pair: PairView;
+  columns?: boolean;
+  className?: string;
+}) {
   return (
-    <span className={cn('grid min-w-0 justify-items-start text-left', columns ? 'grid-cols-1 sm:grid-cols-2 sm:gap-3' : 'grid-cols-1', className)}>
+    <span
+      className={cn(
+        'grid min-w-0 justify-items-start text-left',
+        columns ? 'grid-cols-1 sm:grid-cols-2 sm:gap-3' : 'grid-cols-1',
+        className,
+      )}
+    >
       {pair.sides.map((s, k) => (
-        <span key={k} className={cn('block w-full min-w-0 truncate text-sm font-semibold', s ? PARTNER_TEXT[k] : 'text-warn')} title={s?.name}>
+        <span
+          key={k}
+          className={cn('block w-full min-w-0 truncate text-sm font-semibold', s ? PARTNER_TEXT[k] : 'text-warn')}
+          title={s?.name}
+        >
           {s?.short ?? 'No Match'}
           {/* A space between the two names, so their text reads "MGH IM JHH IM" and matches the row's label (WCAG 2.5.3). */}
           {k < pair.sides.length - 1 ? ' ' : null}
@@ -112,8 +169,17 @@ export function PairNames({ pair, columns = false, className }: { pair: PairView
 /** A compact pair with its rank and distance, e.g. in a conflict statement. */
 export function PairTile({ pair, rank, className }: { pair: PairView; rank?: number | null; className?: string }) {
   return (
-    <span className={cn('flex min-w-0 items-center gap-3 rounded-[14px] border border-border bg-surface px-3 py-2', className)}>
-      {rank !== undefined ? <span className="font-mono text-[13px] font-semibold tabular-nums text-plum-deep">{rank ? `#${rank}` : '–'}</span> : null}
+    <span
+      className={cn(
+        'flex min-w-0 items-center gap-3 rounded-[14px] border border-border bg-surface px-3 py-2',
+        className,
+      )}
+    >
+      {rank !== undefined ? (
+        <span className="font-mono text-[13px] font-semibold tabular-nums text-plum-deep">
+          {rank ? `#${rank}` : '–'}
+        </span>
+      ) : null}
       <PairNames pair={pair} className="flex-1" />
       {/* Just the distance here: a band chip leaves the names no room (bug log #22). */}
       {pair.distanceMi != null ? (
@@ -162,7 +228,11 @@ export function PairMedium({
               <span className="text-[13px] text-muted">
                 {s.place}
                 {s.place ? ' · ' : ''}
-                {s.code ? <span className="font-mono">{s.code}</span> : <span className="text-warn">no NRMP code yet</span>}
+                {s.code ? (
+                  <span className="font-mono">{s.code}</span>
+                ) : (
+                  <span className="text-warn">no NRMP code yet</span>
+                )}
               </span>
             </>
           ) : (
@@ -210,7 +280,10 @@ export function PairDetails({
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
     // A press outside closes it, except on controls that act on it (marked data-keep-details).
     const onDown = (e: PointerEvent) =>
-      root.current && !root.current.contains(e.target as Node) && !(e.target as Element).closest?.('[data-keep-details]') && close();
+      root.current &&
+      !root.current.contains(e.target as Node) &&
+      !(e.target as Element).closest?.('[data-keep-details]') &&
+      close();
     document.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', onDown);
     return () => {
@@ -231,7 +304,12 @@ export function PairDetails({
   };
 
   return (
-    <div ref={root} className={cn('relative min-w-0', className)} onPointerEnter={hover(true)} onPointerLeave={hover(false)}>
+    <div
+      ref={root}
+      className={cn('relative min-w-0', className)}
+      onPointerEnter={hover(true)}
+      onPointerLeave={hover(false)}
+    >
       <button
         type="button"
         className="block w-full min-w-0 rounded-[10px] text-left outline-offset-2"
@@ -290,9 +368,19 @@ export function PairLarge({
 }) {
   const points = pair.sides.flatMap((s) => (s && s.lat != null && s.lon != null ? [{ lat: s.lat, lon: s.lon }] : []));
   return (
-    <div className={cn('glass glass-strong flex flex-col overflow-hidden', highlight && 'ring-2 ring-action/40', className)}>
+    <div
+      className={cn(
+        'glass glass-strong flex flex-col overflow-hidden',
+        highlight && 'ring-2 ring-action/40',
+        className,
+      )}
+    >
       {map ? (
-        <MiniMap points={points} className="h-32 w-full bg-surface-2 sm:h-40" label={`Map: ${pair.sides.map((s) => s?.place ?? 'No Match').join(' and ')}`} />
+        <MiniMap
+          points={points}
+          className="h-32 w-full bg-surface-2 sm:h-40"
+          label={`Map: ${pair.sides.map((s) => s?.place ?? 'No Match').join(' and ')}`}
+        />
       ) : null}
       <div className="flex flex-1 flex-col gap-2 p-4 sm:p-5">
         {tag ? <div className="flex justify-end">{tag}</div> : null}
@@ -310,7 +398,9 @@ export function PairLarge({
                 <p className={cn('eyebrow', PARTNER_EYEBROW[k])}>{eyebrow(names[k], side, hideTierOf !== k)}</p>
                 {side ? (
                   <>
-                    <p className="mt-1 font-display text-lg leading-snug font-semibold" title={side.name}>{side.short}</p>
+                    <p className="mt-1 font-display text-lg leading-snug font-semibold" title={side.name}>
+                      {side.short}
+                    </p>
                     {side.short !== side.name ? <p className="text-xs leading-snug text-muted">{side.name}</p> : null}
                     <p className="text-sm text-muted">{side.place}</p>
                   </>

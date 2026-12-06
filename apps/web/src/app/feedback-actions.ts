@@ -16,7 +16,13 @@ export interface FeedbackInput {
 function tidy(context: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   const clean = (v: unknown): unknown =>
-    typeof v === 'string' ? v.slice(0, 500) : typeof v === 'number' || typeof v === 'boolean' ? v : Array.isArray(v) ? v.slice(0, 10).map(clean) : undefined;
+    typeof v === 'string'
+      ? v.slice(0, 500)
+      : typeof v === 'number' || typeof v === 'boolean'
+        ? v
+        : Array.isArray(v)
+          ? v.slice(0, 10).map(clean)
+          : undefined;
   for (const [k, v] of Object.entries(context).slice(0, 30)) {
     const c = clean(v);
     if (c !== undefined) out[k.slice(0, 40)] = c;
@@ -27,7 +33,9 @@ function tidy(context: Record<string, unknown>): Record<string, unknown> {
 /** Saves a piece of feedback or a bug report (testing phase). Works signed in or out. */
 export async function sendFeedback(input: FeedbackInput): Promise<{ error?: string }> {
   const kind = ['bug', 'idea', 'other'].includes(input.kind) ? input.kind : 'other';
-  const message = String(input.message ?? '').trim().slice(0, 5000);
+  const message = String(input.message ?? '')
+    .trim()
+    .slice(0, 5000);
   if (!message) return { error: 'Write a few words first.' };
   const supabase = await createClient();
   const {
@@ -36,10 +44,17 @@ export async function sendFeedback(input: FeedbackInput): Promise<{ error?: stri
   // The sender's couple, if they have one, so a report can be looked at with their list.
   let coupleId: string | null = null;
   if (user) {
-    const { data } = await supabase.from('couples').select('id').neq('status', 'dissolved').order('created_at', { ascending: false }).limit(1);
+    const { data } = await supabase
+      .from('couples')
+      .select('id')
+      .neq('status', 'dissolved')
+      .order('created_at', { ascending: false })
+      .limit(1);
     coupleId = data?.[0]?.id ?? null;
   }
-  const email = String(input.email ?? '').trim().slice(0, 320);
+  const email = String(input.email ?? '')
+    .trim()
+    .slice(0, 320);
   const { error } = await supabase.from('feedback').insert({
     user_id: user?.id ?? null,
     couple_id: coupleId,
@@ -54,7 +69,11 @@ export async function sendFeedback(input: FeedbackInput): Promise<{ error?: stri
     } as never,
   });
   if (error) {
-    return { error: error.message.includes('feedback_rate_limited') ? 'That’s a lot of feedback in one hour. Please try again a little later.' : 'Couldn’t send it. Please try again.' };
+    return {
+      error: error.message.includes('feedback_rate_limited')
+        ? 'That’s a lot of feedback in one hour. Please try again a little later.'
+        : 'Couldn’t send it. Please try again.',
+    };
   }
   return {};
 }

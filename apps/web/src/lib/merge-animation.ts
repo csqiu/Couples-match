@@ -10,7 +10,18 @@ export const BEATS = [350, 170, 170, 170, 170, 420, 650, 780, 260, 800, 450, 820
 export const STILL_STEP = 10;
 
 // Pair k is row MAKEUP[k][0] of the first list with row MAKEUP[k][1] of the second.
-const MAKEUP: Array<[number, number]> = [[0, 0], [1, 2], [2, 1], [3, 4], [4, 3], [0, 1], [1, 0], [2, 3], [3, 2], [0, 2]];
+const MAKEUP: Array<[number, number]> = [
+  [0, 0],
+  [1, 2],
+  [2, 1],
+  [3, 4],
+  [4, 3],
+  [0, 1],
+  [1, 0],
+  [2, 3],
+  [3, 2],
+  [0, 2],
+];
 const SHUFFLES = [
   [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
   [1, 0, 5, 2, 3, 7, 4, 6, 9, 8],
@@ -43,11 +54,39 @@ export function geometry(w: number, h: number): Geometry {
   if (w < 768) {
     const sw = Math.round((w - 70) / 2);
     const ptop = Math.max(Math.round(h * 0.6), 470);
-    return { lx: 22, rx: w - 22 - sw, sw, sh: 26, sstep: 32, stop: ptop + 28, px: 24, pw: w - 48, ph: 24, pstep: 28, ptop, radius: 8, font: 10 };
+    return {
+      lx: 22,
+      rx: w - 22 - sw,
+      sw,
+      sh: 26,
+      sstep: 32,
+      stop: ptop + 28,
+      px: 24,
+      pw: w - 48,
+      ph: 24,
+      pstep: 28,
+      ptop,
+      radius: 8,
+      font: 10,
+    };
   }
   const pw = Math.round(Math.min(520, Math.max(380, w * 0.34)));
   const px = Math.round(Math.min(w - pw - 48, w * 0.56));
-  return { lx: 32, rx: w - 32 - 240, sw: 240, sh: 40, sstep: 52, stop: Math.round(h / 2 - 125), px, pw, ph: 38, pstep: 50, ptop: Math.round(h / 2 - 244), radius: 12, font: 13 };
+  return {
+    lx: 32,
+    rx: w - 32 - 240,
+    sw: 240,
+    sh: 40,
+    sstep: 52,
+    stop: Math.round(h / 2 - 125),
+    px,
+    pw,
+    ph: 38,
+    pstep: 50,
+    ptop: Math.round(h / 2 - 244),
+    radius: 12,
+    font: 13,
+  };
 }
 
 export interface RowFrame {

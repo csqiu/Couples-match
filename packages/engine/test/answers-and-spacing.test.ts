@@ -33,7 +33,10 @@ function couple(comparisons: Comparison[]): EngineInput {
       stanford: P('stanford', 37.43, -122.17, '41940'),
     },
     lists: [
-      [{ programId: 'nyu', rank: 1, tier: 'B', acceptable: true }, { programId: 'ucla', rank: 2, tier: 'B', acceptable: true }],
+      [
+        { programId: 'nyu', rank: 1, tier: 'B', acceptable: true },
+        { programId: 'ucla', rank: 2, tier: 'B', acceptable: true },
+      ],
       [
         { programId: 'ucsd', rank: 1, tier: 'B', acceptable: true },
         { programId: 'cornell', rank: 2, tier: 'B', acceptable: true },
@@ -74,7 +77,8 @@ describe('Every answer holds in the list', () => {
     const { graph, posterior } = runEngine(input);
     const cycles = findConflicts(graph, posterior, input.comparisons).filter((c) => c.kind === 'cycle');
     expect(cycles).toHaveLength(1);
-    const rule = cycles[0].kind === 'cycle' ? cycles[0].links.find((l) => l.reasons.some((r) => r.kind === 'dominance'))! : null;
+    const rule =
+      cycles[0].kind === 'cycle' ? cycles[0].links.find((l) => l.reasons.some((r) => r.kind === 'dominance'))! : null;
     expect(rule).toBeTruthy();
     const fixed = breakLink(input, rule!);
     expect(runEngine(fixed).list.hasCycles).toBe(false);
@@ -93,7 +97,11 @@ describe('Every answer holds in the list', () => {
 
   it('answers in a circle become a cycle to resolve; breaking one keeps the rest', () => {
     // Three pairs the common-sense rule leaves unordered, answered in a circle.
-    const circle: Array<[string, string]> = [['ucla|ucsd', 'nyu|ucsd'], ['nyu|ucsd', 'nyu|cornell'], ['nyu|cornell', 'ucla|ucsd']];
+    const circle: Array<[string, string]> = [
+      ['ucla|ucsd', 'nyu|ucsd'],
+      ['nyu|ucsd', 'nyu|cornell'],
+      ['nyu|cornell', 'ucla|ucsd'],
+    ];
     const input = couple(answers(circle));
     const { graph, posterior } = runEngine(input);
     const cycles = findConflicts(graph, posterior, input.comparisons).filter((c) => c.kind === 'cycle');
@@ -136,24 +144,55 @@ describe('Per-program values', () => {
     const city = P('city', 40.75, -73.99, '35620');
     const far = P('far', 34.05, -118.24, '31080');
     const two: EngineInput = {
-      programs: { a: { ...city, id: 'a' }, b: { ...city, id: 'b' }, c: { ...city, id: 'c' }, d: { ...city, id: 'd' }, x: { ...city, id: 'x' }, y: { ...far, id: 'y' } },
+      programs: {
+        a: { ...city, id: 'a' },
+        b: { ...city, id: 'b' },
+        c: { ...city, id: 'c' },
+        d: { ...city, id: 'd' },
+        x: { ...city, id: 'x' },
+        y: { ...far, id: 'y' },
+      },
       lists: [
         ['a', 'b', 'c', 'd'].map((id, i) => ({ programId: id, rank: i + 1, tier: 'B' as const, acceptable: true })),
-        [{ programId: 'x', rank: 1, tier: 'B', acceptable: true }, { programId: 'y', rank: 2, tier: 'B', acceptable: true }],
+        [
+          { programId: 'x', rank: 1, tier: 'B', acceptable: true },
+          { programId: 'y', rank: 2, tier: 'B', acceptable: true },
+        ],
       ],
       settings: withDefaults({ tierARule: ['off', 'off'] }),
-      pins: [], exclusions: [], exceptions: [], comparisons: [], seed: 3,
+      pins: [],
+      exclusions: [],
+      exceptions: [],
+      comparisons: [],
+      seed: 3,
     };
     const ps = buildCandidates(two);
     const lay = buildLayout(ps);
     const byId = new Map(ps.map((p) => [p.id, p]));
     // #1 is worth being apart for; #3 over #4 is not.
-    const cs = answers([['a|y', 'b|x'], ['a|y', 'c|x'], ['d|x', 'c|y'], ['b|x', 'c|y']]);
+    const cs = answers([
+      ['a|y', 'b|x'],
+      ['a|y', 'c|x'],
+      ['d|x', 'c|y'],
+      ['b|x', 'c|y'],
+    ]);
     const gap = (post: ReturnType<typeof priorPosterior>, hi: string, lo: string) => {
       const m = posteriorMoments(post);
-      const v = (id: string) => partnerValue(
-        { base: [{ A: m.mean[0], B: m.mean[1], C: m.mean[2] }, { A: m.mean[4], B: m.mean[5], C: m.mean[6] }], s: [m.mean[3], m.mean[7]], pen: { commutable: 0, drivable: 0, apart: 0 }, vNM: 0, offsets: [Object.fromEntries([...lay.index[0]].map(([k, i]) => [k, m.mean[i]])), {}] },
-        byId.get(`${id}|x`) as Pair, 0);
+      const v = (id: string) =>
+        partnerValue(
+          {
+            base: [
+              { A: m.mean[0], B: m.mean[1], C: m.mean[2] },
+              { A: m.mean[4], B: m.mean[5], C: m.mean[6] },
+            ],
+            s: [m.mean[3], m.mean[7]],
+            pen: { commutable: 0, drivable: 0, apart: 0 },
+            vNM: 0,
+            offsets: [Object.fromEntries([...lay.index[0]].map(([k, i]) => [k, m.mean[i]])), {}],
+          },
+          byId.get(`${id}|x`) as Pair,
+          0,
+        );
       return v(hi) - v(lo);
     };
     const prior = priorPosterior(3, 2000, lay);

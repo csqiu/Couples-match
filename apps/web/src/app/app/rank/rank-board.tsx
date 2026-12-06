@@ -13,7 +13,12 @@ import {
   type DragStartEvent,
   type KeyboardCoordinateGetter,
 } from '@dnd-kit/core';
-import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { isValidProgramCode } from '@pairwise/engine';
 import { ChevronDown, ChevronUp, GripVertical, Trash2 } from 'lucide-react';
@@ -64,7 +69,10 @@ const tierAwareCoordinates: KeyboardCoordinateGetter = (event, args) => {
 const TIER_COPY: Record<Tier, { title: string; body: string }> = {
   A: { title: 'Tier A', body: 'Almost no amount of distance would make me drop to Tier B. Use sparingly.' },
   B: { title: 'Tier B', body: 'Most of my programs. I’d take a lower Tier B program to be closer to my partner.' },
-  C: { title: 'Tier C', body: 'My least favourite programs. I’d rather be long distance than match here. Use sparingly.' },
+  C: {
+    title: 'Tier C',
+    body: 'My least favourite programs. I’d rather be long distance than match here. Use sparingly.',
+  },
 };
 
 export function RankBoard({ initial }: { initial: BoardEntry[] }) {
@@ -80,7 +88,9 @@ export function RankBoard({ initial }: { initial: BoardEntry[] }) {
   const dndId = useId();
 
   // Live updates (e.g. from another tab) replace local state unless a drag is in progress.
-  const initialKey = initial.map((e) => `${e.programId}:${e.tier}:${e.acceptable}:${e.nrmpCode}:${e.officialCode ?? ''}`).join('|');
+  const initialKey = initial
+    .map((e) => `${e.programId}:${e.tier}:${e.acceptable}:${e.nrmpCode}:${e.officialCode ?? ''}`)
+    .join('|');
   useEffect(() => {
     if (!activeId) setBoard(group(initial));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -95,7 +105,9 @@ export function RankBoard({ initial }: { initial: BoardEntry[] }) {
   function persist(next: Board<BoardEntry>, prev: Board<BoardEntry>, message?: string) {
     setBoard(next);
     startSave(async () => {
-      const res = await saveList(flatten(next).map(({ programId, tier, acceptable }) => ({ programId, tier, acceptable })));
+      const res = await saveList(
+        flatten(next).map(({ programId, tier, acceptable }) => ({ programId, tier, acceptable })),
+      );
       if (res.error) {
         setBoard(prev);
         toast({ message: `Couldn’t save: ${res.error}` });
@@ -145,12 +157,22 @@ export function RankBoard({ initial }: { initial: BoardEntry[] }) {
     // start of the tier below); otherwise drop where the item is over.
     if (overId && !overId.startsWith('zone-') && !(keyboardDrag.current && changedTier)) {
       const tier = findTier(board, id)!;
-      if (findTier(board, overId) === tier) next = moveTo(board, id, tier, board[tier].findIndex((it) => it.programId === overId));
+      if (findTier(board, overId) === tier)
+        next = moveTo(
+          board,
+          id,
+          tier,
+          board[tier].findIndex((it) => it.programId === overId),
+        );
     }
     if (sameOrder(start, next)) return setBoard(next);
     const entry = byId.get(id)!;
     const toTier = findTier(next, id)!;
-    persist(next, start, findTier(start, id) !== toTier ? `Moved ${entry.name} to Tier ${toTier}` : `Moved ${entry.name}`);
+    persist(
+      next,
+      start,
+      findTier(start, id) !== toTier ? `Moved ${entry.name} to Tier ${toTier}` : `Moved ${entry.name}`,
+    );
   }
 
   const active = activeId ? byId.get(activeId) : null;
@@ -169,11 +191,14 @@ export function RankBoard({ initial }: { initial: BoardEntry[] }) {
       }}
       accessibility={{
         screenReaderInstructions: {
-          draggable: 'To pick up a program, press space or enter. Use the arrow keys to move it, including into another tier. Press space or enter to drop, or escape to cancel.',
+          draggable:
+            'To pick up a program, press space or enter. Use the arrow keys to move it, including into another tier. Press space or enter to drop, or escape to cancel.',
         },
       }}
     >
-      <p className="sr-only" aria-live="polite">{said}</p>
+      <p className="sr-only" aria-live="polite">
+        {said}
+      </p>
       <div className="flex flex-col gap-4" data-testid="rank-board">
         {TIERS.map((tier) => (
           <TierZone key={tier} tier={tier} count={board[tier].length}>
@@ -188,7 +213,10 @@ export function RankBoard({ initial }: { initial: BoardEntry[] }) {
                   onNudge={(dir) => persist(nudge(board, entry.programId, dir), board)}
                   onTier={(t) => persist(moveTo(board, entry.programId, t), board, `Moved ${entry.name} to Tier ${t}`)}
                   onAcceptable={(v) => {
-                    const next = { ...board, [tier]: board[tier].map((e) => (e.programId === entry.programId ? { ...e, acceptable: v } : e)) };
+                    const next = {
+                      ...board,
+                      [tier]: board[tier].map((e) => (e.programId === entry.programId ? { ...e, acceptable: v } : e)),
+                    };
                     persist(next, board);
                   }}
                   onRemove={async () => {
@@ -230,7 +258,9 @@ export function RankBoard({ initial }: { initial: BoardEntry[] }) {
           </TierZone>
         ))}
       </div>
-      <DragOverlay>{active ? <RowCard entry={active} rank={rankOf.get(active.programId)!} overlay /> : null}</DragOverlay>
+      <DragOverlay>
+        {active ? <RowCard entry={active} rank={rankOf.get(active.programId)!} overlay /> : null}
+      </DragOverlay>
     </DndContext>
   );
 }
@@ -252,7 +282,8 @@ function TierZone({ tier, count, children }: { tier: Tier; count: number; childr
     >
       <header className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 px-1">
         <h2 id={`tier-${tier}`} className="card-title flex items-center gap-2">
-          <TierBadge tier={tier} /> {TIER_COPY[tier].title} <span className="font-mono text-sm font-normal text-muted">({count})</span>
+          <TierBadge tier={tier} /> {TIER_COPY[tier].title}{' '}
+          <span className="font-mono text-sm font-normal text-muted">({count})</span>
         </h2>
         <p className="text-sm text-muted">{TIER_COPY[tier].body}</p>
       </header>
@@ -282,7 +313,11 @@ function Row(props: {
     id: props.entry.programId,
   });
   return (
-    <li ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }} className={cn(isDragging && 'opacity-40')}>
+    <li
+      ref={setNodeRef}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+      className={cn(isDragging && 'opacity-40')}
+    >
       <RowCard
         {...props}
         handle={
@@ -337,11 +372,23 @@ function RowCard({
         !entry.acceptable && 'opacity-60',
       )}
     >
-      {handle ?? <span className="flex min-h-11 w-8 items-center justify-center text-muted"><GripVertical className="h-5 w-5" aria-hidden /></span>}
-      <span className="w-7 shrink-0 text-right font-mono text-[15px] font-semibold tabular-nums text-plum-deep" aria-label={`Rank ${rank}`}>{rank}</span>
+      {handle ?? (
+        <span className="flex min-h-11 w-8 items-center justify-center text-muted">
+          <GripVertical className="h-5 w-5" aria-hidden />
+        </span>
+      )}
+      <span
+        className="w-7 shrink-0 text-right font-mono text-[15px] font-semibold tabular-nums text-plum-deep"
+        aria-label={`Rank ${rank}`}
+      >
+        {rank}
+      </span>
       <div className="min-w-0 flex-1 basis-40">
         <p className={cn('truncate text-sm font-medium', !entry.acceptable && 'line-through')}>{entry.name}</p>
-        <p className="truncate text-xs text-muted">{entry.place}{!entry.acceptable ? ' · not acceptable (left off your list)' : ''}</p>
+        <p className="truncate text-xs text-muted">
+          {entry.place}
+          {!entry.acceptable ? ' · not acceptable (left off your list)' : ''}
+        </p>
       </div>
       {overlay ? null : (
         <div className="flex w-full items-center justify-end gap-1 sm:w-auto">
@@ -355,30 +402,35 @@ function RowCard({
             </span>
           ) : (
             <>
-            <label className="sr-only" htmlFor={`code-${entry.programId}`}>NRMP code for {entry.name}</label>
-            <input
-              id={`code-${entry.programId}`}
-              value={code}
-              onChange={(e) => {
-                setCode(e.target.value.toUpperCase());
-                setCodeError(null);
-              }}
-              onBlur={async () => {
-                if (code === entry.nrmpCode) return;
-                if (code && !isValidProgramCode(code)) return setCodeError('9 or 10 characters, e.g. 1234140C0');
-                const res = await saveCode(entry.programId, code);
-                if (res.error) setCodeError(res.error);
-                else toast({ message: code ? `Saved code ${code} for ${entry.name}` : `Cleared code for ${entry.name}` });
-              }}
-              placeholder="NRMP code"
-              maxLength={10}
-              aria-invalid={!!codeError}
-              title={codeError ?? 'Type the program code from R3'}
-              className={cn(
-                'min-h-11 w-28 min-w-0 rounded-[12px] border bg-glass-strong px-2 font-mono text-xs uppercase placeholder:font-sans placeholder:normal-case',
-                codeError ? 'border-danger' : 'border-border',
-              )}
-            />
+              <label className="sr-only" htmlFor={`code-${entry.programId}`}>
+                NRMP code for {entry.name}
+              </label>
+              <input
+                id={`code-${entry.programId}`}
+                value={code}
+                onChange={(e) => {
+                  setCode(e.target.value.toUpperCase());
+                  setCodeError(null);
+                }}
+                onBlur={async () => {
+                  if (code === entry.nrmpCode) return;
+                  if (code && !isValidProgramCode(code)) return setCodeError('9 or 10 characters, e.g. 1234140C0');
+                  const res = await saveCode(entry.programId, code);
+                  if (res.error) setCodeError(res.error);
+                  else
+                    toast({
+                      message: code ? `Saved code ${code} for ${entry.name}` : `Cleared code for ${entry.name}`,
+                    });
+                }}
+                placeholder="NRMP code"
+                maxLength={10}
+                aria-invalid={!!codeError}
+                title={codeError ?? 'Type the program code from R3'}
+                className={cn(
+                  'min-h-11 w-28 min-w-0 rounded-[12px] border bg-glass-strong px-2 font-mono text-xs uppercase placeholder:font-sans placeholder:normal-case',
+                  codeError ? 'border-danger' : 'border-border',
+                )}
+              />
             </>
           )}
           <Select
@@ -387,23 +439,49 @@ function RowCard({
             onChange={(e) => onTier?.(e.target.value as Tier)}
             className="min-h-11 w-16 shrink-0 bg-[right_8px_center] px-2.5 pr-7"
           >
-            {TIERS.map((t) => <option key={t} value={t}>{t}</option>)}
+            {TIERS.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
           </Select>
           <span className="flex flex-col">
-            <button className="flex h-5.5 w-9 items-center justify-center rounded-md text-muted hover:bg-glass-strong disabled:opacity-30" disabled={isFirst} onClick={() => onNudge?.(-1)} aria-label={`Move ${entry.name} up`}>
+            <button
+              className="flex h-5.5 w-9 items-center justify-center rounded-md text-muted hover:bg-glass-strong disabled:opacity-30"
+              disabled={isFirst}
+              onClick={() => onNudge?.(-1)}
+              aria-label={`Move ${entry.name} up`}
+            >
               <ChevronUp className="h-4 w-4" aria-hidden />
             </button>
-            <button className="flex h-5.5 w-9 items-center justify-center rounded-md text-muted hover:bg-glass-strong disabled:opacity-30" disabled={isLast} onClick={() => onNudge?.(1)} aria-label={`Move ${entry.name} down`}>
+            <button
+              className="flex h-5.5 w-9 items-center justify-center rounded-md text-muted hover:bg-glass-strong disabled:opacity-30"
+              disabled={isLast}
+              onClick={() => onNudge?.(1)}
+              aria-label={`Move ${entry.name} down`}
+            >
               <ChevronDown className="h-4 w-4" aria-hidden />
             </button>
           </span>
-          <Switch checked={entry.acceptable} onChange={(v) => onAcceptable?.(v)} label={`${entry.name} is acceptable`} />
-          <button className="flex min-h-11 min-w-11 items-center justify-center rounded-[14px] text-muted hover:bg-glass-strong hover:text-danger" onClick={onRemove} aria-label={`Remove ${entry.name}`}>
+          <Switch
+            checked={entry.acceptable}
+            onChange={(v) => onAcceptable?.(v)}
+            label={`${entry.name} is acceptable`}
+          />
+          <button
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-[14px] text-muted hover:bg-glass-strong hover:text-danger"
+            onClick={onRemove}
+            aria-label={`Remove ${entry.name}`}
+          >
             <Trash2 className="h-4 w-4" aria-hidden />
           </button>
         </div>
       )}
-      {codeError ? <p className="w-full pl-17 text-xs text-danger" role="alert">{codeError}</p> : null}
+      {codeError ? (
+        <p className="w-full pl-17 text-xs text-danger" role="alert">
+          {codeError}
+        </p>
+      ) : null}
     </div>
   );
 }

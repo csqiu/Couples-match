@@ -1,11 +1,47 @@
 'use client';
-import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useDraggable, useSensor, useSensors, type DragEndEvent, type DragOverEvent, type DragStartEvent } from '@dnd-kit/core';
-import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import {
+  closestCenter,
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  useDraggable,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type DragOverEvent,
+  type DragStartEvent,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import type { CoupleData, StoredSettings } from '@pairwise/db';
 import { useDroppable } from '@dnd-kit/core';
 import { NRMP_RULES, type MatchType } from '@pairwise/engine';
-import { ArrowDownUp, CircleAlert, CircleCheck, Crosshair, Download, FlaskConical, GripVertical, History, ListFilter, Lock, Map as MapIcon, Plus, Printer, Save, Search, TriangleAlert, Undo2, X } from 'lucide-react';
+import {
+  ArrowDownUp,
+  CircleAlert,
+  CircleCheck,
+  Crosshair,
+  Download,
+  FlaskConical,
+  GripVertical,
+  History,
+  ListFilter,
+  Lock,
+  Map as MapIcon,
+  Plus,
+  Printer,
+  Save,
+  Search,
+  TriangleAlert,
+  Undo2,
+  X,
+} from 'lucide-react';
 import Link from 'next/link';
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { EngineError } from '@/components/engine-error';
@@ -20,11 +56,33 @@ import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/components/ui/toast';
 import { cn } from '@/lib/cn';
 import { toCsv } from '@/lib/csv-export';
-import { checklistFor, DEFAULT_LIST_ORDER, feesFor, RANK_LIMIT, type AvailablePair, type FinalList, type ListOrder, type Trade, type ListRow, type MoveResult } from '@/lib/final-list';
+import {
+  checklistFor,
+  DEFAULT_LIST_ORDER,
+  feesFor,
+  RANK_LIMIT,
+  type AvailablePair,
+  type FinalList,
+  type ListOrder,
+  type Trade,
+  type ListRow,
+  type MoveResult,
+} from '@/lib/final-list';
 import type { BatchItem } from '@/lib/batch-filter';
 import { holdsFor, indexTies, type Holds } from '@/lib/list-ties';
 import { useEngine, useFinalList } from '@/lib/use-analysis';
-import { addDragPin, putBackOnList, releaseHeldPrograms, removeFromList, removePin, saveVersion, setIncluded, setListLength, setListOrder, setNoMatchUnlocked } from './actions';
+import {
+  addDragPin,
+  putBackOnList,
+  releaseHeldPrograms,
+  removeFromList,
+  removePin,
+  saveVersion,
+  setIncluded,
+  setListLength,
+  setListOrder,
+  setNoMatchUnlocked,
+} from './actions';
 import { BatchPanel } from './batch-panel';
 import { Brackets, HoldsText } from './brackets';
 import { allReachable, simulate, SimulatorPanel, type RowReach, type Scenario } from './simulator';
@@ -52,7 +110,13 @@ export function ListView({
 }) {
   const [localPins, setLocalPins] = useState<CoupleData['pins']>([]);
   // List settings changed here, shown at once (the server copy catches up on revalidate).
-  const [local, setLocal] = useState<{ included?: string[]; removed?: string[]; unlocked?: boolean; length?: number; order?: ListOrder }>({});
+  const [local, setLocal] = useState<{
+    included?: string[];
+    removed?: string[];
+    unlocked?: boolean;
+    length?: number;
+    order?: ListOrder;
+  }>({});
   const stored = (data.couple.settings ?? {}) as StoredSettings;
   const settings = useMemo<StoredSettings>(
     () => ({
@@ -92,7 +156,9 @@ export function ListView({
   const pinAddedAt = useRef(new Map<string, number>());
   useEffect(() => {
     const server = new Set(data.pins.map((p) => p.id));
-    setLocalPins((xs) => xs.filter((p) => !server.has(p.id) && Date.now() - (pinAddedAt.current.get(p.id) ?? 0) < 15_000));
+    setLocalPins((xs) =>
+      xs.filter((p) => !server.has(p.id) && Date.now() - (pinAddedAt.current.get(p.id) ?? 0) < 15_000),
+    );
   }, [data.pins]);
   const opts = useMemo(() => ({ names, matchType }), [names, matchType]);
   const { result, busy, error, retry } = useFinalList(merged, opts);
@@ -102,7 +168,13 @@ export function ListView({
 
   const lengthTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** A move that clashes with a rule: kept where it was dropped, with Undo or Resolve (bug log #20). */
-  const [clash, setClash] = useState<{ pinId: string; pairId: string; added: boolean; before?: string[]; parts: Extract<MoveResult, { ok: false }>['parts'] } | null>(null);
+  const [clash, setClash] = useState<{
+    pinId: string;
+    pairId: string;
+    added: boolean;
+    before?: string[];
+    parts: Extract<MoveResult, { ok: false }>['parts'];
+  } | null>(null);
   const [coffee, setCoffee] = useState(false); // the coffee button, floated after a CSV export
   const footerLift = useFooterLift(); // keeps the over-limit badge above the footer
 
@@ -141,7 +213,15 @@ export function ListView({
     const held = new Set(result.held ? [...result.held.programs[0], ...result.held.programs[1]].map((p) => p.id) : []);
     const heldPair = (pair: AvailablePair) => held.has(pair.sides[0].id) || held.has(pair.sides[1].id);
     return [
-      ...rows.filter((r) => r.band !== 'no_match').map((r): BatchItem => ({ pairId: r.pairId, pair: r.pair, distanceMi: r.distanceMi, rank: r.rank, status: r.added ? 'added' : 'on' })),
+      ...rows
+        .filter((r) => r.band !== 'no_match')
+        .map((r): BatchItem => ({
+          pairId: r.pairId,
+          pair: r.pair,
+          distanceMi: r.distanceMi,
+          rank: r.rank,
+          status: r.added ? 'added' : 'on',
+        })),
       ...result.available.map((a): BatchItem => ({
         pairId: a.pairId,
         pair: a.pair,
@@ -156,7 +236,11 @@ export function ListView({
     if (!result) return;
     const remove = items.filter((i) => i.status === 'on').map((i) => i.pairId);
     const unInclude = items.filter((i) => i.status === 'added').map((i) => i.pairId);
-    const before = { target: result.target, removed: settings.removedPairs ?? [], included: settings.includedPairs ?? [] };
+    const before = {
+      target: result.target,
+      removed: settings.removedPairs ?? [],
+      included: settings.includedPairs ?? [],
+    };
     const length = Math.max(1, result.target - remove.length);
     // Shown at once; the server copy catches up.
     setLocal((l) => ({
@@ -193,14 +277,21 @@ export function ListView({
       length,
     }));
     const res = await tracked(putBackOnList({ restore, include, length }));
-    toast({ message: res.error ? `Couldn’t save: ${res.error}` : `Added ${items.length} pair${items.length === 1 ? '' : 's'} to your list.` });
+    toast({
+      message: res.error
+        ? `Couldn’t save: ${res.error}`
+        : `Added ${items.length} pair${items.length === 1 ? '' : 's'} to your list.`,
+    });
   }
 
   // "Try an outcome": the programs each partner could get into, and where the couple would match.
   const [scenario, setScenario] = useState<Scenario | null>(null);
   const simRows = useMemo(() => rows.slice(0, n), [rows, n]);
   const sim = useMemo(() => (scenario ? simulate(simRows, scenario) : null), [simRows, scenario]);
-  const checklist = useMemo(() => (result ? checklistFor(result.rows, n, names, result.hasCycles) : []), [result, n, names]);
+  const checklist = useMemo(
+    () => (result ? checklistFor(result.rows, n, names, result.hasCycles) : []),
+    [result, n, names],
+  );
 
   // Relationship brackets: from the row whose details are open, or the row being dragged, to
   // the nearest rows that must stay above and below it. While dragging they follow the row
@@ -217,7 +308,10 @@ export function ListView({
     return from < 0 || to < 0 ? ids : arrayMove(ids, from, to);
   }, [ids, drag]);
   const focus = drag?.id ?? (picked && ids.includes(picked) ? picked : null);
-  const holds = useMemo<Holds>(() => (ties && focus ? holdsFor(ties, projected, focus) : { above: null, below: null }), [ties, projected, focus]);
+  const holds = useMemo<Holds>(
+    () => (ties && focus ? holdsFor(ties, projected, focus) : { above: null, below: null }),
+    [ties, projected, focus],
+  );
   const rankOf = useMemo(() => {
     const pos = new Map(projected.map((id, i) => [id, i + 1]));
     return (id: string) => pos.get(id) ?? 0;
@@ -241,7 +335,13 @@ export function ListView({
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
-  async function savePin(higher: string, lower: string, moved: 'higher' | 'lower', quiet = false, before?: string[]): Promise<string | null> {
+  async function savePin(
+    higher: string,
+    lower: string,
+    moved: 'higher' | 'lower',
+    quiet = false,
+    before?: string[],
+  ): Promise<string | null> {
     const res = await addDragPin(higher, lower, moved);
     if (res.error || !res.id) {
       toast({ message: `Couldn’t save: ${res.error}` });
@@ -250,7 +350,10 @@ export function ListView({
     }
     const id = res.id;
     pinAddedAt.current.set(id, Date.now());
-    setLocalPins((xs) => [...xs, { id, higher_pair: higher, lower_pair: lower, source: 'manual_drag', comparison_id: null, moved_pair: moved }]);
+    setLocalPins((xs) => [
+      ...xs,
+      { id, higher_pair: higher, lower_pair: lower, source: 'manual_drag', comparison_id: null, moved_pair: moved },
+    ]);
     // The list will be recalculated with this move in it; let that copy take over when it lands.
     setShown((cur) => (cur ? { ...cur, settle: true } : cur));
     if (quiet) return id;
@@ -270,10 +373,18 @@ export function ListView({
   }
 
   /** The move goes against a rule: keep it where it was dropped and say so, with Undo and Resolve. */
-  async function keepClashing(higher: string, lower: string, moved: 'higher' | 'lower', res: Extract<MoveResult, { ok: false }>, include?: string, before?: string[]) {
+  async function keepClashing(
+    higher: string,
+    lower: string,
+    moved: 'higher' | 'lower',
+    res: Extract<MoveResult, { ok: false }>,
+    include?: string,
+    before?: string[],
+  ) {
     if (include) await includePair(include, true);
     const pinId = await savePin(higher, lower, moved, true, before);
-    if (pinId) setClash({ pinId, pairId: moved === 'higher' ? higher : lower, added: !!include, before, parts: res.parts });
+    if (pinId)
+      setClash({ pinId, pairId: moved === 'higher' ? higher : lower, added: !!include, before, parts: res.parts });
   }
 
   async function undoClash() {
@@ -303,7 +414,14 @@ export function ListView({
       await includePair(pairId, true); // dropped at the end: it joins in its own place
       return toast({ message: 'Added to your list.' });
     }
-    const check = await call({ kind: 'move', data: merged, moving: pairId, target: target.pairId, names, moved: 'higher' });
+    const check = await call({
+      kind: 'move',
+      data: merged,
+      moving: pairId,
+      target: target.pairId,
+      names,
+      moved: 'higher',
+    });
     if (!check.ok) return keepClashing(pairId, target.pairId, 'higher', check, pairId);
     await includePair(pairId, true);
     await savePin(pairId, target.pairId, 'higher');
@@ -319,7 +437,8 @@ export function ListView({
     const from = rows.findIndex((r) => r.pairId === activeId);
     const to = rows.findIndex((r) => r.pairId === overId);
     if (from < 0 || to < 0) return;
-    if (rows[to].locked) return toast({ message: 'No Match rows are locked at the end. Unlock them to move rows among them.' });
+    if (rows[to].locked)
+      return toast({ message: 'No Match rows are locked at the end. Unlock them to move rows among them.' });
     // Dropped above the row it's over (moving up) or below it (moving down).
     const up = to < from;
     const [higher, lower] = up ? [activeId, overId] : [overId, activeId];
@@ -332,7 +451,12 @@ export function ListView({
     else await keepClashing(higher, lower, moved, check, undefined, before);
   }
 
-  if (!result) return error ? <EngineError error={error} onRetry={retry} /> : <div className="glass h-96 animate-pulse" aria-label="Loading" />;
+  if (!result)
+    return error ? (
+      <EngineError error={error} onRetry={retry} />
+    ) : (
+      <div className="glass h-96 animate-pulse" aria-label="Loading" />
+    );
   if (!result.rows.length) {
     return (
       <div className="glass p-10 text-center text-sm text-muted">
@@ -349,8 +473,9 @@ export function ListView({
           <div>
             <h1 className="page-title">Final list</h1>
             <p className="mt-1 max-w-2xl text-sm text-muted">
-              Your couple’s rank list, in order. Drag a row to move it — if a rule you set blocks the move, we’ll say why.
-              Pairs not on the list are in “Not on your list”: drag one in, or add it. Enter it into R3 exactly as shown.
+              Your couple’s rank list, in order. Drag a row to move it — if a rule you set blocks the move, we’ll say
+              why. Pairs not on the list are in “Not on your list”: drag one in, or add it. Enter it into R3 exactly as
+              shown.
             </p>
           </div>
           <SaveVersionButton
@@ -366,7 +491,11 @@ export function ListView({
           <Button variant="secondary" aria-pressed={batch} onClick={() => setBatch(!batch)} data-testid="batch-toggle">
             <ListFilter className="h-4 w-4" aria-hidden /> Filter and Edit
           </Button>
-          <Button variant="secondary" aria-pressed={!!scenario} onClick={() => setScenario(scenario ? null : allReachable(result.programs))}>
+          <Button
+            variant="secondary"
+            aria-pressed={!!scenario}
+            onClick={() => setScenario(scenario ? null : allReachable(result.programs))}
+          >
             <FlaskConical className="h-4 w-4" aria-hidden /> Try an Outcome
           </Button>
           <Link href="/app/compare?mode=specific" className={buttonVariants({ variant: 'secondary' })}>
@@ -381,7 +510,10 @@ export function ListView({
           <Button
             variant="secondary"
             onClick={() => {
-              download(`couples-list-${new Date().toISOString().slice(0, 10)}.csv`, toCsv(rows.slice(0, RANK_LIMIT), names));
+              download(
+                `couples-list-${new Date().toISOString().slice(0, 10)}.csv`,
+                toCsv(rows.slice(0, RANK_LIMIT), names),
+              );
               setCoffee(true);
             }}
           >
@@ -405,207 +537,258 @@ export function ListView({
       ) : null}
 
       {scenario ? (
-        <SimulatorPanel programs={result.programs} names={names} rows={simRows} scenario={scenario} onChange={setScenario} onClose={() => setScenario(null)} />
+        <SimulatorPanel
+          programs={result.programs}
+          names={names}
+          rows={simRows}
+          scenario={scenario}
+          onChange={setScenario}
+          onClose={() => setScenario(null)}
+        />
       ) : null}
 
-      <DndContext id={dndId} sensors={sensors} collisionDetection={closestCenter} onDragStart={onDragStart} onDragOver={onDragOver} onDragCancel={() => setDrag(null)} onDragEnd={onDragEnd}>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <section aria-label="Ranked pairs" className={cn('glass min-w-0 p-2 sm:p-3', busy && 'opacity-70')}>
-          <BandCounts rows={rows} />
-          <div className="mt-1 mb-2 ml-5 grid grid-cols-[2.25rem_1.5rem_minmax(0,1fr)_auto] gap-x-2 px-1.5 sm:ml-6 font-mono text-[11px] font-medium tracking-[0.08em] text-muted uppercase sm:grid-cols-[2.5rem_1.5rem_minmax(0,1fr)_11.5rem] sm:gap-x-3 sm:px-2">
-            <span className="text-right">#</span>
-            <span />
-            <span className="grid grid-cols-1 sm:grid-cols-2 sm:gap-3">
-              <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-partner-1" aria-hidden />{names[0]}<span className="sm:hidden"> / {names[1]}</span></span>
-              <span className="hidden items-center gap-1.5 sm:flex"><span className="h-2 w-2 rounded-full bg-partner-2" aria-hidden />{names[1]}</span>
-            </span>
-            <span className="text-right">Distance</span>
-          </div>
-          <SortableContext items={ids} strategy={verticalListSortingStrategy}>
-            <div ref={listBox} className="relative pl-5 sm:pl-6">
-            <Brackets container={listBox} focus={focus} holds={holds} rankOf={rankOf} names={names} />
-            <p className="sr-only" aria-live="polite">
-              {crossing ? `Crossing rank ${rankOf(crossing.id)}, ${labelOf(crossing.id)}. Dropping here clashes with something you set.` : ''}
-            </p>
-            <ol className="flex flex-col gap-1" data-testid="final-list">
-              {rows.map((r) => (
-                <Fragment key={r.pairId}>
-                  {r.rank === RANK_LIMIT + 1 ? (
-                    <li role="separator" className="my-1 flex items-center gap-2 text-xs font-medium text-warn" data-testid="limit-line">
-                      <span className="h-px flex-1 bg-warn" aria-hidden />
-                      NRMP limit: rows below #{RANK_LIMIT} won’t be submitted
-                      <span className="h-px flex-1 bg-warn" aria-hidden />
-                    </li>
-                  ) : null}
-                  <Row
-                    row={r}
-                    reach={sim ? sim.reach[r.rank - 1] ?? 'out' : undefined}
-                    overLimit={r.rank > RANK_LIMIT}
-                    names={names}
-                    total={rows.length}
-                    onRemove={r.added ? () => void includePair(r.pairId, false) : undefined}
-                    onPicked={(on) => setPicked((cur) => (on ? r.pairId : cur === r.pairId ? null : cur))}
-                    focused={r.pairId === focus && !drag}
-                    holds={r.pairId === focus && !drag ? <HoldsText holds={holds} rankOf={rankOf} labelOf={labelOf} names={names} /> : null}
-                  />
-                </Fragment>
-              ))}
-            </ol>
+      <DndContext
+        id={dndId}
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragStart={onDragStart}
+        onDragOver={onDragOver}
+        onDragCancel={() => setDrag(null)}
+        onDragEnd={onDragEnd}
+      >
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <section aria-label="Ranked pairs" className={cn('glass min-w-0 p-2 sm:p-3', busy && 'opacity-70')}>
+            <BandCounts rows={rows} />
+            <div className="mt-1 mb-2 ml-5 grid grid-cols-[2.25rem_1.5rem_minmax(0,1fr)_auto] gap-x-2 px-1.5 sm:ml-6 font-mono text-[11px] font-medium tracking-[0.08em] text-muted uppercase sm:grid-cols-[2.5rem_1.5rem_minmax(0,1fr)_11.5rem] sm:gap-x-3 sm:px-2">
+              <span className="text-right">#</span>
+              <span />
+              <span className="grid grid-cols-1 sm:grid-cols-2 sm:gap-3">
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-partner-1" aria-hidden />
+                  {names[0]}
+                  <span className="sm:hidden"> / {names[1]}</span>
+                </span>
+                <span className="hidden items-center gap-1.5 sm:flex">
+                  <span className="h-2 w-2 rounded-full bg-partner-2" aria-hidden />
+                  {names[1]}
+                </span>
+              </span>
+              <span className="text-right">Distance</span>
             </div>
-          </SortableContext>
-          <ListEnd />
-        </section>
-
-        <aside className="flex min-w-0 flex-col gap-4">
-          <Card className="flex flex-col gap-4 p-4 sm:p-4">
-            <Field
-              label={`List length: ${result.target} rank${result.target === 1 ? '' : 's'}`}
-              htmlFor="length"
-              hint={`Pairs where you both match, then the No Match rows. NRMP allows ${RANK_LIMIT}.${
-                rows.length !== result.target ? ` Pairs you added make it ${rows.length}.` : ''
-              }`}
-            >
-              <input
-                id="length"
-                type="range"
-                min={result.minTarget}
-                max={result.maxTarget}
-                value={result.target}
-                onChange={(e) => {
-                  const v = Number(e.target.value);
-                  setLocal((l) => ({ ...l, length: v }));
-                  // Pending from the first move of the slider, so a refresh can't snap it back mid-drag.
-                  if (lengthTimer.current) clearTimeout(lengthTimer.current);
-                  else pendingSaves.current++;
-                  lengthTimer.current = setTimeout(() => {
-                    lengthTimer.current = null;
-                    void setListLength(v).finally(() => pendingSaves.current--);
-                  }, 500);
-                }}
-                className="w-full accent-[var(--action)]"
-              />
-            </Field>
-            <Field
-              label="Show the list in"
-              htmlFor="list-order"
-              hint={
-                result.order === 'engine'
-                  ? 'The engine’s own order.'
-                  : `Rows whose order can’t change where you match are sorted to read easily${result.tidied ? ` (${result.tidied} moved)` : ''}. The outcome is exactly the same.`
-              }
-            >
-              <select
-                id="list-order"
-                className="min-h-[46px] w-full rounded-[14px] border border-border bg-glass-strong px-3.5 text-[15px] focus-visible:outline-action"
-                value={result.order}
-                onChange={async (e) => {
-                  const order = e.target.value as ListOrder;
-                  setLocal((l) => ({ ...l, order }));
-                  const res = await tracked(setListOrder(order));
-                  if (res.error) toast({ message: `Couldn’t save: ${res.error}` });
-                }}
-              >
-                <option value="partner1">{names[0]}’s order first</option>
-                <option value="partner2">{names[1]}’s order first</option>
-                <option value="balanced">Both ranks together</option>
-                <option value="engine">Engine order (no tidying)</option>
-              </select>
-            </Field>
-            <div className="flex items-center justify-between gap-3">
-              <label htmlFor="nm-lock" className="text-sm">
-                <span className="font-medium">Keep No Match rows at the end</span>
-                <span className="block text-xs text-muted">Locked in order: {names[0]} matches first, then {names[1]}.</span>
-              </label>
-              <Switch
-                id="nm-lock"
-                label="Keep No Match rows locked at the end"
-                checked={result.noMatchLocked}
-                onChange={async (locked) => {
-                  setLocal((l) => ({ ...l, unlocked: !locked }));
-                  const res = await tracked(setNoMatchUnlocked(!locked));
-                  if (res.error) toast({ message: `Couldn’t save: ${res.error}` });
-                }}
-              />
-            </div>
-          </Card>
-
-          {result.held ? (
-            <HeldNotice
-              held={result.held}
-              names={names}
-              onRelease={async () => {
-                const res = await tracked(releaseHeldPrograms());
-                toast({ message: res.error ? `Couldn’t save: ${res.error}` : 'Brought them in. They’re placed by your answers and rules.' });
-              }}
-            />
-          ) : null}
-          <AvailablePanel
-            pairs={result.available}
-            names={names}
-            // Same as "Put back" in Filter and edit: a pair you removed gets its room back.
-            onAdd={(ids) => batchPutBack(batchItems.filter((i) => ids.includes(i.pairId)))}
-          />
-
-          {fees ? (
-            <Card className="p-4 sm:p-4" data-testid="fees">
-              <h2 className="small-title mb-2">Fee estimate</h2>
-              <dl className="flex flex-col gap-3 text-sm">
-                {fees.partners.map((p, k) => (
-                  <div key={k}>
-                    <dt className="font-medium">{names[k]}: <span className="font-mono">${p.totalUsd}</span></dt>
-                    <dd className="text-xs text-muted">
-                      {p.uniqueCodes} unique program codes ({NRMP_RULES.includedUniqueCodes} included) · extra ranks ${p.extraRankFeeUsd} · list
-                      length ${p.lengthFeeUsd} · couples fee ${p.couplesFeeUsd}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              {fees.tierWarning ? (
-                <p className="mt-3 rounded-[12px] bg-warn-soft/85 px-3 py-2 text-xs text-warn">
-                  Cutting {fees.tierWarning.pairsToCut} pair{fees.tierWarning.pairsToCut === 1 ? '' : 's'} would save $
-                  {fees.tierWarning.saveUsdPerPartner} each.
+            <SortableContext items={ids} strategy={verticalListSortingStrategy}>
+              <div ref={listBox} className="relative pl-5 sm:pl-6">
+                <Brackets container={listBox} focus={focus} holds={holds} rankOf={rankOf} names={names} />
+                <p className="sr-only" aria-live="polite">
+                  {crossing
+                    ? `Crossing rank ${rankOf(crossing.id)}, ${labelOf(crossing.id)}. Dropping here clashes with something you set.`
+                    : ''}
                 </p>
-              ) : null}
-              <p className="mt-3 text-xs text-muted">
-                Estimate only, from rules not yet verified against nrmp.org. Base registration fees not included.
-              </p>
-            </Card>
-          ) : null}
+                <ol className="flex flex-col gap-1" data-testid="final-list">
+                  {rows.map((r) => (
+                    <Fragment key={r.pairId}>
+                      {r.rank === RANK_LIMIT + 1 ? (
+                        <li
+                          role="separator"
+                          className="my-1 flex items-center gap-2 text-xs font-medium text-warn"
+                          data-testid="limit-line"
+                        >
+                          <span className="h-px flex-1 bg-warn" aria-hidden />
+                          NRMP limit: rows below #{RANK_LIMIT} won’t be submitted
+                          <span className="h-px flex-1 bg-warn" aria-hidden />
+                        </li>
+                      ) : null}
+                      <Row
+                        row={r}
+                        reach={sim ? (sim.reach[r.rank - 1] ?? 'out') : undefined}
+                        overLimit={r.rank > RANK_LIMIT}
+                        names={names}
+                        total={rows.length}
+                        onRemove={r.added ? () => void includePair(r.pairId, false) : undefined}
+                        onPicked={(on) => setPicked((cur) => (on ? r.pairId : cur === r.pairId ? null : cur))}
+                        focused={r.pairId === focus && !drag}
+                        holds={
+                          r.pairId === focus && !drag ? (
+                            <HoldsText holds={holds} rankOf={rankOf} labelOf={labelOf} names={names} />
+                          ) : null
+                        }
+                      />
+                    </Fragment>
+                  ))}
+                </ol>
+              </div>
+            </SortableContext>
+            <ListEnd />
+          </section>
 
-          <Card className="p-4 sm:p-4" data-testid="checklist">
-            <h2 className="small-title mb-2">Before you certify in R3</h2>
-            <ul className="flex flex-col gap-2 text-sm">
-              {checklist.map((c) => (
-                <li key={c.label} className="flex gap-2">
-                  {c.ok ? <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-label="Done" /> : <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-warn" aria-label="To do" />}
-                  <span>
-                    {c.label}
-                    {c.detail ? <span className="block text-xs text-muted">{c.detail}</span> : null}
+          <aside className="flex min-w-0 flex-col gap-4">
+            <Card className="flex flex-col gap-4 p-4 sm:p-4">
+              <Field
+                label={`List length: ${result.target} rank${result.target === 1 ? '' : 's'}`}
+                htmlFor="length"
+                hint={`Pairs where you both match, then the No Match rows. NRMP allows ${RANK_LIMIT}.${
+                  rows.length !== result.target ? ` Pairs you added make it ${rows.length}.` : ''
+                }`}
+              >
+                <input
+                  id="length"
+                  type="range"
+                  min={result.minTarget}
+                  max={result.maxTarget}
+                  value={result.target}
+                  onChange={(e) => {
+                    const v = Number(e.target.value);
+                    setLocal((l) => ({ ...l, length: v }));
+                    // Pending from the first move of the slider, so a refresh can't snap it back mid-drag.
+                    if (lengthTimer.current) clearTimeout(lengthTimer.current);
+                    else pendingSaves.current++;
+                    lengthTimer.current = setTimeout(() => {
+                      lengthTimer.current = null;
+                      void setListLength(v).finally(() => pendingSaves.current--);
+                    }, 500);
+                  }}
+                  className="w-full accent-[var(--action)]"
+                />
+              </Field>
+              <Field
+                label="Show the list in"
+                htmlFor="list-order"
+                hint={
+                  result.order === 'engine'
+                    ? 'The engine’s own order.'
+                    : `Rows whose order can’t change where you match are sorted to read easily${result.tidied ? ` (${result.tidied} moved)` : ''}. The outcome is exactly the same.`
+                }
+              >
+                <select
+                  id="list-order"
+                  className="min-h-[46px] w-full rounded-[14px] border border-border bg-glass-strong px-3.5 text-[15px] focus-visible:outline-action"
+                  value={result.order}
+                  onChange={async (e) => {
+                    const order = e.target.value as ListOrder;
+                    setLocal((l) => ({ ...l, order }));
+                    const res = await tracked(setListOrder(order));
+                    if (res.error) toast({ message: `Couldn’t save: ${res.error}` });
+                  }}
+                >
+                  <option value="partner1">{names[0]}’s order first</option>
+                  <option value="partner2">{names[1]}’s order first</option>
+                  <option value="balanced">Both ranks together</option>
+                  <option value="engine">Engine order (no tidying)</option>
+                </select>
+              </Field>
+              <div className="flex items-center justify-between gap-3">
+                <label htmlFor="nm-lock" className="text-sm">
+                  <span className="font-medium">Keep No Match rows at the end</span>
+                  <span className="block text-xs text-muted">
+                    Locked in order: {names[0]} matches first, then {names[1]}.
                   </span>
-                </li>
-              ))}
-            </ul>
-          </Card>
+                </label>
+                <Switch
+                  id="nm-lock"
+                  label="Keep No Match rows locked at the end"
+                  checked={result.noMatchLocked}
+                  onChange={async (locked) => {
+                    setLocal((l) => ({ ...l, unlocked: !locked }));
+                    const res = await tracked(setNoMatchUnlocked(!locked));
+                    if (res.error) toast({ message: `Couldn’t save: ${res.error}` });
+                  }}
+                />
+              </div>
+            </Card>
 
-          {result.trades.length ? (
-            <Card tone="strong" className="p-4 sm:p-4" data-testid="trades">
-              <h2 className="small-title">What you’re trading</h2>
-              <p className="mt-0.5 mb-3 text-xs text-muted">Rows where one of you gets a program you ranked lower, and what you get for it.</p>
-              <ul className="flex flex-col gap-3 text-[13px] leading-relaxed">
-                {result.trades.map((t) => (
-                  <TradeLine key={`${t.rank}-${t.partner}`} t={t} names={names} />
+            {result.held ? (
+              <HeldNotice
+                held={result.held}
+                names={names}
+                onRelease={async () => {
+                  const res = await tracked(releaseHeldPrograms());
+                  toast({
+                    message: res.error
+                      ? `Couldn’t save: ${res.error}`
+                      : 'Brought them in. They’re placed by your answers and rules.',
+                  });
+                }}
+              />
+            ) : null}
+            <AvailablePanel
+              pairs={result.available}
+              names={names}
+              // Same as "Put back" in Filter and edit: a pair you removed gets its room back.
+              onAdd={(ids) => batchPutBack(batchItems.filter((i) => ids.includes(i.pairId)))}
+            />
+
+            {fees ? (
+              <Card className="p-4 sm:p-4" data-testid="fees">
+                <h2 className="small-title mb-2">Fee estimate</h2>
+                <dl className="flex flex-col gap-3 text-sm">
+                  {fees.partners.map((p, k) => (
+                    <div key={k}>
+                      <dt className="font-medium">
+                        {names[k]}: <span className="font-mono">${p.totalUsd}</span>
+                      </dt>
+                      <dd className="text-xs text-muted">
+                        {p.uniqueCodes} unique program codes ({NRMP_RULES.includedUniqueCodes} included) · extra ranks $
+                        {p.extraRankFeeUsd} · list length ${p.lengthFeeUsd} · couples fee ${p.couplesFeeUsd}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+                {fees.tierWarning ? (
+                  <p className="mt-3 rounded-[12px] bg-warn-soft/85 px-3 py-2 text-xs text-warn">
+                    Cutting {fees.tierWarning.pairsToCut} pair{fees.tierWarning.pairsToCut === 1 ? '' : 's'} would save
+                    ${fees.tierWarning.saveUsdPerPartner} each.
+                  </p>
+                ) : null}
+                <p className="mt-3 text-xs text-muted">
+                  Estimate only, from rules not yet verified against nrmp.org. Base registration fees not included.
+                </p>
+              </Card>
+            ) : null}
+
+            <Card className="p-4 sm:p-4" data-testid="checklist">
+              <h2 className="small-title mb-2">Before you certify in R3</h2>
+              <ul className="flex flex-col gap-2 text-sm">
+                {checklist.map((c) => (
+                  <li key={c.label} className="flex gap-2">
+                    {c.ok ? (
+                      <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-label="Done" />
+                    ) : (
+                      <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-warn" aria-label="To do" />
+                    )}
+                    <span>
+                      {c.label}
+                      {c.detail ? <span className="block text-xs text-muted">{c.detail}</span> : null}
+                    </span>
+                  </li>
                 ))}
               </ul>
             </Card>
-          ) : null}
 
-        </aside>
-      </div>
+            {result.trades.length ? (
+              <Card tone="strong" className="p-4 sm:p-4" data-testid="trades">
+                <h2 className="small-title">What you’re trading</h2>
+                <p className="mt-0.5 mb-3 text-xs text-muted">
+                  Rows where one of you gets a program you ranked lower, and what you get for it.
+                </p>
+                <ul className="flex flex-col gap-3 text-[13px] leading-relaxed">
+                  {result.trades.map((t) => (
+                    <TradeLine key={`${t.rank}-${t.partner}`} t={t} names={names} />
+                  ))}
+                </ul>
+              </Card>
+            ) : null}
+          </aside>
+        </div>
       </DndContext>
 
       <FloatingStack>
         {coffee ? <FloatingCoffee docked onClose={() => setCoffee(false)} /> : null}
-        <ClashNotice clash={clash} unresolved={result.hasCycles} names={names} onUndo={() => void undoClash()} onClose={() => setClash(null)} />
+        <ClashNotice
+          clash={clash}
+          unresolved={result.hasCycles}
+          names={names}
+          onUndo={() => void undoClash()}
+          onClose={() => setClash(null)}
+        />
       </FloatingStack>
 
       {over > 0 ? (
@@ -683,7 +866,10 @@ function Row({
           {reach === 'out' ? <span className="sr-only"> (out of reach in this outcome)</span> : null}
         </span>
         {row.locked ? (
-          <span className="flex min-h-10 items-center justify-center text-muted sm:min-h-8" title="Locked at the end of the list">
+          <span
+            className="flex min-h-10 items-center justify-center text-muted sm:min-h-8"
+            title="Locked at the end of the list"
+          >
             <Lock className="h-4 w-4" aria-label="Locked" />
           </span>
         ) : (
@@ -702,7 +888,12 @@ function Row({
           onPinnedChange={onPicked}
           trigger={<PairNames pair={row.pair} columns className="min-h-10 content-center py-0.5 sm:min-h-8" />}
         >
-          <PairMedium pair={row.pair} names={names} heading={`Rank ${row.rank} of ${total}`} why={<WhyText parts={row.whyParts} names={names} fallback={row.why} />}>
+          <PairMedium
+            pair={row.pair}
+            names={names}
+            heading={`Rank ${row.rank} of ${total}`}
+            why={<WhyText parts={row.whyParts} names={names} fallback={row.why} />}
+          >
             {holds}
             <Link
               href={`/app/compare?mode=specific&a=${encodeURIComponent(row.pairId)}`}
@@ -770,20 +961,32 @@ function ListEnd() {
  * matches the saved one (bug log #35). They wait in "Not on your list"; one button brings
  * them all in.
  */
-function HeldNotice({ held, names, onRelease }: { held: NonNullable<FinalList['held']>; names: [string, string]; onRelease: () => Promise<void> }) {
+function HeldNotice({
+  held,
+  names,
+  onRelease,
+}: {
+  held: NonNullable<FinalList['held']>;
+  names: [string, string];
+  onRelease: () => Promise<void>;
+}) {
   const [busy, setBusy] = useState(false);
   return (
     <Card className="flex flex-col gap-2 border-warn/40 bg-warn-soft/70 p-4 sm:p-4" data-testid="held">
       <h2 className="small-title">Kept off after restoring</h2>
       <p className="text-xs text-muted">
-        These programs were added after the version you restored, so {held.pairs} pair{held.pairs === 1 ? '' : 's'} with them{' '}
-        {held.pairs === 1 ? 'is' : 'are'} kept off the list for now. Add any of them from “Not on your list”, or bring them all in.
+        These programs were added after the version you restored, so {held.pairs} pair{held.pairs === 1 ? '' : 's'} with
+        them {held.pairs === 1 ? 'is' : 'are'} kept off the list for now. Add any of them from “Not on your list”, or
+        bring them all in.
       </p>
       <ul className="flex flex-col gap-1 text-[13px]">
         {([0, 1] as const).flatMap((k) =>
           held.programs[k].map((p) => (
             <li key={`${k}:${p.id}`} className="flex items-center gap-1.5">
-              <span className={cn('h-2 w-2 shrink-0 rounded-full', k === 0 ? 'bg-partner-1' : 'bg-partner-2')} aria-hidden />
+              <span
+                className={cn('h-2 w-2 shrink-0 rounded-full', k === 0 ? 'bg-partner-1' : 'bg-partner-2')}
+                aria-hidden
+              />
               <span className={cn('font-semibold', k === 0 ? 'text-accent' : 'text-plum-deep')}>{p.short}</span>
               <span className="text-muted">({names[k]})</span>
             </li>
@@ -829,7 +1032,13 @@ function TradeLine({ t, names }: { t: Trade; names: [string, string] }) {
           <>If {names[o]} doesn’t match, </>
         )}
         {who} goes to <ProgramChip side={t.got} slot={k} />
-        {t.got?.rank ? <span className="text-muted"> ({who}’s #{t.got.rank})</span> : null} rather than <ProgramChip side={t.better} slot={k} />
+        {t.got?.rank ? (
+          <span className="text-muted">
+            {' '}
+            ({who}’s #{t.got.rank})
+          </span>
+        ) : null}{' '}
+        rather than <ProgramChip side={t.better} slot={k} />
         {t.better?.rank ? <span className="text-muted"> (#{t.better.rank})</span> : null}.
       </p>
       <p className="mt-0.5 text-xs text-muted">
@@ -840,10 +1049,15 @@ function TradeLine({ t, names }: { t: Trade; names: [string, string] }) {
               {t.instead.rank ? ` (that pair is #${t.instead.rank})` : ' (that pair isn’t on your list)'}.
             </>
           ) : (
-            <>{t.bandLabel} instead of {t.instead.bandLabel.toLowerCase()}.</>
+            <>
+              {t.bandLabel} instead of {t.instead.bandLabel.toLowerCase()}.
+            </>
           )
         ) : t.instead ? (
-          <>Not closer: your answers and rules put this pair first{t.instead.rank ? ` (the other is #${t.instead.rank})` : ''}.</>
+          <>
+            Not closer: your answers and rules put this pair first
+            {t.instead.rank ? ` (the other is #${t.instead.rank})` : ''}.
+          </>
         ) : (
           <>
             {t.better?.short ?? 'That program'} first comes at #{t.betterRank}
@@ -864,7 +1078,13 @@ function TradeLine({ t, names }: { t: Trade; names: [string, string] }) {
  * "Save as 3.2" at the top right of the final list: opens a small panel to name the version
  * and add a note (both optional), then saves it.
  */
-function SaveVersionButton({ label, onSave }: { label: string; onSave: (name: string, note: string) => Promise<boolean> }) {
+function SaveVersionButton({
+  label,
+  onSave,
+}: {
+  label: string;
+  onSave: (name: string, note: string) => Promise<boolean>;
+}) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [note, setNote] = useState('');
@@ -902,11 +1122,27 @@ function SaveVersionButton({ label, onSave }: { label: string; onSave: (name: st
           }}
         >
           <p className="small-title">Save this list as a version</p>
-          <p className="text-xs text-muted">A saved version never changes. You can compare, print or restore it later.</p>
-          <Input aria-label="Version name" autoFocus placeholder="Name (optional), e.g. Sunday talk" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} />
-          <Input aria-label="Version note" placeholder="Note (optional)" value={note} onChange={(e) => setNote(e.target.value)} />
+          <p className="text-xs text-muted">
+            A saved version never changes. You can compare, print or restore it later.
+          </p>
+          <Input
+            aria-label="Version name"
+            autoFocus
+            placeholder="Name (optional), e.g. Sunday talk"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={120}
+          />
+          <Input
+            aria-label="Version note"
+            placeholder="Note (optional)"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+          />
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
             <Button type="submit" disabled={busy}>
               <Save className="h-4 w-4" aria-hidden /> {busy ? 'Saving…' : label}
             </Button>
@@ -923,14 +1159,23 @@ const PANEL_SHOWN = 50;
  * "Not on your list": every pair where both match that isn't on the list, searchable,
  * draggable onto it, or added one at a time or several at once.
  */
-function AvailablePanel({ pairs, names, onAdd }: { pairs: AvailablePair[]; names: [string, string]; onAdd: (pairIds: string[]) => Promise<void> }) {
+function AvailablePanel({
+  pairs,
+  names,
+  onAdd,
+}: {
+  pairs: AvailablePair[];
+  names: [string, string];
+  onAdd: (pairIds: string[]) => Promise<void>;
+}) {
   const [q, setQ] = useState('');
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const hits = words.length
     ? pairs.filter((p) => {
-        const text = `${p.sides[0].name} ${p.sides[0].short} ${p.sides[0].place} ${p.sides[1].name} ${p.sides[1].short} ${p.sides[1].place}`.toLowerCase();
+        const text =
+          `${p.sides[0].name} ${p.sides[0].short} ${p.sides[0].place} ${p.sides[1].name} ${p.sides[1].short} ${p.sides[1].place}`.toLowerCase();
         return words.every((w) => text.includes(w));
       })
     : pairs;
@@ -954,11 +1199,21 @@ function AvailablePanel({ pairs, names, onAdd }: { pairs: AvailablePair[]; names
     <Card className="p-4 sm:p-4" data-testid="available">
       <h2 className="small-title">Not on your list</h2>
       <p className="mt-0.5 text-xs text-muted">
-        {pairs.length} other pair{pairs.length === 1 ? '' : 's'}, best first. Drag one onto the list, add it, or tick several and add them together.
+        {pairs.length} other pair{pairs.length === 1 ? '' : 's'}, best first. Drag one onto the list, add it, or tick
+        several and add them together.
       </p>
       <div className="relative mt-2">
-        <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
-        <Input aria-label="Search pairs not on your list" placeholder="Search programs or cities" value={q} onChange={(e) => setQ(e.target.value)} className="pl-9" />
+        <Search
+          className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted"
+          aria-hidden
+        />
+        <Input
+          aria-label="Search pairs not on your list"
+          placeholder="Search programs or cities"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          className="pl-9"
+        />
       </div>
       {hits.length ? (
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
@@ -984,20 +1239,37 @@ function AvailablePanel({ pairs, names, onAdd }: { pairs: AvailablePair[]; names
             Select all {hits.length}
             {words.length ? ' found' : ''}
           </label>
-          <Button size="sm" disabled={!chosen.length || busy} onClick={() => void add(chosen.map((p) => p.pairId))} data-testid="add-selected">
+          <Button
+            size="sm"
+            disabled={!chosen.length || busy}
+            onClick={() => void add(chosen.map((p) => p.pairId))}
+            data-testid="add-selected"
+          >
             <Plus className="h-4 w-4" aria-hidden /> {busy ? 'Adding…' : `Add ${chosen.length || ''} to the List`}
           </Button>
         </div>
       ) : null}
       <ul className="mt-1 flex max-h-96 flex-col gap-1 overflow-y-auto pr-1">
         {hits.slice(0, PANEL_SHOWN).map((p) => (
-          <AvailableItem key={p.pairId} pair={p} names={names} checked={picked.has(p.pairId)} onCheck={() => toggle(p.pairId)} onAdd={() => void add([p.pairId])} />
+          <AvailableItem
+            key={p.pairId}
+            pair={p}
+            names={names}
+            checked={picked.has(p.pairId)}
+            onCheck={() => toggle(p.pairId)}
+            onAdd={() => void add([p.pairId])}
+          />
         ))}
-        {hits.length === 0 ? <li className="px-1 py-2 text-xs text-muted">{pairs.length ? 'No pairs match that search.' : 'Every pair is already on your list.'}</li> : null}
+        {hits.length === 0 ? (
+          <li className="px-1 py-2 text-xs text-muted">
+            {pairs.length ? 'No pairs match that search.' : 'Every pair is already on your list.'}
+          </li>
+        ) : null}
       </ul>
       {hits.length > PANEL_SHOWN ? (
         <p className="mt-1 text-xs text-muted">
-          Showing {PANEL_SHOWN} of {hits.length}. Search to narrow it down{chosen.length ? '; “Select all” includes the ones not shown' : ''}.
+          Showing {PANEL_SHOWN} of {hits.length}. Search to narrow it down
+          {chosen.length ? '; “Select all” includes the ones not shown' : ''}.
         </p>
       ) : null}
     </Card>
@@ -1029,7 +1301,13 @@ function AvailableItem({
         isDragging && 'relative z-20 border-action bg-surface shadow-glass',
       )}
     >
-      <input type="checkbox" className="ml-1 h-4 w-4 shrink-0 accent-[var(--action)]" checked={checked} onChange={onCheck} aria-label={`Select ${label}`} />
+      <input
+        type="checkbox"
+        className="ml-1 h-4 w-4 shrink-0 accent-[var(--action)]"
+        checked={checked}
+        onChange={onCheck}
+        aria-label={`Select ${label}`}
+      />
       <button
         {...attributes}
         {...listeners}
@@ -1084,13 +1362,19 @@ function ClashNotice({
       <div className="flex items-start gap-3">
         <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0 text-warn" aria-hidden />
         <div className="min-w-0 flex-1">
-          <p className="font-semibold text-warn">{clash ? 'Kept where you put it, but it clashes with something you set' : 'Your list has a conflict to resolve'}</p>
+          <p className="font-semibold text-warn">
+            {clash
+              ? 'Kept where you put it, but it clashes with something you set'
+              : 'Your list has a conflict to resolve'}
+          </p>
           {clash ? (
             <p className="mt-1 text-[13px]">
               <WhyText parts={clash.parts} names={names} />
             </p>
           ) : (
-            <p className="mt-1 text-[13px] text-muted">Rows involved stay where you put them until you choose what gives way.</p>
+            <p className="mt-1 text-[13px] text-muted">
+              Rows involved stay where you put them until you choose what gives way.
+            </p>
           )}
           <div className="mt-3 flex flex-wrap gap-2">
             {clash ? (
@@ -1098,11 +1382,17 @@ function ClashNotice({
                 <Undo2 className="h-4 w-4" aria-hidden /> Undo Move
               </Button>
             ) : null}
-            <Link href={href} className={buttonVariants({ size: 'sm' })}>Resolve on Conflicts</Link>
+            <Link href={href} className={buttonVariants({ size: 'sm' })}>
+              Resolve on Conflicts
+            </Link>
           </div>
         </div>
         {clash ? (
-          <button onClick={onClose} className="flex min-h-9 min-w-9 items-center justify-center rounded-[10px] text-muted hover:bg-surface-2" aria-label="Hide this notice">
+          <button
+            onClick={onClose}
+            className="flex min-h-9 min-w-9 items-center justify-center rounded-[10px] text-muted hover:bg-surface-2"
+            aria-label="Hide this notice"
+          >
             <X className="h-4 w-4" aria-hidden />
           </button>
         ) : null}

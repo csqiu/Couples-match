@@ -114,7 +114,8 @@ export function explore(data: CoupleData, opts: ExploreOptions): ExploreResult {
       const r = rankOf.get(w);
       if (r !== undefined && r < top && (!best || r < best.rank)) best = { id: w, rank: r };
     }
-    if (best) moot = `#${best.rank} (${pairLabel(ctx, best.id)}) is above both, so whenever both are within reach, so is it, and the Match stops there first. Their order can never change where you match.`;
+    if (best)
+      moot = `#${best.rank} (${pairLabel(ctx, best.id)}) is above both, so whenever both are within reach, so is it, and the Match stops there first. Their order can never change where you match.`;
   }
 
   const key = questionKey(pa.id, pb.id);
@@ -136,8 +137,15 @@ export function explore(data: CoupleData, opts: ExploreOptions): ExploreResult {
       return p ? view(p) : null;
     };
     // Leave out the answer being tried: "swapping would clash with" lists what's already there.
-    const isPreview = (r: { kind: string; comparisonId?: string }) => r.kind === 'answer' && r.comparisonId === PREVIEW_ID;
-    const clashes = cycles.map((x) => whyFromLinks(x.links.filter((l) => !l.reasons.some(isPreview)), viewOf, opts.names));
+    const isPreview = (r: { kind: string; comparisonId?: string }) =>
+      r.kind === 'answer' && r.comparisonId === PREVIEW_ID;
+    const clashes = cycles.map((x) =>
+      whyFromLinks(
+        x.links.filter((l) => !l.reasons.some(isPreview)),
+        viewOf,
+        opts.names,
+      ),
+    );
     return {
       higher: h,
       lower: l,
@@ -155,10 +163,14 @@ export function explore(data: CoupleData, opts: ExploreOptions): ExploreResult {
       b: { ...view(pb), rank: rb },
       higher,
       why: describeExplanation(ctx, explainOrder(result.list, hi, lo)),
-      whyParts: whyFromReasons(explainOrder(result.list, hi, lo), (id) => {
-        const p = result.pairs.find((x) => x.id === id);
-        return p ? view(p) : null;
-      }, opts.names),
+      whyParts: whyFromReasons(
+        explainOrder(result.list, hi, lo),
+        (id) => {
+          const p = result.pairs.find((x) => x.id === id);
+          return p ? view(p) : null;
+        },
+        opts.names,
+      ),
       fixed: shortestPath(g, g.index.get(hi)!, g.index.get(lo)!) !== null,
       moot,
       answer: c ? { winner: won === 'tie' ? 'tie' : won === pa.id ? 'a' : 'b', locked: !!c.locked } : null,
@@ -175,7 +187,16 @@ function withAnswer(data: CoupleData, me: string, higher: string, lower: string)
     ...data,
     comparisons: [
       ...data.comparisons,
-      { id: PREVIEW_ID, pair_left: higher, pair_right: lower, winner: 'left', answered_by: me, both_agreed: true, locked: false, seq: Number.MAX_SAFE_INTEGER },
+      {
+        id: PREVIEW_ID,
+        pair_left: higher,
+        pair_right: lower,
+        winner: 'left',
+        answered_by: me,
+        both_agreed: true,
+        locked: false,
+        seq: Number.MAX_SAFE_INTEGER,
+      },
     ],
   };
 }

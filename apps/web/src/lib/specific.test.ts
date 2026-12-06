@@ -2,7 +2,17 @@ import { describe, expect, it } from 'vitest';
 import type { ProgramSide } from './pair-view';
 import { pairIdOf, pickFromPairId, rankLists, specificState } from './specific';
 
-const side = (id: string, rank: number | null): ProgramSide => ({ id, name: id, short: id, place: '', lat: null, lon: null, tier: 'A', rank, code: '' });
+const side = (id: string, rank: number | null): ProgramSide => ({
+  id,
+  name: id,
+  short: id,
+  place: '',
+  lat: null,
+  lon: null,
+  tier: 'A',
+  rank,
+  code: '',
+});
 
 describe('specific comparison helpers', () => {
   it('builds each partner’s list from the pairs, best first, without duplicates or No Match', () => {

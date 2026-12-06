@@ -160,7 +160,6 @@ function makeCtx(list: RankedList, posterior: Posterior, comparisons: Comparison
   };
 }
 
-
 function evaluate(ctx: Ctx, u: number, v: number, kind: Question['kind']): Question {
   // Orient so `left` is the one currently higher.
   if (ctx.position[u] > ctx.position[v]) [u, v] = [v, u];
@@ -277,7 +276,8 @@ export function calibrationQuestions(list: RankedList, posterior: Posterior, opt
       );
     }
     const [far, near] = t;
-    const [f, n] = pu.band === far && pv.band === near ? [pu, pv] : pv.band === far && pu.band === near ? [pv, pu] : [null, null];
+    const [f, n] =
+      pu.band === far && pv.band === near ? [pu, pv] : pv.band === far && pu.band === near ? [pv, pu] : [null, null];
     return !!f && !!n && (f.rank[0] < n.rank[0] || f.rank[1] < n.rank[1]);
   };
   for (const t of templates) {
@@ -369,14 +369,18 @@ export function learningStatus(list: RankedList, posterior: Posterior, compariso
   };
   // A swapped pair counts as above x when it is earlier in the list and the model is sure of it.
   const adjacentSure = (c: number, x: number) =>
-    (list.position.get(g.pairs[c].id) ?? Infinity) < (list.position.get(g.pairs[x].id) ?? Infinity) && orderSure(c, x) >= MOOT_CONFIDENCE;
+    (list.position.get(g.pairs[c].id) ?? Infinity) < (list.position.get(g.pairs[x].id) ?? Infinity) &&
+    orderSure(c, x) >= MOOT_CONFIDENCE;
   let sure = 0;
   let total = 0;
   for (let i = 0; i + 1 < top; i++) {
     const u = g.index.get(list.order[i])!;
     const v = g.index.get(list.order[i + 1])!;
     total++;
-    if (mustRankAbove(closure, u, v) || isMootComparison(g, u, v, (c, x) => mustRankAbove(closure, c, x) || adjacentSure(c, x))) {
+    if (
+      mustRankAbove(closure, u, v) ||
+      isMootComparison(g, u, v, (c, x) => mustRankAbove(closure, c, x) || adjacentSure(c, x))
+    ) {
       sure++;
       continue;
     }

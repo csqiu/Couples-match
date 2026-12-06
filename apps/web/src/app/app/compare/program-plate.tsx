@@ -16,7 +16,16 @@ const TIER_CHIP = {
 } as const;
 
 function TierChip({ tier }: { tier: 'A' | 'B' | 'C' }) {
-  return <span className={cn('inline-flex h-5 shrink-0 items-center rounded-full px-2 text-[11px] font-semibold', TIER_CHIP[tier])}>Tier {tier}</span>;
+  return (
+    <span
+      className={cn(
+        'inline-flex h-5 shrink-0 items-center rounded-full px-2 text-[11px] font-semibold',
+        TIER_CHIP[tier],
+      )}
+    >
+      Tier {tier}
+    </span>
+  );
 }
 
 /**
@@ -57,7 +66,7 @@ export function ProgramPlate({
   const [q, setQ] = useState('');
   const ref = useRef<HTMLDivElement>(null);
   const listId = useId();
-  const chosen = value === 'NO_MATCH' ? 'none' : programs.find((p) => p.id === value) ?? null;
+  const chosen = value === 'NO_MATCH' ? 'none' : (programs.find((p) => p.id === value) ?? null);
 
   useEffect(() => {
     if (!open) return;
@@ -96,7 +105,9 @@ export function ProgramPlate({
         data-testid={`plate-${slot}`}
         className={cn(
           'flex min-h-16 w-full items-center gap-3 rounded-[16px] px-3.5 py-2.5 text-left transition-colors duration-150',
-          chosen ? 'border border-border bg-glass-row hover:bg-glass-strong' : 'border-2 border-dashed border-border hover:bg-glass-strong',
+          chosen
+            ? 'border border-border bg-glass-row hover:bg-glass-strong'
+            : 'border-2 border-dashed border-border hover:bg-glass-strong',
           open && 'outline-2 outline-offset-2 outline-action',
         )}
       >
@@ -111,8 +122,13 @@ export function ProgramPlate({
         ) : (
           <>
             <span className="flex min-w-0 flex-1 flex-col">
-              <span className={cn('eyebrow', partnerText)}>{name}{chosen.rank ? ` · #${chosen.rank}` : ''}</span>
-              <span className="font-display text-[17px] leading-snug font-semibold" title={chosen.name}>{chosen.short}</span>
+              <span className={cn('eyebrow', partnerText)}>
+                {name}
+                {chosen.rank ? ` · #${chosen.rank}` : ''}
+              </span>
+              <span className="font-display text-[17px] leading-snug font-semibold" title={chosen.name}>
+                {chosen.short}
+              </span>
               <span className="text-[13px] text-muted">{chosen.place}</span>
             </span>
             {showTiers && chosen.tier ? <TierChip tier={chosen.tier} /> : null}
@@ -123,11 +139,16 @@ export function ProgramPlate({
 
       {open ? (
         <div className="absolute top-full right-0 left-0 z-30 mt-1.5 flex flex-col gap-1.5 rounded-[18px] border border-border bg-surface p-2 shadow-glass">
-          <p className="eyebrow px-2 pt-1.5 text-muted">{name}’s rank list · {programs.length}</p>
+          <p className="eyebrow px-2 pt-1.5 text-muted">
+            {name}’s rank list · {programs.length}
+          </p>
           {programs.length >= SEARCH_FROM ? (
             <label className="relative block">
               <span className="sr-only">Search {name}’s programs</span>
-              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted"
+                aria-hidden
+              />
               <input
                 type="search"
                 autoFocus
@@ -138,7 +159,12 @@ export function ProgramPlate({
               />
             </label>
           ) : null}
-          <ul id={listId} role="listbox" aria-label={`${name}’s rank list`} className="flex max-h-80 flex-col gap-1 overflow-y-auto">
+          <ul
+            id={listId}
+            role="listbox"
+            aria-label={`${name}’s rank list`}
+            className="flex max-h-80 flex-col gap-1 overflow-y-auto"
+          >
             {shown.map((p) => (
               <li key={p.id}>
                 <button
@@ -149,38 +175,46 @@ export function ProgramPlate({
                   className={cn(
                     'flex min-h-11 w-full items-center gap-2.5 rounded-[12px] border-2 px-2.5 py-1.5 text-left',
                     showTiers && p.tier ? ROW_TINT[p.tier] : 'bg-surface-2',
-                    p.id === value || picked.includes(p.id) ? 'border-action' : 'border-transparent hover:border-border',
+                    p.id === value || picked.includes(p.id)
+                      ? 'border-action'
+                      : 'border-transparent hover:border-border',
                   )}
                 >
-                  <span className="w-9 shrink-0 text-right font-mono text-[13px] font-semibold tabular-nums text-plum-deep">{p.rank ? `#${p.rank}` : '–'}</span>
+                  <span className="w-9 shrink-0 text-right font-mono text-[13px] font-semibold tabular-nums text-plum-deep">
+                    {p.rank ? `#${p.rank}` : '–'}
+                  </span>
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-sm font-semibold" title={p.name}>{p.short}</span>
+                    <span className="truncate text-sm font-semibold" title={p.name}>
+                      {p.short}
+                    </span>
                     <span className="truncate text-xs text-muted">{p.place}</span>
                   </span>
                   {showTiers && p.tier ? <TierChip tier={p.tier} /> : null}
                 </button>
               </li>
             ))}
-            {words.length && !shown.length ? <li className="px-2.5 py-1 text-xs text-muted">No programs match that search.</li> : null}
+            {words.length && !shown.length ? (
+              <li className="px-2.5 py-1 text-xs text-muted">No programs match that search.</li>
+            ) : null}
             {noMatch ? (
-            <li className="mt-1">
-              <button
-                type="button"
-                role="option"
-                aria-selected={value === 'NO_MATCH'}
-                onClick={() => pick('NO_MATCH')}
-                className={cn(
-                  'flex min-h-11 w-full items-center gap-2.5 rounded-[12px] border-2 bg-warn-soft px-2.5 py-1.5 text-left',
-                  value === 'NO_MATCH' ? 'border-action' : 'border-transparent hover:border-border',
-                )}
-              >
-                <span className="w-9 shrink-0 text-right font-mono text-[13px] text-muted">–</span>
-                <span className="flex flex-1 flex-col">
-                  <span className="text-sm font-semibold text-warn">No Match</span>
-                  <span className="text-xs text-muted">{name} doesn’t match this round</span>
-                </span>
-              </button>
-            </li>
+              <li className="mt-1">
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={value === 'NO_MATCH'}
+                  onClick={() => pick('NO_MATCH')}
+                  className={cn(
+                    'flex min-h-11 w-full items-center gap-2.5 rounded-[12px] border-2 bg-warn-soft px-2.5 py-1.5 text-left',
+                    value === 'NO_MATCH' ? 'border-action' : 'border-transparent hover:border-border',
+                  )}
+                >
+                  <span className="w-9 shrink-0 text-right font-mono text-[13px] text-muted">–</span>
+                  <span className="flex flex-1 flex-col">
+                    <span className="text-sm font-semibold text-warn">No Match</span>
+                    <span className="text-xs text-muted">{name} doesn’t match this round</span>
+                  </span>
+                </button>
+              </li>
             ) : null}
           </ul>
         </div>

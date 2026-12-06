@@ -3,7 +3,17 @@ import { cn } from '@/lib/cn';
 const SIZE = { sm: 'h-[22px] w-[22px] text-[10px]', md: 'h-7 w-7 text-xs', lg: 'h-10 w-10 text-sm' } as const;
 
 /** A partner's initial in their color: sage for partner 1, plum for partner 2. */
-export function Avatar({ name, slot, size = 'md', className }: { name: string; slot: 1 | 2; size?: keyof typeof SIZE; className?: string }) {
+export function Avatar({
+  name,
+  slot,
+  size = 'md',
+  className,
+}: {
+  name: string;
+  slot: 1 | 2;
+  size?: keyof typeof SIZE;
+  className?: string;
+}) {
   return (
     <span
       className={cn(

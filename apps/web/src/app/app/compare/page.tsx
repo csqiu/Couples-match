@@ -5,7 +5,11 @@ import { CompareView } from './compare-view';
 
 export const metadata: Metadata = { title: 'This or that' };
 
-export default async function ComparePage({ searchParams }: { searchParams: Promise<{ mode?: string; a?: string; b?: string }> }) {
+export default async function ComparePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ mode?: string; a?: string; b?: string }>;
+}) {
   const { mode, a, b } = await searchParams;
   const ctx = await requireCouple();
   const bundle = await loadCoupleBundle(ctx);

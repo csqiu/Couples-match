@@ -6,7 +6,14 @@ import { checkMove, computeFinalList, type FinalList, type ListOptions, type Mov
 export type EngineRequest =
   | { kind: 'analyze'; data: CoupleData; opts: AnalyzeOptions }
   | { kind: 'list'; data: CoupleData; opts: ListOptions }
-  | { kind: 'move'; data: CoupleData; moving: string; target: string; names: [string, string]; moved?: 'higher' | 'lower' }
+  | {
+      kind: 'move';
+      data: CoupleData;
+      moving: string;
+      target: string;
+      names: [string, string];
+      moved?: 'higher' | 'lower';
+    }
   | { kind: 'explore'; data: CoupleData; opts: ExploreOptions };
 
 export type EngineResponse<R extends EngineRequest> = R['kind'] extends 'analyze'

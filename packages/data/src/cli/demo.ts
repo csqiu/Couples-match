@@ -24,7 +24,9 @@ const pick = (code: string) => SEED_PROGRAMS.filter((p) => p.specialtyCode === c
 const a = pick(s1);
 const b = pick(s2);
 if (!a.length || !b.length) {
-  console.error(`No seed programs for ${!a.length ? s1 : s2}. Try internal-medicine, pediatrics, general-surgery, emergency-medicine, psychiatry.`);
+  console.error(
+    `No seed programs for ${!a.length ? s1 : s2}. Try internal-medicine, pediatrics, general-surgery, emergency-medicine, psychiatry.`,
+  );
   process.exit(1);
 }
 

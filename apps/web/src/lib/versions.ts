@@ -65,7 +65,13 @@ export function diffSummary(rows: DiffRow[]) {
  * read only ids, names, codes, bands and ranks). The rest of a ListRow isn't frozen.
  */
 export function versionAsListRows(rows: VersionRow[]): ListRow[] {
-  const side = (s: VersionRow['a']) => ({ id: s.id, name: s.name, short: shortProgramName(s.name), place: '', code: s.code });
+  const side = (s: VersionRow['a']) => ({
+    id: s.id,
+    name: s.name,
+    short: shortProgramName(s.name),
+    place: '',
+    code: s.code,
+  });
   return rows.map(
     (r) =>
       ({

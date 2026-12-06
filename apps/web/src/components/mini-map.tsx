@@ -20,8 +20,14 @@ function data(points: MiniPoint[]): GeoJSON.FeatureCollection {
   return {
     type: 'FeatureCollection',
     features: [
-      ...(coords.length === 2 ? [{ type: 'Feature' as const, properties: {}, geometry: { type: 'LineString' as const, coordinates: coords } }] : []),
-      ...coords.map((c) => ({ type: 'Feature' as const, properties: {}, geometry: { type: 'Point' as const, coordinates: c } })),
+      ...(coords.length === 2
+        ? [{ type: 'Feature' as const, properties: {}, geometry: { type: 'LineString' as const, coordinates: coords } }]
+        : []),
+      ...coords.map((c) => ({
+        type: 'Feature' as const,
+        properties: {},
+        geometry: { type: 'Point' as const, coordinates: c },
+      })),
     ],
   };
 }
@@ -76,7 +82,12 @@ export function MiniMap({ points, label, className }: { points: MiniPoint[]; lab
           type: 'circle',
           source: 'pair',
           filter: ['==', ['geometry-type'], 'Point'],
-          paint: { 'circle-radius': 5, 'circle-color': css('--action'), 'circle-stroke-width': 1.5, 'circle-stroke-color': css('--surface') },
+          paint: {
+            'circle-radius': 5,
+            'circle-color': css('--action'),
+            'circle-stroke-width': 1.5,
+            'circle-stroke-color': css('--surface'),
+          },
         });
         fit(m, latest.current);
       });

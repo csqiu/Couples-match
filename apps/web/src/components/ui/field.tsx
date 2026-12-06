@@ -14,7 +14,11 @@ const CHEVRON = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 
 export function Select({ className, children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select className={cn(control, 'appearance-none bg-[length:16px] bg-[right_12px_center] bg-no-repeat pr-10', className)} style={{ backgroundImage: CHEVRON }} {...props}>
+    <select
+      className={cn(control, 'appearance-none bg-[length:16px] bg-[right_12px_center] bg-no-repeat pr-10', className)}
+      style={{ backgroundImage: CHEVRON }}
+      {...props}
+    >
       {children}
     </select>
   );
@@ -24,12 +28,26 @@ export function Label({ className, ...props }: LabelHTMLAttributes<HTMLLabelElem
   return <label className={cn('text-[13px] font-semibold text-text', className)} {...props} />;
 }
 
-export function Field({ label, hint, htmlFor, children }: { label: string; hint?: ReactNode; htmlFor: string; children: ReactNode }) {
+export function Field({
+  label,
+  hint,
+  htmlFor,
+  children,
+}: {
+  label: string;
+  hint?: ReactNode;
+  htmlFor: string;
+  children: ReactNode;
+}) {
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={htmlFor}>{label}</Label>
       {children}
-      {hint ? <p id={`${htmlFor}-hint`} className="text-[12.5px] text-muted">{hint}</p> : null}
+      {hint ? (
+        <p id={`${htmlFor}-hint`} className="text-[12.5px] text-muted">
+          {hint}
+        </p>
+      ) : null}
     </div>
   );
 }

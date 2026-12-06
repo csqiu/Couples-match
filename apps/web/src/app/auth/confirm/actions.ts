@@ -9,10 +9,12 @@ import { createClient } from '@/lib/supabase/server';
  * here is always a used or expired link, never the beta cap.
  */
 export async function confirmSignIn(form: FormData): Promise<void> {
-  const link = parseEmailLink({ get: (name) => {
-    const value = form.get(name);
-    return typeof value === 'string' ? value : null;
-  } });
+  const link = parseEmailLink({
+    get: (name) => {
+      const value = form.get(name);
+      return typeof value === 'string' ? value : null;
+    },
+  });
   if (!link) redirect('/login?error=link');
   const supabase = await createClient();
   const { error } = await supabase.auth.verifyOtp({ token_hash: link.tokenHash, type: link.type });

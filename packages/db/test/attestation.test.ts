@@ -36,14 +36,14 @@ describe('Applicant statement (migration 18)', () => {
       expect(await db.one('select partner_b from couples where id = $1', [coupleId])).toEqual({ partner_b: b.id });
     }));
 
-  it("can only be written through record_attestation, and you only read your own", () =>
+  it('can only be written through record_attestation, and you only read your own', () =>
     tx(async (db) => {
       const a = await db.createUser('one@attest.test');
       const b = await db.createUser('two@attest.test');
       await db.as(a);
-      expect(await db.error(`insert into attestations (user_id, match_year, statement) values ($1, 2027, 'x')`, [a.id])).toMatch(
-        /permission denied/,
-      );
+      expect(
+        await db.error(`insert into attestations (user_id, match_year, statement) values ($1, 2027, 'x')`, [a.id]),
+      ).toMatch(/permission denied/);
       expect(await db.error('update attestations set statement = $1', ['changed'])).toMatch(/permission denied/);
       const mine = await db.query<{ user_id: string }>('select distinct user_id from attestations');
       expect(mine).toEqual([{ user_id: a.id }]);

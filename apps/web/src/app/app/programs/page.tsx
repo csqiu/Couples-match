@@ -13,11 +13,27 @@ export default async function ProgramsPage() {
   const partnerId = ctx.role === 'a' ? ctx.couple.partner_b : ctx.couple.partner_a;
 
   const [{ data: ranks }, { data: specialties }] = await Promise.all([
-    supabase.from('individual_ranks').select(`user_id, rank, short_name, program:programs(${PROGRAM_COLUMNS})`).eq('couple_id', ctx.couple.id).order('rank'),
-    supabase.from('specialties').select('code, name').eq('match_type', ctx.couple.match_type).eq('match_name', ctx.couple.match_name).order('name'),
+    supabase
+      .from('individual_ranks')
+      .select(`user_id, rank, short_name, program:programs(${PROGRAM_COLUMNS})`)
+      .eq('couple_id', ctx.couple.id)
+      .order('rank'),
+    supabase
+      .from('specialties')
+      .select('code, name')
+      .eq('match_type', ctx.couple.match_type)
+      .eq('match_name', ctx.couple.match_name)
+      .order('name'),
   ]);
-  const rows = (ranks ?? []) as unknown as Array<{ user_id: string; rank: number; short_name: string | null; program: ProgramLite }>;
-  const mine: MyProgram[] = rows.filter((r) => r.user_id === ctx.user.id).map((r) => ({ ...r.program, my_short: r.short_name }));
+  const rows = (ranks ?? []) as unknown as Array<{
+    user_id: string;
+    rank: number;
+    short_name: string | null;
+    program: ProgramLite;
+  }>;
+  const mine: MyProgram[] = rows
+    .filter((r) => r.user_id === ctx.user.id)
+    .map((r) => ({ ...r.program, my_short: r.short_name }));
   const partners = rows.filter((r) => r.user_id === partnerId).map((r) => r.program);
 
   // Show my specialty's programs first.
@@ -33,7 +49,8 @@ export default async function ProgramsPage() {
   const { data: saved } = mine.length
     ? { data: null }
     : await supabase.from('saved_rank_lists').select('entries, match_type').eq('user_id', ctx.user.id).maybeSingle();
-  const savedCount = saved && saved.match_type === ctx.couple.match_type && Array.isArray(saved.entries) ? saved.entries.length : 0;
+  const savedCount =
+    saved && saved.match_type === ctx.couple.match_type && Array.isArray(saved.entries) ? saved.entries.length : 0;
 
   return (
     <ProgramsView

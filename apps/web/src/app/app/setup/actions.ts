@@ -30,12 +30,19 @@ const friendly = (msg: string) => ERRORS[Object.keys(ERRORS).find((k) => msg.inc
 export async function saveProfile(_: FormState, form: FormData): Promise<FormState> {
   const ctx = await requireContext();
   const supabase = await createClient();
-  const display_name = String(form.get('display_name') ?? '').trim().slice(0, 60) || null;
+  const display_name =
+    String(form.get('display_name') ?? '')
+      .trim()
+      .slice(0, 60) || null;
   const specialty = String(form.get('specialty') ?? '') || null;
   // Checked even when no specialty was set yet: a partner who joined by invite picks one
   // later, and it must be in the couple's match (DECISIONS #155).
   if (ctx.couple && specialty && specialty !== ctx.profile.specialty) {
-    const { data: s } = await supabase.from('specialties').select('match_type, match_name').eq('code', specialty!).single();
+    const { data: s } = await supabase
+      .from('specialties')
+      .select('match_type, match_name')
+      .eq('code', specialty!)
+      .single();
     if (s && (s.match_type !== ctx.couple.match_type || s.match_name !== ctx.couple.match_name)) {
       return { error: 'That specialty is in a different match than your couple.' };
     }
@@ -52,11 +59,18 @@ export async function startCouple(_: FormState, form: FormData): Promise<FormSta
   const supabase = await createClient();
   const year = Number(form.get('match_year'));
   if (!matchYearOptions().includes(year)) return { error: 'Pick a match year.' };
-  const { data: s } = await supabase.from('specialties').select('match_type, match_name').eq('code', ctx.profile.specialty ?? '').single();
+  const { data: s } = await supabase
+    .from('specialties')
+    .select('match_type, match_name')
+    .eq('code', ctx.profile.specialty ?? '')
+    .single();
   if (!s || s.match_type === 'other') return { error: 'Choose a specialty that is in the NRMP first.' };
   const statement = attestationFromForm(form, attestationStatements(s.match_type, s.match_name, year));
   if (!statement) return { error: ATTESTATION_MISSING };
-  const { error: attestError } = await supabase.rpc('record_attestation', { p_match_year: year, p_statement: statement });
+  const { error: attestError } = await supabase.rpc('record_attestation', {
+    p_match_year: year,
+    p_statement: statement,
+  });
   if (attestError) return { error: friendly(attestError.message) };
   const { error } = await supabase.from('couples').insert({
     partner_a: ctx.user.id,
@@ -77,7 +91,9 @@ export async function startCouple(_: FormState, form: FormData): Promise<FormSta
 export async function invitePartner(_: FormState, form: FormData): Promise<FormState> {
   const ctx = await requireContext();
   if (!ctx.couple) return { error: 'Start your couple first.' };
-  const email = String(form.get('email') ?? '').trim().toLowerCase();
+  const email = String(form.get('email') ?? '')
+    .trim()
+    .toLowerCase();
   const supabase = await createClient();
 
   const {
@@ -95,7 +111,10 @@ export async function invitePartner(_: FormState, form: FormData): Promise<FormS
   }
   const body = res ? await res.json().catch(() => ({})) : {};
   const notConfigured =
-    !res || res.status === 404 || body.error === 'email_not_configured' || (res.status >= 500 && typeof body.error !== 'string');
+    !res ||
+    res.status === 404 ||
+    body.error === 'email_not_configured' ||
+    (res.status >= 500 && typeof body.error !== 'string');
   if (!notConfigured) return { error: friendly(String(body.error ?? 'Could not send the invite.')) };
 
   // Local development only (no email set up): show the link so the flow can be tested.
@@ -103,7 +122,10 @@ export async function invitePartner(_: FormState, form: FormData): Promise<FormS
   const { data, error } = await supabase.rpc('create_invite', { p_couple: ctx.couple.id, p_email: email });
   if (error || !data?.[0]) return { error: friendly(error?.message ?? 'Could not create the invite.') };
   revalidatePath('/app', 'layout');
-  return { ok: `Development: email isn’t set up, so here is the link for ${email}.`, inviteLink: `${APP_URL}/invite/${data[0].token}` };
+  return {
+    ok: `Development: email isn’t set up, so here is the link for ${email}.`,
+    inviteLink: `${APP_URL}/invite/${data[0].token}`,
+  };
 }
 
 export async function revokeInvite(inviteId: string) {

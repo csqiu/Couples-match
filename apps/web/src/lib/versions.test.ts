@@ -36,8 +36,24 @@ describe('printing a saved version', () => {
     const { versionAsListRows } = await import('./versions');
     const { checklistFor, feesFor } = await import('./final-list');
     const rows = [
-      { rank: 1, pairId: 'a|b', a: { id: 'a', name: 'Hosp A — IM', code: '1234140C0' }, b: { id: 'b', name: 'Hosp B — Peds', code: '' }, distanceMi: 3, band: 'together' as const, bandLabel: 'Together' },
-      { rank: 2, pairId: 'a|NO_MATCH', a: { id: 'a', name: 'Hosp A — IM', code: '1234140C0' }, b: { id: 'NO_MATCH', name: 'No Match', code: '999999999' }, distanceMi: null, band: 'no_match' as const, bandLabel: 'No Match' },
+      {
+        rank: 1,
+        pairId: 'a|b',
+        a: { id: 'a', name: 'Hosp A — IM', code: '1234140C0' },
+        b: { id: 'b', name: 'Hosp B — Peds', code: '' },
+        distanceMi: 3,
+        band: 'together' as const,
+        bandLabel: 'Together',
+      },
+      {
+        rank: 2,
+        pairId: 'a|NO_MATCH',
+        a: { id: 'a', name: 'Hosp A — IM', code: '1234140C0' },
+        b: { id: 'NO_MATCH', name: 'No Match', code: '999999999' },
+        distanceMi: null,
+        band: 'no_match' as const,
+        bandLabel: 'No Match',
+      },
     ];
     const asRows = versionAsListRows(rows);
     const items = checklistFor(asRows, asRows.length, ['Alex', 'Sam'], false);

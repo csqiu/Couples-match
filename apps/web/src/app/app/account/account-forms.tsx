@@ -22,8 +22,14 @@ export function LeaveCouple({ partnerName, purgeDays }: { partnerName: string | 
       <p className="font-medium">Leave the couple?</p>
       <ul className="list-disc pl-5 text-muted">
         <li>{partnerName ? `You and ${partnerName}` : 'You'} will no longer be able to edit the shared list.</li>
-        <li>Your own program list (ranks, tiers, notes, codes) stays with you and comes along to your next couple. Programs the couple added by hand don’t.</li>
-        <li>The couple’s answers, final list and versions are deleted after {purgeDays} days. Download a PDF or CSV of the final list first if you want a copy.</li>
+        <li>
+          Your own program list (ranks, tiers, notes, codes) stays with you and comes along to your next couple.
+          Programs the couple added by hand don’t.
+        </li>
+        <li>
+          The couple’s answers, final list and versions are deleted after {purgeDays} days. Download a PDF or CSV of the
+          final list first if you want a copy.
+        </li>
         <li>You can then start a new couple.</li>
       </ul>
       {error ? <p className="text-danger">{error}</p> : null}
@@ -44,7 +50,9 @@ export function LeaveCouple({ partnerName, purgeDays }: { partnerName: string | 
         >
           {busy ? 'Leaving…' : 'Yes, Leave the Couple'}
         </Button>
-        <Button variant="ghost" onClick={() => setConfirming(false)}>Cancel</Button>
+        <Button variant="ghost" onClick={() => setConfirming(false)}>
+          Cancel
+        </Button>
       </div>
     </div>
   );
@@ -63,6 +71,8 @@ export function DeleteAccount({ inCouple }: { inCouple: boolean }) {
         start(async () => {
           const res = await deleteAccount(text);
           if (res.error) setError(res.error);
+          // A full page load on purpose: the account is gone, so drop every client-side cache.
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination
           else window.location.assign('/?deleted=1');
         });
       }}
@@ -72,10 +82,25 @@ export function DeleteAccount({ inCouple }: { inCouple: boolean }) {
         {inCouple ? ' Your couple ends, and your partner keeps their own list.' : ''}
       </p>
       <Field label="Type DELETE to confirm" htmlFor={`${id}-confirm`}>
-        <Input id={`${id}-confirm`} value={text} onChange={(e) => setText(e.target.value)} autoComplete="off" className="sm:max-w-60" />
+        <Input
+          id={`${id}-confirm`}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          autoComplete="off"
+          className="sm:max-w-60"
+        />
       </Field>
-      {error ? <p className="text-danger" role="alert">{error}</p> : null}
-      <Button type="submit" variant="danger" className="self-start" disabled={busy || text.trim().toLowerCase() !== 'delete'}>
+      {error ? (
+        <p className="text-danger" role="alert">
+          {error}
+        </p>
+      ) : null}
+      <Button
+        type="submit"
+        variant="danger"
+        className="self-start"
+        disabled={busy || text.trim().toLowerCase() !== 'delete'}
+      >
         {busy ? 'Deleting…' : 'Delete My Account'}
       </Button>
     </form>

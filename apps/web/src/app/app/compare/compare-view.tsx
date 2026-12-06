@@ -15,7 +15,14 @@ import { useAnalysis } from '@/lib/use-analysis';
 import { answer, deferQuestion, setQuestionFlag, undoAnswer } from './actions';
 import { SpecificComparison } from './specific';
 
-type LocalAnswer = { tempId: string; realId?: string; row: Pick<ComparisonRow, 'id' | 'pair_left' | 'pair_right' | 'winner' | 'answered_by' | 'both_agreed' | 'locked' | 'seq'> };
+type LocalAnswer = {
+  tempId: string;
+  realId?: string;
+  row: Pick<
+    ComparisonRow,
+    'id' | 'pair_left' | 'pair_right' | 'winner' | 'answered_by' | 'both_agreed' | 'locked' | 'seq'
+  >;
+};
 
 export function CompareView({
   data,
@@ -73,7 +80,11 @@ export function CompareView({
       deferredQuestions: [...new Set([...(stored.deferredQuestions ?? []), ...localDeferred])],
       flaggedQuestions: [...flagged],
     };
-    return { ...data, couple: { ...data.couple, settings: settings as never }, comparisons: [...data.comparisons, ...extra] };
+    return {
+      ...data,
+      couple: { ...data.couple, settings: settings as never },
+      comparisons: [...data.comparisons, ...extra],
+    };
   }, [data, local, localDeferred, localFlags]);
 
   function flagLocally(left: string, right: string, on: boolean) {
@@ -133,20 +144,31 @@ export function CompareView({
         toast({ message: `Couldn’t save that answer: ${res.error}` });
         return;
       }
-      setLocal((xs) => xs.map((x) => (x.tempId === tempId ? { ...x, realId: res.id, row: { ...x.row, id: res.id! } } : x)));
+      setLocal((xs) =>
+        xs.map((x) => (x.tempId === tempId ? { ...x, realId: res.id, row: { ...x.row, id: res.id! } } : x)),
+      );
     });
   }
 
   const lastMine = [...local].reverse().find((l) => l.realId);
 
   if (!result) {
-    return error ? <EngineError error={error} onRetry={retry} /> : <div className="glass h-96 animate-pulse" aria-label="Loading" />;
+    return error ? (
+      <EngineError error={error} onRetry={retry} />
+    ) : (
+      <div className="glass h-96 animate-pulse" aria-label="Loading" />
+    );
   }
 
   if (!result.hasBothLists) {
     return (
-      <Empty title={`Waiting for ${partnerName}`} body={`Comparisons need both lists. Once ${partnerName} has added and ranked programs, you can start.`}>
-        <Link href="/app/rank" className={buttonVariants({ variant: 'secondary' })}>Back to My Ranking</Link>
+      <Empty
+        title={`Waiting for ${partnerName}`}
+        body={`Comparisons need both lists. Once ${partnerName} has added and ranked programs, you can start.`}
+      >
+        <Link href="/app/rank" className={buttonVariants({ variant: 'secondary' })}>
+          Back to My Ranking
+        </Link>
       </Empty>
     );
   }
@@ -183,16 +205,29 @@ export function CompareView({
       <div className="glass p-4 sm:p-5">
         <div className="flex items-baseline justify-between text-sm">
           <span className="font-medium">List confidence</span>
-          <span className="font-mono tabular-nums text-muted" data-testid="confidence">{pct}%</span>
+          <span className="font-mono tabular-nums text-muted" data-testid="confidence">
+            {pct}%
+          </span>
         </div>
-        <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-text/8" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="List confidence">
-          <div className="h-full rounded-full bg-[linear-gradient(90deg,var(--partner-1),var(--partner-2))] transition-[width] duration-500" style={{ width: `${pct}%` }} />
+        <div
+          className="mt-2 h-2.5 overflow-hidden rounded-full bg-text/8"
+          role="progressbar"
+          aria-valuenow={pct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label="List confidence"
+        >
+          <div
+            className="h-full rounded-full bg-[linear-gradient(90deg,var(--partner-1),var(--partner-2))] transition-[width] duration-500"
+            style={{ width: `${pct}%` }}
+          />
         </div>
         <p className="mt-2 text-xs text-muted">
           {result.answered} answer{result.answered === 1 ? '' : 's'} so far.
           {result.done ? (
             <>
-              {' '}Your list is in good shape — you can stop here or continue on to{' '}
+              {' '}
+              Your list is in good shape — you can stop here or continue on to{' '}
               <Link href="/app/conflicts" className="font-medium text-accent underline-offset-2 hover:underline">
                 resolve conflicts{result.conflicts.length ? ` (${result.conflicts.length})` : ''}
               </Link>
@@ -212,7 +247,15 @@ export function CompareView({
       {!specific && q ? <HowToAnswer defaultOpen={result.answered < 5} /> : null}
 
       {specific ? (
-        <SpecificComparison data={data} me={me} names={names} answerMode={answerMode} hideTierOf={hideTierOf} initialA={initialA} initialB={initialB} />
+        <SpecificComparison
+          data={data}
+          me={me}
+          names={names}
+          answerMode={answerMode}
+          hideTierOf={hideTierOf}
+          initialA={initialA}
+          initialB={initialB}
+        />
       ) : q ? (
         <QuestionBlock
           key={`${q.left.id}#${q.right.id}`}
@@ -239,12 +282,19 @@ export function CompareView({
           }
         />
       ) : (
-        <Empty title="No more questions for now" body="Your answers and the rules already order your list. Check for conflicts, then review the final list.">
-          <Link href="/app/conflicts" className={buttonVariants()}>Check Conflicts</Link>
+        <Empty
+          title="No more questions for now"
+          body="Your answers and the rules already order your list. Check for conflicts, then review the final list."
+        >
+          <Link href="/app/conflicts" className={buttonVariants()}>
+            Check Conflicts
+          </Link>
         </Empty>
       )}
 
-      {!specific && result.flagged.length ? <FlaggedList items={result.flagged} names={names} onUnflag={(f) => void unflag(f)} /> : null}
+      {!specific && result.flagged.length ? (
+        <FlaggedList items={result.flagged} names={names} onUnflag={(f) => void unflag(f)} />
+      ) : null}
     </div>
   );
 }
@@ -267,8 +317,8 @@ function HowToAnswer({ defaultOpen }: { defaultOpen: boolean }) {
         </li>
         <li>
           <strong>Ignore your chances.</strong> Don’t pick a pair because it feels safer. The Match only stops at a row
-          you can both get, and moves down the list when you can’t. Putting the safer pair first can only cost you the one
-          you wanted.
+          you can both get, and moves down the list when you can’t. Putting the safer pair first can only cost you the
+          one you wanted.
         </li>
         <li>
           <strong>Ignore the rest of your list.</strong> You match into exactly one row, so the other programs don’t
@@ -312,21 +362,43 @@ function QuestionBlock({
   return (
     <section aria-label="Question" className={cn('flex flex-col gap-4 transition-opacity', busy && 'opacity-60')}>
       {q.kind === 'partner' ? (
-        <p className="rounded-2xl border border-glass-border bg-accent-soft/80 px-4 py-3 text-sm text-accent">{partnerName} answered this one — what’s your take? (You’ll see if you differ.)</p>
+        <p className="rounded-2xl border border-glass-border bg-accent-soft/80 px-4 py-3 text-sm text-accent">
+          {partnerName} answered this one — what’s your take? (You’ll see if you differ.)
+        </p>
       ) : null}
       {q.kind === 'later' ? (
-        <p className="rounded-2xl border border-glass-border bg-glass-strong px-4 py-3 text-sm">You saved this one for later. Ready to answer it?</p>
+        <p className="rounded-2xl border border-glass-border bg-glass-strong px-4 py-3 text-sm">
+          You saved this one for later. Ready to answer it?
+        </p>
       ) : null}
       <div className="grid gap-4 md:grid-cols-[1fr_auto_1fr] md:items-stretch">
-        <PairLarge pair={q.left} names={names} hideTierOf={hideTierOf} action={<ChoiceButton disabled={busy} onChoose={() => onChoose('left', flag)} />} />
+        <PairLarge
+          pair={q.left}
+          names={names}
+          hideTierOf={hideTierOf}
+          action={<ChoiceButton disabled={busy} onChoose={() => onChoose('left', flag)} />}
+        />
         <div className="flex items-center justify-center">
-          <span className="glass glass-strong flex h-[52px] w-[52px] items-center justify-center rounded-full font-display text-base font-semibold text-muted">or</span>
+          <span className="glass glass-strong flex h-[52px] w-[52px] items-center justify-center rounded-full font-display text-base font-semibold text-muted">
+            or
+          </span>
         </div>
-        <PairLarge pair={q.right} names={names} hideTierOf={hideTierOf} action={<ChoiceButton disabled={busy} onChoose={() => onChoose('right', flag)} />} />
+        <PairLarge
+          pair={q.right}
+          names={names}
+          hideTierOf={hideTierOf}
+          action={<ChoiceButton disabled={busy} onChoose={() => onChoose('right', flag)} />}
+        />
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
-          <input type="checkbox" className="h-4 w-4 accent-[var(--action)]" checked={flag} onChange={(e) => setFlag(e.target.checked)} data-testid="flag" />
+          <input
+            type="checkbox"
+            className="h-4 w-4 accent-[var(--action)]"
+            checked={flag}
+            onChange={(e) => setFlag(e.target.checked)}
+            data-testid="flag"
+          />
           <Flag className="h-4 w-4 text-warn" aria-hidden /> Flag to discuss together
         </label>
         <div className="flex flex-wrap gap-2">
@@ -334,24 +406,41 @@ function QuestionBlock({
           <Button variant="secondary" disabled={busy} onClick={() => onLater(flag)}>
             <Clock className="h-4 w-4" aria-hidden /> Come Back to This Later
           </Button>
-          <Button variant="secondary" disabled={busy} onClick={() => onChoose('tie', flag)}>Too Close to Call</Button>
+          <Button variant="secondary" disabled={busy} onClick={() => onChoose('tie', flag)}>
+            Too Close to Call
+          </Button>
         </div>
       </div>
       <p className="text-xs text-muted">
-        Every answer holds in your list. If one ever clashes with a rule or another answer, we’ll show you both and you choose.
+        Every answer holds in your list. If one ever clashes with a rule or another answer, we’ll show you both and you
+        choose.
       </p>
     </section>
   );
 }
 
 /** Questions flagged to discuss, with where each one stands. */
-function FlaggedList({ items, names, onUnflag }: { items: FlaggedView[]; names: [string, string]; onUnflag: (f: FlaggedView) => void }) {
+function FlaggedList({
+  items,
+  names,
+  onUnflag,
+}: {
+  items: FlaggedView[];
+  names: [string, string];
+  onUnflag: (f: FlaggedView) => void;
+}) {
   const status = (f: FlaggedView) =>
     f.answer === 'left' || f.answer === 'right' ? (
       <>
         You chose <PairChip pair={f.answer === 'left' ? f.left : f.right} names={names} />.
       </>
-    ) : f.answer === 'tie' ? 'Too close to call.' : f.deferred ? 'Saved for later.' : 'Not answered yet.';
+    ) : f.answer === 'tie' ? (
+      'Too close to call.'
+    ) : f.deferred ? (
+      'Saved for later.'
+    ) : (
+      'Not answered yet.'
+    );
   return (
     <section aria-labelledby="flagged-title" className="glass p-4 sm:p-5" data-testid="flagged">
       <h2 id="flagged-title" className="card-title flex items-center gap-2">
@@ -362,15 +451,21 @@ function FlaggedList({ items, names, onUnflag }: { items: FlaggedView[]; names: 
           <li key={f.key} className="glass-row flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5">
             <div className="min-w-0 text-sm">
               <p className="flex flex-wrap items-center gap-1.5">
-                <PairChip pair={f.left} names={names} /> <span className="text-muted">or</span> <PairChip pair={f.right} names={names} />
+                <PairChip pair={f.left} names={names} /> <span className="text-muted">or</span>{' '}
+                <PairChip pair={f.right} names={names} />
               </p>
               <p className="mt-1 text-xs text-muted">{status(f)}</p>
             </div>
             <div className="flex gap-1">
-              <Link href={`/app/compare?mode=specific&a=${encodeURIComponent(f.left.id)}&b=${encodeURIComponent(f.right.id)}`} className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+              <Link
+                href={`/app/compare?mode=specific&a=${encodeURIComponent(f.left.id)}&b=${encodeURIComponent(f.right.id)}`}
+                className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+              >
                 <Crosshair className="h-4 w-4" aria-hidden /> Compare
               </Link>
-              <Button variant="ghost" size="sm" onClick={() => onUnflag(f)}>Unflag</Button>
+              <Button variant="ghost" size="sm" onClick={() => onUnflag(f)}>
+                Unflag
+              </Button>
             </div>
           </li>
         ))}

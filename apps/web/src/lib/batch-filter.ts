@@ -42,18 +42,27 @@ export interface BatchItem {
 }
 
 export function hasCriteria(c: BatchCriteria): boolean {
-  return c.programs[0].length > 0 || c.programs[1].length > 0 || c.moreThanMi != null || c.lessThanMi != null || c.near != null;
+  return (
+    c.programs[0].length > 0 ||
+    c.programs[1].length > 0 ||
+    c.moreThanMi != null ||
+    c.lessThanMi != null ||
+    c.near != null
+  );
 }
 
 export function matches(item: BatchItem, c: BatchCriteria): boolean {
   const [a, b] = item.pair.sides;
   if (!a || !b) return false; // No Match rows stay out of batch edits
-  if ((c.programs[0].length || c.programs[1].length) && !c.programs[0].includes(a.id) && !c.programs[1].includes(b.id)) return false;
+  if ((c.programs[0].length || c.programs[1].length) && !c.programs[0].includes(a.id) && !c.programs[1].includes(b.id))
+    return false;
   if (c.moreThanMi != null && !(item.distanceMi != null && item.distanceMi > c.moreThanMi)) return false;
   if (c.lessThanMi != null && !(item.distanceMi != null && item.distanceMi < c.lessThanMi)) return false;
   if (c.near) {
     const { place, radiusMi, which } = c.near;
-    const close = [a, b].map((s) => s.lat != null && s.lon != null && haversineMi({ lat: s.lat, lon: s.lon }, place) <= radiusMi);
+    const close = [a, b].map(
+      (s) => s.lat != null && s.lon != null && haversineMi({ lat: s.lat, lon: s.lon }, place) <= radiusMi,
+    );
     if (which === 'both' ? !(close[0] && close[1]) : !(close[0] || close[1])) return false;
   }
   return true;

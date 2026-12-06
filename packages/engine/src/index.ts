@@ -44,7 +44,11 @@ export function runEngine(input: EngineInput, posterior?: Posterior): EngineResu
   const graph = buildConstraintGraph(pairs, input);
   // Per-program values (buildLayout) are available but off: in the benchmark they did not
   // beat the shared model within 40 answers (DECISIONS.md #119).
-  posterior ??= fitModel(priorPosterior(input.seed), input.comparisons, { pairs, settings: input.settings, seed: input.seed });
+  posterior ??= fitModel(priorPosterior(input.seed), input.comparisons, {
+    pairs,
+    settings: input.settings,
+    seed: input.seed,
+  });
   const scores = scorePairs(pairs, posterior, input.settings);
   const conflicts = findConflicts(graph, posterior, input.comparisons);
   const list = rankPairs(graph, scores);

@@ -68,13 +68,19 @@ if (baseIdx !== -1) {
       .sort();
     const newestOnBase = baseFiles.at(-1);
     // Compare against the merge base so changes that landed on main meanwhile don't count as ours.
-    for (const line of git('diff', '--name-status', '--no-renames', mergeBase, 'HEAD', '--', DIR).split('\n').filter(Boolean)) {
+    for (const line of git('diff', '--name-status', '--no-renames', mergeBase, 'HEAD', '--', DIR)
+      .split('\n')
+      .filter(Boolean)) {
       const [status, path] = line.split('\t');
       const f = path.slice(DIR.length + 1);
       if (status !== 'A') {
-        errors.push(`${f}: already on ${base}, so it may be applied in production. Don't edit or delete it; add a new migration.`);
+        errors.push(
+          `${f}: already on ${base}, so it may be applied in production. Don't edit or delete it; add a new migration.`,
+        );
       } else if (newestOnBase && f <= newestOnBase) {
-        errors.push(`${f}: new, but sorts before ${newestOnBase} on ${base}. Merge ${base} and renumber it to come last.`);
+        errors.push(
+          `${f}: new, but sorts before ${newestOnBase} on ${base}. Merge ${base} and renumber it to come last.`,
+        );
       }
     }
   }
@@ -84,7 +90,9 @@ if (errors.length) {
   console.error(`✗ Migration check failed:\n${errors.map((e) => `  - ${e}`).join('\n')}`);
   process.exit(1);
 }
-console.log(`✓ ${files.length} migrations OK${baseIdx !== -1 ? ` (checked against ${process.argv[baseIdx + 1]})` : ''}`);
+console.log(
+  `✓ ${files.length} migrations OK${baseIdx !== -1 ? ` (checked against ${process.argv[baseIdx + 1]})` : ''}`,
+);
 
 function maxSeq(list) {
   return Math.max(...list.map((f) => Number(NAME.exec(f)?.[2] ?? 0)));

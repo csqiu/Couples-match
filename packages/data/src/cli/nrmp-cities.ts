@@ -23,7 +23,11 @@ if (!file) throw new Error('Usage: nrmp:cities <csv>');
 const out = new URL('../../seed/nrmp-cities.json', import.meta.url);
 const cities: Record<string, CityPoint | null> = existsSync(out) ? JSON.parse(readFileSync(out, 'utf8')) : {};
 const rows = parseCsv(readFileSync(file, 'utf8').replace(/^﻿/, ''));
-const wanted = [...new Set(rows.map((r) => `${directoryCity(r['City'], stateAbbreviation(r['State'])!)}, ${stateAbbreviation(r['State'])}`))].sort();
+const wanted = [
+  ...new Set(
+    rows.map((r) => `${directoryCity(r['City'], stateAbbreviation(r['State'])!)}, ${stateAbbreviation(r['State'])}`),
+  ),
+].sort();
 // Forget cities no longer wanted (e.g. a typo that's now corrected).
 for (const k of Object.keys(cities)) if (!wanted.includes(k)) delete cities[k];
 const todo = wanted.filter((k) => !(k in cities));
@@ -37,9 +41,13 @@ for (const key of todo) {
   await wait();
   const params = new URLSearchParams({ city, state: stateName, format: 'jsonv2', countrycodes: 'us,pr', limit: '1' });
   try {
-    const res = await fetch(`https://nominatim.openstreetmap.org/search?${params}`, { headers: { 'User-Agent': 'pairwise-program-import/0.1' } });
+    const res = await fetch(`https://nominatim.openstreetmap.org/search?${params}`, {
+      headers: { 'User-Agent': 'pairwise-program-import/0.1' },
+    });
     const hits = (await res.json()) as Array<{ lat: string; lon: string; display_name: string }>;
-    cities[key] = hits[0] ? { lat: Number(hits[0].lat), lon: Number(hits[0].lon), matched: hits[0].display_name } : null;
+    cities[key] = hits[0]
+      ? { lat: Number(hits[0].lat), lon: Number(hits[0].lon), matched: hits[0].display_name }
+      : null;
   } catch (e) {
     console.log(`  ${key}: ${(e as Error).message}`);
     continue; // not cached: retried next run

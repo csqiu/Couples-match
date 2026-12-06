@@ -12,9 +12,15 @@ export async function acceptInvite(token: string, _: { error?: string }, form: F
   const { data } = await supabase.rpc('invite_preview', { p_token: token });
   const invite = data?.[0];
   if (!invite || invite.status !== 'valid') return { error: MESSAGES.invite_invalid };
-  const statement = attestationFromForm(form, attestationStatements(invite.match_type, invite.match_name, invite.match_year));
+  const statement = attestationFromForm(
+    form,
+    attestationStatements(invite.match_type, invite.match_name, invite.match_year),
+  );
   if (!statement) return { error: ATTESTATION_MISSING };
-  const { error: attestError } = await supabase.rpc('record_attestation', { p_match_year: invite.match_year, p_statement: statement });
+  const { error: attestError } = await supabase.rpc('record_attestation', {
+    p_match_year: invite.match_year,
+    p_statement: statement,
+  });
   if (attestError) return { error: attestError.message };
   const { error } = await supabase.rpc('accept_invite', { p_token: token, p_leave_current: form.get('leave') === '1' });
   if (error) return { error: messageFor(error.message) };
@@ -34,12 +40,18 @@ export async function joinInvite(token: string, _: { error?: string }, form: For
   const invite = data?.[0];
   if (!invite || invite.status !== 'valid') return { error: MESSAGES.invite_invalid };
   if (invite.has_account) return { error: MESSAGES.has_account };
-  const statement = attestationFromForm(form, attestationStatements(invite.match_type, invite.match_name, invite.match_year));
+  const statement = attestationFromForm(
+    form,
+    attestationStatements(invite.match_type, invite.match_name, invite.match_year),
+  );
   if (!statement) return { error: ATTESTATION_MISSING };
 
-  const { data: joined, error: joinError } = await supabase.functions.invoke<{ tokenHash: string; type: EmailOtpType }>('join-invite', {
-    body: { token },
-  });
+  const { data: joined, error: joinError } = await supabase.functions.invoke<{ tokenHash: string; type: EmailOtpType }>(
+    'join-invite',
+    {
+      body: { token },
+    },
+  );
   if (joinError || !joined?.tokenHash) {
     const body = await (joinError as { context?: Response } | null)?.context?.json?.().catch(() => null);
     const code = typeof body?.error === 'string' ? body.error : 'join_failed';
@@ -48,7 +60,10 @@ export async function joinInvite(token: string, _: { error?: string }, form: For
   const { error: signInError } = await supabase.auth.verifyOtp({ token_hash: joined.tokenHash, type: joined.type });
   if (signInError) return { error: 'We couldn’t sign you in. Try again in a minute.' };
 
-  const { error: attestError } = await supabase.rpc('record_attestation', { p_match_year: invite.match_year, p_statement: statement });
+  const { error: attestError } = await supabase.rpc('record_attestation', {
+    p_match_year: invite.match_year,
+    p_statement: statement,
+  });
   if (attestError) return { error: attestError.message };
   const { error } = await supabase.rpc('accept_invite', { p_token: token });
   if (error) return { error: messageFor(error.message) };

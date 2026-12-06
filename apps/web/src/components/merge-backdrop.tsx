@@ -62,7 +62,8 @@ export function MergeBackdrop() {
     transition: still ? 'none' : `transform ${dur}ms ${EASE}, opacity ${fade}ms ease`,
     willChange: 'transform, opacity',
   });
-  const bar = (row: number, of: number, base: number, spread: number) => Math.round(of * (base + ((row * 7) % 5) * spread));
+  const bar = (row: number, of: number, base: number, spread: number) =>
+    Math.round(of * (base + ((row * 7) % 5) * spread));
 
   return (
     <div ref={ref} aria-hidden className="hero-backdrop">
@@ -82,7 +83,10 @@ export function MergeBackdrop() {
               fill="none"
               stroke="var(--muted)"
               strokeWidth={2}
-              style={{ opacity: f.linksOn ? 0.5 : 0, transition: still ? 'none' : `opacity ${f.linksOn ? 260 : 200}ms ease` }}
+              style={{
+                opacity: f.linksOn ? 0.5 : 0,
+                transition: still ? 'none' : `opacity ${f.linksOn ? 260 : 200}ms ease`,
+              }}
             />
           );
         })}
@@ -90,12 +94,40 @@ export function MergeBackdrop() {
         {f.pairs.map((p, id) => (
           <g key={id} style={move(p, step >= 11 ? 760 : 700, step === 8 ? 200 : step >= 17 ? 600 : 280)}>
             <rect width={half} height={g.ph} rx={g.radius} fill="var(--hero-row-1)" stroke="var(--hero-edge-1)" />
-            <rect x={half} width={half} height={g.ph} rx={g.radius} fill="var(--hero-row-2)" stroke="var(--hero-edge-2)" />
-            <text x={g.ph * 0.5} y={g.ph / 2 + g.font * 0.36} textAnchor="middle" fontSize={g.font} fontWeight={600} fill="var(--plum-deep)">
+            <rect
+              x={half}
+              width={half}
+              height={g.ph}
+              rx={g.radius}
+              fill="var(--hero-row-2)"
+              stroke="var(--hero-edge-2)"
+            />
+            <text
+              x={g.ph * 0.5}
+              y={g.ph / 2 + g.font * 0.36}
+              textAnchor="middle"
+              fontSize={g.font}
+              fontWeight={600}
+              fill="var(--plum-deep)"
+            >
               {p.n}
             </text>
-            <rect x={g.ph} y={g.ph / 2 - 3} width={bar(p.left, half, 0.4, 0.06)} height={6} rx={3} fill="var(--blob-1)" />
-            <rect x={half + g.ph * 0.5} y={g.ph / 2 - 3} width={bar(p.right, half, 0.42, 0.05)} height={6} rx={3} fill="var(--blob-2)" />
+            <rect
+              x={g.ph}
+              y={g.ph / 2 - 3}
+              width={bar(p.left, half, 0.4, 0.06)}
+              height={6}
+              rx={3}
+              fill="var(--blob-1)"
+            />
+            <rect
+              x={half + g.ph * 0.5}
+              y={g.ph / 2 - 3}
+              width={bar(p.right, half, 0.42, 0.05)}
+              height={6}
+              rx={3}
+              fill="var(--blob-2)"
+            />
             <circle cx={half} cy={g.ph / 2} r={g.font > 11 ? 4 : 3} fill="var(--action)" />
           </g>
         ))}
@@ -103,7 +135,13 @@ export function MergeBackdrop() {
         {f.singles.map((list, side) =>
           list.map((r, i) => (
             <g key={`${side}-${i}`} style={move(r, step >= 7 ? 760 : 420, step === 8 ? 240 : 300)}>
-              <rect width={g.sw} height={g.sh} rx={g.radius} fill={`var(--hero-row-${side + 1})`} stroke={`var(--hero-edge-${side + 1})`} />
+              <rect
+                width={g.sw}
+                height={g.sh}
+                rx={g.radius}
+                fill={`var(--hero-row-${side + 1})`}
+                stroke={`var(--hero-edge-${side + 1})`}
+              />
               <text
                 x={g.sh * 0.45}
                 y={g.sh / 2 + g.font * 0.36}
@@ -114,7 +152,14 @@ export function MergeBackdrop() {
               >
                 {r.n}
               </text>
-              <rect x={g.sh * 0.9} y={g.sh / 2 - 3} width={bar(i, g.sw, 0.35, 0.07)} height={6} rx={3} fill={`var(--blob-${side + 1})`} />
+              <rect
+                x={g.sh * 0.9}
+                y={g.sh / 2 - 3}
+                width={bar(i, g.sw, 0.35, 0.07)}
+                height={6}
+                rx={3}
+                fill={`var(--blob-${side + 1})`}
+              />
             </g>
           )),
         )}

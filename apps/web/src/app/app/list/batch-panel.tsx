@@ -6,7 +6,14 @@ import { BandBadge } from '@/components/proximity';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input, Select } from '@/components/ui/field';
-import { hasCriteria, matches, NO_CRITERIA, type BatchCriteria, type BatchItem, type BatchStatus } from '@/lib/batch-filter';
+import {
+  hasCriteria,
+  matches,
+  NO_CRITERIA,
+  type BatchCriteria,
+  type BatchItem,
+  type BatchStatus,
+} from '@/lib/batch-filter';
 import { cn } from '@/lib/cn';
 import type { ProgramOption } from '@/lib/final-list';
 import { findPlace } from './actions';
@@ -82,7 +89,17 @@ export function BatchPanel({
   const plates = useMemo(
     () =>
       programs.map((list) =>
-        list.map((p): ProgramSide => ({ id: p.id, name: p.name, short: p.short, place: p.place, lat: null, lon: null, tier: p.tier, rank: p.rank, code: '' })),
+        list.map((p): ProgramSide => ({
+          id: p.id,
+          name: p.name,
+          short: p.short,
+          place: p.place,
+          lat: null,
+          lon: null,
+          tier: p.tier,
+          rank: p.rank,
+          code: '',
+        })),
       ) as [ProgramSide[], ProgramSide[]],
     [programs],
   );
@@ -120,7 +137,11 @@ export function BatchPanel({
             Every filter you fill in must match. No Match rows aren’t included.
           </p>
         </div>
-        <button onClick={onClose} className="flex min-h-9 min-w-9 items-center justify-center rounded-[10px] text-muted hover:bg-surface-2" aria-label="Close filter and edit">
+        <button
+          onClick={onClose}
+          className="flex min-h-9 min-w-9 items-center justify-center rounded-[10px] text-muted hover:bg-surface-2"
+          aria-label="Close filter and edit"
+        >
           <X className="h-4 w-4" aria-hidden />
         </button>
       </div>
@@ -144,7 +165,12 @@ export function BatchPanel({
                 onChange={(id) => {
                   const now = criteria.programs[k];
                   const next = now.includes(id) ? now.filter((x) => x !== id) : [...now, id];
-                  update({ programs: (k === 0 ? [next, criteria.programs[1]] : [criteria.programs[0], next]) as [string[], string[]] });
+                  update({
+                    programs: (k === 0 ? [next, criteria.programs[1]] : [criteria.programs[0], next]) as [
+                      string[],
+                      string[],
+                    ],
+                  });
                 }}
               />
               {criteria.programs[k].length ? (
@@ -160,7 +186,10 @@ export function BatchPanel({
                           update({
                             programs: (k === 0
                               ? [criteria.programs[0].filter((x) => x !== id), criteria.programs[1]]
-                              : [criteria.programs[0], criteria.programs[1].filter((x) => x !== id)]) as [string[], string[]],
+                              : [criteria.programs[0], criteria.programs[1].filter((x) => x !== id)]) as [
+                              string[],
+                              string[],
+                            ],
                           })
                         }
                         aria-label={`Remove ${shortOf(k, id)} from the filter`}
@@ -212,9 +241,12 @@ export function BatchPanel({
           {criteria.near ? (
             <p className="flex flex-wrap items-center gap-2 text-sm">
               <MapPin className="h-4 w-4 text-muted" aria-hidden />
-              {criteria.near.which === 'both' ? 'Both programs' : 'Either program'} within {criteria.near.radiusMi} mi of{' '}
-              <strong>{criteria.near.place.label}</strong>
-              <button className="text-xs font-medium text-accent hover:underline" onClick={() => update({ near: null })}>
+              {criteria.near.which === 'both' ? 'Both programs' : 'Either program'} within {criteria.near.radiusMi} mi
+              of <strong>{criteria.near.place.label}</strong>
+              <button
+                className="text-xs font-medium text-accent hover:underline"
+                onClick={() => update({ near: null })}
+              >
                 Clear
               </button>
             </p>
@@ -226,11 +258,27 @@ export function BatchPanel({
                 void locate();
               }}
             >
-              <Input aria-label="City, ST or ZIP code" placeholder="Boston, MA or 02115" value={placeText} onChange={(e) => setPlaceText(e.target.value)} />
+              <Input
+                aria-label="City, ST or ZIP code"
+                placeholder="Boston, MA or 02115"
+                value={placeText}
+                onChange={(e) => setPlaceText(e.target.value)}
+              />
               <div className="flex flex-wrap items-center gap-2">
-                <Input aria-label="Within miles" inputMode="numeric" className="w-[4.5rem]" value={radius} onChange={(e) => setRadius(e.target.value)} />
+                <Input
+                  aria-label="Within miles"
+                  inputMode="numeric"
+                  className="w-[4.5rem]"
+                  value={radius}
+                  onChange={(e) => setRadius(e.target.value)}
+                />
                 <span className="text-xs text-muted">mi from</span>
-                <Select aria-label="Which programs" className="min-w-[10.5rem] flex-1" value={which} onChange={(e) => setWhich(e.target.value as 'either' | 'both')}>
+                <Select
+                  aria-label="Which programs"
+                  className="min-w-[10.5rem] flex-1"
+                  value={which}
+                  onChange={(e) => setWhich(e.target.value as 'either' | 'both')}
+                >
                   <option value="either">either program</option>
                   <option value="both">both programs</option>
                 </Select>
@@ -238,7 +286,11 @@ export function BatchPanel({
                   {finding ? 'Finding…' : 'Find'}
                 </Button>
               </div>
-              {placeError ? <p className="text-xs text-danger" role="alert">{placeError}</p> : null}
+              {placeError ? (
+                <p className="text-xs text-danger" role="alert">
+                  {placeError}
+                </p>
+              ) : null}
             </form>
           )}
         </div>
@@ -255,7 +307,10 @@ export function BatchPanel({
                 setScope(s);
                 setPicked(new Set());
               }}
-              className={cn('min-h-9 rounded-[10px] px-3 text-sm font-medium', scope === s ? 'bg-surface shadow-glass' : 'text-muted hover:text-text')}
+              className={cn(
+                'min-h-9 rounded-[10px] px-3 text-sm font-medium',
+                scope === s ? 'bg-surface shadow-glass' : 'text-muted hover:text-text',
+              )}
             >
               {s === 'on' ? `On the List (${onList.length})` : `Off the List (${offList.length})`}
             </button>
@@ -274,9 +329,19 @@ export function BatchPanel({
               Clear Filters
             </button>
           ) : null}
-          <Button size="sm" variant={scope === 'on' ? 'secondary' : 'primary'} disabled={!chosen.length || busy} onClick={() => void act()} data-testid="batch-action">
+          <Button
+            size="sm"
+            variant={scope === 'on' ? 'secondary' : 'primary'}
+            disabled={!chosen.length || busy}
+            onClick={() => void act()}
+            data-testid="batch-action"
+          >
             {scope === 'on' ? <Minus className="h-4 w-4" aria-hidden /> : <Plus className="h-4 w-4" aria-hidden />}
-            {busy ? 'Saving…' : scope === 'on' ? `Remove ${chosen.length || ''} from the List` : `Put ${chosen.length || ''} Back on the List`}
+            {busy
+              ? 'Saving…'
+              : scope === 'on'
+                ? `Remove ${chosen.length || ''} from the List`
+                : `Put ${chosen.length || ''} Back on the List`}
           </Button>
         </div>
       </div>
@@ -296,7 +361,10 @@ export function BatchPanel({
             Select all {shown.length}
           </label>
           {/* Column heads, as on the final list: each partner's name over their programs. */}
-          <div className="grid grid-cols-[1.25rem_3.25rem_minmax(0,1fr)_auto] gap-x-3 px-2 pb-1.5 font-mono text-[11px] font-medium tracking-[0.08em] text-muted uppercase sm:grid-cols-[1.25rem_3.25rem_minmax(0,1fr)_9.5rem]" aria-hidden>
+          <div
+            className="grid grid-cols-[1.25rem_3.25rem_minmax(0,1fr)_auto] gap-x-3 px-2 pb-1.5 font-mono text-[11px] font-medium tracking-[0.08em] text-muted uppercase sm:grid-cols-[1.25rem_3.25rem_minmax(0,1fr)_9.5rem]"
+            aria-hidden
+          >
             <span />
             <span className="text-right">#</span>
             <span className="grid grid-cols-1 sm:grid-cols-2 sm:gap-3">
@@ -321,15 +389,28 @@ export function BatchPanel({
                     picked.has(i.pairId) && 'border-action bg-action-soft',
                   )}
                 >
-                  <input type="checkbox" className="h-4 w-4 accent-[var(--action)]" checked={picked.has(i.pairId)} onChange={() => toggle(i.pairId)} />
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 accent-[var(--action)]"
+                    checked={picked.has(i.pairId)}
+                    onChange={() => toggle(i.pairId)}
+                  />
                   <span className="text-right font-mono text-[14px] font-semibold tabular-nums text-plum-deep">
                     {i.rank != null ? `#${i.rank}` : '—'}
                   </span>
                   <span className="min-w-0">
                     <PairNames pair={i.pair} columns />
-                    {STATUS[i.status] ? <span className="block text-[11.5px] text-muted">{STATUS[i.status]}</span> : null}
+                    {STATUS[i.status] ? (
+                      <span className="block text-[11.5px] text-muted">{STATUS[i.status]}</span>
+                    ) : null}
                   </span>
-                  <BandBadge band={i.pair.band} bandLabel={i.pair.bandLabel} distanceMi={i.distanceMi} compact className="justify-self-end" />
+                  <BandBadge
+                    band={i.pair.band}
+                    bandLabel={i.pair.bandLabel}
+                    distanceMi={i.distanceMi}
+                    compact
+                    className="justify-self-end"
+                  />
                 </label>
               </li>
             ))}

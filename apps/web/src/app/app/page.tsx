@@ -14,7 +14,6 @@ import { NewListDialog, OpenListButton, StarButton } from './dashboard-controls'
 
 export const metadata: Metadata = { title: 'Dashboard' };
 
-
 /** Home after setup: every list (fresh start), its saved versions, and a way to start another. */
 export default async function Dashboard() {
   const ctx = await requireContext();
@@ -27,7 +26,11 @@ export default async function Dashboard() {
     supabase.from('comparisons').select('id', { count: 'exact', head: true }).eq('couple_id', coupleId),
     supabase.from('rule_exceptions').select('id', { count: 'exact', head: true }).eq('couple_id', coupleId),
     // Closed lists are counted in the database, not downloaded whole (bug log #43).
-    supabase.from('rank_lists').select('id, number, name, created_at, created_by, started_from').eq('couple_id', coupleId).order('number', { ascending: false }),
+    supabase
+      .from('rank_lists')
+      .select('id, number, name, created_at, created_by, started_from')
+      .eq('couple_id', coupleId)
+      .order('number', { ascending: false }),
     supabase
       .from('list_versions')
       .select('id, list_id, minor, name, note, created_at, created_by, starred, pair_count')
@@ -36,7 +39,10 @@ export default async function Dashboard() {
     supabase.rpc('list_draft_counts', { p_couple: coupleId }),
   ]);
   const parkedCounts = new Map(
-    (parked.data ?? []).map((p) => [p.list_id, { programs: (p.programs ?? {}) as Record<string, number>, answers: p.answers ?? 0, resolved: p.resolved ?? 0 }]),
+    (parked.data ?? []).map((p) => [
+      p.list_id,
+      { programs: (p.programs ?? {}) as Record<string, number>, answers: p.answers ?? 0, resolved: p.resolved ?? 0 },
+    ]),
   );
   const mine = (ranks.data ?? []).filter((r) => r.user_id === ctx.user.id).length;
   // Onboarding: programs come before the dashboard.
@@ -48,7 +54,9 @@ export default async function Dashboard() {
   const who = (id: string | null) => (id === me.id ? 'you' : partner && id === partner.id ? partner.name : 'someone');
 
   const liveCounts: ListCounts = {
-    programs: Object.fromEntries(people.map((p) => [p.id, (ranks.data ?? []).filter((r) => r.user_id === p.id).length])),
+    programs: Object.fromEntries(
+      people.map((p) => [p.id, (ranks.data ?? []).filter((r) => r.user_id === p.id).length]),
+    ),
     answers: answers.count ?? 0,
     resolved: resolved.count ?? 0,
   };
@@ -59,11 +67,21 @@ export default async function Dashboard() {
 
   const cards = (lists.data ?? []).map((l) => {
     const open = l.id === ctx.couple!.active_list;
-    const counts: ListCounts = open ? liveCounts : (parkedCounts.get(l.id) ?? { programs: {}, answers: 0, resolved: 0 });
+    const counts: ListCounts = open
+      ? liveCounts
+      : (parkedCounts.get(l.id) ?? { programs: {}, answers: 0, resolved: 0 });
     const own = allVersions.filter((v) => v.list_id === l.id);
     const status = stepStatus(counts, people, own[0]?.pairCount ?? null);
     const started = l.started_from ? allVersions.find((v) => v.id === l.started_from) : null;
-    return { ...l, open, counts, own, status, starred: own.filter((v) => v.starred), from: started ? `tiers from ${labelOf(started)}` : 'blank tiers' };
+    return {
+      ...l,
+      open,
+      counts,
+      own,
+      status,
+      starred: own.filter((v) => v.starred),
+      from: started ? `tiers from ${labelOf(started)}` : 'blank tiers',
+    };
   });
 
   return (
@@ -73,7 +91,8 @@ export default async function Dashboard() {
           <p className="eyebrow text-muted">Dashboard</p>
           <h1 className="page-title mt-2">Your lists</h1>
           <p className="mt-2 max-w-2xl text-muted">
-            Each list is a fresh start from your individual rankings. Save versions as you go; a saved version never changes.
+            Each list is a fresh start from your individual rankings. Save versions as you go; a saved version never
+            changes.
           </p>
         </div>
         <NewListDialog
@@ -91,14 +110,20 @@ export default async function Dashboard() {
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="eyebrow text-muted">List {l.number}</span>
-                    {l.open ? <span className="rounded-full bg-action px-2.5 py-0.5 text-xs font-medium text-action-fg">Open now</span> : null}
+                    {l.open ? (
+                      <span className="rounded-full bg-action px-2.5 py-0.5 text-xs font-medium text-action-fg">
+                        Open now
+                      </span>
+                    ) : null}
                     {l.starred.length ? (
                       <span className="rounded-full border border-warn/25 bg-warn-soft px-2.5 py-0.5 text-xs font-medium text-warn">
                         ★ Starred: <span className="font-mono">{l.starred.map(labelOf).join(', ')}</span>
                       </span>
                     ) : null}
                   </div>
-                  <h2 className="mt-2 font-display text-[22px] leading-tight font-semibold tracking-[-0.01em]">{l.name ?? `List ${l.number}`}</h2>
+                  <h2 className="mt-2 font-display text-[22px] leading-tight font-semibold tracking-[-0.01em]">
+                    {l.name ?? `List ${l.number}`}
+                  </h2>
                   <p className="mt-1 text-[13.5px] text-muted">
                     Started <LocalTime iso={l.created_at} className="font-mono" /> by {who(l.created_by)} · {l.from}
                   </p>
@@ -108,7 +133,13 @@ export default async function Dashboard() {
                     Continue <ArrowRight className="h-4 w-4" aria-hidden />
                   </Link>
                 ) : (
-                  <OpenListButton listId={l.id} listNumber={l.number} step={continueStep(l.counts, l.own.length)} partner={partner?.name ?? null} className={buttonVariants({ variant: 'secondary' })}>
+                  <OpenListButton
+                    listId={l.id}
+                    listNumber={l.number}
+                    step={continueStep(l.counts, l.own.length)}
+                    partner={partner?.name ?? null}
+                    className={buttonVariants({ variant: 'secondary' })}
+                  >
                     Open List {l.number}
                   </OpenListButton>
                 )}
@@ -117,7 +148,14 @@ export default async function Dashboard() {
               <nav aria-label={`List ${l.number} steps`} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {LIST_STEPS.map((s) => {
                   const slug = s.slug as ListStep;
-                  const done = slug === 'rank' ? l.status.rank === 'Both ranked' : slug === 'compare' ? l.counts.answers >= 5 : slug === 'list' ? l.own.length > 0 : false;
+                  const done =
+                    slug === 'rank'
+                      ? l.status.rank === 'Both ranked'
+                      : slug === 'compare'
+                        ? l.counts.answers >= 5
+                        : slug === 'list'
+                          ? l.own.length > 0
+                          : false;
                   const inner = (
                     <>
                       <span className="flex items-center gap-2">
@@ -134,11 +172,21 @@ export default async function Dashboard() {
                       <span className="text-[13px] text-muted">{l.status[slug]}</span>
                     </>
                   );
-                  const cls = 'glass-row flex min-h-11 flex-col gap-1.5 px-4 py-3 text-left transition-colors duration-150 hover:bg-glass-strong';
+                  const cls =
+                    'glass-row flex min-h-11 flex-col gap-1.5 px-4 py-3 text-left transition-colors duration-150 hover:bg-glass-strong';
                   return l.open ? (
-                    <Link key={s.slug} href={`/app/${s.slug}`} className={cls}>{inner}</Link>
+                    <Link key={s.slug} href={`/app/${s.slug}`} className={cls}>
+                      {inner}
+                    </Link>
                   ) : (
-                    <OpenListButton key={s.slug} listId={l.id} listNumber={l.number} step={slug} partner={partner?.name ?? null} className={cls}>
+                    <OpenListButton
+                      key={s.slug}
+                      listId={l.id}
+                      listNumber={l.number}
+                      step={slug}
+                      partner={partner?.name ?? null}
+                      className={cls}
+                    >
                       {inner}
                     </OpenListButton>
                   );
@@ -154,18 +202,31 @@ export default async function Dashboard() {
                     {l.own.map((v) => (
                       <li key={v.id} className="glass-row flex flex-wrap items-center gap-2 py-1 pr-2 pl-1">
                         <StarButton id={v.id} label={labelOf(v)} starred={v.starred} />
-                        <span className="min-w-10 font-mono text-[15px] font-semibold text-plum-deep">{labelOf(v)}</span>
+                        <span className="min-w-10 font-mono text-[15px] font-semibold text-plum-deep">
+                          {labelOf(v)}
+                        </span>
                         <div className="flex min-w-0 flex-[1_1_14rem] flex-col">
                           <span className="font-medium">{v.name}</span>
                           <span className="text-[12.5px] text-muted">
-                            <LocalTime iso={v.created_at} time className="font-mono" /> · saved by {who(v.created_by)} · <span className="font-mono">{v.pairCount}</span> pairs
+                            <LocalTime iso={v.created_at} time className="font-mono" /> · saved by {who(v.created_by)} ·{' '}
+                            <span className="font-mono">{v.pairCount}</span> pairs
                             {v.note ? ` · ${v.note}` : ''}
                           </span>
                         </div>
                         <div className="flex flex-wrap gap-1">
-                          <Link href={`/print/list?version=${v.id}`} className={buttonVariants({ variant: 'ghost', size: 'sm' })}>View</Link>
+                          <Link
+                            href={`/print/list?version=${v.id}`}
+                            className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+                          >
+                            View
+                          </Link>
                           {l.open ? (
-                            <Link href={`/app/versions?a=${v.id}&b=current`} className={buttonVariants({ variant: 'ghost', size: 'sm' })}>Compare</Link>
+                            <Link
+                              href={`/app/versions?a=${v.id}&b=current`}
+                              className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+                            >
+                              Compare
+                            </Link>
                           ) : null}
                         </div>
                       </li>
@@ -183,27 +244,40 @@ export default async function Dashboard() {
             <div className="flex gap-6">
               {people.map((p, i) => (
                 <div key={p.id} className="flex flex-col">
-                  <span className={cn('font-mono text-[26px] font-semibold', (ctx.role === 'a') === (i === 0) ? 'text-partner-1' : 'text-partner-2')}>
+                  <span
+                    className={cn(
+                      'font-mono text-[26px] font-semibold',
+                      (ctx.role === 'a') === (i === 0) ? 'text-partner-1' : 'text-partner-2',
+                    )}
+                  >
                     {liveCounts.programs[p.id] ?? 0}
                   </span>
                   <span className="text-[12.5px] text-muted">{i === 0 ? 'Yours' : `${p.name}’s`}</span>
                 </div>
               ))}
             </div>
-            <p className="text-[13px] text-muted">Shared by every list. A program you add goes into each list’s Tier B.</p>
-            <Link href="/app/programs" className={buttonVariants({ variant: 'secondary', className: 'self-start' })}>Edit Programs</Link>
+            <p className="text-[13px] text-muted">
+              Shared by every list. A program you add goes into each list’s Tier B.
+            </p>
+            <Link href="/app/programs" className={buttonVariants({ variant: 'secondary', className: 'self-start' })}>
+              Edit Programs
+            </Link>
           </Card>
           <Card className="flex flex-col gap-2">
             <p className="eyebrow text-muted">Your couple</p>
             <p className="text-sm">
               {me.name} (you){partner ? ` and ${partner.name}` : ' — your partner hasn’t joined yet'}
             </p>
-            <Link href="/app/setup" className="text-sm font-medium text-accent hover:underline">Edit setup</Link>
+            <Link href="/app/setup" className="text-sm font-medium text-accent hover:underline">
+              Edit setup
+            </Link>
           </Card>
           <Card className="flex flex-col gap-2">
             <p className="eyebrow text-muted">New here?</p>
             <p className="text-sm">How tiers, “this or that” and conflicts fit together.</p>
-            <Link href="/guides/how-to-use-pairwise" className="text-sm font-medium text-accent hover:underline">How to Use Pairwise →</Link>
+            <Link href="/guides/how-to-use-pairwise" className="text-sm font-medium text-accent hover:underline">
+              How to Use Pairwise →
+            </Link>
           </Card>
         </aside>
       </div>

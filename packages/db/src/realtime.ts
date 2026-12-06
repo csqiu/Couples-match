@@ -64,8 +64,11 @@ export function subscribeToCouple(
     channel.on(
       'postgres_changes' as never,
       { event: '*', schema: 'public', table, filter },
-      (payload: { eventType: 'INSERT' | 'UPDATE' | 'DELETE'; new: Record<string, unknown>; old: Record<string, unknown> }) =>
-        handlers.onChange(table, payload.eventType, payload.eventType === 'DELETE' ? payload.old : payload.new),
+      (payload: {
+        eventType: 'INSERT' | 'UPDATE' | 'DELETE';
+        new: Record<string, unknown>;
+        old: Record<string, unknown>;
+      }) => handlers.onChange(table, payload.eventType, payload.eventType === 'DELETE' ? payload.old : payload.new),
     );
   }
 

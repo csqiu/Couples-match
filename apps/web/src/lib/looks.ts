@@ -7,7 +7,12 @@
  */
 
 export const FONTS = [
-  { id: 'quirky', name: 'Quirky modern', faces: 'Bricolage Grotesque and Inter', blurb: 'Characterful headings, calm text.' },
+  {
+    id: 'quirky',
+    name: 'Quirky modern',
+    faces: 'Bricolage Grotesque and Inter',
+    blurb: 'Characterful headings, calm text.',
+  },
   { id: 'bookish', name: 'Bookish & handmade', faces: 'Young Serif and Karla', blurb: 'Like a shared notebook.' },
   { id: 'tech', name: 'Technical', faces: 'Space Grotesk and IBM Plex', blurb: 'Precise and engineered.' },
   { id: 'wide', name: 'Wide & playful', faces: 'Unbounded and Albert Sans', blurb: 'Energetic and current.' },
@@ -16,7 +21,11 @@ export const FONTS = [
 export const PALETTES = [
   { id: 'sageplum', name: 'Sage & Plum', blurb: 'Muted botanicals. Grown-up and soothing.' },
   { id: 'scrubs', name: 'Scrubs', blurb: 'Ceil blue and teal from the wards.' },
-  { id: 'paperpencil', name: 'Paper & Pencil', blurb: 'Graphite with blue and red pencil, like working it out on paper.' },
+  {
+    id: 'paperpencil',
+    name: 'Paper & Pencil',
+    blurb: 'Graphite with blue and red pencil, like working it out on paper.',
+  },
   { id: 'sunset', name: 'Sunset Commute', blurb: 'Tangerine and violet. Warm and hopeful.' },
 ] as const;
 

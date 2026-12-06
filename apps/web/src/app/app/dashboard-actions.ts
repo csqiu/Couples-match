@@ -25,7 +25,8 @@ export async function startList(name: string, fromVersion: string | null): Promi
     p_name: name.trim().slice(0, 120) || null,
     p_from_version: fromVersion || null,
   });
-  if (error) return { error: error.message === 'not_allowed' ? 'You can’t start a list from that version.' : error.message };
+  if (error)
+    return { error: error.message === 'not_allowed' ? 'You can’t start a list from that version.' : error.message };
   revalidatePath('/app', 'layout');
   redirect('/app/rank');
 }
@@ -34,7 +35,11 @@ export async function startList(name: string, fromVersion: string | null): Promi
 export async function setStar(versionId: string, starred: boolean): Promise<{ error?: string }> {
   const ctx = await requireCouple();
   const supabase = await createClient();
-  const { error } = await supabase.from('list_versions').update({ starred }).eq('id', versionId).eq('couple_id', ctx.couple.id);
+  const { error } = await supabase
+    .from('list_versions')
+    .update({ starred })
+    .eq('id', versionId)
+    .eq('couple_id', ctx.couple.id);
   if (error) return { error: error.message };
   revalidatePath('/app', 'layout');
   return {};

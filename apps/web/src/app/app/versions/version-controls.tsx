@@ -27,8 +27,12 @@ export function VersionControls({ id, name, note }: { id: string; name: string; 
       >
         <Input aria-label="Version name" value={n} onChange={(e) => setN(e.target.value)} required maxLength={120} />
         <Input aria-label="Version note" value={t} onChange={(e) => setT(e.target.value)} placeholder="Note" />
-        <Button type="submit" size="sm">Save</Button>
-        <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(false)}>Cancel</Button>
+        <Button type="submit" size="sm">
+          Save
+        </Button>
+        <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(false)}>
+          Cancel
+        </Button>
       </form>
     );
   }
@@ -39,7 +43,8 @@ export function VersionControls({ id, name, note }: { id: string; name: string; 
       </Button>
       {confirming ? (
         <span className="flex items-center gap-1 text-xs">
-          Replace your current list? It’s saved as a version first. Programs added since stay, but their pairs wait off the list until you bring them in.
+          Replace your current list? It’s saved as a version first. Programs added since stay, but their pairs wait off
+          the list until you bring them in.
           <Button
             size="sm"
             disabled={busy}
@@ -53,7 +58,9 @@ export function VersionControls({ id, name, note }: { id: string; name: string; 
           >
             {busy ? 'Restoring…' : 'Restore'}
           </Button>
-          <Button size="sm" variant="ghost" onClick={() => setConfirming(false)}>Cancel</Button>
+          <Button size="sm" variant="ghost" onClick={() => setConfirming(false)}>
+            Cancel
+          </Button>
         </span>
       ) : (
         <Button variant="ghost" size="sm" onClick={() => setConfirming(true)} aria-label={`Restore ${name}`}>
