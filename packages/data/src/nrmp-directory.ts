@@ -41,7 +41,11 @@ export interface CityPoint {
   matched?: string;
 }
 
-export type DirectorySkip = { code: string; reason: 'not_rankable' | 'unknown_specialty' | 'bad_code' | 'unknown_state'; detail?: string };
+export type DirectorySkip = {
+  code: string;
+  reason: 'not_rankable' | 'unknown_specialty' | 'bad_code' | 'unknown_state';
+  detail?: string;
+};
 
 /** 9 characters, or 10 from a program's 11th track (e.g. 2978140C10). */
 /**
@@ -211,7 +215,11 @@ export function disambiguateNames(programs: ProgramRecord[]): void {
  * hospital), instead of the city centre. The first seed for an institution wins.
  * Returns how many programs got an exact position.
  */
-export function applySeedPositions(programs: ProgramRecord[], seeds: ProgramRecord[], seedToCode: Record<string, string>): number {
+export function applySeedPositions(
+  programs: ProgramRecord[],
+  seeds: ProgramRecord[],
+  seedToCode: Record<string, string>,
+): number {
   const byCode = new Map(programs.map((p) => [p.nrmpCode, p]));
   const exact = new Map<string, ProgramRecord>();
   for (const seed of seeds) {

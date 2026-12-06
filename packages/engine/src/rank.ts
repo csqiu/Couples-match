@@ -5,15 +5,7 @@ import { isNoMatchPair } from './candidates';
 import { NRMP_RULES } from './rules';
 import { stronglyConnected } from './conflicts';
 import { edgeReasons, isHub, pathToLinks, shortestPath, type Graph } from './graph';
-import {
-  NO_MATCH,
-  type Link,
-  type Pair,
-  type PairId,
-  type PartnerIndex,
-  type Pin,
-  type ScoreSummary,
-} from './types';
+import { NO_MATCH, type Link, type Pair, type PairId, type PartnerIndex, type Pin, type ScoreSummary } from './types';
 
 export interface RankedRow {
   rank: number;
@@ -93,7 +85,9 @@ const NO_MATCH_KEY_BASE = -1e6;
 function noMatchPatternKeys(g: Graph, key: Float64Array): void {
   const nm = g.pairs.filter(isNoMatchPair);
   const first = nm.filter((p) => p.programs[1] === NO_MATCH).sort((a, b) => a.rank[0] - b.rank[0] || a.index - b.index);
-  const second = nm.filter((p) => p.programs[0] === NO_MATCH).sort((a, b) => a.rank[1] - b.rank[1] || a.index - b.index);
+  const second = nm
+    .filter((p) => p.programs[0] === NO_MATCH)
+    .sort((a, b) => a.rank[1] - b.rank[1] || a.index - b.index);
   [...first, ...second].forEach((p, i) => (key[g.index.get(p.id)!] = NO_MATCH_KEY_BASE - i));
 }
 
@@ -263,9 +257,7 @@ export function explainOrder(list: RankedList, x: PairId, y: PairId, depth = 0):
   return [scoreReason];
 }
 
-export type MoveCheck =
-  | { ok: true; pin: Pin }
-  | { ok: false; blocking: Link[] };
+export type MoveCheck = { ok: true; pin: Pin } | { ok: false; blocking: Link[] };
 
 /**
  * The couple wants `moving` above `target`. Allowed → a manual_drag pin to save.
@@ -274,7 +266,12 @@ export type MoveCheck =
  * Blocked by a hard edge → the chain of reasons, so the UI can offer
  * "override with exception" (breakLink on one of the links) or cancel.
  */
-export function proposeMove(list: RankedList, moving: PairId, target: PairId, moved: 'higher' | 'lower' = 'higher'): MoveCheck {
+export function proposeMove(
+  list: RankedList,
+  moving: PairId,
+  target: PairId,
+  moved: 'higher' | 'lower' = 'higher',
+): MoveCheck {
   const g = list.graph;
   const im = g.index.get(moving);
   const it = g.index.get(target);

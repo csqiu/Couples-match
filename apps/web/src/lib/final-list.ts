@@ -4,7 +4,15 @@
  * Web Worker and in unit tests.
  */
 import { shortProgramName } from '@pairwise/data';
-import { pairViewer, shortNamed, whyFromLinks, whyFromReasons, type PairView, type ProgramSide, type WhyPart } from './pair-view';
+import {
+  pairViewer,
+  shortNamed,
+  whyFromLinks,
+  whyFromReasons,
+  type PairView,
+  type ProgramSide,
+  type WhyPart,
+} from './pair-view';
 import { buildEngineInput, type CoupleData, type StoredSettings } from '@pairwise/db';
 import { betterSource, type ListTies, type TieSource } from './list-ties';
 import {
@@ -189,13 +197,22 @@ export function feesFor(rows: ListRow[], n: number): Fees {
     const extra = extraRankFeeUsd(uniqueCodes);
     const length = lengthFeeUsd(top.length);
     const couples = NRMP_RULES.couplesFeePerPartnerUsd;
-    return { uniqueCodes, extraRankFeeUsd: extra, lengthFeeUsd: length, couplesFeeUsd: couples, totalUsd: extra + length + couples };
+    return {
+      uniqueCodes,
+      extraRankFeeUsd: extra,
+      lengthFeeUsd: length,
+      couplesFeeUsd: couples,
+      totalUsd: extra + length + couples,
+    };
   };
   const partners: [PartnerFee, PartnerFee] = [partner(0), partner(1)];
   let tierWarning: Fees['tierWarning'] = null;
   const tier = NRMP_RULES.lengthFeeTiers.find((t) => top.length >= t.minRanks && top.length <= t.maxRanks);
   if (tier && top.length - (tier.minRanks - 1) <= 5) {
-    tierWarning = { pairsToCut: top.length - (tier.minRanks - 1), saveUsdPerPartner: lengthFeeUsd(top.length) - lengthFeeUsd(tier.minRanks - 1) };
+    tierWarning = {
+      pairsToCut: top.length - (tier.minRanks - 1),
+      saveUsdPerPartner: lengthFeeUsd(top.length) - lengthFeeUsd(tier.minRanks - 1),
+    };
   }
   return { ranks: top.length, partners, totalUsd: partners[0].totalUsd + partners[1].totalUsd, tierWarning };
 }
@@ -203,11 +220,22 @@ export function feesFor(rows: ListRow[], n: number): Fees {
 /** The pre-certification checklist for the first n rows. */
 export function checklistFor(rows: ListRow[], n: number, names: [string, string], hasCycles: boolean): ChecklistItem[] {
   const top = rows.slice(0, n);
-  const missing = (k: 0 | 1) => [...new Set(top.map((r) => r.sides[k]).filter((s) => s.id !== NO_MATCH && !s.code).map((s) => s.name))];
+  const missing = (k: 0 | 1) => [
+    ...new Set(
+      top
+        .map((r) => r.sides[k])
+        .filter((s) => s.id !== NO_MATCH && !s.code)
+        .map((s) => s.name),
+    ),
+  ];
   const firstNoMatch = top.findIndex((r) => r.band === 'no_match');
   const noMatchAtBottom = firstNoMatch === -1 || top.slice(firstNoMatch).every((r) => r.band === 'no_match');
   return [
-    { ok: top.length > 0, label: `Both lists have ${top.length} ranks`, detail: 'Each row is one rank on each partner’s R3 list.' },
+    {
+      ok: top.length > 0,
+      label: `Both lists have ${top.length} ranks`,
+      detail: 'Each row is one rank on each partner’s R3 list.',
+    },
     ...([0, 1] as const).map((k) => {
       const m = missing(k);
       return {
@@ -222,9 +250,19 @@ export function checklistFor(rows: ListRow[], n: number, names: [string, string]
       detail: noMatchAtBottom ? undefined : 'NRMP recommends ranking every pair where you both match first.',
     },
     unreachableItem(top),
-    { ok: !hasCycles, label: 'No unresolved conflicts', detail: hasCycles ? 'Resolve them on the Conflicts step.' : undefined },
+    {
+      ok: !hasCycles,
+      label: 'No unresolved conflicts',
+      detail: hasCycles ? 'Resolve them on the Conflicts step.' : undefined,
+    },
     ...(rows.length > RANK_LIMIT
-      ? [{ ok: false, label: `The list is within NRMP’s ${RANK_LIMIT}-rank limit`, detail: `${rows.length - RANK_LIMIT} rows are past #${RANK_LIMIT} and won’t be submitted. Take some off or shorten the list.` }]
+      ? [
+          {
+            ok: false,
+            label: `The list is within NRMP’s ${RANK_LIMIT}-rank limit`,
+            detail: `${rows.length - RANK_LIMIT} rows are past #${RANK_LIMIT} and won’t be submitted. Take some off or shorten the list.`,
+          },
+        ]
       : []),
   ];
 }
@@ -238,7 +276,9 @@ function unreachableItem(top: ListRow[]): ChecklistItem {
   const label = 'Every row can be your match';
   if (!dead.length) return { ok: true, label };
   const name = (r: ListRow) => `#${r.rank} (${r.sides[0].short} + ${r.sides[1].short})`;
-  const shown = dead.slice(0, 3).map((d) => `${name(top[d.index])} can’t be reached, because ${name(top[d.blockedByIndex])} always works first`);
+  const shown = dead
+    .slice(0, 3)
+    .map((d) => `${name(top[d.index])} can’t be reached, because ${name(top[d.blockedByIndex])} always works first`);
   const more = dead.length > shown.length ? ` And ${dead.length - shown.length} more.` : '';
   return {
     ok: false,
@@ -257,9 +297,21 @@ export interface ListOptions {
 // so they're left out of the key (moving the length slider doesn't re-run the engine).
 let cache: { key: string; input: EngineInput; result: EngineResult } | null = null;
 function run(data: CoupleData) {
-  const { listLength: _l, includedPairs: _i, noMatchUnlocked: _u, listOrder: _o, deferredQuestions: _d, flaggedQuestions: _f, heldPrograms: _h, removedPairs: _r, ...settings } =
-    (data.couple.settings ?? {}) as StoredSettings;
-  const engineData = { ...data, couple: { ...data.couple, settings: { ...settings, listLength: RANK_LIMIT } as never } };
+  const {
+    listLength: _l,
+    includedPairs: _i,
+    noMatchUnlocked: _u,
+    listOrder: _o,
+    deferredQuestions: _d,
+    flaggedQuestions: _f,
+    heldPrograms: _h,
+    removedPairs: _r,
+    ...settings
+  } = (data.couple.settings ?? {}) as StoredSettings;
+  const engineData = {
+    ...data,
+    couple: { ...data.couple, settings: { ...settings, listLength: RANK_LIMIT } as never },
+  };
   const key = JSON.stringify(engineData);
   if (cache?.key !== key) {
     const input = buildEngineInput(engineData);
@@ -293,7 +345,13 @@ export function computeFinalList(data: CoupleData, opts: ListOptions): FinalList
   const side = (k: 0 | 1, id: string): ListSide => {
     if (id === NO_MATCH) return { id, name: 'No Match', short: 'No Match', place: '', code: noMatchCode };
     const p = input.programs[id];
-    return { id, name: p.name, short: shortProgramName(p.name, shortOf(k, id) ?? p.shortName), place: [p.city, p.state].filter(Boolean).join(', '), code: codeOf(k, id) ?? '' };
+    return {
+      id,
+      name: p.name,
+      short: shortProgramName(p.name, shortOf(k, id) ?? p.shortName),
+      place: [p.city, p.state].filter(Boolean).join(', '),
+      code: codeOf(k, id) ?? '',
+    };
   };
 
   const byId = new Map(result.pairs.map((p) => [p.id, p]));
@@ -319,8 +377,15 @@ export function computeFinalList(data: CoupleData, opts: ListOptions): FinalList
   const minTarget = Math.min(maxTarget, Math.max(1, noMatch.length));
   const target = Math.max(minTarget, Math.min(maxTarget, Math.round(stored.listLength ?? RANK_LIMIT)));
   const room = Math.max(0, target - noMatch.length);
-  const top = new Set(matched.filter((p) => !isOff(p)).slice(0, room).map((p) => p.id));
-  const added = new Set((stored.includedPairs ?? []).filter((id) => byId.has(id) && !top.has(id) && byId.get(id)!.band !== 'no_match'));
+  const top = new Set(
+    matched
+      .filter((p) => !isOff(p))
+      .slice(0, room)
+      .map((p) => p.id),
+  );
+  const added = new Set(
+    (stored.includedPairs ?? []).filter((id) => byId.has(id) && !top.has(id) && byId.get(id)!.band !== 'no_match'),
+  );
   const onList = (p: Pair) => top.has(p.id) || added.has(p.id);
 
   const engineOrder = noMatchLocked
@@ -333,13 +398,23 @@ export function computeFinalList(data: CoupleData, opts: ListOptions): FinalList
   const isLocked = (p: Pair) => noMatchLocked && p.band === 'no_match';
   const closure = hardClosure(list.graph);
   const idx = list.graph.index;
-  const tidy = order === 'engine'
-    ? null
-    : tidyOrder(engineOrder.map((p) => tidyRowOf(p, isLocked(p))), order, (h, l) => mustRankAbove(closure, idx.get(h)!, idx.get(l)!));
+  const tidy =
+    order === 'engine'
+      ? null
+      : tidyOrder(
+          engineOrder.map((p) => tidyRowOf(p, isLocked(p))),
+          order,
+          (h, l) => mustRankAbove(closure, idx.get(h)!, idx.get(l)!),
+        );
   const ordered = tidy ? tidy.map((r) => byId.get(r.id)!) : engineOrder;
   const tidyPos = new Map(ordered.map((p, i) => [p.id, i]));
   const enginePos = new Map(engineOrder.map((p, i) => [p.id, i]));
-  const keyWords = order === 'partner1' ? `${opts.names[0]}’s order` : order === 'partner2' ? `${opts.names[1]}’s order` : 'order of both your ranks';
+  const keyWords =
+    order === 'partner1'
+      ? `${opts.names[0]}’s order`
+      : order === 'partner2'
+        ? `${opts.names[1]}’s order`
+        : 'order of both your ranks';
 
   const rows: ListRow[] = ordered.map((pair, i) => {
     const locked = isLocked(pair);
@@ -347,11 +422,19 @@ export function computeFinalList(data: CoupleData, opts: ListOptions): FinalList
     let why: string;
     let whyParts: WhyPart[];
     if (i === 0) whyParts = [{ kind: 'text', text: (why = 'This is the top of your list.') }];
-    else if (locked) whyParts = [{ kind: 'text', text: (why = 'No Match rows stay at the end of the list, in this order. Unlock them to move them.') }];
+    else if (locked)
+      whyParts = [
+        {
+          kind: 'text',
+          text: (why = 'No Match rows stay at the end of the list, in this order. Unlock them to move them.'),
+        },
+      ];
     else if (tidy && enginePos.get(prev.id)! > enginePos.get(pair.id)!) {
       const w = witnessAbove(tidy, tidyPos, i - 1);
       why = `These two rows can go in either order without changing where you match${
-        w ? `: #${tidyPos.get(w)! + 1} (${pairLabel(ctx, w)}) is above both, so whenever both are within reach, so is it` : ''
+        w
+          ? `: #${tidyPos.get(w)! + 1} (${pairLabel(ctx, w)}) is above both, so whenever both are within reach, so is it`
+          : ''
       }. They are shown in ${keyWords} to make the list easier to read.`;
       const wv = w ? viewOf(w) : null;
       whyParts = [
@@ -359,7 +442,9 @@ export function computeFinalList(data: CoupleData, opts: ListOptions): FinalList
           kind: 'mixed',
           bits: [
             'These two rows can go in either order without changing where you match',
-            ...(wv ? [`: #${tidyPos.get(w!)! + 1} `, wv, ' is above both, so whenever both are within reach, so is it'] : []),
+            ...(wv
+              ? [`: #${tidyPos.get(w!)! + 1} `, wv, ' is above both, so whenever both are within reach, so is it']
+              : []),
             `. They are shown in ${keyWords} to make the list easier to read.`,
           ],
         },
@@ -415,11 +500,13 @@ export function computeFinalList(data: CoupleData, opts: ListOptions): FinalList
       const o = (1 - t.partner) as 0 | 1;
       const v = view(row);
       // The same row with the better program, the other partner where they are.
-      const insteadId = t.partner === 0 ? pairId(t.betterProgram, row.programs[1]) : pairId(row.programs[0], t.betterProgram);
+      const insteadId =
+        t.partner === 0 ? pairId(t.betterProgram, row.programs[1]) : pairId(row.programs[0], t.betterProgram);
       const alt = byId.get(insteadId);
       const bandRank = { together: 0, commutable: 1, drivable: 2, apart: 3, no_match: 4 } as const;
       const closer = alt
-        ? bandRank[row.band] < bandRank[alt.band] || (row.distanceMi != null && alt.distanceMi != null && row.distanceMi < alt.distanceMi - 1)
+        ? bandRank[row.band] < bandRank[alt.band] ||
+          (row.distanceMi != null && alt.distanceMi != null && row.distanceMi < alt.distanceMi - 1)
         : t.because.includes('closer');
       return [
         {
@@ -431,7 +518,14 @@ export function computeFinalList(data: CoupleData, opts: ListOptions): FinalList
           distanceMi: row.distanceMi,
           band: row.band,
           bandLabel: BAND_LABEL[row.band],
-          instead: alt ? { rank: shownRank.get(alt.id) ?? null, distanceMi: alt.distanceMi, band: alt.band, bandLabel: BAND_LABEL[alt.band] } : null,
+          instead: alt
+            ? {
+                rank: shownRank.get(alt.id) ?? null,
+                distanceMi: alt.distanceMi,
+                band: alt.band,
+                bandLabel: BAND_LABEL[alt.band],
+              }
+            : null,
           reason: closer ? 'closer' : 'rules',
           betterRank: shownRank.get(t.betterPair) ?? t.betterProgramFirstRank,
           betterOther: view(best).sides[o],
@@ -460,7 +554,9 @@ export function computeFinalList(data: CoupleData, opts: ListOptions): FinalList
 
   function heldSummary(): FinalList['held'] {
     const sides = ([0, 1] as const).map((k) =>
-      [...heldIds[k]].filter((id) => input.programs[id] && input.lists[k].some((e) => e.programId === id)).map((id) => side(k, id)),
+      [...heldIds[k]]
+        .filter((id) => input.programs[id] && input.lists[k].some((e) => e.programId === id))
+        .map((id) => side(k, id)),
     ) as [ListSide[], ListSide[]];
     if (!sides[0].length && !sides[1].length) return null;
     const pairs = [...matched, ...noMatchAll].filter((p) => isHeld(p) && !onList(p)).length;
@@ -512,14 +608,19 @@ function tiesOf(g: Graph, shown: Set<string>): ListTies {
 }
 
 export type MoveResult =
-  | { ok: true; pin: Pin }
-  | { ok: false; blocking: Array<Link & { text: string }>; parts: WhyPart[] };
+  { ok: true; pin: Pin } | { ok: false; blocking: Array<Link & { text: string }>; parts: WhyPart[] };
 
 /**
  * `higher` should sit directly above `lower`: a pin to save, or why it isn't allowed.
  * `moved` is the one the couple dragged ('higher' = dragged up, 'lower' = dragged down).
  */
-export function checkMove(data: CoupleData, higher: string, lower: string, names: [string, string], moved: 'higher' | 'lower' = 'higher'): MoveResult {
+export function checkMove(
+  data: CoupleData,
+  higher: string,
+  lower: string,
+  names: [string, string],
+  moved: 'higher' | 'lower' = 'higher',
+): MoveResult {
   const { input, result } = run(data);
   const res = proposeMove(result.list, higher, lower, moved);
   if (res.ok) return res;
@@ -530,5 +631,9 @@ export function checkMove(data: CoupleData, higher: string, lower: string, names
     const p = byId.get(id);
     return p ? view(p) : null;
   };
-  return { ok: false, blocking: res.blocking.map((l) => ({ ...l, text: describeLink(ctx, l) })), parts: whyFromLinks(res.blocking, viewOf, names) };
+  return {
+    ok: false,
+    blocking: res.blocking.map((l) => ({ ...l, text: describeLink(ctx, l) })),
+    parts: whyFromLinks(res.blocking, viewOf, names),
+  };
 }

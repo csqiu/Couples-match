@@ -23,7 +23,15 @@ function toGeoJSON(points: MapPoint[]): GeoJSON.FeatureCollection {
 }
 
 /** Program pins: mine in the accent color, my partner's as rings. */
-export function ProgramMap({ points, className, mySlot = 1 }: { points: MapPoint[]; className?: string; mySlot?: 1 | 2 }) {
+export function ProgramMap({
+  points,
+  className,
+  mySlot = 1,
+}: {
+  points: MapPoint[];
+  className?: string;
+  mySlot?: 1 | 2;
+}) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<MlMap | null>(null);
   const latest = useRef(points);
@@ -55,14 +63,24 @@ export function ProgramMap({ points, className, mySlot = 1 }: { points: MapPoint
           type: 'circle',
           source: 'programs',
           filter: ['==', ['get', 'owner'], 'partner'],
-          paint: { 'circle-radius': 7, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-width': 2.5, 'circle-stroke-color': css(mySlot === 1 ? '--partner-2' : '--partner-1') },
+          paint: {
+            'circle-radius': 7,
+            'circle-color': 'rgba(0,0,0,0)',
+            'circle-stroke-width': 2.5,
+            'circle-stroke-color': css(mySlot === 1 ? '--partner-2' : '--partner-1'),
+          },
         });
         m.addLayer({
           id: 'me',
           type: 'circle',
           source: 'programs',
           filter: ['==', ['get', 'owner'], 'me'],
-          paint: { 'circle-radius': 5.5, 'circle-color': css(mySlot === 1 ? '--partner-1' : '--partner-2'), 'circle-stroke-width': 1.5, 'circle-stroke-color': css('--surface') },
+          paint: {
+            'circle-radius': 5.5,
+            'circle-color': css(mySlot === 1 ? '--partner-1' : '--partner-2'),
+            'circle-stroke-width': 1.5,
+            'circle-stroke-color': css('--surface'),
+          },
         });
         for (const layer of ['me', 'partner']) {
           m.on('click', layer, (e: MapLayerMouseEvent) => {
@@ -108,7 +126,9 @@ export function ProgramMap({ points, className, mySlot = 1 }: { points: MapPoint
 /** How many of my pins are drawn — read by the end-to-end test. */
 function exposePins(m: MlMap) {
   if (!m.getLayer('me')) return;
-  (window as unknown as { __pairwiseMapPins?: number }).__pairwiseMapPins = m.queryRenderedFeatures({ layers: ['me'] }).length;
+  (window as unknown as { __pairwiseMapPins?: number }).__pairwiseMapPins = m.queryRenderedFeatures({
+    layers: ['me'],
+  }).length;
 }
 
 function fit(m: MlMap, points: MapPoint[]) {
@@ -120,5 +140,11 @@ function fit(m: MlMap, points: MapPoint[]) {
     s = Math.min(s, p.lat);
     n = Math.max(n, p.lat);
   }
-  m.fitBounds([[w, s], [e, n]], { padding: 48, maxZoom: 9, duration: 0 });
+  m.fitBounds(
+    [
+      [w, s],
+      [e, n],
+    ],
+    { padding: 48, maxZoom: 9, duration: 0 },
+  );
 }

@@ -9,7 +9,12 @@ import { createClient } from '@/lib/supabase/server';
 import { PROGRAM_COLUMNS, SEARCH_LIMIT, type ProgramLite } from './types';
 
 /** Search programs in the couple's match by name, institution, city or NRMP code, optionally within one specialty and state. */
-export async function searchPrograms(query: string, specialty: string, state = '', offset = 0): Promise<{ results: ProgramLite[]; total: number }> {
+export async function searchPrograms(
+  query: string,
+  specialty: string,
+  state = '',
+  offset = 0,
+): Promise<{ results: ProgramLite[]; total: number }> {
   const ctx = await requireCouple();
   const supabase = await createClient();
   let q = supabase
@@ -42,7 +47,14 @@ async function compactRanks(supabase: Awaited<ReturnType<typeof createClient>>, 
   const list = rows ?? [];
   if (list.every((r, i) => r.rank === i + 1)) return list.length;
   const { error } = await supabase.from('individual_ranks').upsert(
-    list.map((r, i) => ({ couple_id: coupleId, user_id: userId, program_id: r.program_id, rank: i + 1, tier: r.tier, acceptable: r.acceptable })),
+    list.map((r, i) => ({
+      couple_id: coupleId,
+      user_id: userId,
+      program_id: r.program_id,
+      rank: i + 1,
+      tier: r.tier,
+      acceptable: r.acceptable,
+    })),
     { onConflict: 'couple_id,user_id,program_id' },
   );
   if (error) throw new Error(error.message);
@@ -58,7 +70,8 @@ export async function addProgram(programId: string): Promise<{ error?: string }>
   } catch (e) {
     return { error: (e as Error).message };
   }
-  if (count >= NRMP_RULES.maxRanksPerPartner) return { error: `You can rank at most ${NRMP_RULES.maxRanksPerPartner} programs.` };
+  if (count >= NRMP_RULES.maxRanksPerPartner)
+    return { error: `You can rank at most ${NRMP_RULES.maxRanksPerPartner} programs.` };
   const { error } = await supabase
     .from('individual_ranks')
     .insert({ couple_id: ctx.couple.id, user_id: ctx.user.id, program_id: programId, rank: count + 1, tier: 'B' });
@@ -128,7 +141,8 @@ export async function restoreRemoved(row: RemovedRank): Promise<{ error?: string
   } catch (e) {
     return { error: (e as Error).message };
   }
-  if (count >= NRMP_RULES.maxRanksPerPartner) return { error: `You can rank at most ${NRMP_RULES.maxRanksPerPartner} programs.` };
+  if (count >= NRMP_RULES.maxRanksPerPartner)
+    return { error: `You can rank at most ${NRMP_RULES.maxRanksPerPartner} programs.` };
   const { error } = await supabase.from('individual_ranks').insert({
     couple_id: ctx.couple.id,
     user_id: ctx.user.id,
@@ -153,7 +167,14 @@ export async function restoreRemoved(row: RemovedRank): Promise<{ error?: string
   if (back) {
     list.splice(Math.max(0, Math.min(list.length, row.rank - 1)), 0, back);
     const { error: e2 } = await supabase.from('individual_ranks').upsert(
-      list.map((r, i) => ({ couple_id: ctx.couple.id, user_id: ctx.user.id, program_id: r.program_id, rank: i + 1, tier: r.tier, acceptable: r.acceptable })),
+      list.map((r, i) => ({
+        couple_id: ctx.couple.id,
+        user_id: ctx.user.id,
+        program_id: r.program_id,
+        rank: i + 1,
+        tier: r.tier,
+        acceptable: r.acceptable,
+      })),
       { onConflict: 'couple_id,user_id,program_id' },
     );
     if (e2) return { error: e2.message };

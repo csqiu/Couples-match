@@ -19,7 +19,10 @@ export async function approvePrograms(ids: string[]): Promise<Result> {
   await requireAdmin();
   if (!ids.length) return {};
   const supabase = await createClient();
-  const { error } = await supabase.from('programs').update({ verified: true, created_by_couple: null }).in('id', ids.slice(0, 1000));
+  const { error } = await supabase
+    .from('programs')
+    .update({ verified: true, created_by_couple: null })
+    .in('id', ids.slice(0, 1000));
   return done(error);
 }
 
@@ -40,7 +43,13 @@ export async function editProgram(id: string, edit: ProgramEdit): Promise<Result
   const supabase = await createClient();
   const { error } = await supabase
     .from('programs')
-    .update({ name, institution: edit.institution.trim() || name, address: edit.address.trim(), city: edit.city.trim(), state })
+    .update({
+      name,
+      institution: edit.institution.trim() || name,
+      address: edit.address.trim(),
+      city: edit.city.trim(),
+      state,
+    })
     .eq('id', id);
   return done(error);
 }
@@ -64,10 +73,15 @@ export async function relocateProgram(id: string): Promise<Result & { confidence
 export async function setLocation(id: string, lat: number, lon: number): Promise<Result> {
   await requireAdmin();
   if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < 17 || lat > 72 || lon < -180 || lon > -64) {
-    return { error: 'That doesn’t look like a US location. Paste it as “latitude, longitude”, e.g. 42.3625, -71.0698.' };
+    return {
+      error: 'That doesn’t look like a US location. Paste it as “latitude, longitude”, e.g. 42.3625, -71.0698.',
+    };
   }
   const supabase = await createClient();
-  const { error } = await supabase.from('programs').update({ lat, lon, geocode_confidence: 1, geocode_source: 'manual' }).eq('id', id);
+  const { error } = await supabase
+    .from('programs')
+    .update({ lat, lon, geocode_confidence: 1, geocode_source: 'manual' })
+    .eq('id', id);
   return done(error);
 }
 
@@ -91,7 +105,13 @@ export async function mergePrograms(from: string, to: string): Promise<Result> {
 export async function findMergeTargets(query: string, specialty: string, exclude: string): Promise<ReviewProgram[]> {
   await requireAdmin();
   const supabase = await createClient();
-  let q = supabase.from('programs').select(REVIEW_COLUMNS).eq('specialty_code', specialty).neq('id', exclude).order('name').limit(20);
+  let q = supabase
+    .from('programs')
+    .select(REVIEW_COLUMNS)
+    .eq('specialty_code', specialty)
+    .neq('id', exclude)
+    .order('name')
+    .limit(20);
   const term = query.replace(/[^\p{L}\p{N}\s'.-]/gu, ' ').trim();
   if (term) {
     const like = `%${term.replace(/\s+/g, '%')}%`;
@@ -132,11 +152,20 @@ export async function previewImport(csv: string, source: string): Promise<Import
   const table = parseCsv(csv);
   if (!table.length) return { ...empty, error: 'The file has no rows.' };
   const missing = REQUIRED_COLUMNS.filter((c) => !(c in table[0]));
-  if (missing.length) return { ...empty, error: `Missing column${missing.length > 1 ? 's' : ''}: ${missing.join(', ')}.` };
+  if (missing.length)
+    return { ...empty, error: `Missing column${missing.length > 1 ? 's' : ''}: ${missing.join(', ')}.` };
   if (table.length > MAX_IMPORT_ROWS) {
-    return { ...empty, rows: table.length, error: `That’s ${table.length} rows. Upload at most ${MAX_IMPORT_ROWS} at a time (split the file).` };
+    return {
+      ...empty,
+      rows: table.length,
+      error: `That’s ${table.length} rows. Upload at most ${MAX_IMPORT_ROWS} at a time (split the file).`,
+    };
   }
-  const src = source.trim().replace(/[^\w.-]+/g, '-').slice(0, 60) || 'admin-upload';
+  const src =
+    source
+      .trim()
+      .replace(/[^\w.-]+/g, '-')
+      .slice(0, 60) || 'admin-upload';
   const rows: StagingRow[] = table.map((r) => ({
     source: src,
     sourceId: r.source_id || undefined,
@@ -153,7 +182,14 @@ export async function previewImport(csv: string, source: string): Promise<Import
 
   const supabase = await createClient();
   // Every global program, a page at a time (Supabase returns at most 1,000 rows per request).
-  const existingRows: Array<{ id: string; name: string; institution: string; specialty_code: string; lat: number | null; lon: number | null }> = [];
+  const existingRows: Array<{
+    id: string;
+    name: string;
+    institution: string;
+    specialty_code: string;
+    lat: number | null;
+    lon: number | null;
+  }> = [];
   for (let from = 0; ; from += 1000) {
     const { data: page, error } = await supabase
       .from('programs')
@@ -167,18 +203,33 @@ export async function previewImport(csv: string, source: string): Promise<Import
   }
   const existingIds = new Set(existingRows.map((p) => p.id));
   // Existing programs, shaped just enough for the pipeline's duplicate check.
-  const existing = existingRows.map((p) => ({ id: p.id, name: p.name, institution: p.institution, specialtyCode: p.specialty_code, lat: p.lat, lon: p.lon })) as ProgramRecord[];
+  const existing = existingRows.map((p) => ({
+    id: p.id,
+    name: p.name,
+    institution: p.institution,
+    specialtyCode: p.specialty_code,
+    lat: p.lat,
+    lon: p.lon,
+  })) as ProgramRecord[];
 
   // Metro areas are assigned by the database (from its boundary table), not here.
   const result = await importPrograms(rows, { geocoder: { geocode }, existing });
-  const reasonsById = new Map(result.review.map((r) => [r.program.id, r.reasons.filter((x) => x !== 'possible_duplicate') as string[]]));
+  const reasonsById = new Map(
+    result.review.map((r) => [r.program.id, r.reasons.filter((x) => x !== 'possible_duplicate') as string[]]),
+  );
   // A row whose id is already in the database is an update, not a duplicate.
   const updates = new Map(
-    result.review.filter((r) => r.duplicateOf === r.program.id && existingIds.has(r.program.id)).map((r) => [r.program.id, r.program]),
+    result.review
+      .filter((r) => r.duplicateOf === r.program.id && existingIds.has(r.program.id))
+      .map((r) => [r.program.id, r.program]),
   );
   return {
     rows: rows.length,
-    programs: [...result.programs, ...updates.values()].map((p) => ({ ...p, isUpdate: existingIds.has(p.id), reasons: reasonsById.get(p.id) ?? [] })),
+    programs: [...result.programs, ...updates.values()].map((p) => ({
+      ...p,
+      isUpdate: existingIds.has(p.id),
+      reasons: reasonsById.get(p.id) ?? [],
+    })),
     duplicates: result.review
       .filter((r) => r.duplicateOf && r.duplicateOf !== r.program.id)
       .map((r) => ({ program: r.program, duplicateOf: r.duplicateOf! })),
@@ -191,11 +242,19 @@ export async function previewImport(csv: string, source: string): Promise<Import
 }
 
 /** Step 2: save the previewed programs. */
-export async function commitImport(programs: ProgramRecord[]): Promise<Result & { inserted?: number; updated?: number }> {
+export async function commitImport(
+  programs: ProgramRecord[],
+): Promise<Result & { inserted?: number; updated?: number }> {
   await requireAdmin();
   const supabase = await createClient();
   const { data, error } = await supabase.rpc('import_programs', { p_programs: programs as unknown as never });
-  if (error) return { error: error.message === 'bad_input' ? 'Some rows can’t be imported (they clash with a couple’s own program).' : error.message };
+  if (error)
+    return {
+      error:
+        error.message === 'bad_input'
+          ? 'Some rows can’t be imported (they clash with a couple’s own program).'
+          : error.message,
+    };
   revalidatePath('/admin', 'layout');
   return { inserted: data?.[0]?.inserted ?? 0, updated: data?.[0]?.updated ?? 0 };
 }

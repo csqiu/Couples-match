@@ -22,7 +22,15 @@ export function ProgressRail({ done, locked, list }: { done: string[]; locked: b
   const pathname = usePathname();
   const page = pathname.split('/')[2] ?? '';
   if (page === 'setup' || page === 'programs') {
-    return <Rail label="Setup steps" steps={ONBOARDING_STEPS} done={done} isLocked={(s) => locked && s.slug !== 'setup'} dashboard={!locked} />;
+    return (
+      <Rail
+        label="Setup steps"
+        steps={ONBOARDING_STEPS}
+        done={done}
+        isLocked={(s) => locked && s.slug !== 'setup'}
+        dashboard={!locked}
+      />
+    );
   }
   if (!LIST_PAGES.includes(page) || !list) return null;
   return (
@@ -32,7 +40,9 @@ export function ProgressRail({ done, locked, list }: { done: string[]; locked: b
           <Link href="/app" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
             <ArrowLeft className="h-4 w-4" aria-hidden /> Dashboard
           </Link>
-          <span aria-hidden className="text-muted">/</span>
+          <span aria-hidden className="text-muted">
+            /
+          </span>
           <span className="px-2 font-display text-[15.5px] font-semibold" data-testid="open-list">
             List {list.number}
             {list.name ? <span className="font-normal text-muted"> · {list.name}</span> : null}
@@ -41,14 +51,28 @@ export function ProgressRail({ done, locked, list }: { done: string[]; locked: b
             {list.lastSaved ? `last saved ${list.lastSaved}` : 'not saved yet'}
           </span>
         </div>
-        <Link href="/app/versions" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>Versions</Link>
+        <Link href="/app/versions" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+          Versions
+        </Link>
       </div>
       <Rail label="Steps" steps={LIST_STEPS} done={done} isLocked={() => false} />
     </div>
   );
 }
 
-function Rail({ label, steps, done, isLocked, dashboard }: { label: string; steps: Step[]; done: string[]; isLocked: (s: Step) => boolean; dashboard?: boolean }) {
+function Rail({
+  label,
+  steps,
+  done,
+  isLocked,
+  dashboard,
+}: {
+  label: string;
+  steps: Step[];
+  done: string[];
+  isLocked: (s: Step) => boolean;
+  dashboard?: boolean;
+}) {
   const pathname = usePathname();
   return (
     <nav aria-label={label} className="glass relative max-w-full overflow-x-auto rounded-full p-1.5">
@@ -79,7 +103,10 @@ function Rail({ label, steps, done, isLocked, dashboard }: { label: string; step
                 <Link
                   href={`/app/${s.slug}`}
                   aria-current={current ? 'step' : undefined}
-                  className={cn('flex min-h-10 items-center gap-2 rounded-full pr-3.5 pl-1.5 transition-colors duration-150', current ? 'bg-surface shadow-soft' : 'hover:bg-glass-strong')}
+                  className={cn(
+                    'flex min-h-10 items-center gap-2 rounded-full pr-3.5 pl-1.5 transition-colors duration-150',
+                    current ? 'bg-surface shadow-soft' : 'hover:bg-glass-strong',
+                  )}
                 >
                   {inner}
                 </Link>
@@ -89,7 +116,10 @@ function Rail({ label, steps, done, isLocked, dashboard }: { label: string; step
         })}
         {dashboard ? (
           <li>
-            <Link href="/app" className="flex min-h-10 items-center gap-2 rounded-full pr-3.5 pl-1.5 transition-colors duration-150 hover:bg-glass-strong">
+            <Link
+              href="/app"
+              className="flex min-h-10 items-center gap-2 rounded-full pr-3.5 pl-1.5 transition-colors duration-150 hover:bg-glass-strong"
+            >
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-text/6 text-muted">
                 <LayoutGrid className="h-3.5 w-3.5" aria-hidden />
               </span>

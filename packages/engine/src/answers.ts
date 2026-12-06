@@ -19,7 +19,10 @@ export function winningPair(c: Comparison): PairId | null {
  * - Otherwise, if two different people answered the same question differently, it is a disagreement.
  * - Otherwise the latest answer counts.
  */
-export function effectiveComparisons(comparisons: Comparison[]): { counted: Comparison[]; disagreements: Comparison[][] } {
+export function effectiveComparisons(comparisons: Comparison[]): {
+  counted: Comparison[];
+  disagreements: Comparison[][];
+} {
   const groups = new Map<string, Comparison[]>();
   for (const c of comparisons) {
     const k = unorderedKey(c.left, c.right);
@@ -29,8 +32,7 @@ export function effectiveComparisons(comparisons: Comparison[]): { counted: Comp
   }
   const counted: Comparison[] = [];
   const disagreements: Comparison[][] = [];
-  const latest = (cs: Comparison[]) =>
-    cs.reduce((a, b) => ((b.seq ?? 0) >= (a.seq ?? 0) ? b : a));
+  const latest = (cs: Comparison[]) => cs.reduce((a, b) => ((b.seq ?? 0) >= (a.seq ?? 0) ? b : a));
 
   for (const group of groups.values()) {
     const agreed = group.filter((c) => c.bothAgreed);
@@ -52,4 +54,3 @@ export function effectiveComparisons(comparisons: Comparison[]): { counted: Comp
   }
   return { counted, disagreements };
 }
-

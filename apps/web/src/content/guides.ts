@@ -273,7 +273,8 @@ Pairwise doesn't predict your odds or try to game the Match. Your true order of 
   {
     slug: 'technical-guide-to-the-couples-match',
     title: 'A Technical Guide to the Couples Match',
-    description: 'How the NRMP algorithm reads a couple’s list, why couples matching can cost nothing, and the mistakes that show up on Match Day.',
+    description:
+      'How the NRMP algorithm reads a couple’s list, why couples matching can cost nothing, and the mistakes that show up on Match Day.',
     date: '2026-11-26',
     body: `The NRMP gives a couple the highest row on their list where both partners can get in, so the best list is your true order of preference. Writing an error-free couples list that reflects both of your preferences, though, is easier said than done. This guide explains how the Match reads a couple's list, why a list built from your two individual lists can't cost either of you anything, why some changes to a list make no difference, and the mistakes that show up only on Match Day.
 

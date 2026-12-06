@@ -45,9 +45,12 @@ export function posteriorMoments(posterior: Posterior): PosteriorMoments {
   return m;
 }
 
-
 /** Mean and variance of θ·x under the posterior. */
-export function linearMoments(m: PosteriorMoments, x: ArrayLike<number>, offset = 0): { mean: number; variance: number } {
+export function linearMoments(
+  m: PosteriorMoments,
+  x: ArrayLike<number>,
+  offset = 0,
+): { mean: number; variance: number } {
   return { mean: dot(m.mean, x) + offset, variance: Math.max(0, quadForm(m.cov, x)) };
 }
 
@@ -75,7 +78,7 @@ export function orderConfidence(mean: number, variance: number): number {
 
 export function normalCdf(x: number): number {
   // Abramowitz–Stegun 7.1.26
-  const t = 1 / (1 + 0.3275911 * Math.abs(x) / Math.SQRT2);
+  const t = 1 / (1 + (0.3275911 * Math.abs(x)) / Math.SQRT2);
   const y =
     1 -
     ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) *

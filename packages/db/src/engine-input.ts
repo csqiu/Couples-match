@@ -51,17 +51,41 @@ export interface StoredSettings extends Partial<Omit<CoupleSettings, 'matchType'
 }
 
 /** Settings keys the app keeps but the engine never sees. */
-export const APP_ONLY_SETTINGS = ['privacy', 'includedPairs', 'noMatchUnlocked', 'listOrder', 'deferredQuestions', 'flaggedQuestions', 'heldPrograms', 'removedPairs'] as const;
+export const APP_ONLY_SETTINGS = [
+  'privacy',
+  'includedPairs',
+  'noMatchUnlocked',
+  'listOrder',
+  'deferredQuestions',
+  'flaggedQuestions',
+  'heldPrograms',
+  'removedPairs',
+] as const;
 
 export interface CoupleData {
   couple: Pick<CoupleRow, 'id' | 'partner_a' | 'partner_b' | 'match_type' | 'settings'>;
-  programs: Array<Pick<ProgramRow, 'id' | 'name' | 'institution' | 'city' | 'state' | 'lat' | 'lon' | 'cbsa_code' | 'nrmp_code' | 'is_advanced'> & { short_name?: string | null }>;
-  ranks: Array<Pick<IndividualRankRow, 'user_id' | 'program_id' | 'rank' | 'tier' | 'acceptable' | 'note' | 'nrmp_code'> & { short_name?: string | null }>;
-  comparisons: Array<Pick<ComparisonRow, 'id' | 'pair_left' | 'pair_right' | 'winner' | 'answered_by' | 'both_agreed' | 'locked' | 'seq'>>;
-  pins: Array<Pick<PinRow, 'id' | 'higher_pair' | 'lower_pair' | 'source' | 'comparison_id'> & { moved_pair?: string | null }>;
+  programs: Array<
+    Pick<
+      ProgramRow,
+      'id' | 'name' | 'institution' | 'city' | 'state' | 'lat' | 'lon' | 'cbsa_code' | 'nrmp_code' | 'is_advanced'
+    > & { short_name?: string | null }
+  >;
+  ranks: Array<
+    Pick<IndividualRankRow, 'user_id' | 'program_id' | 'rank' | 'tier' | 'acceptable' | 'note' | 'nrmp_code'> & {
+      short_name?: string | null;
+    }
+  >;
+  comparisons: Array<
+    Pick<ComparisonRow, 'id' | 'pair_left' | 'pair_right' | 'winner' | 'answered_by' | 'both_agreed' | 'locked' | 'seq'>
+  >;
+  pins: Array<
+    Pick<PinRow, 'id' | 'higher_pair' | 'lower_pair' | 'source' | 'comparison_id'> & { moved_pair?: string | null }
+  >;
   exclusions: Array<Pick<PairExclusionRow, 'program_a' | 'program_b' | 'reason'>>;
   /** Who made each exception and when ride along for the Conflicts page; the engine doesn't read them. */
-  exceptions: Array<Pick<RuleExceptionRow, 'higher_pair' | 'lower_pair'> & Partial<Pick<RuleExceptionRow, 'created_at' | 'created_by'>>>;
+  exceptions: Array<
+    Pick<RuleExceptionRow, 'higher_pair' | 'lower_pair'> & Partial<Pick<RuleExceptionRow, 'created_at' | 'created_by'>>
+  >;
 }
 
 /** Database No Match sentinel rows ("NO_MATCH-main") map to the engine's NO_MATCH id. */
@@ -81,7 +105,17 @@ export function coupleSeed(coupleId: string): number {
 
 export function settingsFrom(couple: Pick<CoupleRow, 'match_type' | 'settings'>): CoupleSettings {
   const stored = (couple.settings ?? {}) as StoredSettings;
-  const { privacy: _p, includedPairs: _i, noMatchUnlocked: _u, listOrder: _o, deferredQuestions: _d, flaggedQuestions: _f, heldPrograms: _h, removedPairs: _r, ...engine } = stored;
+  const {
+    privacy: _p,
+    includedPairs: _i,
+    noMatchUnlocked: _u,
+    listOrder: _o,
+    deferredQuestions: _d,
+    flaggedQuestions: _f,
+    heldPrograms: _h,
+    removedPairs: _r,
+    ...engine
+  } = stored;
   return withDefaults({ ...engine, matchType: couple.match_type as MatchType });
 }
 

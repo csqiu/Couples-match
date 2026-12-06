@@ -38,20 +38,44 @@ function env(): Record<string, string> {
   return { ...local, ...(process.env as Record<string, string>) };
 }
 
-const rows = parseCsv(readFileSync(new URL('nrmp-directory/nrmp_main_match_programs.csv', root), 'utf8').replace(/^﻿/, '')) as unknown as DirectoryRow[];
-const cities = JSON.parse(readFileSync(new URL('../../seed/nrmp-cities.json', import.meta.url), 'utf8')) as Record<string, CityPoint | null>;
-const seedMap = JSON.parse(readFileSync(new URL('../../seed/nrmp-seed-map.json', import.meta.url), 'utf8')) as Record<string, string>;
+const rows = parseCsv(
+  readFileSync(new URL('nrmp-directory/nrmp_main_match_programs.csv', root), 'utf8').replace(/^﻿/, ''),
+) as unknown as DirectoryRow[];
+const cities = JSON.parse(readFileSync(new URL('../../seed/nrmp-cities.json', import.meta.url), 'utf8')) as Record<
+  string,
+  CityPoint | null
+>;
+const seedMap = JSON.parse(readFileSync(new URL('../../seed/nrmp-seed-map.json', import.meta.url), 'utf8')) as Record<
+  string,
+  string
+>;
 delete seedMap._comment;
 
 const { programs, skipped } = directoryToPrograms(rows, cities);
 const exact = applySeedPositions(programs, SEED_PROGRAMS, seedMap);
 const noLocation = programs.filter((p) => p.lat == null);
-const reasons = skipped.reduce<Record<string, number>>((acc, s) => ((acc[`${s.reason}${s.detail ? ` (${s.detail})` : ''}`] = (acc[`${s.reason}${s.detail ? ` (${s.detail})` : ''}`] ?? 0) + 1), acc), {});
+const reasons = skipped.reduce<Record<string, number>>(
+  (acc, s) => (
+    (acc[`${s.reason}${s.detail ? ` (${s.detail})` : ''}`] =
+      (acc[`${s.reason}${s.detail ? ` (${s.detail})` : ''}`] ?? 0) + 1),
+    acc
+  ),
+  {},
+);
 console.log(`${rows.length} directory rows → ${programs.length} programs`);
 console.log(`  skipped: ${JSON.stringify(reasons)}`);
 console.log(`  exact hospital position (from seed programs): ${exact}`);
 console.log(`  city-level position: ${programs.length - exact - noLocation.length}`);
-console.log(`  no position (city not found): ${noLocation.length}${noLocation.length ? ` e.g. ${noLocation.slice(0, 3).map((p) => `${p.city}, ${p.state}`).join('; ')}` : ''}`);
+console.log(
+  `  no position (city not found): ${noLocation.length}${
+    noLocation.length
+      ? ` e.g. ${noLocation
+          .slice(0, 3)
+          .map((p) => `${p.city}, ${p.state}`)
+          .join('; ')}`
+      : ''
+  }`,
+);
 if (dryRun) process.exit(0);
 
 const e = env();
@@ -59,7 +83,9 @@ const url = e.NEXT_PUBLIC_SUPABASE_URL;
 // The publishable key goes on the apikey header only (it isn't a JWT); the admin's session goes on Authorization.
 const anon = e.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 if (!url || !anon || !e.PAIRWISE_ADMIN_EMAIL || !e.PAIRWISE_ADMIN_PASSWORD) {
-  throw new Error('Set NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, PAIRWISE_ADMIN_EMAIL and PAIRWISE_ADMIN_PASSWORD.');
+  throw new Error(
+    'Set NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, PAIRWISE_ADMIN_EMAIL and PAIRWISE_ADMIN_PASSWORD.',
+  );
 }
 
 const auth = await fetch(`${url}/auth/v1/token?grant_type=password`, {
@@ -84,7 +110,9 @@ async function rpc<T>(name: string, body: unknown): Promise<T> {
 let inserted = 0;
 let updated = 0;
 for (let i = 0; i < programs.length; i += BATCH) {
-  const [r] = await rpc<Array<{ inserted: number; updated: number }>>('import_programs', { p_programs: programs.slice(i, i + BATCH) });
+  const [r] = await rpc<Array<{ inserted: number; updated: number }>>('import_programs', {
+    p_programs: programs.slice(i, i + BATCH),
+  });
   inserted += r.inserted;
   updated += r.updated;
   console.log(`  saved ${Math.min(i + BATCH, programs.length)}/${programs.length}`);

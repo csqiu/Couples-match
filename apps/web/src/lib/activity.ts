@@ -101,7 +101,15 @@ function joinWords(xs: string[]) {
 /** Newest first. `names` maps user ids to display names. */
 export function describeActivity(events: ActivityEvent[], names: Record<string, string>): ActivityItem[] {
   const sorted = [...events].sort((a, b) => b.created_at.localeCompare(a.created_at) || b.id - a.id);
-  const items: Array<ActivityItem & { type: string; userId: string | null; count: number; oldest: number; payload: Record<string, unknown> }> = [];
+  const items: Array<
+    ActivityItem & {
+      type: string;
+      userId: string | null;
+      count: number;
+      oldest: number;
+      payload: Record<string, unknown>;
+    }
+  > = [];
   for (const raw of sorted) {
     // Only an admin (merging duplicate programs) changes a couple's rows without being in it.
     const e = raw.user_id && !names[raw.user_id] ? { ...raw, type: 'admin.merge' } : raw;
@@ -129,5 +137,11 @@ export function describeActivity(events: ActivityEvent[], names: Record<string, 
       payload: (e.payload ?? {}) as Record<string, unknown>,
     });
   }
-  return items.map(({ key, who, at, events, type, count, payload }) => ({ key, who, at, events, text: describe(type, count, payload, who === 'You') }));
+  return items.map(({ key, who, at, events, type, count, payload }) => ({
+    key,
+    who,
+    at,
+    events,
+    text: describe(type, count, payload, who === 'You'),
+  }));
 }

@@ -10,11 +10,15 @@ export default function GuidesLayout({ children }: { children: ReactNode }) {
       <header className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <Logo />
-          <Link href="/guides" className="text-sm text-muted hover:text-text">Guides</Link>
+          <Link href="/guides" className="text-sm text-muted hover:text-text">
+            Guides
+          </Link>
         </div>
         <div className="flex items-center gap-1">
           <ThemeToggle />
-          <Link href="/login" className={buttonVariants({ variant: 'ghost' })}>Sign In</Link>
+          <Link href="/login" className={buttonVariants({ variant: 'ghost' })}>
+            Sign In
+          </Link>
         </div>
       </header>
       {children}

@@ -78,7 +78,11 @@ const listLength = (n: number) => Math.max(1, Math.min(NRMP_RULES.maxRanksPerPar
  * is the new length setting, shorter by the rows removed, so no other pair moves up to
  * fill their places.
  */
-export async function removeFromList(change: { remove: string[]; unInclude: string[]; length: number }): Promise<Result> {
+export async function removeFromList(change: {
+  remove: string[];
+  unInclude: string[];
+  length: number;
+}): Promise<Result> {
   const remove = pairIds(change.remove);
   const unInclude = new Set(pairIds(change.unInclude));
   return updateSettings((s) => ({
@@ -106,14 +110,20 @@ export async function putBackOnList(change: { restore: string[]; include: string
 }
 
 /** Batch edit "near a place": where a city, "City, ST" or ZIP code is. */
-export async function findPlace(query: string): Promise<{ lat?: number; lon?: number; label?: string; error?: string }> {
+export async function findPlace(
+  query: string,
+): Promise<{ lat?: number; lon?: number; label?: string; error?: string }> {
   await requireCouple();
   const q = query.replace(/\s+/g, ' ').trim().slice(0, 100);
   if (!q) return { error: 'Type a city or ZIP code.' };
   const zip = /^\d{5}(-\d{4})?$/.test(q) ? q.slice(0, 5) : null;
   const m = zip ? null : /^(.+?)[,\s]+([A-Za-z]{2})$/.exec(q);
   const hit = await geocode(
-    zip ? { street: '', city: '', state: '', zip } : m ? { street: '', city: m[1].trim(), state: m[2].toUpperCase() } : { street: '', city: q, state: '' },
+    zip
+      ? { street: '', city: '', state: '', zip }
+      : m
+        ? { street: '', city: m[1].trim(), state: m[2].toUpperCase() }
+        : { street: '', city: q, state: '' },
   );
   if (!hit) return { error: `Couldn’t find “${q}”. Try “City, ST” or a 5-digit ZIP code.` };
   return { lat: hit.lat, lon: hit.lon, label: zip ? `ZIP ${zip}` : m ? `${m[1].trim()}, ${m[2].toUpperCase()}` : q };

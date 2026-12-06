@@ -1,5 +1,4 @@
 'use server';
-import type { StoredSettings } from '@pairwise/db';
 import type { EdgeReason } from '@pairwise/engine';
 import { revalidatePath } from 'next/cache';
 import { requireCouple } from '@/lib/context';
@@ -17,7 +16,12 @@ export interface LinkUndo {
   from: string;
   to: string;
   /** Pins that were deleted, with their original time (drags replay in that order). */
-  pins: Array<{ source: 'comparison' | 'manual_drag' | 'conflict_resolution'; comparison_id: string | null; moved_pair: string | null; created_at: string }>;
+  pins: Array<{
+    source: 'comparison' | 'manual_drag' | 'conflict_resolution';
+    comparison_id: string | null;
+    moved_pair: string | null;
+    created_at: string;
+  }>;
   /** Answers that were unlocked. */
   unlocked: string[];
   /** An exception was added by this drop (not one that was already there). */
@@ -29,7 +33,11 @@ export interface LinkUndo {
  * answer); an automatic or rule link gets an exception scoped to these two pairs.
  * Returns what changed, for Undo.
  */
-export async function breakLink(link: { from: string; to: string; reasons: EdgeReason[] }): Promise<Result & { undo?: LinkUndo }> {
+export async function breakLink(link: {
+  from: string;
+  to: string;
+  reasons: EdgeReason[];
+}): Promise<Result & { undo?: LinkUndo }> {
   const ctx = await requireCouple();
   const supabase = await createClient();
   const res = await dropLink(ctx, supabase, link);
@@ -41,7 +49,11 @@ export async function breakLink(link: { from: string; to: string; reasons: EdgeR
 type Ctx = Awaited<ReturnType<typeof requireCouple>>;
 type Db = Awaited<ReturnType<typeof createClient>>;
 
-async function dropLink(ctx: Ctx, supabase: Db, link: { from: string; to: string; reasons: EdgeReason[] }): Promise<Result & { undo?: LinkUndo }> {
+async function dropLink(
+  ctx: Ctx,
+  supabase: Db,
+  link: { from: string; to: string; reasons: EdgeReason[] },
+): Promise<Result & { undo?: LinkUndo }> {
   const undo: LinkUndo = { from: link.from, to: link.to, pins: [], unlocked: [], excepted: false };
   const pins = link.reasons.filter((r): r is Extract<EdgeReason, { kind: 'pin' }> => r.kind === 'pin');
   if (pins.length) {
@@ -109,7 +121,15 @@ export async function resolveCycle(input: {
   if (pins.length) {
     const { data, error } = await supabase
       .from('pins')
-      .insert(pins.map((p) => ({ couple_id: ctx.couple.id, higher_pair: p.higher, lower_pair: p.lower, source: 'conflict_resolution' as const, created_by: ctx.user.id })))
+      .insert(
+        pins.map((p) => ({
+          couple_id: ctx.couple.id,
+          higher_pair: p.higher,
+          lower_pair: p.lower,
+          source: 'conflict_resolution' as const,
+          created_by: ctx.user.id,
+        })),
+      )
       .select('id');
     if (error) return { error: error.message };
     undo.pinIds = (data ?? []).map((p) => p.id);
@@ -138,7 +158,12 @@ export async function restoreLink(undo: LinkUndo): Promise<Result> {
   const ctx = await requireCouple();
   const supabase = await createClient();
   if (undo.excepted) {
-    const { error } = await supabase.from('rule_exceptions').delete().eq('couple_id', ctx.couple.id).eq('higher_pair', undo.from).eq('lower_pair', undo.to);
+    const { error } = await supabase
+      .from('rule_exceptions')
+      .delete()
+      .eq('couple_id', ctx.couple.id)
+      .eq('higher_pair', undo.from)
+      .eq('lower_pair', undo.to);
     if (error) return { error: error.message };
   }
   if (undo.pins.length) {
@@ -157,7 +182,11 @@ export async function restoreLink(undo: LinkUndo): Promise<Result> {
     if (error) return { error: error.message };
   }
   if (undo.unlocked.length) {
-    const { error } = await supabase.from('comparisons').update({ locked: true }).in('id', undo.unlocked).eq('couple_id', ctx.couple.id);
+    const { error } = await supabase
+      .from('comparisons')
+      .update({ locked: true })
+      .in('id', undo.unlocked)
+      .eq('couple_id', ctx.couple.id);
     if (error) return { error: error.message };
   }
   return done();
@@ -168,7 +197,12 @@ export async function bringBackLinks(links: Array<{ higher: string; lower: strin
   const ctx = await requireCouple();
   const supabase = await createClient();
   for (const l of links.slice(0, 500)) {
-    const { error } = await supabase.from('rule_exceptions').delete().eq('couple_id', ctx.couple.id).eq('higher_pair', l.higher).eq('lower_pair', l.lower);
+    const { error } = await supabase
+      .from('rule_exceptions')
+      .delete()
+      .eq('couple_id', ctx.couple.id)
+      .eq('higher_pair', l.higher)
+      .eq('lower_pair', l.lower);
     if (error) return { error: error.message };
   }
   return done();
@@ -178,13 +212,24 @@ export async function bringBackLinks(links: Array<{ higher: string; lower: strin
 export async function confirmAnswer(id: string): Promise<Result> {
   const ctx = await requireCouple();
   const supabase = await createClient();
-  const { data: c, error } = await supabase.from('comparisons').update({ locked: true }).eq('id', id).eq('couple_id', ctx.couple.id).select().single();
+  const { data: c, error } = await supabase
+    .from('comparisons')
+    .update({ locked: true })
+    .eq('id', id)
+    .eq('couple_id', ctx.couple.id)
+    .select()
+    .single();
   if (error || !c) return { error: error?.message ?? 'Answer not found.' };
   if (c.winner !== 'tie') {
     const [higher, lower] = c.winner === 'left' ? [c.pair_left, c.pair_right] : [c.pair_right, c.pair_left];
-    const { error: e2 } = await supabase
-      .from('pins')
-      .insert({ couple_id: ctx.couple.id, higher_pair: higher, lower_pair: lower, source: 'comparison', comparison_id: c.id, created_by: ctx.user.id });
+    const { error: e2 } = await supabase.from('pins').insert({
+      couple_id: ctx.couple.id,
+      higher_pair: higher,
+      lower_pair: lower,
+      source: 'comparison',
+      comparison_id: c.id,
+      created_by: ctx.user.id,
+    });
     if (e2) return { error: e2.message };
   }
   return done();
@@ -194,13 +239,26 @@ export async function confirmAnswer(id: string): Promise<Result> {
 export async function flipAnswer(id: string): Promise<Result> {
   const ctx = await requireCouple();
   const supabase = await createClient();
-  const { data: c } = await supabase.from('comparisons').select('winner').eq('id', id).eq('couple_id', ctx.couple.id).single();
+  const { data: c } = await supabase
+    .from('comparisons')
+    .select('winner')
+    .eq('id', id)
+    .eq('couple_id', ctx.couple.id)
+    .single();
   if (!c) return { error: 'Answer not found.' };
   const winner = c.winner === 'left' ? 'right' : c.winner === 'right' ? 'left' : 'tie';
   // The old answer's pin goes first: if it stayed, the flipped answer would clash with it.
-  const { error: pinError } = await supabase.from('pins').delete().eq('comparison_id', id).eq('couple_id', ctx.couple.id);
+  const { error: pinError } = await supabase
+    .from('pins')
+    .delete()
+    .eq('comparison_id', id)
+    .eq('couple_id', ctx.couple.id);
   if (pinError) return { error: pinError.message };
-  const { error } = await supabase.from('comparisons').update({ winner, locked: false }).eq('id', id).eq('couple_id', ctx.couple.id);
+  const { error } = await supabase
+    .from('comparisons')
+    .update({ winner, locked: false })
+    .eq('id', id)
+    .eq('couple_id', ctx.couple.id);
   return done(error);
 }
 
@@ -212,12 +270,25 @@ export async function flipAnswer(id: string): Promise<Result> {
 export async function answerAgain(id: string, winner: 'left' | 'right' | 'tie'): Promise<Result> {
   const ctx = await requireCouple();
   const supabase = await createClient();
-  const { data: c } = await supabase.from('comparisons').select('winner').eq('id', id).eq('couple_id', ctx.couple.id).single();
+  const { data: c } = await supabase
+    .from('comparisons')
+    .select('winner')
+    .eq('id', id)
+    .eq('couple_id', ctx.couple.id)
+    .single();
   if (!c) return { error: 'Answer not found.' };
   if (c.winner === winner) return confirmAnswer(id);
-  const { error: pinError } = await supabase.from('pins').delete().eq('comparison_id', id).eq('couple_id', ctx.couple.id);
+  const { error: pinError } = await supabase
+    .from('pins')
+    .delete()
+    .eq('comparison_id', id)
+    .eq('couple_id', ctx.couple.id);
   if (pinError) return { error: pinError.message };
-  const { error } = await supabase.from('comparisons').update({ winner, locked: false }).eq('id', id).eq('couple_id', ctx.couple.id);
+  const { error } = await supabase
+    .from('comparisons')
+    .update({ winner, locked: false })
+    .eq('id', id)
+    .eq('couple_id', ctx.couple.id);
   return done(error);
 }
 
@@ -229,7 +300,11 @@ export async function removeAnswer(id: string): Promise<Result> {
 }
 
 /** Settles a disagreement from separate answering with one answer you both agree on. */
-export async function resolveDisagreement(left: string, right: string, winner: 'left' | 'right' | 'tie'): Promise<Result> {
+export async function resolveDisagreement(
+  left: string,
+  right: string,
+  winner: 'left' | 'right' | 'tie',
+): Promise<Result> {
   const ctx = await requireCouple();
   const supabase = await createClient();
   const { error } = await supabase.from('comparisons').insert({

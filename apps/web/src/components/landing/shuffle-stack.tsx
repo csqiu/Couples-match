@@ -5,7 +5,14 @@ import { cn } from '@/lib/cn';
 
 /** Card widths for the two placeholder bars (each partner's program), in percent. */
 const BARS: readonly (readonly [number, number])[] = [
-  [62, 48], [40, 70], [70, 44], [52, 58], [46, 64], [66, 40], [56, 52], [44, 60],
+  [62, 48],
+  [40, 70],
+  [70, 44],
+  [52, 58],
+  [46, 64],
+  [66, 40],
+  [56, 52],
+  [44, 60],
 ];
 const STEP = 52; // card height + gap, px
 const PULL = 64; // how far a compared card slides out, px
@@ -19,7 +26,13 @@ const CAPTION: Record<Phase, string> = {
   settle: 'The list reorders to match',
 };
 /** When each phase starts within a 3 s round, in ms. */
-const TIMELINE: [Phase, number][] = [['rest', 0], ['pull', 360], ['pick', 900], ['move', 1320], ['settle', 1800]];
+const TIMELINE: [Phase, number][] = [
+  ['rest', 0],
+  ['pull', 360],
+  ['pick', 900],
+  ['move', 1320],
+  ['settle', 1800],
+];
 const ROUND_MS = 3000;
 
 /** Two random positions 2 to 5 apart; the lower one (worse rank) is preferred and moves up. */
@@ -75,24 +88,38 @@ export function ShuffleStack({ className }: { className?: string }) {
     <div className={cn('grid justify-items-center gap-3.5', className)} aria-hidden>
       <div className="grid grid-cols-[18px_250px] gap-2.5 sm:grid-cols-[22px_300px] sm:gap-3">
         <div className="grid auto-rows-[44px] gap-y-2 text-right font-mono text-[13px] leading-[44px] font-semibold text-muted">
-          {BARS.map((_, k) => <span key={k}>{k + 1}</span>)}
+          {BARS.map((_, k) => (
+            <span key={k}>{k + 1}</span>
+          ))}
         </div>
         <div className="lp-stack" style={{ height: n * STEP - 8 }}>
           {BARS.map(([a, b], id) => {
             const pos = order.indexOf(id);
             const isLoser = pair?.[0] === id;
             const isWinner = pair?.[1] === id;
-            const pulled = (isLoser && (phase === 'pull' || phase === 'pick')) || (isWinner && (phase === 'pull' || phase === 'pick' || phase === 'move'));
+            const pulled =
+              (isLoser && (phase === 'pull' || phase === 'pick')) ||
+              (isWinner && (phase === 'pull' || phase === 'pick' || phase === 'move'));
             const picked = isWinner && phase !== 'pull' && phase !== 'rest';
             return (
               <div
                 key={id}
-                className={cn('lp-card', picked && 'pick', isWinner && (phase === 'pick' || phase === 'move' || phase === 'settle') && 'badge')}
-                style={{ transform: `translate(${pulled ? PULL : 0}px, ${pos * STEP}px)`, opacity: isLoser && phase === 'pick' ? 0.5 : 1 }}
+                className={cn(
+                  'lp-card',
+                  picked && 'pick',
+                  isWinner && (phase === 'pick' || phase === 'move' || phase === 'settle') && 'badge',
+                )}
+                style={{
+                  transform: `translate(${pulled ? PULL : 0}px, ${pos * STEP}px)`,
+                  opacity: isLoser && phase === 'pick' ? 0.5 : 1,
+                }}
               >
                 <i className="d d1" />
                 <i className="d d2" />
-                <span className="bars"><b style={{ width: `${a}%` }} /><b style={{ width: `${b}%` }} /></span>
+                <span className="bars">
+                  <b style={{ width: `${a}%` }} />
+                  <b style={{ width: `${b}%` }} />
+                </span>
                 <span className="pref">Preferred</span>
               </div>
             );

@@ -128,7 +128,9 @@ You need [Node.js](https://nodejs.org) 20 or newer and [pnpm](https://pnpm.io).
 
 ```bash
 pnpm install
-pnpm check                                  # every automatic check: migrations, docs, types, tests
+pnpm check                                  # every automatic check: migrations, docs, format, lint, types, tests
+pnpm format                                 # format the code (Prettier)
+pnpm lint                                   # find likely bugs (ESLint)
 pnpm test                                   # all test suites
 pnpm engine:cli fixtures/sample.json        # print a ranked list for an example couple
 pnpm engine:cli fixtures/sample.json --top 60 --why 2,4   # …and explain why row 2 is above row 4
@@ -168,7 +170,7 @@ the Supabase dashboard), not the legacy `anon` key; it goes in `.env.local` as
 tests.
 
 **Checks on every pull request:** GitHub Actions (`.github/workflows/ci.yml`) runs the
-migration and docs checks, typecheck, all tests including the database tests, and a
+migration and docs checks, formatting, lint, typecheck, all tests including the database tests, and a
 production build. The browser (e2e) tests aren't in CI yet because they need the real
 Supabase project.
 

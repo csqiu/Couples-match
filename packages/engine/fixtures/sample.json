@@ -1,9 +1,6 @@
 {
   "_comment": "Illustrative fixture: coordinates are approximate and no NRMP codes are included.",
-  "partnerNames": [
-    "Alex",
-    "Sam"
-  ],
+  "partnerNames": ["Alex", "Sam"],
   "programs": {
     "im-mgh": {
       "id": "im-mgh",

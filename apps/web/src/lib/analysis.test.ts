@@ -35,30 +35,72 @@ describe('analyze', () => {
   it('separate answering: I get my partner’s pending question, and different answers become a disagreement', () => {
     const data = couple({ settings: { tierAPriority: 'case_by_case', answerMode: 'separately' } });
     const first = analyze(data, opts(A, 'separately')).question!;
-    data.comparisons.push({ id: 'x1', pair_left: first.left.id, pair_right: first.right.id, winner: 'left', answered_by: A, both_agreed: false, locked: false, seq: 1 });
+    data.comparisons.push({
+      id: 'x1',
+      pair_left: first.left.id,
+      pair_right: first.right.id,
+      winner: 'left',
+      answered_by: A,
+      both_agreed: false,
+      locked: false,
+      seq: 1,
+    });
 
     const forSam = analyze(data, opts(B, 'separately')).question!;
     expect(forSam.kind).toBe('partner');
     expect([forSam.left.id, forSam.right.id]).toEqual([first.left.id, first.right.id]);
     expect(forSam.partnerAnswer).toBe('left');
 
-    data.comparisons.push({ id: 'x2', pair_left: first.left.id, pair_right: first.right.id, winner: 'right', answered_by: B, both_agreed: false, locked: false, seq: 2 });
+    data.comparisons.push({
+      id: 'x2',
+      pair_left: first.left.id,
+      pair_right: first.right.id,
+      winner: 'right',
+      answered_by: B,
+      both_agreed: false,
+      locked: false,
+      seq: 2,
+    });
     const r = analyze(data, opts(B, 'separately'));
     const d = r.conflicts.find((c) => c.kind === 'disagreement')!;
-    expect(d.answers).toEqual(expect.arrayContaining([{ by: 'partner', winner: 'left' }, { by: 'me', winner: 'right' }]));
+    expect(d.answers).toEqual(
+      expect.arrayContaining([
+        { by: 'partner', winner: 'left' },
+        { by: 'me', winner: 'right' },
+      ]),
+    );
     expect(r.question?.kind).not.toBe('partner');
   });
 
   it('explains a cycle as readable links that can be broken', () => {
     const data = couple({
-      aList: [['seed-mgh-internal-medicine', 'B'], ['seed-bidmc-internal-medicine', 'B'], ['seed-bwh-internal-medicine', 'B']],
-      bList: [['seed-bch-pediatrics', 'B'], ['seed-bmc-pediatrics', 'B']],
+      aList: [
+        ['seed-mgh-internal-medicine', 'B'],
+        ['seed-bidmc-internal-medicine', 'B'],
+        ['seed-bwh-internal-medicine', 'B'],
+      ],
+      bList: [
+        ['seed-bch-pediatrics', 'B'],
+        ['seed-bmc-pediatrics', 'B'],
+      ],
     });
     const p = (a: string, b: string) => `seed-${a}-internal-medicine|seed-${b}-pediatrics`;
     // mgh|bmc > bidmc|bch > bwh|... form a loop with a pin back.
     data.pins = [
-      { id: 'p1', higher_pair: p('mgh', 'bmc'), lower_pair: p('bidmc', 'bch'), source: 'manual_drag', comparison_id: null },
-      { id: 'p2', higher_pair: p('bidmc', 'bch'), lower_pair: p('mgh', 'bmc'), source: 'manual_drag', comparison_id: null },
+      {
+        id: 'p1',
+        higher_pair: p('mgh', 'bmc'),
+        lower_pair: p('bidmc', 'bch'),
+        source: 'manual_drag',
+        comparison_id: null,
+      },
+      {
+        id: 'p2',
+        higher_pair: p('bidmc', 'bch'),
+        lower_pair: p('mgh', 'bmc'),
+        source: 'manual_drag',
+        comparison_id: null,
+      },
     ];
     const cycle = analyze(data, opts()).conflicts.find((c) => c.kind === 'cycle')!;
     expect(cycle.links).toHaveLength(2);

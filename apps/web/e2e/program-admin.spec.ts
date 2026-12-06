@@ -92,13 +92,20 @@ test('add a program not listed, admin merges it, admin imports a CSV', async ({ 
 
   await card.getByRole('button', { name: 'Merge into…' }).click();
   await card.getByLabel(/Merge “.*” into another/).fill('Boston Univ');
-  await card.getByRole('listitem').filter({ hasText: 'Boston Univ Med Ctr — Internal Medicine' }).first().getByRole('button', { name: 'Merge into this' }).click();
+  await card
+    .getByRole('listitem')
+    .filter({ hasText: 'Boston Univ Med Ctr — Internal Medicine' })
+    .first()
+    .getByRole('button', { name: 'Merge into this' })
+    .click();
   await expect(admin.getByText('Merged into Boston Univ Med Ctr — Internal Medicine')).toBeVisible();
   await expect(admin.getByTestId('review-program').filter({ hasText: NEW_NAME })).toHaveCount(0);
 
   // Alex's list now has the listed program in its place.
   await alex.goto('/app/programs');
-  await expect(alex.getByRole('button', { name: 'Remove Boston Univ Med Ctr — Internal Medicine' }).first()).toBeVisible();
+  await expect(
+    alex.getByRole('button', { name: 'Remove Boston Univ Med Ctr — Internal Medicine' }).first(),
+  ).toBeVisible();
   await expect(alex.getByRole('button', { name: `Remove ${NEW_NAME}` })).toHaveCount(0);
 
   // Couples can't open the admin area.

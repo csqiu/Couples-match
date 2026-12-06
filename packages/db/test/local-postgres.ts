@@ -10,12 +10,15 @@ import { join } from 'node:path';
 export function findPgBinDir(): string | null {
   const candidates: string[] = [];
   try {
-    candidates.push(execFileSync('pg_config', ['--bindir'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim());
+    candidates.push(
+      execFileSync('pg_config', ['--bindir'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(),
+    );
   } catch {
     // no pg_config on PATH
   }
   if (existsSync('/usr/lib/postgresql')) {
-    for (const v of readdirSync('/usr/lib/postgresql').sort().reverse()) candidates.push(`/usr/lib/postgresql/${v}/bin`);
+    for (const v of readdirSync('/usr/lib/postgresql').sort().reverse())
+      candidates.push(`/usr/lib/postgresql/${v}/bin`);
   }
   return candidates.find((d) => existsSync(join(d, 'initdb'))) ?? null;
 }
@@ -23,7 +26,10 @@ export function findPgBinDir(): string | null {
 /** Whether the PostgreSQL install in `bin` has PostGIS (the schema needs it). */
 function hasPostgis(bin: string): boolean {
   try {
-    const share = execFileSync(join(bin, 'pg_config'), ['--sharedir'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    const share = execFileSync(join(bin, 'pg_config'), ['--sharedir'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
     return existsSync(join(share, 'extension', 'postgis.control'));
   } catch {
     return false;

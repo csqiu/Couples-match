@@ -41,7 +41,8 @@ export function ConflictsView({
   // Arriving from a move that clashes (final list): that conflict first, and marked.
   const focus = useSearchParams().get('pair');
   const involves = (c: ConflictView) =>
-    !!focus && (c.links?.some((l) => l.from === focus || l.to === focus) || c.left?.id === focus || c.right?.id === focus);
+    !!focus &&
+    (c.links?.some((l) => l.from === focus || l.to === focus) || c.left?.id === focus || c.right?.id === focus);
   const conflicts = useMemo(() => {
     const list = result?.conflicts ?? [];
     return [...list.filter(involves), ...list.filter((c) => !involves(c))];
@@ -66,7 +67,12 @@ export function ConflictsView({
     return () => clearTimeout(t);
   }, [pending]);
 
-  async function run<R extends { error?: string }>(id: string, fn: () => Promise<R>, ok: string, undo?: (res: R) => (() => Promise<{ error?: string }>) | undefined) {
+  async function run<R extends { error?: string }>(
+    id: string,
+    fn: () => Promise<R>,
+    ok: string,
+    undo?: (res: R) => (() => Promise<{ error?: string }>) | undefined,
+  ) {
     setPending(id);
     settledFrom.current = null;
     const res = await fn();
@@ -97,7 +103,12 @@ export function ConflictsView({
     return run(c.id, () => answerAgain(c.comparisonIds![0], winner), said);
   }
 
-  if (!result) return error ? <EngineError error={error} onRetry={retry} /> : <div className="glass h-64 animate-pulse" aria-label="Loading" />;
+  if (!result)
+    return error ? (
+      <EngineError error={error} onRetry={retry} />
+    ) : (
+      <div className="glass h-64 animate-pulse" aria-label="Loading" />
+    );
 
   return (
     <div className="flex flex-col gap-4">
@@ -110,14 +121,18 @@ export function ConflictsView({
             changed without you.
           </p>
         </div>
-        <Link href="/app/compare" className={buttonVariants({ variant: 'secondary' })}>Back to Questions</Link>
+        <Link href="/app/compare" className={buttonVariants({ variant: 'secondary' })}>
+          Back to Questions
+        </Link>
       </div>
 
       {conflicts.length === 0 ? (
         <div className="glass flex flex-col items-center gap-3 p-10 text-center" role="status">
           <CircleCheck className="h-8 w-8 text-accent" aria-hidden />
           <p className="card-title">No conflicts</p>
-          <p className="max-w-md text-sm text-muted">Everything you’ve said fits together. The final list comes next.</p>
+          <p className="max-w-md text-sm text-muted">
+            Everything you’ve said fits together. The final list comes next.
+          </p>
           <Link href="/app/list" className={buttonVariants({ className: 'mt-1' })} data-testid="to-final-list">
             Go to the Final List <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
@@ -126,7 +141,10 @@ export function ConflictsView({
         <ul className="flex flex-col gap-4" data-testid="conflicts">
           {conflicts.map((c) => (
             <li key={c.id}>
-              <Card tone="strong" className={cn(busy || pending === c.id ? 'opacity-60' : '', involves(c) && 'ring-2 ring-warn/60')}>
+              <Card
+                tone="strong"
+                className={cn(busy || pending === c.id ? 'opacity-60' : '', involves(c) && 'ring-2 ring-warn/60')}
+              >
                 {involves(c) ? <p className="eyebrow mb-2 text-warn">The move you just made</p> : null}
                 <h2 className="card-title mb-3">{TITLES[c.kind]}</h2>
                 {c.kind === 'cycle' && c.links ? (
@@ -163,7 +181,9 @@ export function ConflictsView({
                         <Fragment key={side}>
                           {i === 1 ? (
                             <div className="flex items-center justify-center">
-                              <span className="glass glass-strong flex h-[52px] w-[52px] items-center justify-center rounded-full font-display text-base font-semibold text-muted">or</span>
+                              <span className="glass glass-strong flex h-[52px] w-[52px] items-center justify-center rounded-full font-display text-base font-semibold text-muted">
+                                or
+                              </span>
                             </div>
                           ) : null}
                           <PairLarge
@@ -180,7 +200,12 @@ export function ConflictsView({
                         </Fragment>
                       ))}
                     </div>
-                    <Button variant="secondary" className="self-end" disabled={!!pending} onClick={() => choose(c, 'tie')}>
+                    <Button
+                      variant="secondary"
+                      className="self-end"
+                      disabled={!!pending}
+                      onClick={() => choose(c, 'tie')}
+                    >
                       Too Close to Call
                     </Button>
                   </div>
@@ -192,7 +217,13 @@ export function ConflictsView({
       )}
 
       {result.setAside.length ? (
-        <ExceptionsCard items={result.setAside} names={names} partnerName={partnerName} disabled={!!pending} run={run} />
+        <ExceptionsCard
+          items={result.setAside}
+          names={names}
+          partnerName={partnerName}
+          disabled={!!pending}
+          run={run}
+        />
       ) : null}
     </div>
   );
@@ -219,15 +250,16 @@ function ExceptionsCard({
   const groups = new Map<string, SetAsideView[]>();
   for (const a of items) groups.set(a.rule, [...(groups.get(a.rule) ?? []), a]);
   const who = (a: SetAsideView) => (a.by === 'me' ? 'you' : a.by === 'partner' ? partnerName : null);
-  const when = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : null);
+  const when = (iso: string | null) =>
+    iso ? new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : null;
   return (
     <Card className="flex flex-col gap-3" data-testid="set-aside">
       <div>
         <h2 className="card-title">Exceptions you’ve made</h2>
         <p className="mt-0.5 text-sm text-muted">
-          While resolving conflicts, you let these pairs break a rule or an answer. Each exception applies only to the two
-          pairs shown. Bring one back to apply the rule again; if it still clashes with something, the conflict comes back
-          above.
+          While resolving conflicts, you let these pairs break a rule or an answer. Each exception applies only to the
+          two pairs shown. Bring one back to apply the rule again; if it still clashes with something, the conflict
+          comes back above.
         </p>
       </div>
       {[...groups].map(([rule, list]) => (
@@ -235,7 +267,10 @@ function ExceptionsCard({
           <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center justify-between gap-2 px-4 py-2">
             <span className="flex items-center gap-2 font-medium">
               <ChevronDown className="h-4 w-4 text-muted transition-transform group-open:rotate-180" aria-hidden />
-              {rule} <span className="font-normal text-muted">· {list.length} exception{list.length === 1 ? '' : 's'}</span>
+              {rule}{' '}
+              <span className="font-normal text-muted">
+                · {list.length} exception{list.length === 1 ? '' : 's'}
+              </span>
             </span>
             <Button
               size="sm"
@@ -243,7 +278,11 @@ function ExceptionsCard({
               disabled={disabled}
               onClick={(e) => {
                 e.preventDefault();
-                void run(`aside:${rule}`, () => bringBackLinks(list.map((a) => ({ higher: a.higher, lower: a.lower }))), `${rule} applies again.`);
+                void run(
+                  `aside:${rule}`,
+                  () => bringBackLinks(list.map((a) => ({ higher: a.higher, lower: a.lower }))),
+                  `${rule} applies again.`,
+                );
               }}
             >
               <Undo2 className="h-4 w-4" aria-hidden /> Bring {list.length === 1 ? 'It' : 'All'} Back
@@ -251,10 +290,13 @@ function ExceptionsCard({
           </summary>
           <ul className="flex flex-col gap-2 px-4 pb-3">
             {list.map((a) => (
-              <li key={`${a.higher}>${a.lower}`} className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2 text-[13px]">
+              <li
+                key={`${a.higher}>${a.lower}`}
+                className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2 text-[13px]"
+              >
                 <span className="min-w-0 flex-1 leading-loose">
-                  {a.higherPair ? <PairChip pair={a.higherPair} names={names} /> : 'A pair no longer on your lists'} above{' '}
-                  {a.lowerPair ? <PairChip pair={a.lowerPair} names={names} /> : 'a pair no longer on your lists'}
+                  {a.higherPair ? <PairChip pair={a.higherPair} names={names} /> : 'A pair no longer on your lists'}{' '}
+                  above {a.lowerPair ? <PairChip pair={a.lowerPair} names={names} /> : 'a pair no longer on your lists'}
                   {who(a) || when(a.at) ? (
                     <span className="block text-xs text-muted">
                       Overridden{who(a) ? ` by ${who(a)}` : ''}
@@ -266,7 +308,13 @@ function ExceptionsCard({
                   size="sm"
                   variant="ghost"
                   disabled={disabled}
-                  onClick={() => void run(`aside:${a.higher}>${a.lower}`, () => bringBackLinks([{ higher: a.higher, lower: a.lower }]), 'Applies again.')}
+                  onClick={() =>
+                    void run(
+                      `aside:${a.higher}>${a.lower}`,
+                      () => bringBackLinks([{ higher: a.higher, lower: a.lower }]),
+                      'Applies again.',
+                    )
+                  }
                 >
                   <Undo2 className="h-4 w-4" aria-hidden /> Bring Back
                 </Button>

@@ -17,7 +17,14 @@ describe('parseEmailLink', () => {
     expect(parseEmailLink(params('token_hash=abc&type=email&next=/invite/x'))?.next).toBe('/invite/x');
   });
   it('refuses anything that is not a sign-in link', () => {
-    for (const q of ['', 'type=email', 'token_hash=abc', 'token_hash=abc&type=sms', 'token_hash=a%20b&type=email', 'code=xyz']) {
+    for (const q of [
+      '',
+      'type=email',
+      'token_hash=abc',
+      'token_hash=abc&type=sms',
+      'token_hash=a%20b&type=email',
+      'code=xyz',
+    ]) {
       expect(parseEmailLink(params(q))).toBeNull();
     }
   });

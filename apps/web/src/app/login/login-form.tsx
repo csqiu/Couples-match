@@ -42,8 +42,14 @@ function CodeForm({ email, next }: { email: string; next: string }) {
           className="font-mono text-lg tracking-[0.2em]"
         />
       </Field>
-      {state.error ? <p className="text-sm text-danger" role="alert">{state.error}</p> : null}
-      <Button type="submit" disabled={pending}>{pending ? 'Signing in…' : 'Sign In with Code'}</Button>
+      {state.error ? (
+        <p className="text-sm text-danger" role="alert">
+          {state.error}
+        </p>
+      ) : null}
+      <Button type="submit" disabled={pending}>
+        {pending ? 'Signing in…' : 'Sign In with Code'}
+      </Button>
     </form>
   );
 }
@@ -118,14 +124,31 @@ export function LoginForm({ next, email, devLogin }: { next: string; email?: str
           <form action={action} className="flex flex-wrap gap-x-4 gap-y-1">
             <input type="hidden" name="email" value={state.sent} />
             <input type="hidden" name="next" value={next} />
-            <button type="submit" name="intent" value="resend" disabled={pending} className="underline underline-offset-2 disabled:opacity-50">
+            <button
+              type="submit"
+              name="intent"
+              value="resend"
+              disabled={pending}
+              className="underline underline-offset-2 disabled:opacity-50"
+            >
               {pending ? 'Sending…' : 'Send a new email'}
             </button>
-            <button type="submit" name="intent" value="change-email" formNoValidate disabled={pending} className="underline underline-offset-2 disabled:opacity-50">
+            <button
+              type="submit"
+              name="intent"
+              value="change-email"
+              formNoValidate
+              disabled={pending}
+              className="underline underline-offset-2 disabled:opacity-50"
+            >
               Use a different email
             </button>
           </form>
-          {state.error ? <p className="text-danger" role="alert">{state.error}</p> : null}
+          {state.error ? (
+            <p className="text-danger" role="alert">
+              {state.error}
+            </p>
+          ) : null}
         </div>
       </div>
     );
@@ -136,20 +159,46 @@ export function LoginForm({ next, email, devLogin }: { next: string; email?: str
       <form action={action} className="flex flex-col gap-4">
         <input type="hidden" name="next" value={next} />
         <Field label="Email" htmlFor="email" hint={EMAIL_TIP_SELF}>
-          <Input ref={emailInput} id="email" name="email" type="email" autoComplete="email" required defaultValue={email} placeholder="you@gmail.com" aria-describedby="email-hint" />
+          <Input
+            ref={emailInput}
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            defaultValue={email}
+            placeholder="you@gmail.com"
+            aria-describedby="email-hint"
+          />
         </Field>
-        {state.error ? <p className="text-sm text-danger" role="alert">{state.error}</p> : null}
-        <Button type="submit" disabled={pending}>{pending ? 'Sending…' : 'Email Me a Sign-In Code'}</Button>
+        {state.error ? (
+          <p className="text-sm text-danger" role="alert">
+            {state.error}
+          </p>
+        ) : null}
+        <Button type="submit" disabled={pending}>
+          {pending ? 'Sending…' : 'Email Me a Sign-In Code'}
+        </Button>
       </form>
 
       {devLogin ? (
-        <form action={devAction} className="flex flex-col gap-3 rounded-2xl border border-dashed border-border p-4" data-testid="dev-login">
+        <form
+          action={devAction}
+          className="flex flex-col gap-3 rounded-2xl border border-dashed border-border p-4"
+          data-testid="dev-login"
+        >
           <p className="text-xs font-medium text-warn">Development sign-in (disabled in production)</p>
           <input type="hidden" name="next" value={next} />
           <Input name="email" type="email" placeholder="test user email" aria-label="Test user email" required />
           <Input name="password" type="password" placeholder="password" aria-label="Test user password" required />
-          {devState.error ? <p className="text-sm text-danger" role="alert">{devState.error}</p> : null}
-          <Button type="submit" variant="secondary" disabled={devPending}>Sign In with Password</Button>
+          {devState.error ? (
+            <p className="text-sm text-danger" role="alert">
+              {devState.error}
+            </p>
+          ) : null}
+          <Button type="submit" variant="secondary" disabled={devPending}>
+            Sign In with Password
+          </Button>
         </form>
       ) : null}
     </div>

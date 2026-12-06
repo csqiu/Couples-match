@@ -11,7 +11,11 @@ export async function renameVersion(id: string, name: string, note: string): Pro
   const clean = name.trim().slice(0, 120);
   if (!clean) return { error: 'A version needs a name.' };
   const supabase = await createClient();
-  const { error } = await supabase.from('list_versions').update({ name: clean, note: note.trim() || null }).eq('id', id).eq('couple_id', ctx.couple.id);
+  const { error } = await supabase
+    .from('list_versions')
+    .update({ name: clean, note: note.trim() || null })
+    .eq('id', id)
+    .eq('couple_id', ctx.couple.id);
   if (error) return { error: error.message };
   revalidatePath('/app/versions');
   return {};

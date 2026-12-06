@@ -26,7 +26,9 @@ export interface ListMap {
 }
 
 export function listMap(rows: ListRow[], programs: CoupleData['programs'], top: number): ListMap {
-  const where = new Map(programs.flatMap((p) => (p.lat != null && p.lon != null ? [[p.id, [p.lon, p.lat] as [number, number]]] : [])));
+  const where = new Map(
+    programs.flatMap((p) => (p.lat != null && p.lon != null ? [[p.id, [p.lon, p.lat] as [number, number]]] : [])),
+  );
   const lines: PairLine[] = [];
   const notShown = { noMatch: 0, noLocation: 0 };
   const counts: Record<MapBand, number> = { together: 0, commutable: 0, drivable: 0, apart: 0 };
@@ -42,7 +44,13 @@ export function listMap(rows: ListRow[], programs: CoupleData['programs'], top: 
       continue;
     }
     counts[row.band]++;
-    lines.push({ rank: row.rank, pairId: row.pairId, band: row.band, label: `#${row.rank}: ${row.sides[0].name} + ${row.sides[1].name}`, ends: [a, b] });
+    lines.push({
+      rank: row.rank,
+      pairId: row.pairId,
+      band: row.band,
+      label: `#${row.rank}: ${row.sides[0].name} + ${row.sides[1].name}`,
+      ends: [a, b],
+    });
   }
   return { lines, notShown, counts };
 }
@@ -51,7 +59,11 @@ export function toGeoJSON(lines: PairLine[]): GeoJSON.FeatureCollection {
   return {
     type: 'FeatureCollection',
     features: lines.flatMap((l) => [
-      { type: 'Feature' as const, properties: { rank: l.rank, band: l.band, label: l.label, kind: 'line' }, geometry: { type: 'LineString' as const, coordinates: l.ends } },
+      {
+        type: 'Feature' as const,
+        properties: { rank: l.rank, band: l.band, label: l.label, kind: 'line' },
+        geometry: { type: 'LineString' as const, coordinates: l.ends },
+      },
       ...l.ends.map((c, k) => ({
         type: 'Feature' as const,
         properties: { rank: l.rank, band: l.band, label: l.label, kind: k === 0 ? 'a' : 'b' },
@@ -71,5 +83,8 @@ export function boundsOf(lines: PairLine[]): [[number, number], [number, number]
       s = Math.min(s, lat);
       n = Math.max(n, lat);
     }
-  return [[w, s], [e, n]];
+  return [
+    [w, s],
+    [e, n],
+  ];
 }

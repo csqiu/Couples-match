@@ -23,7 +23,13 @@ for (const n of [10, 15, 25, 40, 60, 80]) {
   for (let q = 0; q < 40; q++) {
     const pick = nextQuestions(runEngine({ ...input, comparisons }).list, r0.posterior, 1, { comparisons })[0];
     if (!pick) break;
-    comparisons.push({ id: `q${q}`, left: pick.left, right: pick.right, winner: (q % 3 ? 'left' : 'right') as 'left' | 'right', seq: q });
+    comparisons.push({
+      id: `q${q}`,
+      left: pick.left,
+      right: pick.right,
+      winner: (q % 3 ? 'left' : 'right') as 'left' | 'right',
+      seq: q,
+    });
     if (n >= 60 && q >= 10) break; // keep the big cases quick
   }
   const answered = { ...input, comparisons };

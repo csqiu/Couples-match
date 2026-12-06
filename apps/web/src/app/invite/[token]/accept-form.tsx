@@ -35,8 +35,14 @@ export function AcceptForm({
           <input type="hidden" name="leave" value="1" />
         </p>
       ) : null}
-      {state.error ? <p className="text-sm text-danger" role="alert">{state.error}</p> : null}
-      <Button type="submit" disabled={pending}>{pending ? pendingLabel : label}</Button>
+      {state.error ? (
+        <p className="text-sm text-danger" role="alert">
+          {state.error}
+        </p>
+      ) : null}
+      <Button type="submit" disabled={pending}>
+        {pending ? pendingLabel : label}
+      </Button>
       {note ? <p className="text-xs text-muted">{note}</p> : null}
     </form>
   );

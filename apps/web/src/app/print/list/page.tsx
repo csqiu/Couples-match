@@ -40,7 +40,9 @@ export default async function PrintList({ searchParams }: { searchParams: Promis
       .single();
     rows = (data?.pairs ?? []) as unknown as VersionRow[];
     const listNumber = (data?.list as unknown as { number: number } | null)?.number;
-    title = data ? `${listNumber ? `Version ${versionLabel(listNumber, data.minor)} · ` : ''}${data.name}` : 'Version not found';
+    title = data
+      ? `${listNumber ? `Version ${versionLabel(listNumber, data.minor)} · ` : ''}${data.name}`
+      : 'Version not found';
     savedAt = data?.created_at ?? null;
   } else {
     rows = current.snapshot.pairs;
@@ -49,9 +51,13 @@ export default async function PrintList({ searchParams }: { searchParams: Promis
 
   // The checklist and fees for exactly what's printed, current list or saved version alike.
   const asRows = versionAsListRows(rows);
-  const checklist = checklistFor(asRows, asRows.length, names, hasCycles).filter((c) => !version || c.label !== 'No unresolved conflicts');
+  const checklist = checklistFor(asRows, asRows.length, names, hasCycles).filter(
+    (c) => !version || c.label !== 'No unresolved conflicts',
+  );
   const fees = feesFor(asRows, asRows.length);
-  const missing = ([0, 1] as const).map((k) => rows.filter((r) => (k === 0 ? r.a : r.b).id !== NO_MATCH && !(k === 0 ? r.a : r.b).code).length);
+  const missing = ([0, 1] as const).map(
+    (k) => rows.filter((r) => (k === 0 ? r.a : r.b).id !== NO_MATCH && !(k === 0 ? r.a : r.b).code).length,
+  );
 
   const th = 'border-b border-border py-1.5 pr-3 text-left text-xs font-semibold';
   const td = 'border-b border-border py-1 pr-3 align-top text-sm';
@@ -59,28 +65,39 @@ export default async function PrintList({ searchParams }: { searchParams: Promis
     // In <thead>, so it repeats at the top of every printed page.
     <tr>
       <th colSpan={6} className="pb-2 text-left text-[11px] font-normal text-muted">
-        {who} · {title} · {ctx.couple.match_type === 'main' ? 'Main Residency Match' : ctx.couple.match_name} {ctx.couple.match_year} · printed{' '}
-        <LocalTime iso={new Date().toISOString()} />
+        {who} · {title} · {ctx.couple.match_type === 'main' ? 'Main Residency Match' : ctx.couple.match_name}{' '}
+        {ctx.couple.match_year} · printed <LocalTime iso={new Date().toISOString()} />
       </th>
     </tr>
   );
 
   return (
-    <main id="main" tabIndex={-1} className="outline-none mx-auto max-w-4xl px-6 py-8 print:max-w-none print:px-0 print:py-0">
+    <main
+      id="main"
+      tabIndex={-1}
+      className="outline-none mx-auto max-w-4xl px-6 py-8 print:max-w-none print:px-0 print:py-0"
+    >
       <div className="mb-4 flex items-center justify-between gap-3 print:hidden">
-        <Link href={version ? '/app' : '/app/list'} className={buttonVariants({ variant: 'secondary' })}>Back</Link>
+        <Link href={version ? '/app' : '/app/list'} className={buttonVariants({ variant: 'secondary' })}>
+          Back
+        </Link>
         <PrintButton />
       </div>
-      <p className="mb-6 flex items-start gap-2 rounded-2xl border border-glass-border bg-warn-soft/85 px-4 py-3 text-sm text-warn print:hidden" role="note">
+      <p
+        className="mb-6 flex items-start gap-2 rounded-2xl border border-glass-border bg-warn-soft/85 px-4 py-3 text-sm text-warn print:hidden"
+        role="note"
+      >
         <Laptop className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
         <span>
-          Saving as a PDF works best on a computer. On a phone the print dialog can shrink or cut off the tables; if it does, use
-          the CSV export instead.
+          Saving as a PDF works best on a computer. On a phone the print dialog can shrink or cut off the tables; if it
+          does, use the CSV export instead.
         </span>
       </p>
 
       <header className="mb-6">
-        <h1 className="text-2xl font-semibold">Couples rank list — {names[0]} &amp; {names[1]}</h1>
+        <h1 className="text-2xl font-semibold">
+          Couples rank list — {names[0]} &amp; {names[1]}
+        </h1>
         <p className="text-sm text-muted">
           {title}
           {savedAt ? (
@@ -89,15 +106,20 @@ export default async function PrintList({ searchParams }: { searchParams: Promis
               (saved <LocalTime iso={savedAt} />)
             </>
           ) : null}{' '}
-          · {rows.length} ranks · {ctx.couple.match_type === 'main' ? 'Main Residency Match' : ctx.couple.match_name} {ctx.couple.match_year}
+          · {rows.length} ranks · {ctx.couple.match_type === 'main' ? 'Main Residency Match' : ctx.couple.match_name}{' '}
+          {ctx.couple.match_year}
         </p>
         <p className="mt-2 text-xs text-muted">
-          A planning tool, not affiliated with the NRMP. Enter each row into R3 in this order, tick it off, and certify it yourselves.
+          A planning tool, not affiliated with the NRMP. Enter each row into R3 in this order, tick it off, and certify
+          it yourselves.
         </p>
       </header>
 
       {missing.some((m) => m > 0) ? (
-        <p className="mb-6 rounded-lg border-2 border-warn px-3 py-2 text-sm font-medium text-warn" data-testid="missing-codes">
+        <p
+          className="mb-6 rounded-lg border-2 border-warn px-3 py-2 text-sm font-medium text-warn"
+          data-testid="missing-codes"
+        >
           {([0, 1] as const)
             .filter((k) => missing[k] > 0)
             .map((k) => `${names[k]}: ${missing[k]} row${missing[k] === 1 ? '' : 's'} without an NRMP code`)
@@ -117,12 +139,17 @@ export default async function PrintList({ searchParams }: { searchParams: Promis
           ))}
         </ul>
         <p className="mt-2 text-sm">
-          Estimated fees: {names[0]} ${fees.partners[0].totalUsd}, {names[1]} ${fees.partners[1].totalUsd} (estimate; base fees not included).
+          Estimated fees: {names[0]} ${fees.partners[0].totalUsd}, {names[1]} ${fees.partners[1].totalUsd} (estimate;
+          base fees not included).
         </p>
       </section>
 
       {([0, 1] as const).map((k) => (
-        <section key={k} className="mb-8 break-before-page first-of-type:break-before-auto" data-testid={`print-partner-${k}`}>
+        <section
+          key={k}
+          className="mb-8 break-before-page first-of-type:break-before-auto"
+          data-testid={`print-partner-${k}`}
+        >
           <h2 className="mb-2 font-semibold">{names[k]}’s R3 entries</h2>
           <table className="w-full border-collapse">
             <thead>
@@ -143,9 +170,17 @@ export default async function PrintList({ searchParams }: { searchParams: Promis
                     <td className={td}>{r.rank}</td>
                     <td className={td}>{s.name}</td>
                     <td className={`${td} font-mono`}>
-                      {isMissing ? <span className="rounded border-2 border-warn px-1 font-sans text-xs font-bold text-warn">MISSING</span> : s.code}
+                      {isMissing ? (
+                        <span className="rounded border-2 border-warn px-1 font-sans text-xs font-bold text-warn">
+                          MISSING
+                        </span>
+                      ) : (
+                        s.code
+                      )}
                     </td>
-                    <td className={`${td} text-center text-base`} aria-label="Entered in R3">☐</td>
+                    <td className={`${td} text-center text-base`} aria-label="Entered in R3">
+                      ☐
+                    </td>
                   </tr>
                 );
               })}

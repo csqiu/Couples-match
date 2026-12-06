@@ -88,7 +88,10 @@ function checkList(seed: number, input: EngineInput, label: string) {
   const { list, pairs } = r;
   // 1. Every candidate exactly once in `order`.
   if (list.order.length !== pairs.length || new Set(list.order).size !== pairs.length) {
-    fail(seed, `${label}: order has ${list.order.length} rows (${new Set(list.order).size} unique) for ${pairs.length} pairs`);
+    fail(
+      seed,
+      `${label}: order has ${list.order.length} rows (${new Set(list.order).size} unique) for ${pairs.length} pairs`,
+    );
   }
   // 2. Length cap.
   if (list.rows.length > 300 || list.rows.length > input.settings.listLength) fail(seed, `${label}: too many rows`);
@@ -130,7 +133,11 @@ function checkList(seed: number, input: EngineInput, label: string) {
         if (x.tier[k] !== 'A' || x.programs[o] === NO_MATCH) continue;
         for (const y of pairs) {
           if (y.tier[k] === 'A') continue;
-          const clash = input.settings.tierARule[o] === 'hard' && y.tier[o] === 'A' && y.programs[k] !== NO_MATCH && x.tier[o] !== 'A';
+          const clash =
+            input.settings.tierARule[o] === 'hard' &&
+            y.tier[o] === 'A' &&
+            y.programs[k] !== NO_MATCH &&
+            x.tier[o] !== 'A';
           if (clash) continue;
           if (pos.get(x.id)! > pos.get(y.id)!) {
             fail(seed, `${label}: Tier A (partner ${k + 1}) broken: ${x.id} below ${y.id}`);
@@ -182,10 +189,17 @@ for (let seed = 1; seed <= runs; seed++) {
     const a = rng.pick(r.pairs).id;
     const b = rng.pick(r.pairs).id;
     if (a === b) continue;
-    pins.push({ id: `pin${i}`, higher: a, lower: b, source: rng.pick(['manual_drag', 'comparison'] as const), moved: rng.pick(['higher', 'lower'] as const) });
+    pins.push({
+      id: `pin${i}`,
+      higher: a,
+      lower: b,
+      source: rng.pick(['manual_drag', 'comparison'] as const),
+      moved: rng.pick(['higher', 'lower'] as const),
+    });
   }
   // Random exclusions.
-  const exclusions = rng.next() < 0.3 ? [{ programA: rng.pick(r.pairs).programs[0], programB: rng.pick(r.pairs).programs[1] }] : [];
+  const exclusions =
+    rng.next() < 0.3 ? [{ programA: rng.pick(r.pairs).programs[0], programB: rng.pick(r.pairs).programs[1] }] : [];
   input = { ...input, comparisons, pins, exclusions };
   try {
     r = checkList(seed, input, 'answered');

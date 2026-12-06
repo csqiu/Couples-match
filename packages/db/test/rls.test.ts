@@ -22,13 +22,20 @@ async function populate(db: Db, a: User, b: User, coupleId: string) {
     `insert into comparisons (couple_id, pair_left, pair_right, winner, answered_by) values ($1, $2, $3, 'left', $4) returning id`,
     [coupleId, `${P1}|${K1}`, `${P2}|${K2}`, b.id],
   );
-  await db.query(`insert into pins (couple_id, higher_pair, lower_pair, source, comparison_id, created_by) values ($1, $2, $3, 'comparison', $4, $5)`, [
-    coupleId, `${P1}|${K1}`, `${P2}|${K2}`, cmp, b.id,
+  await db.query(
+    `insert into pins (couple_id, higher_pair, lower_pair, source, comparison_id, created_by) values ($1, $2, $3, 'comparison', $4, $5)`,
+    [coupleId, `${P1}|${K1}`, `${P2}|${K2}`, cmp, b.id],
+  );
+  await db.query(`insert into pair_exclusions (couple_id, program_a, program_b, created_by) values ($1, $2, $3, $4)`, [
+    coupleId,
+    P2,
+    K1,
+    b.id,
   ]);
-  await db.query(`insert into pair_exclusions (couple_id, program_a, program_b, created_by) values ($1, $2, $3, $4)`, [coupleId, P2, K1, b.id]);
-  await db.query(`insert into rule_exceptions (couple_id, higher_pair, lower_pair, created_by) values ($1, $2, $3, $4)`, [
-    coupleId, `${P2}|${K1}`, `${P1}|${K2}`, b.id,
-  ]);
+  await db.query(
+    `insert into rule_exceptions (couple_id, higher_pair, lower_pair, created_by) values ($1, $2, $3, $4)`,
+    [coupleId, `${P2}|${K1}`, `${P1}|${K2}`, b.id],
+  );
   await db.query(
     `insert into list_versions (couple_id, name, created_by, engine_version, inputs_snapshot, pairs) values ($1, 'Draft 1', $2, '0.2.0', '{}', '[]')`,
     [coupleId, b.id],
@@ -42,7 +49,16 @@ async function populate(db: Db, a: User, b: User, coupleId: string) {
   );
 }
 
-const COUPLE_TABLES = ['individual_ranks', 'comparisons', 'pins', 'pair_exclusions', 'rule_exceptions', 'list_versions', 'audit_events', 'invites'];
+const COUPLE_TABLES = [
+  'individual_ranks',
+  'comparisons',
+  'pins',
+  'pair_exclusions',
+  'rule_exceptions',
+  'list_versions',
+  'audit_events',
+  'invites',
+];
 
 describe('Partner invites', () => {
   it('A creates a pending couple and invites B; B signs in with that email and accepts', () =>
@@ -54,7 +70,10 @@ describe('Partner invites', () => {
         `insert into couples (partner_a, match_type, match_name, match_year) values ($1, 'main', 'Main Residency Match', 2027) returning id`,
         [a.id],
       );
-      const inv = await db.one<{ token: string; expires_at: Date }>('select * from create_invite($1, $2)', [id, ' sam@example.com ']);
+      const inv = await db.one<{ token: string; expires_at: Date }>('select * from create_invite($1, $2)', [
+        id,
+        ' sam@example.com ',
+      ]);
       expect(inv.token).toMatch(/^[0-9a-f]{64}$/);
       const days = (inv.expires_at.getTime() - Date.now()) / 86_400_000;
       expect(days).toBeGreaterThan(6.9);
@@ -62,12 +81,17 @@ describe('Partner invites', () => {
 
       // The token is never stored, only its hash.
       await db.asAdmin();
-      const stored = await db.one<{ hex: string }>("select encode(token_hash, 'hex') as hex from invites where couple_id = $1", [id]);
+      const stored = await db.one<{ hex: string }>(
+        "select encode(token_hash, 'hex') as hex from invites where couple_id = $1",
+        [id],
+      );
       expect(stored.hex).not.toBe(inv.token);
 
       // Landing page works before sign-in.
       await db.as(null);
-      expect(await db.one('select status, inviter_name, invited_email, match_year from invite_preview($1)', [inv.token])).toEqual({
+      expect(
+        await db.one('select status, inviter_name, invited_email, match_year from invite_preview($1)', [inv.token]),
+      ).toEqual({
         status: 'valid',
         inviter_name: 'Alex',
         invited_email: 'sam@example.com',
@@ -103,25 +127,40 @@ describe('Partner invites', () => {
       expect(await db.query('select 1 from invites where couple_id = $1 and revoked_at is null', [id])).toHaveLength(2);
       // A different address replaces both.
       await db.query('select create_invite($1, $2)', [id, 'other@example.com']);
-      expect(await db.query("select 1 from invites where couple_id = $1 and revoked_at is null and email = 'b@example.com'", [id])).toHaveLength(0);
+      expect(
+        await db.query(
+          "select 1 from invites where couple_id = $1 and revoked_at is null and email = 'b@example.com'",
+          [id],
+        ),
+      ).toHaveLength(0);
       await db.asAdmin();
       await db.query("update invites set revoked_at = null where couple_id = $1 and email = 'b@example.com'", [id]);
-      await db.query("update invites set revoked_at = now() where couple_id = $1 and email = 'other@example.com'", [id]);
+      await db.query("update invites set revoked_at = now() where couple_id = $1 and email = 'other@example.com'", [
+        id,
+      ]);
 
       await db.as(eve);
       expect(await db.error('select accept_invite($1)', [second])).toMatch(/invite_email_mismatch/);
       await db.as(b);
-      expect(await db.query('select * from invite_preview($1)', [first])).toEqual([expect.objectContaining({ status: 'valid' })]);
+      expect(await db.query('select * from invite_preview($1)', [first])).toEqual([
+        expect.objectContaining({ status: 'valid' }),
+      ]);
 
       await db.asAdmin();
-      await db.query("update invites set expires_at = now() - interval '1 minute' where couple_id = $1 and revoked_at is null", [id]);
+      await db.query(
+        "update invites set expires_at = now() - interval '1 minute' where couple_id = $1 and revoked_at is null",
+        [id],
+      );
       await db.as(b);
       expect(await db.error('select accept_invite($1)', [second])).toMatch(/invite_expired/);
 
       await db.asAdmin();
       await db.query("update invites set created_at = now() - interval '3 minutes' where couple_id = $1", [id]);
       await db.as(a);
-      const third = await db.one<{ invite_id: string; token: string }>('select invite_id, token from create_invite($1, $2)', [id, b.email]);
+      const third = await db.one<{ invite_id: string; token: string }>(
+        'select invite_id, token from create_invite($1, $2)',
+        [id, b.email],
+      );
       await db.query('select revoke_invite($1)', [third.invite_id]);
       await db.as(b);
       expect(await db.error('select accept_invite($1)', [third.token])).toMatch(/invite_invalid/);
@@ -192,34 +231,55 @@ describe('Partner invites', () => {
       const b = await db.createUser('b@example.com');
       await db.as(b);
       const own = (await db.one<{ id: string }>(insert, [b.id])).id;
-      const ownInvite = await db.one<{ token: string }>('select token from create_invite($1, $2)', [own, 'z@example.com']);
+      const ownInvite = await db.one<{ token: string }>('select token from create_invite($1, $2)', [
+        own,
+        'z@example.com',
+      ]);
       await db.as(a);
       const theirs = (await db.one<{ id: string }>(insert, [a.id])).id;
       const { token } = await db.one<{ token: string }>('select token from create_invite($1, $2)', [theirs, b.email]);
       await db.as(b);
       await db.query('select accept_invite($1)', [token]); // no need to confirm: nobody else was in it
       await db.asAdmin();
-      expect((await db.one<{ status: string }>('select status from couples where id = $1', [own])).status).toBe('dissolved');
-      expect((await db.one<{ status: string }>('select status from couples where id = $1', [theirs])).status).toBe('active');
-      expect((await db.query<{ status: string }>('select status from invite_preview($1)', [ownInvite.token]))[0].status).toBe('revoked');
+      expect((await db.one<{ status: string }>('select status from couples where id = $1', [own])).status).toBe(
+        'dissolved',
+      );
+      expect((await db.one<{ status: string }>('select status from couples where id = $1', [theirs])).status).toBe(
+        'active',
+      );
+      expect(
+        (await db.query<{ status: string }>('select status from invite_preview($1)', [ownInvite.token]))[0].status,
+      ).toBe('revoked');
     }));
 
   it('a failed email withdraws only its own invite; earlier emails keep working', () =>
     tx(async (db) => {
       const a = await db.createUser('a@example.com');
       await db.as(a);
-      const couple = (await db.one<{ id: string }>(
-        `insert into couples (partner_a, match_type, match_name, match_year) values ($1, 'main', 'Main Residency Match', 2027) returning id`,
-        [a.id],
-      )).id;
-      const first = await db.one<{ token: string }>('select token from create_invite($1, $2)', [couple, 'b@example.com']);
+      const couple = (
+        await db.one<{ id: string }>(
+          `insert into couples (partner_a, match_type, match_name, match_year) values ($1, 'main', 'Main Residency Match', 2027) returning id`,
+          [a.id],
+        )
+      ).id;
+      const first = await db.one<{ token: string }>('select token from create_invite($1, $2)', [
+        couple,
+        'b@example.com',
+      ]);
       await db.asAdmin();
       await db.query("update invites set created_at = now() - interval '3 minutes' where couple_id = $1", [couple]);
       await db.as(a);
-      const second = await db.one<{ invite_id: string; token: string }>('select invite_id, token from create_invite($1, $2)', [couple, 'b@example.com']);
+      const second = await db.one<{ invite_id: string; token: string }>(
+        'select invite_id, token from create_invite($1, $2)',
+        [couple, 'b@example.com'],
+      );
       await db.query('select withdraw_unsent_invite($1)', [second.invite_id]);
-      expect((await db.one<{ status: string }>('select status from invite_preview($1)', [first.token])).status).toBe('valid');
-      expect((await db.one<{ status: string }>('select status from invite_preview($1)', [second.token])).status).toBe('revoked');
+      expect((await db.one<{ status: string }>('select status from invite_preview($1)', [first.token])).status).toBe(
+        'valid',
+      );
+      expect((await db.one<{ status: string }>('select status from invite_preview($1)', [second.token])).status).toBe(
+        'revoked',
+      );
       // Only the partner who sent it.
       const eve = await db.createUser('eve@example.com');
       await db.as(eve);
@@ -230,14 +290,18 @@ describe('Partner invites', () => {
     tx(async (db) => {
       const a = await db.createUser('a@example.com');
       await db.as(a);
-      const couple = (await db.one<{ id: string }>(
-        `insert into couples (partner_a, match_type, match_name, match_year) values ($1, 'main', 'Main Residency Match', 2027) returning id`,
-        [a.id],
-      )).id;
+      const couple = (
+        await db.one<{ id: string }>(
+          `insert into couples (partner_a, match_type, match_name, match_year) values ($1, 'main', 'Main Residency Match', 2027) returning id`,
+          [a.id],
+        )
+      ).id;
       await db.query('select create_invite($1, $2)', [couple, 'b@example.com']);
       await db.query('select leave_couple($1)', [couple]);
       await db.asAdmin();
-      expect(await db.query('select id from invites where couple_id = $1 and revoked_at is null', [couple])).toEqual([]);
+      expect(await db.query('select id from invites where couple_id = $1 and revoked_at is null', [couple])).toEqual(
+        [],
+      );
     }));
 
   it('declining an invite keeps your couple, closes the invite, and the sender can see it', () =>
@@ -245,10 +309,12 @@ describe('Partner invites', () => {
       const { a: c, b: d, coupleId: current } = await activeCouple(db);
       const x = await db.createUser('x@example.com');
       await db.as(x);
-      const theirs = (await db.one<{ id: string }>(
-        `insert into couples (partner_a, match_type, match_name, match_year) values ($1, 'main', 'Main Residency Match', 2027) returning id`,
-        [x.id],
-      )).id;
+      const theirs = (
+        await db.one<{ id: string }>(
+          `insert into couples (partner_a, match_type, match_name, match_year) values ($1, 'main', 'Main Residency Match', 2027) returning id`,
+          [x.id],
+        )
+      ).id;
       const { token } = await db.one<{ token: string }>('select token from create_invite($1, $2)', [theirs, d.email]);
       // Only the invited address can decline.
       await db.as(c);
@@ -257,12 +323,23 @@ describe('Partner invites', () => {
       expect((await db.query('select * from my_pending_invites()')).length).toBe(1);
       await db.query('select decline_invite($1)', [token]);
       expect(await db.query('select * from my_pending_invites()')).toEqual([]);
-      expect((await db.one<{ status: string }>('select status from invite_preview($1)', [token])).status).toBe('declined');
+      expect((await db.one<{ status: string }>('select status from invite_preview($1)', [token])).status).toBe(
+        'declined',
+      );
       expect(await db.error('select accept_invite($1, true)', [token])).toMatch(/invite_invalid/);
       await db.as(x);
-      expect((await db.query<{ email: string }>('select email from invites where couple_id = $1 and declined_at is not null', [theirs]))[0].email).toBe(d.email);
+      expect(
+        (
+          await db.query<{ email: string }>(
+            'select email from invites where couple_id = $1 and declined_at is not null',
+            [theirs],
+          )
+        )[0].email,
+      ).toBe(d.email);
       await db.asAdmin();
-      expect((await db.one<{ status: string }>('select status from couples where id = $1', [current])).status).toBe('active');
+      expect((await db.one<{ status: string }>('select status from couples where id = $1', [current])).status).toBe(
+        'active',
+      );
     }));
 });
 
@@ -290,21 +367,31 @@ describe('Row level security', () => {
 
       // Writes are refused or silently affect nothing.
       expect(
-        await db.error(`insert into individual_ranks (couple_id, user_id, program_id, rank, tier) values ($1, $2, $3, 1, 'A')`, [coupleId, eve.id, P1]),
+        await db.error(
+          `insert into individual_ranks (couple_id, user_id, program_id, rank, tier) values ($1, $2, $3, 1, 'A')`,
+          [coupleId, eve.id, P1],
+        ),
       ).toMatch(/row-level security/);
       expect(
-        await db.error(`insert into comparisons (couple_id, pair_left, pair_right, winner, answered_by) values ($1, $2, $3, 'left', $4)`, [
-          coupleId, `${P1}|${K1}`, `${P2}|${K2}`, eve.id,
-        ]),
+        await db.error(
+          `insert into comparisons (couple_id, pair_left, pair_right, winner, answered_by) values ($1, $2, $3, 'left', $4)`,
+          [coupleId, `${P1}|${K1}`, `${P2}|${K2}`, eve.id],
+        ),
       ).toMatch(/row-level security/);
-      expect(await db.query(`update couples set settings = '{"balance": 2}' where id = $1 returning id`, [coupleId])).toEqual([]);
+      expect(
+        await db.query(`update couples set settings = '{"balance": 2}' where id = $1 returning id`, [coupleId]),
+      ).toEqual([]);
       expect(await db.query('delete from pins where couple_id = $1 returning id', [coupleId])).toEqual([]);
-      expect(await db.query("update list_versions set name = 'mine' where couple_id = $1 returning id", [coupleId])).toEqual([]);
+      expect(
+        await db.query("update list_versions set name = 'mine' where couple_id = $1 returning id", [coupleId]),
+      ).toEqual([]);
       expect(await db.error('select leave_couple($1)', [coupleId])).toMatch(/not_allowed/);
 
       // Nothing changed.
       await db.asAdmin();
-      expect((await db.one<{ n: string }>('select count(*) as n from pins where couple_id = $1', [coupleId])).n).toBe('1');
+      expect((await db.one<{ n: string }>('select count(*) as n from pins where couple_id = $1', [coupleId])).n).toBe(
+        '1',
+      );
     }));
 
   it('anonymous visitors can read nothing', () =>
@@ -329,8 +416,29 @@ describe('Row level security', () => {
       const callable = (role: 'anon' | 'auth') => rows.filter((r) => r[role]).map((r) => r.fn);
       expect(callable('anon')).toEqual(['beta_is_full', 'invite_preview']);
       expect(callable('auth')).toEqual([
-        'accept_invite', 'accept_my_invite', 'beta_is_full', 'create_invite', 'decline_invite', 'decline_my_invite', 'delete_my_account', 'import_programs', 'invite_preview', 'is_active_member',
-        'is_admin', 'is_couple_member', 'leave_couple', 'merge_programs', 'my_pending_invites', 'open_list', 'program_duplicates', 'record_attestation', 'restore_saved_rank_list', 'restore_version', 'revoke_invite', 'start_list', 'withdraw_unsent_invite',
+        'accept_invite',
+        'accept_my_invite',
+        'beta_is_full',
+        'create_invite',
+        'decline_invite',
+        'decline_my_invite',
+        'delete_my_account',
+        'import_programs',
+        'invite_preview',
+        'is_active_member',
+        'is_admin',
+        'is_couple_member',
+        'leave_couple',
+        'merge_programs',
+        'my_pending_invites',
+        'open_list',
+        'program_duplicates',
+        'record_attestation',
+        'restore_saved_rank_list',
+        'restore_version',
+        'revoke_invite',
+        'start_list',
+        'withdraw_unsent_invite',
       ]);
       // Every security-definer function pins its search_path.
       const unpinned = await db.query(`
@@ -342,22 +450,28 @@ describe('Row level security', () => {
       expect(unpinned).toEqual([]);
     }));
 
-  it("each partner edits only their own rank list, but both can see both", () =>
+  it('each partner edits only their own rank list, but both can see both', () =>
     tx(async (db) => {
       const { a, b, coupleId } = await activeCouple(db);
       await populate(db, a, b, coupleId);
       await db.as(a);
       expect((await db.query('select * from individual_ranks where couple_id = $1', [coupleId])).length).toBe(4);
       expect(
-        await db.error(`insert into individual_ranks (couple_id, user_id, program_id, rank, tier) values ($1, $2, $3, 3, 'C')`, [coupleId, b.id, K1]),
+        await db.error(
+          `insert into individual_ranks (couple_id, user_id, program_id, rank, tier) values ($1, $2, $3, 3, 'C')`,
+          [coupleId, b.id, K1],
+        ),
       ).toMatch(/row-level security/);
-      expect(await db.query("update individual_ranks set tier = 'C' where user_id = $1 returning 1", [b.id])).toEqual([]);
+      expect(await db.query("update individual_ranks set tier = 'C' where user_id = $1 returning 1", [b.id])).toEqual(
+        [],
+      );
       expect(await db.query('delete from individual_ranks where user_id = $1 returning 1', [b.id])).toEqual([]);
       // Recording an answer in the partner's name is refused.
       expect(
-        await db.error(`insert into comparisons (couple_id, pair_left, pair_right, winner, answered_by) values ($1, $2, $3, 'left', $4)`, [
-          coupleId, `${P1}|${K1}`, `${P2}|${K2}`, b.id,
-        ]),
+        await db.error(
+          `insert into comparisons (couple_id, pair_left, pair_right, winner, answered_by) values ($1, $2, $3, 'left', $4)`,
+          [coupleId, `${P1}|${K1}`, `${P2}|${K2}`, b.id],
+        ),
       ).toMatch(/row-level security/);
     }));
 
@@ -370,7 +484,9 @@ describe('Row level security', () => {
         `update individual_ranks set rank = case program_id when $2 then 2 when $3 then 1 end where couple_id = $1 and user_id = $4`,
         [coupleId, P1, P2, a.id],
       );
-      const rows = await db.query('select program_id, rank from individual_ranks where user_id = $1 order by rank', [a.id]);
+      const rows = await db.query('select program_id, rank from individual_ranks where user_id = $1 order by rank', [
+        a.id,
+      ]);
       expect(rows.map((r) => r.program_id)).toEqual([P2, P1]);
     }));
 
@@ -379,12 +495,26 @@ describe('Row level security', () => {
       const { a, coupleId } = await activeCouple(db);
       const eve = await db.createUser('eve@example.com');
       await db.as(a);
-      expect(await db.error('update couples set partner_b = $2 where id = $1', [coupleId, eve.id])).toMatch(/permission denied/);
-      expect(await db.error("update couples set status = 'pending' where id = $1", [coupleId])).toMatch(/permission denied/);
-      expect(await db.error('update couples set match_year = 2030 where id = $1', [coupleId])).toMatch(/permission denied/);
-      expect(await db.query(`update couples set settings = '{"privacy": "private_tiers"}' where id = $1 returning id`, [coupleId])).toHaveLength(1);
-      expect(await db.error('update profiles set is_admin = true where user_id = $1', [a.id])).toMatch(/permission denied/);
-      expect(await db.error(`insert into audit_events (couple_id, type) values ($1, 'fake')`, [coupleId])).toMatch(/permission denied/);
+      expect(await db.error('update couples set partner_b = $2 where id = $1', [coupleId, eve.id])).toMatch(
+        /permission denied/,
+      );
+      expect(await db.error("update couples set status = 'pending' where id = $1", [coupleId])).toMatch(
+        /permission denied/,
+      );
+      expect(await db.error('update couples set match_year = 2030 where id = $1', [coupleId])).toMatch(
+        /permission denied/,
+      );
+      expect(
+        await db.query(`update couples set settings = '{"privacy": "private_tiers"}' where id = $1 returning id`, [
+          coupleId,
+        ]),
+      ).toHaveLength(1);
+      expect(await db.error('update profiles set is_admin = true where user_id = $1', [a.id])).toMatch(
+        /permission denied/,
+      );
+      expect(await db.error(`insert into audit_events (couple_id, type) values ($1, 'fake')`, [coupleId])).toMatch(
+        /permission denied/,
+      );
     }));
 });
 
@@ -411,7 +541,9 @@ describe('Programs', () => {
       const admin = await db.createUser('admin@example.com', { admin: true });
       await db.as(admin);
       expect(await db.query('select id from programs where id = $1', [added.id])).toHaveLength(1);
-      expect(await db.query('update programs set verified = true where id = $1 returning id', [added.id])).toHaveLength(1);
+      expect(await db.query('update programs set verified = true where id = $1 returning id', [added.id])).toHaveLength(
+        1,
+      );
     }));
 
   it('a couple cannot rank another couple’s private program, or a program from another match', () =>
@@ -419,7 +551,9 @@ describe('Programs', () => {
       const one = await activeCouple(db);
       await populate(db, one.a, one.b, one.coupleId);
       await db.asAdmin();
-      const { id: privateId } = await db.one<{ id: string }>("select id from programs where created_by_couple = $1", [one.coupleId]);
+      const { id: privateId } = await db.one<{ id: string }>('select id from programs where created_by_couple = $1', [
+        one.coupleId,
+      ]);
       const { id: fellowship } = await db.one<{ id: string }>(
         `insert into programs (name, institution, specialty_code, specialty_name, match_type, match_name, source)
          values ('Cards', 'X', 'cardiovascular-disease', 'Cardiovascular Disease', 'sms_fellowship', 'Medicine and Pediatric Specialties', 'test') returning id`,
@@ -473,13 +607,19 @@ describe('Versions and activity', () => {
       const { a, b, coupleId } = await activeCouple(db);
       await populate(db, a, b, coupleId);
       await db.as(a);
-      expect(await db.query("update list_versions set name = 'Final', note = 'agreed' where couple_id = $1 returning name", [coupleId])).toEqual([
-        { name: 'Final' },
-      ]);
-      expect(await db.error(`update list_versions set pairs = '["x"]' where couple_id = $1`, [coupleId])).toMatch(/permission denied/);
+      expect(
+        await db.query("update list_versions set name = 'Final', note = 'agreed' where couple_id = $1 returning name", [
+          coupleId,
+        ]),
+      ).toEqual([{ name: 'Final' }]);
+      expect(await db.error(`update list_versions set pairs = '["x"]' where couple_id = $1`, [coupleId])).toMatch(
+        /permission denied/,
+      );
       expect(await db.error('delete from list_versions where couple_id = $1', [coupleId])).toMatch(/permission denied/);
       await db.asService();
-      expect(await db.error(`update list_versions set pairs = '["x"]' where couple_id = $1`, [coupleId])).toMatch(/version_is_frozen/);
+      expect(await db.error(`update list_versions set pairs = '["x"]' where couple_id = $1`, [coupleId])).toMatch(
+        /version_is_frozen/,
+      );
     }));
 
   it('records one activity event per change, not one per row', () =>
@@ -495,7 +635,13 @@ describe('Versions and activity', () => {
         'select type, payload, user_id from audit_events where couple_id = $1 order by id',
         [coupleId],
       );
-      expect(events.map((e) => e.type)).toEqual(['invites.insert', 'couples.active', 'invites.update', 'individual_ranks.insert', 'couples.settings']);
+      expect(events.map((e) => e.type)).toEqual([
+        'invites.insert',
+        'couples.active',
+        'invites.update',
+        'individual_ranks.insert',
+        'couples.settings',
+      ]);
       expect(events[3]).toMatchObject({ payload: { count: 2 }, user_id: a.id });
       expect(events[4].payload).toEqual({ changed: ['balance'] });
     }));
@@ -512,12 +658,16 @@ describe('Leaving, purging, deleting an account', () => {
       expect(await db.one('select status from couples where id = $1', [coupleId])).toEqual({ status: 'dissolved' });
       expect((await db.query('select 1 from individual_ranks where couple_id = $1', [coupleId])).length).toBe(4);
       expect(
-        await db.error(`insert into individual_ranks (couple_id, user_id, program_id, rank, tier) values ($1, $2, $3, 3, 'C')`, [
-          coupleId, a.id, 'seed-bidmc-internal-medicine',
-        ]),
+        await db.error(
+          `insert into individual_ranks (couple_id, user_id, program_id, rank, tier) values ($1, $2, $3, 3, 'C')`,
+          [coupleId, a.id, 'seed-bidmc-internal-medicine'],
+        ),
       ).toMatch(/row-level security/);
       // Both can start over in the same year.
-      await db.query(`insert into couples (partner_a, match_type, match_name, match_year) values ($1, 'main', 'Main Residency Match', 2027)`, [a.id]);
+      await db.query(
+        `insert into couples (partner_a, match_type, match_name, match_year) values ($1, 'main', 'Main Residency Match', 2027)`,
+        [a.id],
+      );
 
       // Purge is a server job, not something users can call.
       expect(await db.error('select purge_dissolved_couples()')).toMatch(/permission denied/);
@@ -544,13 +694,18 @@ describe('Leaving, purging, deleting an account', () => {
       expect(await db.query('select 1 from comparisons where answered_by = $1', [b.id])).toEqual([]);
 
       await db.as(a);
-      expect(await db.one('select status, partner_b from couples where id = $1', [coupleId])).toEqual({ status: 'dissolved', partner_b: null });
+      expect(await db.one('select status, partner_b from couples where id = $1', [coupleId])).toEqual({
+        status: 'dissolved',
+        partner_b: null,
+      });
       expect((await db.query('select 1 from individual_ranks where couple_id = $1', [coupleId])).length).toBe(2);
 
       await db.query('select delete_my_account()');
       await db.asAdmin();
       expect(await db.query('select 1 from couples where id = $1', [coupleId])).toEqual([]);
-      expect(await db.query("select 1 from programs where source = 'user' and created_by_couple = $1", [coupleId])).toEqual([]);
+      expect(
+        await db.query("select 1 from programs where source = 'user' and created_by_couple = $1", [coupleId]),
+      ).toEqual([]);
     }));
 });
 
@@ -562,7 +717,15 @@ describe('Realtime', () => {
         "select tablename from pg_publication_tables where pubname = 'supabase_realtime' order by tablename",
       );
       expect(rows.map((r) => r.tablename)).toEqual([
-        'audit_events', 'comparisons', 'couples', 'individual_ranks', 'list_versions', 'pair_exclusions', 'pins', 'rank_lists', 'rule_exceptions',
+        'audit_events',
+        'comparisons',
+        'couples',
+        'individual_ranks',
+        'list_versions',
+        'pair_exclusions',
+        'pins',
+        'rank_lists',
+        'rule_exceptions',
       ]);
       const identity = await db.query<{ relname: string; relreplident: string }>(
         "select relname, relreplident from pg_class where relname = any($1) and relkind = 'r'",

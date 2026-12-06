@@ -70,15 +70,30 @@ export function OpenListButton({
     });
   if (confirming) {
     return (
-      <div role="group" aria-label={`Open List ${listNumber}`} className="flex flex-wrap items-center gap-2 rounded-[16px] bg-warn-soft px-3 py-2 text-[13.5px]">
-        <span>{partner} will be moved to List {listNumber} too.</span>
-        <Button size="sm" onClick={go} disabled={pending}>{pending ? 'Opening…' : `Open List ${listNumber}`}</Button>
-        <Button size="sm" variant="ghost" onClick={() => setConfirming(false)}>Cancel</Button>
+      <div
+        role="group"
+        aria-label={`Open List ${listNumber}`}
+        className="flex flex-wrap items-center gap-2 rounded-[16px] bg-warn-soft px-3 py-2 text-[13.5px]"
+      >
+        <span>
+          {partner} will be moved to List {listNumber} too.
+        </span>
+        <Button size="sm" onClick={go} disabled={pending}>
+          {pending ? 'Opening…' : `Open List ${listNumber}`}
+        </Button>
+        <Button size="sm" variant="ghost" onClick={() => setConfirming(false)}>
+          Cancel
+        </Button>
       </div>
     );
   }
   return (
-    <button type="button" className={className} disabled={pending} onClick={() => (partner ? setConfirming(true) : go())}>
+    <button
+      type="button"
+      className={className}
+      disabled={pending}
+      onClick={() => (partner ? setConfirming(true) : go())}
+    >
       {children}
     </button>
   );
@@ -90,7 +105,15 @@ export interface VersionOption {
   name: string;
 }
 
-export function NewListDialog({ nextNumber, versions, partner }: { nextNumber: number; versions: VersionOption[]; partner: string | null }) {
+export function NewListDialog({
+  nextNumber,
+  versions,
+  partner,
+}: {
+  nextNumber: number;
+  versions: VersionOption[];
+  partner: string | null;
+}) {
   const [open, setOpen] = useState(false);
   const [from, setFrom] = useState<'blank' | 'copy'>('blank');
   const [version, setVersion] = useState(versions[0]?.id ?? '');
@@ -131,19 +154,31 @@ export function NewListDialog({ nextNumber, versions, partner }: { nextNumber: n
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="eyebrow text-muted">New start · List {nextNumber}</p>
-              <h2 id={titleId} className="mt-2 font-display text-2xl font-semibold tracking-[-0.01em]">Start a new list</h2>
+              <h2 id={titleId} className="mt-2 font-display text-2xl font-semibold tracking-[-0.01em]">
+                Start a new list
+              </h2>
               <p className="mt-1 text-sm text-muted">
                 You both rank again from the start. Your other lists and their versions stay exactly as they are.
               </p>
             </div>
-            <button type="button" aria-label="Close" onClick={() => setOpen(false)} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[14px] text-muted hover:bg-surface-2">
+            <button
+              type="button"
+              aria-label="Close"
+              onClick={() => setOpen(false)}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[14px] text-muted hover:bg-surface-2"
+            >
               <X className="h-5 w-5" aria-hidden />
             </button>
           </div>
 
           <label className="flex flex-col gap-1.5 text-sm font-medium">
             Name (optional)
-            <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} placeholder="e.g. After second looks" />
+            <Input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={120}
+              placeholder="e.g. After second looks"
+            />
           </label>
 
           <fieldset className="flex flex-col gap-2">
@@ -151,8 +186,15 @@ export function NewListDialog({ nextNumber, versions, partner }: { nextNumber: n
             <Choice checked={from === 'blank'} onSelect={() => setFrom('blank')} title="Blank tiers">
               Every program starts in Tier B, in your current order. Best when your views have changed a lot.
             </Choice>
-            <Choice checked={from === 'copy'} onSelect={() => setFrom('copy')} title="A saved version’s tiers" disabled={!versions.length}>
-              {versions.length ? 'Start with the tiers you had in a saved version, then change what you like.' : 'Save a version first to use this.'}
+            <Choice
+              checked={from === 'copy'}
+              onSelect={() => setFrom('copy')}
+              title="A saved version’s tiers"
+              disabled={!versions.length}
+            >
+              {versions.length
+                ? 'Start with the tiers you had in a saved version, then change what you like.'
+                : 'Save a version first to use this.'}
             </Choice>
             {from === 'copy' && versions.length ? (
               <label className="flex flex-col gap-1.5 pl-9 text-[13.5px] text-muted">
@@ -171,14 +213,19 @@ export function NewListDialog({ nextNumber, versions, partner }: { nextNumber: n
           <div className="rounded-[16px] bg-surface-2 px-4 py-3 text-[13.5px]">
             <p className="font-semibold">What carries over</p>
             <p className="text-muted">
-              Your program lists, notes and NRMP codes. Not carried over: “this or that” answers, conflict choices and final-list settings.
+              Your program lists, notes and NRMP codes. Not carried over: “this or that” answers, conflict choices and
+              final-list settings.
               {partner ? ` ${partner} moves to List ${nextNumber} with you.` : ''}
             </p>
           </div>
 
           <div className="flex flex-wrap justify-end gap-2">
-            <Button type="button" variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
-            <Button type="submit" disabled={pending}>{pending ? 'Starting…' : `Start List ${nextNumber}`}</Button>
+            <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={pending}>
+              {pending ? 'Starting…' : `Start List ${nextNumber}`}
+            </Button>
           </div>
         </form>
       </dialog>
@@ -186,7 +233,19 @@ export function NewListDialog({ nextNumber, versions, partner }: { nextNumber: n
   );
 }
 
-function Choice({ checked, onSelect, title, disabled, children }: { checked: boolean; onSelect: () => void; title: string; disabled?: boolean; children: ReactNode }) {
+function Choice({
+  checked,
+  onSelect,
+  title,
+  disabled,
+  children,
+}: {
+  checked: boolean;
+  onSelect: () => void;
+  title: string;
+  disabled?: boolean;
+  children: ReactNode;
+}) {
   return (
     <label
       className={cn(
@@ -195,7 +254,14 @@ function Choice({ checked, onSelect, title, disabled, children }: { checked: boo
         disabled && 'cursor-not-allowed opacity-60',
       )}
     >
-      <input type="radio" name="from" checked={checked} onChange={onSelect} disabled={disabled} className="mt-1 h-[18px] w-[18px] accent-[var(--action)]" />
+      <input
+        type="radio"
+        name="from"
+        checked={checked}
+        onChange={onSelect}
+        disabled={disabled}
+        className="mt-1 h-[18px] w-[18px] accent-[var(--action)]"
+      />
       <span className="flex flex-col gap-0.5">
         <span className="font-semibold">{title}</span>
         <span className="text-[13.5px] text-muted">{children}</span>
@@ -203,4 +269,3 @@ function Choice({ checked, onSelect, title, disabled, children }: { checked: boo
     </label>
   );
 }
-

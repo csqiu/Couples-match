@@ -54,8 +54,18 @@ export const SPECIALTIES: Specialty[] = [
   main('dermatology', 'Dermatology'),
   main('emergency-medicine', 'Emergency Medicine', ['em', 'emergency med']),
   main('family-medicine', 'Family Medicine', ['family practice', 'fm']),
-  main('internal-medicine', 'Internal Medicine', ['im', 'medicine', 'internal medicine - categorical', 'categorical medicine']),
-  main('internal-medicine-pediatrics', 'Internal Medicine-Pediatrics', ['med-peds', 'medicine-pediatrics', 'im-peds', 'internal medicine/pediatrics']),
+  main('internal-medicine', 'Internal Medicine', [
+    'im',
+    'medicine',
+    'internal medicine - categorical',
+    'categorical medicine',
+  ]),
+  main('internal-medicine-pediatrics', 'Internal Medicine-Pediatrics', [
+    'med-peds',
+    'medicine-pediatrics',
+    'im-peds',
+    'internal medicine/pediatrics',
+  ]),
   main('interventional-radiology', 'Interventional Radiology - Integrated', ['ir', 'interventional radiology']),
   main('neurological-surgery', 'Neurological Surgery', ['neurosurgery']),
   main('neurology', 'Neurology'),
@@ -77,8 +87,14 @@ export const SPECIALTIES: Specialty[] = [
   main('preliminary-surgery', 'Surgery - Preliminary', ['prelim surgery', 'preliminary surgery']),
   main('medical-genetics', 'Medical Genetics and Genomics', ['medical genetics']),
   main('nuclear-medicine', 'Nuclear Medicine'),
-  main('occupational-environmental-medicine', 'Occupational and Environmental Medicine', ['occupational & environmental med', 'occupational medicine']),
-  main('preventive-medicine', 'Public Health and General Preventive Medicine', ['public health & preventive medicine', 'preventive medicine']),
+  main('occupational-environmental-medicine', 'Occupational and Environmental Medicine', [
+    'occupational & environmental med',
+    'occupational medicine',
+  ]),
+  main('preventive-medicine', 'Public Health and General Preventive Medicine', [
+    'public health & preventive medicine',
+    'preventive medicine',
+  ]),
   main('osteopathic-neuromusculoskeletal-medicine', 'Osteopathic Neuromusculoskeletal Medicine', ['onmm']),
   main('neurodevelopmental-disabilities', 'Neurodevelopmental Disabilities'),
 
@@ -98,16 +114,28 @@ export const SPECIALTIES: Specialty[] = [
   main('medical-genetics-pediatrics', 'Medical Genetics and Genomics/Pediatrics'),
   main('pediatrics-anesthesiology', 'Pediatrics/Anesthesiology'),
   main('pediatrics-emergency-medicine', 'Pediatrics/Emergency Medicine'),
-  main('pediatrics-physical-medicine-rehabilitation', 'Pediatrics/Physical Medicine and Rehabilitation', ['pediatrics/physical medicine & rehabilitation']),
-  main('pediatrics-psychiatry-child-psychiatry', 'Pediatrics/Psychiatry/Child and Adolescent Psychiatry', ['pediatrics/psych/child psychiatry']),
+  main('pediatrics-physical-medicine-rehabilitation', 'Pediatrics/Physical Medicine and Rehabilitation', [
+    'pediatrics/physical medicine & rehabilitation',
+  ]),
+  main('pediatrics-psychiatry-child-psychiatry', 'Pediatrics/Psychiatry/Child and Adolescent Psychiatry', [
+    'pediatrics/psych/child psychiatry',
+  ]),
   main('psychiatry-family-medicine', 'Psychiatry/Family Medicine'),
   main('psychiatry-neurology', 'Psychiatry/Neurology'),
 
   // SMS fellowships (illustrative subset; full list comes with the data import)
   fellowship('cardiovascular-disease', 'Cardiovascular Disease', MPS, ['cardiology', 'cards']),
   fellowship('gastroenterology', 'Gastroenterology', MPS, ['gi']),
-  fellowship('pulmonary-critical-care', 'Pulmonary Disease and Critical Care Medicine', MPS, ['pulm/ccm', 'pccm', 'pulmonary critical care']),
-  fellowship('hematology-oncology', 'Hematology and Medical Oncology', MPS, ['heme/onc', 'hem/onc', 'hematology oncology']),
+  fellowship('pulmonary-critical-care', 'Pulmonary Disease and Critical Care Medicine', MPS, [
+    'pulm/ccm',
+    'pccm',
+    'pulmonary critical care',
+  ]),
+  fellowship('hematology-oncology', 'Hematology and Medical Oncology', MPS, [
+    'heme/onc',
+    'hem/onc',
+    'hematology oncology',
+  ]),
   fellowship('nephrology', 'Nephrology', MPS, ['renal']),
   fellowship('infectious-disease', 'Infectious Disease', MPS, ['id']),
   fellowship('endocrinology', 'Endocrinology, Diabetes, and Metabolism', MPS, ['endocrine', 'endo']),

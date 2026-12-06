@@ -19,7 +19,11 @@ describe('dashboard summaries', () => {
     { id: 'b', name: 'Jordan' },
   ];
   it('counts a parked draft', () => {
-    const counts = countsFromDraft({ ranks: [{ userId: 'a' }, { userId: 'a' }, { userId: 'b' }], comparisons: [{}, {}], exceptions: [{}] });
+    const counts = countsFromDraft({
+      ranks: [{ userId: 'a' }, { userId: 'a' }, { userId: 'b' }],
+      comparisons: [{}, {}],
+      exceptions: [{}],
+    });
     expect(counts).toEqual({ programs: { a: 2, b: 1 }, answers: 2, resolved: 1 });
     expect(countsFromDraft(null)).toEqual({ programs: {}, answers: 0, resolved: 0 });
   });
@@ -31,7 +35,9 @@ describe('dashboard summaries', () => {
       list: 'Not saved yet',
     });
     expect(stepStatus({ programs: { a: 3, b: 2 }, answers: 0, resolved: 2 }, people, 156).rank).toBe('Both ranked');
-    expect(stepStatus({ programs: { a: 3, b: 2 }, answers: 0, resolved: 2 }, people, 156).list).toBe('Last saved: 156 pairs');
+    expect(stepStatus({ programs: { a: 3, b: 2 }, answers: 0, resolved: 2 }, people, 156).list).toBe(
+      'Last saved: 156 pairs',
+    );
   });
   it('continues at the furthest step reached', () => {
     expect(continueStep({ programs: {}, answers: 0, resolved: 0 }, 0)).toBe('rank');

@@ -20,9 +20,11 @@ describe('final list', () => {
     expect(list.rows.find((r) => r.sides[1].id === 'NO_MATCH')?.sides[1].code).toBe('999999999');
   });
 
-  it('shows each partner\'s own short name on their side only', () => {
+  it("shows each partner's own short name on their side only", () => {
     const d = couple();
-    d.ranks = d.ranks.map((r) => (r.program_id === 'seed-mgh-internal-medicine' ? { ...r, short_name: 'Mass Gen' } : r));
+    d.ranks = d.ranks.map((r) =>
+      r.program_id === 'seed-mgh-internal-medicine' ? { ...r, short_name: 'Mass Gen' } : r,
+    );
     const rows = computeFinalList(d, opts).rows;
     const mgh = rows.find((r) => r.sides[0].id === 'seed-mgh-internal-medicine')!;
     expect(mgh.sides[0].short).toBe('Mass Gen');
@@ -36,10 +38,19 @@ describe('final list', () => {
       ...list.rows[0],
       rank: i + 1,
       pairId: `p${i}`,
-      sides: [{ ...list.rows[0].sides[0], id: `a${i % 25}` }, { ...list.rows[0].sides[1], id: `b${i % 10}` }],
+      sides: [
+        { ...list.rows[0].sides[0], id: `a${i % 25}` },
+        { ...list.rows[0].sides[1], id: `b${i % 10}` },
+      ],
     }));
     const f = feesFor(rows, 152);
-    expect(f.partners[0]).toMatchObject({ uniqueCodes: 25, extraRankFeeUsd: 150, lengthFeeUsd: 100, couplesFeeUsd: 45, totalUsd: 295 });
+    expect(f.partners[0]).toMatchObject({
+      uniqueCodes: 25,
+      extraRankFeeUsd: 150,
+      lengthFeeUsd: 100,
+      couplesFeeUsd: 45,
+      totalUsd: 295,
+    });
     expect(f.partners[1]).toMatchObject({ uniqueCodes: 10, extraRankFeeUsd: 0 });
     expect(f.tierWarning).toEqual({ pairsToCut: 2, saveUsdPerPartner: 50 });
     expect(feesFor(rows, 99).partners[0].lengthFeeUsd).toBe(0);
@@ -48,7 +59,10 @@ describe('final list', () => {
   it('the checklist flags missing NRMP codes per partner', () => {
     const items = checklistFor(list.rows, list.length, names, false);
     expect(items.find((i) => i.label.startsWith('Alex'))?.ok).toBe(false);
-    const withCodes = list.rows.map((r) => ({ ...r, sides: r.sides.map((s) => ({ ...s, code: s.code || '1234140C0' })) as ListRow['sides'] }));
+    const withCodes = list.rows.map((r) => ({
+      ...r,
+      sides: r.sides.map((s) => ({ ...s, code: s.code || '1234140C0' })) as ListRow['sides'],
+    }));
     expect(checklistFor(withCodes, list.length, names, false).every((i) => i.ok)).toBe(true);
   });
 
@@ -63,7 +77,15 @@ describe('final list', () => {
     const free = list.rows.findIndex((r, i) => i > 0 && /fits your answers better/.test(r.why));
     expect(free).toBeGreaterThan(0);
     const ok = checkMove(data, list.rows[free].pairId, list.rows[free - 1].pairId, names);
-    expect(ok).toEqual({ ok: true, pin: { higher: list.rows[free].pairId, lower: list.rows[free - 1].pairId, source: 'manual_drag', moved: 'higher' } });
+    expect(ok).toEqual({
+      ok: true,
+      pin: {
+        higher: list.rows[free].pairId,
+        lower: list.rows[free - 1].pairId,
+        source: 'manual_drag',
+        moved: 'higher',
+      },
+    });
   });
 
   it('exports CSV with both partners’ programs and codes', () => {
@@ -94,21 +116,28 @@ describe('final list', () => {
     expect(short.rows.filter((r) => r.band !== 'no_match')).toHaveLength(4);
     expect(short.available).toHaveLength(16 - 4);
     const pick = short.available[3].pairId;
-    const withPick = computeFinalList(couple({ settings: { tierAPriority: 'partner1', listLength: 12, includedPairs: [pick] } }), opts);
+    const withPick = computeFinalList(
+      couple({ settings: { tierAPriority: 'partner1', listLength: 12, includedPairs: [pick] } }),
+      opts,
+    );
     expect(withPick.rows).toHaveLength(13);
     expect(withPick.rows.find((r) => r.pairId === pick)?.added).toBe(true);
     expect(withPick.available.some((p) => p.pairId === pick)).toBe(false);
   });
 
   it('the checklist flags rows that can never be the match', () => {
-    expect(checklistFor(list.rows, list.length, names, false).find((i) => i.label === 'Every row can be your match')?.ok).toBe(true);
+    expect(
+      checklistFor(list.rows, list.length, names, false).find((i) => i.label === 'Every row can be your match')?.ok,
+    ).toBe(true);
     // Move a (program, No Match) row above a both-match row with the same program for partner 1.
     const nm = list.rows.find((r) => r.sides[1].id === NO_MATCH && r.sides[0].id !== NO_MATCH)!;
     const victim = list.rows.find((r) => r.band !== 'no_match' && r.sides[0].id === nm.sides[0].id)!;
     const rows = [nm, ...list.rows.filter((r) => r !== nm)].map((r, i) => ({ ...r, rank: i + 1 }));
     const item = checklistFor(rows, rows.length, names, false).find((i) => i.label === 'Every row can be your match')!;
     expect(item.ok).toBe(false);
-    expect(item.detail).toContain(`(${victim.sides[0].short} + ${victim.sides[1].short}) can’t be reached, because #1 (${nm.sides[0].short} + No Match) always works first`);
+    expect(item.detail).toContain(
+      `(${victim.sides[0].short} + ${victim.sides[1].short}) can’t be reached, because #1 (${nm.sides[0].short} + No Match) always works first`,
+    );
   });
 
   it('pairs added past the limit make the list longer than 300; only the first 300 count', () => {
@@ -132,7 +161,12 @@ describe('final list', () => {
       const p2 = tidy.programs[1].map((p) => p.id);
       for (let m1 = 0; m1 < 1 << p1.length; m1++) {
         for (let m2 = 0; m2 < 1 << p2.length; m2++) {
-          const reach = { partners: [new Set(p1.filter((_, i) => m1 & (1 << i))), new Set(p2.filter((_, i) => m2 & (1 << i)))] as [Set<string>, Set<string>] };
+          const reach = {
+            partners: [new Set(p1.filter((_, i) => m1 & (1 << i))), new Set(p2.filter((_, i) => m2 & (1 << i)))] as [
+              Set<string>,
+              Set<string>,
+            ],
+          };
           const a = matchOutcome(pairs(engine), reach);
           const b = matchOutcome(pairs(tidy), reach);
           expect(a === -1 ? null : engine.rows[a].pairId).toBe(b === -1 ? null : tidy.rows[b].pairId);
@@ -172,7 +206,12 @@ describe('final list', () => {
     const list = computeFinalList(couple({ settings: { removedPairs: gone, listLength: base.target - 2 } }), opts);
     expect(list.rows.some((r) => gone.includes(r.pairId))).toBe(false);
     expect(list.rows).toHaveLength(base.rows.length - 2);
-    expect(list.available.filter((a) => a.removed).map((a) => a.pairId).sort()).toEqual([...gone].sort());
+    expect(
+      list.available
+        .filter((a) => a.removed)
+        .map((a) => a.pairId)
+        .sort(),
+    ).toEqual([...gone].sort());
     // Put back with room made for them: the original list again.
     const back = computeFinalList(couple({ settings: { removedPairs: [], listLength: base.target } }), opts);
     expect(back.rows.map((r) => r.pairId)).toEqual(base.rows.map((r) => r.pairId));

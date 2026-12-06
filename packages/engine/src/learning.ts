@@ -20,8 +20,16 @@
  *   even spacing, so the score stays linear in θ.
  */
 import { effectiveComparisons } from './conflicts';
-import { BT_BETA, DEFAULT_PARAMS, DEFAULT_SETTINGS, MH_STEP_SD, MH_STEPS, PARTICLE_COUNT, PRIOR_LOG_SD } from './defaults';
-import { THETA_DIM, dot, pairFeatures, paramsToTheta, thetaToParams } from './features';
+import {
+  BT_BETA,
+  DEFAULT_PARAMS,
+  DEFAULT_SETTINGS,
+  MH_STEP_SD,
+  MH_STEPS,
+  PARTICLE_COUNT,
+  PRIOR_LOG_SD,
+} from './defaults';
+import { THETA_DIM, pairFeatures, paramsToTheta, thetaToParams } from './features';
 export { posteriorMoments, type PosteriorMoments } from './posterior';
 import { createRng, type Rng } from './rng';
 import type { Comparison, CoupleSettings, ModelLayout, ModelParams, Pair, PairId, Posterior } from './types';
@@ -47,7 +55,11 @@ export function latentDim(layout?: ModelLayout): number {
 }
 
 /** Maps a latent vector to θ (see features.ts for the layout). Latent i ↔ θ i for program offsets. */
-export function latentToTheta(z: ArrayLike<number>, layout?: ModelLayout, out = new Float64Array(layout?.dim ?? THETA_DIM)): Float64Array {
+export function latentToTheta(
+  z: ArrayLike<number>,
+  layout?: ModelLayout,
+  out = new Float64Array(layout?.dim ?? THETA_DIM),
+): Float64Array {
   const sd = PRIOR_LOG_SD;
   let minC = Infinity;
   for (const k of [0, 1] as const) {
@@ -173,7 +185,13 @@ export function toObservations(comparisons: Comparison[], ctx: FitContext): Obse
     const dphi = new Float64Array(fw.phi.length);
     const nz: number[] = [];
     for (let i = 0; i < dphi.length; i++) if ((dphi[i] = fw.phi[i] - fl.phi[i]) !== 0) nz.push(i);
-    obs.push({ comparisonId: c.id, dphi, nz: Int32Array.from(nz), dbonus: fw.bonus - fl.bonus, tie: c.winner === 'tie' });
+    obs.push({
+      comparisonId: c.id,
+      dphi,
+      nz: Int32Array.from(nz),
+      dbonus: fw.bonus - fl.bonus,
+      tie: c.winner === 'tie',
+    });
   }
   return obs;
 }
@@ -234,7 +252,9 @@ export function fitModel(
   const n = prior.particles.length;
 
   let latents: Float64Array[] | null = prior.latents ? prior.latents.map((z) => Float64Array.from(z)) : null;
-  let thetas: Float64Array[] = latents ? latents.map((z) => latentToTheta(z, layout)) : prior.particles.map((p) => paramsToTheta(p, layout));
+  let thetas: Float64Array[] = latents
+    ? latents.map((z) => latentToTheta(z, layout))
+    : prior.particles.map((p) => paramsToTheta(p, layout));
   const total = prior.weights.reduce((a, b) => a + b, 0) || 1;
   const logw = Float64Array.from(prior.weights, (w) => Math.log(w / total));
   const w = new Float64Array(n);

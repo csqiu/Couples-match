@@ -21,7 +21,10 @@ test('a partner leaves the couple', async ({ browser }) => {
   await form.getByRole('button', { name: 'Sign in with password' }).click();
   await expect(page).toHaveURL(/\/app(\/|$)/);
   await page.goto('/app/account');
-  test.skip(!(await page.getByRole('button', { name: 'Leave this couple' }).isVisible()), 'Sam has no couple (run couple-flow.spec.ts first).');
+  test.skip(
+    !(await page.getByRole('button', { name: 'Leave this couple' }).isVisible()),
+    'Sam has no couple (run couple-flow.spec.ts first).',
+  );
 
   await page.getByRole('button', { name: 'Leave this couple' }).click();
   await expect(page.getByText('deleted after 30 days')).toBeVisible();

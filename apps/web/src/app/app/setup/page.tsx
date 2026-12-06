@@ -14,11 +14,20 @@ import { InviteForm, ProfileForm, SettingsForm, StartCoupleForm, type SpecialtyO
 
 export const metadata: Metadata = { title: 'Setup' };
 
-export default async function SetupPage({ searchParams }: { searchParams: Promise<{ joined?: string; declined?: string }> }) {
+export default async function SetupPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ joined?: string; declined?: string }>;
+}) {
   const { joined, declined } = await searchParams;
   const ctx = await requireContext();
   const supabase = await createClient();
-  const { data: specialtyRows } = await supabase.from('specialties').select('*').neq('match_type', 'other').neq('code', 'no-match').order('name');
+  const { data: specialtyRows } = await supabase
+    .from('specialties')
+    .select('*')
+    .neq('match_type', 'other')
+    .neq('code', 'no-match')
+    .order('name');
   const specialties: SpecialtyOption[] = (specialtyRows ?? []).map((s) => ({
     code: s.code,
     name: s.name,
@@ -50,13 +59,17 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
       </div>
       {ended?.dissolved_at ? (
         <p className="rounded-2xl border border-glass-border bg-warn-soft/85 px-4 py-3 text-sm text-warn" role="status">
-          Your couple ended on {new Date(ended.dissolved_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}. Your own
+          Your couple ended on{' '}
+          {new Date(ended.dissolved_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}. Your own
           program list is saved with you and comes along when you start or join your next couple. The couple’s shared
           answers and versions are deleted after 30 days.
         </p>
       ) : null}
       {joined ? (
-        <p className="rounded-2xl border border-glass-border bg-accent-soft/80 px-4 py-3 text-sm text-accent" role="status">
+        <p
+          className="rounded-2xl border border-glass-border bg-accent-soft/80 px-4 py-3 text-sm text-accent"
+          role="status"
+        >
           You’ve joined {displayName(ctx.partner)}. You can each build your own list now.
         </p>
       ) : null}
@@ -67,58 +80,77 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
       ) : null}
 
       <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
-      <Card>
-        <CardHeader title="About you" />
-        <ProfileForm displayName={ctx.profile.display_name ?? ''} specialty={ctx.profile.specialty} specialties={specialties} />
-      </Card>
-
-      {/* Always shown: a partner who joined by invite may never have picked a specialty, and
-          after their couple ends they need this card to start one or wait for an invite. */}
-      {(
         <Card>
-          <CardHeader
-            title="Your couple"
-            action={
-              ctx.couple ? (
-                <Badge tone={ctx.couple.status === 'active' ? 'accent' : 'warn'}>
-                  {ctx.couple.status === 'active' ? 'Linked' : 'Waiting for partner'}
-                </Badge>
-              ) : null
-            }
+          <CardHeader title="About you" />
+          <ProfileForm
+            displayName={ctx.profile.display_name ?? ''}
+            specialty={ctx.profile.specialty}
+            specialties={specialties}
           />
-          {!ctx.couple && !ctx.profile.specialty ? (
-            <p className="text-sm text-muted">
-              Choose your specialty first, then start a couple and invite your partner. If your partner invites you
-              instead, their invite shows at the top of the page.
-            </p>
-          ) : !ctx.couple ? (
-            <StartCoupleForm
-              years={matchYearOptions()}
-              matchLabel={matchLabel}
-              match={ctx.specialty ? { type: ctx.specialty.match_type, name: ctx.specialty.match_name } : null}
-            />
-          ) : (
-            <div className="flex flex-col gap-5">
-              <div className="flex items-center gap-3">
-                <AvatarPair size="lg" names={ctx.role === 'b' ? [displayName(ctx.partner, 'Partner'), displayName(ctx.profile, 'You')] : [displayName(ctx.profile, 'You'), displayName(ctx.partner, 'Partner')]} />
-                <p className="font-display text-[15.5px] font-semibold">
-                  {displayName(ctx.profile, 'You')}
-                  {ctx.partner ? <> &amp; {displayName(ctx.partner)}</> : null}
-                </p>
-              </div>
-              <p className="text-sm text-muted">
-                {ctx.couple.match_type === 'main' ? 'Main Residency Match' : ctx.couple.match_name} · {ctx.couple.match_year}
-                {ctx.partner ? <> · with <strong className="text-text">{displayName(ctx.partner)}</strong></> : null}
-              </p>
-              {ctx.couple.status === 'pending' && ctx.role === 'a' ? <InviteForm openInvite={ctx.openInvite} declined={ctx.declinedInvite} /> : null}
-              {ctx.couple.status === 'pending' ? (
-                <p className="text-xs text-muted">You can start choosing programs while you wait.</p>
-              ) : null}
-              <LeaveCouple partnerName={ctx.partner ? displayName(ctx.partner) : null} purgeDays={30} />
-            </div>
-          )}
         </Card>
-      )}
+
+        {/* Always shown: a partner who joined by invite may never have picked a specialty, and
+          after their couple ends they need this card to start one or wait for an invite. */}
+        {
+          <Card>
+            <CardHeader
+              title="Your couple"
+              action={
+                ctx.couple ? (
+                  <Badge tone={ctx.couple.status === 'active' ? 'accent' : 'warn'}>
+                    {ctx.couple.status === 'active' ? 'Linked' : 'Waiting for partner'}
+                  </Badge>
+                ) : null
+              }
+            />
+            {!ctx.couple && !ctx.profile.specialty ? (
+              <p className="text-sm text-muted">
+                Choose your specialty first, then start a couple and invite your partner. If your partner invites you
+                instead, their invite shows at the top of the page.
+              </p>
+            ) : !ctx.couple ? (
+              <StartCoupleForm
+                years={matchYearOptions()}
+                matchLabel={matchLabel}
+                match={ctx.specialty ? { type: ctx.specialty.match_type, name: ctx.specialty.match_name } : null}
+              />
+            ) : (
+              <div className="flex flex-col gap-5">
+                <div className="flex items-center gap-3">
+                  <AvatarPair
+                    size="lg"
+                    names={
+                      ctx.role === 'b'
+                        ? [displayName(ctx.partner, 'Partner'), displayName(ctx.profile, 'You')]
+                        : [displayName(ctx.profile, 'You'), displayName(ctx.partner, 'Partner')]
+                    }
+                  />
+                  <p className="font-display text-[15.5px] font-semibold">
+                    {displayName(ctx.profile, 'You')}
+                    {ctx.partner ? <> &amp; {displayName(ctx.partner)}</> : null}
+                  </p>
+                </div>
+                <p className="text-sm text-muted">
+                  {ctx.couple.match_type === 'main' ? 'Main Residency Match' : ctx.couple.match_name} ·{' '}
+                  {ctx.couple.match_year}
+                  {ctx.partner ? (
+                    <>
+                      {' '}
+                      · with <strong className="text-text">{displayName(ctx.partner)}</strong>
+                    </>
+                  ) : null}
+                </p>
+                {ctx.couple.status === 'pending' && ctx.role === 'a' ? (
+                  <InviteForm openInvite={ctx.openInvite} declined={ctx.declinedInvite} />
+                ) : null}
+                {ctx.couple.status === 'pending' ? (
+                  <p className="text-xs text-muted">You can start choosing programs while you wait.</p>
+                ) : null}
+                <LeaveCouple partnerName={ctx.partner ? displayName(ctx.partner) : null} purgeDays={30} />
+              </div>
+            )}
+          </Card>
+        }
       </div>
 
       {ctx.couple ? (
@@ -134,7 +166,9 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
 
       {ctx.couple ? (
         <div className="flex justify-end">
-          <Link href="/app/programs" className={buttonVariants()}>Next: Choose Programs</Link>
+          <Link href="/app/programs" className={buttonVariants()}>
+            Next: Choose Programs
+          </Link>
         </div>
       ) : null}
     </div>

@@ -14,7 +14,8 @@ export function rankLists(pairs: Array<Pick<PairView, 'sides'>>): [ProgramSide[]
       if (s && !lists[k].has(s.id)) lists[k].set(s.id, s);
     });
   }
-  const byRank = (x: ProgramSide, y: ProgramSide) => (x.rank ?? Infinity) - (y.rank ?? Infinity) || x.name.localeCompare(y.name);
+  const byRank = (x: ProgramSide, y: ProgramSide) =>
+    (x.rank ?? Infinity) - (y.rank ?? Infinity) || x.name.localeCompare(y.name);
   return [[...lists[0].values()].sort(byRank), [...lists[1].values()].sort(byRank)];
 }
 
@@ -39,7 +40,8 @@ export type SpecificState =
 export function specificState(a: Picks, b: Picks): SpecificState {
   const missing = [...a, ...b].filter((x) => !x).length;
   if (missing) return { kind: 'choosing', missing };
-  if ((a[0] === NO_MATCH && a[1] === NO_MATCH) || (b[0] === NO_MATCH && b[1] === NO_MATCH)) return { kind: 'both-no-match' };
+  if ((a[0] === NO_MATCH && a[1] === NO_MATCH) || (b[0] === NO_MATCH && b[1] === NO_MATCH))
+    return { kind: 'both-no-match' };
   const ia = pairIdOf(a)!;
   const ib = pairIdOf(b)!;
   if (ia === ib) return { kind: 'same' };

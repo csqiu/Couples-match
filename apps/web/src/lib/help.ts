@@ -35,7 +35,10 @@ export function sectionOf(body: string, heading: string): string | null {
   if (start < 0) return null;
   let end = lines.findIndex((l, i) => i > start && l.startsWith('## '));
   if (end < 0) end = lines.length;
-  return lines.slice(start + 1, end).join('\n').trim();
+  return lines
+    .slice(start + 1, end)
+    .join('\n')
+    .trim();
 }
 
 /** Help for every app page, keyed by path prefix (rendered once, on the server). */
@@ -46,7 +49,9 @@ export function helpByPage(): Record<string, HelpSection[]> {
   for (const [prefix, headings] of PAGES) {
     out[prefix] = headings.flatMap((h) => {
       const body = sectionOf(guide.body, h);
-      return body ? [{ title: h.replace(/^\d+\.\s*/, ''), html: guideHtml(body), href: `${HELP_GUIDE}#${headingId(h)}` }] : [];
+      return body
+        ? [{ title: h.replace(/^\d+\.\s*/, ''), html: guideHtml(body), href: `${HELP_GUIDE}#${headingId(h)}` }]
+        : [];
     });
   }
   return out;

@@ -7,7 +7,17 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardHeader } from '@/components/ui/card';
 import { useToast } from '@/components/ui/toast';
 import { cn } from '@/lib/cn';
-import { applyLook, DEFAULT_LOOK, lookId, lookName, parseLookId, savedLook, savedLookList, type Look, type SavedLookList } from '@/lib/looks';
+import {
+  applyLook,
+  DEFAULT_LOOK,
+  lookId,
+  lookName,
+  parseLookId,
+  savedLook,
+  savedLookList,
+  type Look,
+  type SavedLookList,
+} from '@/lib/looks';
 
 const SHOWN = 5;
 
@@ -52,19 +62,40 @@ export function AppearanceCard() {
         <div className="flex flex-col gap-2">
           {looks.length ? (
             <>
-              <p className="text-[13.5px] text-muted">Your themes, from the warm-up{list?.at ? ` on ${new Date(list.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}` : ''}.</p>
+              <p className="text-[13.5px] text-muted">
+                Your themes, from the warm-up
+                {list?.at
+                  ? ` on ${new Date(list.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
+                  : ''}
+                .
+              </p>
               <ol className="flex flex-col gap-1.5">
                 {(all ? looks : looks.slice(0, SHOWN)).map((look, i) => {
                   const inUse = lookId(look) === currentId;
                   return (
-                    <li key={lookId(look)} className={cn('glass-row flex items-center gap-3 px-2 py-1.5', inUse && 'border-action bg-surface')}>
+                    <li
+                      key={lookId(look)}
+                      className={cn(
+                        'glass-row flex items-center gap-3 px-2 py-1.5',
+                        inUse && 'border-action bg-surface',
+                      )}
+                    >
                       <span className="w-6 text-right font-mono text-sm font-semibold text-plum-deep">{i + 1}</span>
                       <LookSwatch font={look.font} palette={look.palette} />
                       <span className="min-w-0 flex-1 truncate text-sm font-medium">{lookName(look)}</span>
                       {inUse ? (
-                        <span className="rounded-full bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent">In use</span>
+                        <span className="rounded-full bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent">
+                          In use
+                        </span>
                       ) : (
-                        <Button variant="secondary" size="sm" onClick={() => use(look)} aria-label={`Use ${lookName(look)}`}>Use</Button>
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => use(look)}
+                          aria-label={`Use ${lookName(look)}`}
+                        >
+                          Use
+                        </Button>
                       )}
                     </li>
                   );
@@ -78,16 +109,21 @@ export function AppearanceCard() {
             </>
           ) : (
             <p className="text-sm text-muted">
-              Try the theme warm-up: rank four fonts and four color schemes, answer a few “this or that” questions, and get all
-              16 looks in order. It works just like your Match list.
+              Try the theme warm-up: rank four fonts and four color schemes, answer a few “this or that” questions, and
+              get all 16 looks in order. It works just like your Match list.
             </p>
           )}
           <div className="mt-1 flex flex-wrap gap-2">
-            <Link href="/warmup" className={buttonVariants({ variant: looks.length ? 'secondary' : 'primary', size: 'sm' })}>
+            <Link
+              href="/warmup"
+              className={buttonVariants({ variant: looks.length ? 'secondary' : 'primary', size: 'sm' })}
+            >
               {looks.length ? 'Redo the Warm-Up' : 'Start the Warm-Up'} <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
             {currentId !== lookId(DEFAULT_LOOK) ? (
-              <Button variant="ghost" size="sm" onClick={() => use(DEFAULT_LOOK)}>Use the Default Look</Button>
+              <Button variant="ghost" size="sm" onClick={() => use(DEFAULT_LOOK)}>
+                Use the Default Look
+              </Button>
             ) : null}
           </div>
         </div>

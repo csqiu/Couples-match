@@ -10,7 +10,15 @@ import { Input, Select } from '@/components/ui/field';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/cn';
 import { useToast } from '@/components/ui/toast';
-import { addProgram, removeProgram, restoreRemoved, restoreSavedList, saveShortName, searchPrograms, type RemovedRank } from './actions';
+import {
+  addProgram,
+  removeProgram,
+  restoreRemoved,
+  restoreSavedList,
+  saveShortName,
+  searchPrograms,
+  type RemovedRank,
+} from './actions';
 import { AddProgramForm } from './add-program-form';
 import { US_STATES } from '@pairwise/data';
 import { ProgramDetails } from './program-details';
@@ -129,7 +137,9 @@ export function ProgramsView({
 
   const points: MapPoint[] = useMemo(() => {
     const pt = (p: ProgramLite, owner: MapPoint['owner']) =>
-      p.lat != null && p.lon != null ? [{ id: `${owner}:${p.id}`, name: p.name, city: p.city, lat: p.lat, lon: p.lon, owner }] : [];
+      p.lat != null && p.lon != null
+        ? [{ id: `${owner}:${p.id}`, name: p.name, city: p.city, lat: p.lat, lon: p.lon, owner }]
+        : [];
     return [...mine.flatMap((p) => pt(p, 'me')), ...(showPartner ? partners.flatMap((p) => pt(p, 'partner')) : [])];
   }, [mine, partners, showPartner]);
 
@@ -167,7 +177,9 @@ export function ProgramsView({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="page-title">My programs</h1>
-          <p className="mt-1 text-sm text-muted">Add every program you’d be willing to go to. You’ll order and tier them next.</p>
+          <p className="mt-1 text-sm text-muted">
+            Add every program you’d be willing to go to. You’ll order and tier them next.
+          </p>
         </div>
         <Link href="/app" className={buttonVariants({ variant: mine.length ? 'primary' : 'secondary' })}>
           Next: Dashboard {mine.length ? `(${mine.length})` : ''}
@@ -175,9 +187,16 @@ export function ProgramsView({
       </div>
 
       {savedCount > 0 && mine.length === 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-glass-border bg-accent-soft/80 px-4 py-3 text-sm" role="status">
+        <div
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-glass-border bg-accent-soft/80 px-4 py-3 text-sm"
+          role="status"
+        >
           <span>
-            You have a saved list of <strong>{savedCount} program{savedCount === 1 ? '' : 's'}</strong> from your last couple.
+            You have a saved list of{' '}
+            <strong>
+              {savedCount} program{savedCount === 1 ? '' : 's'}
+            </strong>{' '}
+            from your last couple.
           </span>
           <Button
             size="sm"
@@ -186,7 +205,11 @@ export function ProgramsView({
               setRestoring(true);
               const res = await restoreSavedList();
               setRestoring(false);
-              toast({ message: res.error ? `Couldn’t bring it back: ${res.error}` : `Brought back ${res.count} program${res.count === 1 ? '' : 's'}.` });
+              toast({
+                message: res.error
+                  ? `Couldn’t bring it back: ${res.error}`
+                  : `Brought back ${res.count} program${res.count === 1 ? '' : 's'}.`,
+              });
             }}
           >
             {restoring ? 'Bringing It Back…' : 'Bring Back My List'}
@@ -198,7 +221,10 @@ export function ProgramsView({
         <Card className="flex min-w-0 flex-col gap-3 p-4 sm:p-4">
           <div className="flex flex-col gap-2">
             <div className="relative">
-              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted"
+                aria-hidden
+              />
               <Input
                 className="pl-9"
                 placeholder="Name, city or NRMP code"
@@ -208,18 +234,22 @@ export function ProgramsView({
               />
             </div>
             <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,10rem)] gap-2">
-            <Select aria-label="Specialty" value={specialty} onChange={(e) => setSpecialty(e.target.value)}>
-              <option value="">All specialties</option>
-              {specialties.map((s) => (
-                <option key={s.code} value={s.code}>{s.name}</option>
-              ))}
-            </Select>
-            <Select aria-label="State" value={state} onChange={(e) => setState(e.target.value)}>
-              <option value="">All states</option>
-              {STATE_OPTIONS.map((s) => (
-                <option key={s.code} value={s.code}>{s.name}</option>
-              ))}
-            </Select>
+              <Select aria-label="Specialty" value={specialty} onChange={(e) => setSpecialty(e.target.value)}>
+                <option value="">All specialties</option>
+                {specialties.map((s) => (
+                  <option key={s.code} value={s.code}>
+                    {s.name}
+                  </option>
+                ))}
+              </Select>
+              <Select aria-label="State" value={state} onChange={(e) => setState(e.target.value)}>
+                <option value="">All states</option>
+                {STATE_OPTIONS.map((s) => (
+                  <option key={s.code} value={s.code}>
+                    {s.name}
+                  </option>
+                ))}
+              </Select>
             </div>
           </div>
           <p className="text-xs text-muted" aria-live="polite">
@@ -227,7 +257,11 @@ export function ProgramsView({
               ? 'Searching…'
               : `${total} program${total === 1 ? '' : 's'}${hasMore ? ` · showing ${results.length}, scroll for more` : ''}. Tap one for details.`}
           </p>
-          <ul ref={listRef} className="flex max-h-[60vh] flex-col gap-1.5 overflow-y-auto [overflow-anchor:none]" data-testid="search-results">
+          <ul
+            ref={listRef}
+            className="flex max-h-[60vh] flex-col gap-1.5 overflow-y-auto [overflow-anchor:none]"
+            data-testid="search-results"
+          >
             {results.map((p) => {
               const added = mineIds.has(p.id);
               const isOpen = open === `r:${p.id}`;
@@ -240,7 +274,15 @@ export function ProgramsView({
                   onClick={() => toggle(p)}
                   aria-label={added ? `Added: remove ${p.name}` : `Add ${p.name}`}
                 >
-                  {added ? <><Check className="h-4 w-4" aria-hidden /> Added</> : <><Plus className="h-4 w-4" aria-hidden /> Add</>}
+                  {added ? (
+                    <>
+                      <Check className="h-4 w-4" aria-hidden /> Added
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="h-4 w-4" aria-hidden /> Add
+                    </>
+                  )}
                 </Button>
               );
               return (
@@ -261,15 +303,31 @@ export function ProgramsView({
                       onClick={() => setOpen(isOpen ? null : `r:${p.id}`)}
                     >
                       <span className="min-w-0 flex-1">
-                        <span className={cn('block text-sm font-medium', isOpen ? 'font-display text-[15.5px] font-semibold' : 'line-clamp-2')} title={p.name}>{p.name}</span>
-                        {p.created_by_couple ? <span className="block text-xs text-warn">Added by you · not checked yet</span> : null}
+                        <span
+                          className={cn(
+                            'block text-sm font-medium',
+                            isOpen ? 'font-display text-[15.5px] font-semibold' : 'line-clamp-2',
+                          )}
+                          title={p.name}
+                        >
+                          {p.name}
+                        </span>
+                        {p.created_by_couple ? (
+                          <span className="block text-xs text-warn">Added by you · not checked yet</span>
+                        ) : null}
                         <span className="flex items-center gap-1 truncate text-xs text-muted">
                           <MapPin className="h-3 w-3 shrink-0" aria-hidden /> {p.city}, {p.state}
                           {specialty === '' ? <> · {p.specialty_name}</> : null}
                           {p.nrmp_code ? <span className="font-mono"> · {p.nrmp_code}</span> : null}
                         </span>
                       </span>
-                      <ChevronDown className={cn('h-4 w-4 shrink-0 text-muted transition-transform duration-150', isOpen && 'rotate-180')} aria-hidden />
+                      <ChevronDown
+                        className={cn(
+                          'h-4 w-4 shrink-0 text-muted transition-transform duration-150',
+                          isOpen && 'rotate-180',
+                        )}
+                        aria-hidden
+                      />
                     </button>
                     {addButton}
                   </div>
@@ -286,7 +344,9 @@ export function ProgramsView({
                 {loadingMore ? 'Loading more…' : ' '}
               </li>
             ) : null}
-            {!results.length && !searching ? <li className="py-8 text-center text-sm text-muted">No programs match.</li> : null}
+            {!results.length && !searching ? (
+              <li className="py-8 text-center text-sm text-muted">No programs match.</li>
+            ) : null}
           </ul>
           <AddProgramForm
             specialties={specialties}
@@ -303,21 +363,42 @@ export function ProgramsView({
             <ProgramMap points={points} mySlot={mySlot} className="h-[320px] w-full lg:h-[420px]" />
             <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs text-muted">
               <span className="flex items-center gap-3">
-                <span className="flex items-center gap-1.5"><span className={cn('h-2.5 w-2.5 rounded-full', mySlot === 1 ? 'bg-partner-1' : 'bg-partner-2')} aria-hidden /> Mine ({mine.length})</span>
+                <span className="flex items-center gap-1.5">
+                  <span
+                    className={cn('h-2.5 w-2.5 rounded-full', mySlot === 1 ? 'bg-partner-1' : 'bg-partner-2')}
+                    aria-hidden
+                  />{' '}
+                  Mine ({mine.length})
+                </span>
                 {partnerName ? (
-                  <span className="flex items-center gap-1.5"><span className={cn('h-2.5 w-2.5 rounded-full border-2', mySlot === 1 ? 'border-partner-2' : 'border-partner-1')} aria-hidden /> {partnerName} ({partners.length})</span>
+                  <span className="flex items-center gap-1.5">
+                    <span
+                      className={cn(
+                        'h-2.5 w-2.5 rounded-full border-2',
+                        mySlot === 1 ? 'border-partner-2' : 'border-partner-1',
+                      )}
+                      aria-hidden
+                    />{' '}
+                    {partnerName} ({partners.length})
+                  </span>
                 ) : null}
               </span>
               {partnerName ? (
                 <label className="flex items-center gap-1">
                   Show {partnerName}’s
-                  <Switch checked={showPartner} onChange={setShowPartner} label={`Show ${partnerName}’s programs on the map`} />
+                  <Switch
+                    checked={showPartner}
+                    onChange={setShowPartner}
+                    label={`Show ${partnerName}’s programs on the map`}
+                  />
                 </label>
               ) : null}
             </div>
           </Card>
           <Card className="p-4 sm:p-4">
-            <h2 className="small-title mb-1">My list <span className="font-mono text-sm font-normal text-muted">({mine.length})</span></h2>
+            <h2 className="small-title mb-1">
+              My list <span className="font-mono text-sm font-normal text-muted">({mine.length})</span>
+            </h2>
             {mine.length ? (
               <>
                 <p className="mb-2 text-xs text-muted">Tap a program for its details and to rename its short name.</p>
@@ -342,7 +423,11 @@ export function ProgramsView({
                           >
                             {shortProgramName(p.name, p.my_short ?? p.short_name)}
                           </button>
-                          <button className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-muted hover:bg-text/10 hover:text-text" aria-label={`Remove ${p.name}`} onClick={() => toggle(p)}>
+                          <button
+                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-muted hover:bg-text/10 hover:text-text"
+                            aria-label={`Remove ${p.name}`}
+                            onClick={() => toggle(p)}
+                          >
                             <X className="h-3.5 w-3.5" aria-hidden />
                           </button>
                         </span>
@@ -353,17 +438,32 @@ export function ProgramsView({
                 {(() => {
                   const p = mine.find((x) => open === `m:${x.id}`);
                   return p ? (
-                    <div id="my-program-details" className="mt-3 rounded-[20px] border border-glass-border bg-surface p-4" data-testid="my-program-card">
+                    <div
+                      id="my-program-details"
+                      className="mt-3 rounded-[20px] border border-glass-border bg-surface p-4"
+                      data-testid="my-program-card"
+                    >
                       <div className="mb-3 flex items-start justify-between gap-2">
                         <h3 className="small-title">{p.name}</h3>
-                        <button className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] text-muted hover:bg-glass-strong hover:text-text" aria-label="Close details" onClick={() => setOpen(null)}>
+                        <button
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] text-muted hover:bg-glass-strong hover:text-text"
+                          aria-label="Close details"
+                          onClick={() => setOpen(null)}
+                        >
                           <X className="h-4 w-4" aria-hidden />
                         </button>
                       </div>
                       <ShortNameEditor key={p.id} program={p} />
                       <div className="mt-4 border-t border-border pt-3">
                         <ProgramDetails program={p} hideShortName>
-                          <Button variant="danger-soft" size="sm" onClick={() => { setOpen(null); void toggle(p); }}>
+                          <Button
+                            variant="danger-soft"
+                            size="sm"
+                            onClick={() => {
+                              setOpen(null);
+                              void toggle(p);
+                            }}
+                          >
                             <Trash2 className="h-4 w-4" aria-hidden /> Remove from My List
                           </Button>
                         </ProgramDetails>
@@ -405,9 +505,18 @@ function ShortNameEditor({ program: p }: { program: MyProgram }) {
         void save(value);
       }}
     >
-      <label htmlFor={id} className="text-[13px] font-semibold">Short name</label>
+      <label htmlFor={id} className="text-[13px] font-semibold">
+        Short name
+      </label>
       <div className="flex flex-wrap gap-2">
-        <Input id={id} value={value} onChange={(e) => setValue(e.target.value)} placeholder={auto} maxLength={40} className="min-w-0 flex-1 basis-48" />
+        <Input
+          id={id}
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          placeholder={auto}
+          maxLength={40}
+          className="min-w-0 flex-1 basis-48"
+        />
         <Button type="submit" size="sm" className="min-h-[46px]" disabled={saving || !changed}>
           {saving ? 'Saving…' : 'Save'}
         </Button>
@@ -427,7 +536,9 @@ function ShortNameEditor({ program: p }: { program: MyProgram }) {
           </Button>
         ) : null}
       </div>
-      <p className="text-[12.5px] text-muted">How this program reads on your lists, for both of you. Leave blank for “{auto}”.</p>
+      <p className="text-[12.5px] text-muted">
+        How this program reads on your lists, for both of you. Leave blank for “{auto}”.
+      </p>
     </form>
   );
 }

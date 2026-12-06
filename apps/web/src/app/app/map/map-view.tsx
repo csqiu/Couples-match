@@ -22,7 +22,18 @@ const PairMap = dynamic(() => import('./pair-map').then((m) => m.PairMap), {
 
 const TOP_CHOICES = [10, 25, 50, 100, 300];
 
-export function MapView({ data, names, matchType, listLength }: { data: CoupleData; names: [string, string]; matchType: MatchType; listLength: number }) {
+// listLength is passed in but not used yet: the map's own Top menu picks how many pairs to show.
+export function MapView({
+  data,
+  names,
+  matchType,
+  listLength: _listLength,
+}: {
+  data: CoupleData;
+  names: [string, string];
+  matchType: MatchType;
+  listLength: number;
+}) {
   const opts = useMemo(() => ({ names, matchType }), [names, matchType]);
   const { result, error, retry } = useFinalList(data, opts);
   const [top, setTop] = useState(25);
@@ -35,13 +46,22 @@ export function MapView({ data, names, matchType, listLength }: { data: CoupleDa
   const visible = useMemo(() => map.lines.filter((l) => !hidden.has(l.band)), [map, hidden]);
   const byRank = useMemo(() => new Map(rows.map((r) => [r.rank, r])), [rows]);
 
-  if (!result) return error ? <EngineError error={error} onRetry={retry} /> : <div className="h-96 glass animate-pulse" aria-label="Loading" />;
+  if (!result)
+    return error ? (
+      <EngineError error={error} onRetry={retry} />
+    ) : (
+      <div className="h-96 glass animate-pulse" aria-label="Loading" />
+    );
   if (!rows.length) {
     return (
       <div className="flex flex-col items-center gap-3 glass border-dashed p-10 text-center">
         <p className="font-medium">Nothing to map yet</p>
-        <p className="max-w-md text-sm text-muted">The map shows your final list. It appears once you’ve both added and ranked programs.</p>
-        <Link href="/app/programs" className={buttonVariants({ variant: 'secondary' })}>Choose Programs</Link>
+        <p className="max-w-md text-sm text-muted">
+          The map shows your final list. It appears once you’ve both added and ranked programs.
+        </p>
+        <Link href="/app/programs" className={buttonVariants({ variant: 'secondary' })}>
+          Choose Programs
+        </Link>
       </div>
     );
   }
@@ -62,18 +82,28 @@ export function MapView({ data, names, matchType, listLength }: { data: CoupleDa
         <div>
           <h1 className="page-title">Map of your list</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted">
-            Each line joins the two programs in one pair. Filled dots are {names[0]}’s programs, rings are {names[1]}’s. Pick a pair to see it.
+            Each line joins the two programs in one pair. Filled dots are {names[0]}’s programs, rings are {names[1]}’s.
+            Pick a pair to see it.
           </p>
         </div>
-        <Link href="/app/list" className={buttonVariants({ variant: 'secondary' })}>Back to the List</Link>
+        <Link href="/app/list" className={buttonVariants({ variant: 'secondary' })}>
+          Back to the List
+        </Link>
       </div>
 
       <div className="flex min-w-0 flex-wrap items-center gap-3">
         <label className="flex items-center gap-2 text-sm">
           Show the top
-          <Select value={shown} onChange={(e) => setTop(Number(e.target.value))} className="w-28" aria-label="How many pairs to show">
+          <Select
+            value={shown}
+            onChange={(e) => setTop(Number(e.target.value))}
+            className="w-28"
+            aria-label="How many pairs to show"
+          >
             {TOP_CHOICES.filter((n) => n < rows.length).map((n) => (
-              <option key={n} value={n}>{n}</option>
+              <option key={n} value={n}>
+                {n}
+              </option>
             ))}
             <option value={rows.length}>all {rows.length}</option>
           </Select>
@@ -91,7 +121,9 @@ export function MapView({ data, names, matchType, listLength }: { data: CoupleDa
                 onClick={() => toggle(b)}
                 className={cn(
                   'inline-flex min-h-9 items-center gap-1.5 border px-3 text-xs font-medium transition-opacity duration-150',
-                  on ? 'glass glass-strong rounded-full' : 'glass rounded-full border-dashed text-muted line-through opacity-50',
+                  on
+                    ? 'glass glass-strong rounded-full'
+                    : 'glass rounded-full border-dashed text-muted line-through opacity-50',
                 )}
               >
                 <LineSwatch band={b} />
@@ -113,24 +145,40 @@ export function MapView({ data, names, matchType, listLength }: { data: CoupleDa
             label={`Map of ${visible.length} pairs from your list`}
           />
           {selectedRow ? (
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-3 text-sm" aria-live="polite">
+            <div
+              className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-3 text-sm"
+              aria-live="polite"
+            >
               <span className="min-w-0">
-                <strong className="font-mono text-plum-deep">#{selectedRow.rank}</strong> <PairChip pair={selectedRow.pair} names={names} />
+                <strong className="font-mono text-plum-deep">#{selectedRow.rank}</strong>{' '}
+                <PairChip pair={selectedRow.pair} names={names} />
               </span>
-              <BandBadge band={selectedRow.band} bandLabel={selectedRow.bandLabel} distanceMi={selectedRow.distanceMi} />
+              <BandBadge
+                band={selectedRow.band}
+                bandLabel={selectedRow.bandLabel}
+                distanceMi={selectedRow.distanceMi}
+              />
             </div>
           ) : null}
           {skipped ? (
             <p className="border-t border-border px-4 py-2 text-xs text-muted">
-              Not on the map: {map.notShown.noMatch ? `${map.notShown.noMatch} No Match pair${map.notShown.noMatch === 1 ? '' : 's'}` : ''}
+              Not on the map:{' '}
+              {map.notShown.noMatch
+                ? `${map.notShown.noMatch} No Match pair${map.notShown.noMatch === 1 ? '' : 's'}`
+                : ''}
               {map.notShown.noMatch > 0 && map.notShown.noLocation > 0 ? ', ' : ''}
-              {map.notShown.noLocation ? `${map.notShown.noLocation} pair${map.notShown.noLocation === 1 ? '' : 's'} with a program we can’t place` : ''}.
+              {map.notShown.noLocation
+                ? `${map.notShown.noLocation} pair${map.notShown.noLocation === 1 ? '' : 's'} with a program we can’t place`
+                : ''}
+              .
             </p>
           ) : null}
         </Card>
 
         <Card className="min-w-0 p-0 sm:p-0">
-          <h2 className="small-title border-b border-border px-4 py-3">Pairs on the map <span className="font-mono text-sm font-normal text-muted">({visible.length})</span></h2>
+          <h2 className="small-title border-b border-border px-4 py-3">
+            Pairs on the map <span className="font-mono text-sm font-normal text-muted">({visible.length})</span>
+          </h2>
           <ol className="max-h-[560px] divide-y divide-border overflow-y-auto" aria-label="Pairs on the map">
             {visible.map((l) => {
               const row = byRank.get(l.rank)!;
@@ -140,19 +188,34 @@ export function MapView({ data, names, matchType, listLength }: { data: CoupleDa
                     type="button"
                     onClick={() => setSelected(l.rank === selected ? null : l.rank)}
                     aria-pressed={l.rank === selected}
-                    className={cn('flex w-full flex-col gap-1 px-4 py-2.5 text-left text-sm hover:bg-glass-strong', l.rank === selected && 'bg-action-soft ring-2 ring-action/25 ring-inset')}
+                    className={cn(
+                      'flex w-full flex-col gap-1 px-4 py-2.5 text-left text-sm hover:bg-glass-strong',
+                      l.rank === selected && 'bg-action-soft ring-2 ring-action/25 ring-inset',
+                    )}
                   >
                     {/* The small pair, as on the final list: short names in partner colours, then the distance. */}
-                    <span className="flex min-w-0 items-center gap-2" title={`${names[0]}: ${row.sides[0].name}; ${names[1]}: ${row.sides[1].name}`}>
-                      <span className="w-8 shrink-0 font-mono font-semibold tabular-nums text-plum-deep">#{l.rank}</span>
+                    <span
+                      className="flex min-w-0 items-center gap-2"
+                      title={`${names[0]}: ${row.sides[0].name}; ${names[1]}: ${row.sides[1].name}`}
+                    >
+                      <span className="w-8 shrink-0 font-mono font-semibold tabular-nums text-plum-deep">
+                        #{l.rank}
+                      </span>
                       <PairNames pair={row.pair} className="flex-1" />
-                      <BandBadge band={row.band} bandLabel={row.bandLabel} distanceMi={row.distanceMi} compact="always" />
+                      <BandBadge
+                        band={row.band}
+                        bandLabel={row.bandLabel}
+                        distanceMi={row.distanceMi}
+                        compact="always"
+                      />
                     </span>
                   </button>
                 </li>
               );
             })}
-            {!visible.length ? <li className="px-4 py-6 text-center text-sm text-muted">No pairs in the bands you picked.</li> : null}
+            {!visible.length ? (
+              <li className="px-4 py-6 text-center text-sm text-muted">No pairs in the bands you picked.</li>
+            ) : null}
           </ol>
         </Card>
       </div>

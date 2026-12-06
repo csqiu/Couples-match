@@ -44,5 +44,7 @@ export function searchTerms(query: string): string[][] {
 /** One PostgREST `or` filter per word: the word (or an abbreviation) in any searchable field. */
 export function searchFilters(query: string): string[] {
   const fields = ['name', 'institution', 'city', 'nrmp_code'];
-  return searchTerms(query).map((variants) => variants.flatMap((v) => fields.map((f) => `${f}.ilike.%${v}%`)).join(','));
+  return searchTerms(query).map((variants) =>
+    variants.flatMap((v) => fields.map((f) => `${f}.ilike.%${v}%`)).join(','),
+  );
 }

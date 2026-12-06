@@ -23,7 +23,9 @@ export function cloneParams(p: ModelParams): ModelParams {
     s: [p.s[0], p.s[1]],
     pen: { ...p.pen },
     vNM: p.vNM,
-    ...(p.offsets ? { offsets: [{ ...p.offsets[0] }, { ...p.offsets[1] }] as [Record<string, number>, Record<string, number>] } : {}),
+    ...(p.offsets
+      ? { offsets: [{ ...p.offsets[0] }, { ...p.offsets[1] }] as [Record<string, number>, Record<string, number>] }
+      : {}),
   };
 }
 

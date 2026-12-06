@@ -11,7 +11,10 @@ import { toVersionRows } from './versions';
  * `length` overrides the saved length setting (the slider may not have saved yet).
  * Only the first RANK_LIMIT rows are frozen: rows past NRMP's limit can't be submitted.
  */
-export async function serverFinalList(ctx: AppContext & { couple: NonNullable<AppContext['couple']> }, length?: number) {
+export async function serverFinalList(
+  ctx: AppContext & { couple: NonNullable<AppContext['couple']> },
+  length?: number,
+) {
   const bundle = await loadCoupleBundle(ctx);
   const stored = (bundle.data.couple.settings ?? {}) as StoredSettings;
   const settings: StoredSettings = length == null ? stored : { ...stored, listLength: Math.round(length) };

@@ -63,7 +63,14 @@ describe('Seed', () => {
     expect(SEED_PROGRAMS.length).toBeGreaterThanOrEqual(45);
     expect(SEED_PROGRAMS.length).toBeLessThanOrEqual(60);
     expect(new Set(SEED_PROGRAMS.map((p) => p.specialtyCode)).size).toBe(5);
-    expect(SEED_METROS.map((m) => m.name)).toEqual(['Boston', 'New York', 'Baltimore/DC', 'Chicago', 'Bay Area', 'Houston']);
+    expect(SEED_METROS.map((m) => m.name)).toEqual([
+      'Boston',
+      'New York',
+      'Baltimore/DC',
+      'Chicago',
+      'Bay Area',
+      'Houston',
+    ]);
     for (const m of SEED_METROS) {
       expect(SEED_PROGRAMS.some((p) => m.cbsaCodes.includes(p.cbsaCode!))).toBe(true);
     }
@@ -99,7 +106,8 @@ describe('Seed', () => {
     const programs = Object.fromEntries(SEED_PROGRAMS.map((p) => [p.id, toEngineProgram(p)]));
     const im = SEED_PROGRAMS.filter((p) => p.specialtyCode === 'internal-medicine');
     const peds = SEED_PROGRAMS.filter((p) => p.specialtyCode === 'pediatrics');
-    const list = (xs: typeof im) => xs.map((p, i) => ({ programId: p.id, rank: i + 1, tier: 'B' as const, acceptable: true }));
+    const list = (xs: typeof im) =>
+      xs.map((p, i) => ({ programId: p.id, rank: i + 1, tier: 'B' as const, acceptable: true }));
     const pairs = buildCandidates({
       programs,
       lists: [list(im), list(peds)],
@@ -156,7 +164,11 @@ describe('Geocoding', () => {
     const census = new CensusGeocoder(
       fakeFetch({
         geocoding: {
-          result: { addressMatches: [{ matchedAddress: '55 FRUIT ST, BOSTON, MA, 02114', coordinates: { x: -71.0686, y: 42.3627 } }] },
+          result: {
+            addressMatches: [
+              { matchedAddress: '55 FRUIT ST, BOSTON, MA, 02114', coordinates: { x: -71.0686, y: 42.3627 } },
+            ],
+          },
         },
       }),
     );
@@ -173,7 +185,11 @@ describe('Geocoding', () => {
     const seenHeaders: Array<Record<string, string> | undefined> = [];
     const nominatimFetch = async (url: string, init?: { headers?: Record<string, string> }) => {
       seenHeaders.push(init?.headers);
-      return { ok: true, status: 200, json: async () => [{ lat: '41.9', lon: '-87.6', display_name: 'x', type: 'city' }] };
+      return {
+        ok: true,
+        status: 200,
+        json: async () => [{ lat: '41.9', lon: '-87.6', display_name: 'x', type: 'city' }],
+      };
     };
     const g = new FallbackGeocoder([
       new CensusGeocoder(fakeFetch({ geocoding: { result: { addressMatches: [] } } })),
@@ -197,10 +213,14 @@ describe('Geocoding', () => {
   it('throttles to the minimum interval', async () => {
     let t = 0;
     const waits: number[] = [];
-    const wait = throttle(1000, () => t, async (ms) => {
-      waits.push(ms);
-      t += ms;
-    });
+    const wait = throttle(
+      1000,
+      () => t,
+      async (ms) => {
+        waits.push(ms);
+        t += ms;
+      },
+    );
     await wait();
     await wait();
     t += 300;
@@ -215,7 +235,15 @@ describe('CBSA assignment', () => {
     properties: { CBSAFP: code, NAME: name, LSAD: 'M1' },
     geometry: {
       type: 'Polygon',
-      coordinates: [[[lon0, lat0], [lon0 + size, lat0], [lon0 + size, lat0 + size], [lon0, lat0 + size], [lon0, lat0]]],
+      coordinates: [
+        [
+          [lon0, lat0],
+          [lon0 + size, lat0],
+          [lon0 + size, lat0 + size],
+          [lon0, lat0 + size],
+          [lon0, lat0],
+        ],
+      ],
     },
   });
   const donut: CbsaFeature = {
@@ -225,8 +253,20 @@ describe('CBSA assignment', () => {
       type: 'MultiPolygon',
       coordinates: [
         [
-          [[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]],
-          [[4, 4], [6, 4], [6, 6], [4, 6], [4, 4]],
+          [
+            [0, 0],
+            [10, 0],
+            [10, 10],
+            [0, 10],
+            [0, 0],
+          ],
+          [
+            [4, 4],
+            [6, 4],
+            [6, 6],
+            [4, 6],
+            [4, 4],
+          ],
         ],
       ],
     },
@@ -252,7 +292,18 @@ describe('Import pipeline', () => {
     {
       type: 'Feature',
       properties: { CBSAFP: '14460', NAME: 'Boston-Cambridge-Newton, MA-NH' },
-      geometry: { type: 'Polygon', coordinates: [[[-71.5, 42], [-70.5, 42], [-70.5, 43], [-71.5, 43], [-71.5, 42]]] },
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [-71.5, 42],
+            [-70.5, 42],
+            [-70.5, 43],
+            [-71.5, 43],
+            [-71.5, 42],
+          ],
+        ],
+      },
     },
   ]);
   const row = (o: Partial<StagingRow>): StagingRow => ({
@@ -300,7 +351,11 @@ describe('Import pipeline', () => {
   });
 
   it('user-added programs stay private and unverified until an admin approves them', async () => {
-    const { programs } = await importPrograms([row({ source: 'user' })], { geocoder, cbsa, createdByCouple: 'couple-1' });
+    const { programs } = await importPrograms([row({ source: 'user' })], {
+      geocoder,
+      cbsa,
+      createdByCouple: 'couple-1',
+    });
     expect(programs[0]).toMatchObject({ createdByCouple: 'couple-1', verified: false });
   });
 });

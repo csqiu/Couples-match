@@ -7,7 +7,17 @@ describe('safeNext', () => {
     expect(safeNext('/invite/abc?x=1#y')).toBe('/invite/abc?x=1#y');
   });
   it('refuses anything that leaves the site', () => {
-    for (const bad of ['//evil.com', '/\\evil.com', '/\\/evil.com', 'https://evil.com', 'evil.com', '/\t/evil.com', '', null, undefined]) {
+    for (const bad of [
+      '//evil.com',
+      '/\\evil.com',
+      '/\\/evil.com',
+      'https://evil.com',
+      'evil.com',
+      '/\t/evil.com',
+      '',
+      null,
+      undefined,
+    ]) {
       expect(safeNext(bad)).toBe('/app');
     }
   });

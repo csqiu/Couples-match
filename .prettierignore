@@ -1,0 +1,17 @@
+# Generated or vendored: never reformat.
+pnpm-lock.yaml
+packages/db/src/supabase.types.ts
+supabase/seed/
+supabase/templates/
+packages/data/seed/
+nrmp-directory/
+apps/web/public/
+apps/web/next-env.d.ts
+
+# Prose is written by hand; Prettier would rewrap it and realign tables.
+*.md
+
+# Build output
+.next/
+dist/
+coverage/

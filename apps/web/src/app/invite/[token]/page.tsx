@@ -22,12 +22,21 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
 
   let body;
   if (!invite || invite.status !== 'valid') {
-    const why = invite?.status === 'expired' ? 'has expired' : invite?.status === 'accepted' ? 'has already been used' : 'isn’t valid anymore';
+    const why =
+      invite?.status === 'expired'
+        ? 'has expired'
+        : invite?.status === 'accepted'
+          ? 'has already been used'
+          : 'isn’t valid anymore';
     body =
       invite?.status === 'declined' ? (
-        <p className="text-sm text-muted">This invite was declined. If you change your mind, ask {invite.inviter_name} to send a new one.</p>
+        <p className="text-sm text-muted">
+          This invite was declined. If you change your mind, ask {invite.inviter_name} to send a new one.
+        </p>
       ) : (
-        <p className="text-sm text-muted">This invite link {why}. Ask your partner to send a new one from their setup page.</p>
+        <p className="text-sm text-muted">
+          This invite link {why}. Ask your partner to send a new one from their setup page.
+        </p>
       );
   } else {
     const match = invite.match_type === 'main' ? 'the Main Residency Match' : `the ${invite.match_name} match`;
@@ -36,8 +45,8 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
     body = (
       <div className="flex flex-col gap-5">
         <p className="text-sm text-muted">
-          <strong className="text-text">{invite.inviter_name}</strong> invited you to build your Couples Match list together for{' '}
-          {match}, {invite.match_year}.
+          <strong className="text-text">{invite.inviter_name}</strong> invited you to build your Couples Match list
+          together for {match}, {invite.match_year}.
         </p>
         {!ctx && !invite.has_account ? (
           // New to Pairwise: one press creates the account and joins (DECISIONS #146).
@@ -77,7 +86,10 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
                   leaving={leaving?.text}
                   {...(leaving ? { label: leaving.label } : {})}
                 />
-                <DeclineForm action={declineInvite.bind(null, token)} stayWith={stayWith(ctx.couple, ctx.partner ? displayName(ctx.partner) : null)} />
+                <DeclineForm
+                  action={declineInvite.bind(null, token)}
+                  stayWith={stayWith(ctx.couple, ctx.partner ? displayName(ctx.partner) : null)}
+                />
               </>
             );
           })()

@@ -10,9 +10,20 @@ import { useFooterLift } from '@/lib/use-footer-lift';
  * A link to Buy Me a Coffee, drawn as one of our own pills. Their widget
  * script is not used: the CSP allows no third-party scripts (rank lists are sensitive).
  */
-export function CoffeeButton({ variant = 'secondary', className }: { variant?: 'primary' | 'secondary'; className?: string }) {
+export function CoffeeButton({
+  variant = 'secondary',
+  className,
+}: {
+  variant?: 'primary' | 'secondary';
+  className?: string;
+}) {
   return (
-    <a href={BRAND.donateUrl} target="_blank" rel="noreferrer" className={cn(buttonVariants({ variant, size: 'sm' }), 'print:hidden', className)}>
+    <a
+      href={BRAND.donateUrl}
+      target="_blank"
+      rel="noreferrer"
+      className={cn(buttonVariants({ variant, size: 'sm' }), 'print:hidden', className)}
+    >
       <span aria-hidden>☕</span> Buy Us a Coffee
     </a>
   );
@@ -38,7 +49,9 @@ export function FloatingCoffee({ onClose, docked = false }: { onClose: () => voi
       <span className="logo-mark" aria-hidden />
       <div className="min-w-0 leading-tight">
         <p className="font-display text-[15px] font-bold tracking-[-0.02em]">{BRAND.name}</p>
-        <p className="whitespace-nowrap text-xs text-muted"><span className="hidden sm:inline">Free to use. </span>Did it help?</p>
+        <p className="whitespace-nowrap text-xs text-muted">
+          <span className="hidden sm:inline">Free to use. </span>Did it help?
+        </p>
       </div>
       <CoffeeButton variant="primary" className="shrink-0" />
       <button
@@ -57,7 +70,11 @@ export function FloatingCoffee({ onClose, docked = false }: { onClose: () => voi
 export function FloatingStack({ children }: { children: ReactNode }) {
   const lift = useFooterLift();
   return (
-    <div data-floating style={{ marginBottom: lift }} className="pointer-events-none fixed inset-x-4 bottom-16 z-40 flex flex-col items-end gap-3 sm:inset-x-auto sm:right-6 sm:bottom-6 print:hidden">
+    <div
+      data-floating
+      style={{ marginBottom: lift }}
+      className="pointer-events-none fixed inset-x-4 bottom-16 z-40 flex flex-col items-end gap-3 sm:inset-x-auto sm:right-6 sm:bottom-6 print:hidden"
+    >
       {children}
     </div>
   );

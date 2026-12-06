@@ -9,21 +9,31 @@ describe('Database rows → engine input', () => {
       const { a, b, coupleId } = await activeCouple(db);
       const imIds = ['seed-mgh-internal-medicine', 'seed-jhh-internal-medicine', 'seed-ucsf-internal-medicine'];
       const pedsIds = ['seed-bch-pediatrics', 'seed-cnh-pediatrics', 'seed-ucsfbch-pediatrics'];
-      for (const [user, ids] of [[a, imIds], [b, pedsIds]] as const) {
+      for (const [user, ids] of [
+        [a, imIds],
+        [b, pedsIds],
+      ] as const) {
         await db.as(user);
         for (const [i, id] of ids.entries()) {
-          await db.query(`insert into individual_ranks (couple_id, user_id, program_id, rank, tier) values ($1, $2, $3, $4, $5)`, [
-            coupleId, user.id, id, i + 1, i === 0 ? 'A' : 'B',
-          ]);
+          await db.query(
+            `insert into individual_ranks (couple_id, user_id, program_id, rank, tier) values ($1, $2, $3, $4, $5)`,
+            [coupleId, user.id, id, i + 1, i === 0 ? 'A' : 'B'],
+          );
         }
       }
-      await db.query(`update couples set settings = '{"privacy": "private_tiers", "balance": 1.2}' where id = $1`, [coupleId]);
-      await db.query(`insert into pair_exclusions (couple_id, program_a, program_b, created_by) values ($1, 'NO_MATCH-main', $2, $3)`, [
-        coupleId, 'seed-ucsfbch-pediatrics', b.id,
+      await db.query(`update couples set settings = '{"privacy": "private_tiers", "balance": 1.2}' where id = $1`, [
+        coupleId,
       ]);
+      await db.query(
+        `insert into pair_exclusions (couple_id, program_a, program_b, created_by) values ($1, 'NO_MATCH-main', $2, $3)`,
+        [coupleId, 'seed-ucsfbch-pediatrics', b.id],
+      );
 
       // What the app would load, as partner B.
-      const couple = await db.one<CoupleData['couple']>('select id, partner_a, partner_b, match_type, settings from couples where id = $1', [coupleId]);
+      const couple = await db.one<CoupleData['couple']>(
+        'select id, partner_a, partner_b, match_type, settings from couples where id = $1',
+        [coupleId],
+      );
       const ranks = await db.query<CoupleData['ranks'][number]>(
         'select user_id, program_id, rank, tier, acceptable, note, nrmp_code from individual_ranks where couple_id = $1',
         [coupleId],
@@ -36,7 +46,15 @@ describe('Database rows → engine input', () => {
         'select program_a, program_b, reason from pair_exclusions where couple_id = $1',
         [coupleId],
       );
-      const input = buildEngineInput({ couple, programs, ranks, comparisons: [], pins: [], exclusions, exceptions: [] });
+      const input = buildEngineInput({
+        couple,
+        programs,
+        ranks,
+        comparisons: [],
+        pins: [],
+        exclusions,
+        exceptions: [],
+      });
 
       expect(input.lists[0].map((e) => e.programId)).toEqual(imIds);
       expect(input.lists[1].map((e) => e.programId)).toEqual(pedsIds);

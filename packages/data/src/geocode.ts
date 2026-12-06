@@ -29,7 +29,10 @@ export interface Geocoder {
   geocode(q: AddressQuery): Promise<GeocodeResult | null>;
 }
 
-type FetchLike = (url: string, init?: { headers?: Record<string, string> }) => Promise<{
+type FetchLike = (
+  url: string,
+  init?: { headers?: Record<string, string> },
+) => Promise<{
   ok: boolean;
   status: number;
   json(): Promise<unknown>;
@@ -40,7 +43,11 @@ export function formatAddress(q: AddressQuery): string {
 }
 
 /** Ensures at least `minIntervalMs` between calls. */
-export function throttle(minIntervalMs: number, now = () => Date.now(), sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))) {
+export function throttle(
+  minIntervalMs: number,
+  now = () => Date.now(),
+  sleep = (ms: number) => new Promise((r) => setTimeout(r, ms)),
+) {
   let last = -Infinity;
   let chain: Promise<void> = Promise.resolve();
   return () => {
@@ -119,7 +126,8 @@ export class NominatimGeocoder implements Geocoder {
     const h = hits[0];
     const kind = h.type ?? '';
     // A building or hospital hit is better than a street or a city centroid.
-    const confidence = kind === 'hospital' || kind === 'house' || kind === 'building' ? 0.85 : kind === 'city' ? 0.3 : 0.6;
+    const confidence =
+      kind === 'hospital' || kind === 'house' || kind === 'building' ? 0.85 : kind === 'city' ? 0.3 : 0.6;
     return { lat: Number(h.lat), lon: Number(h.lon), confidence, source: 'nominatim', matchedAddress: h.display_name };
   }
 }

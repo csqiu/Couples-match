@@ -16,7 +16,9 @@ export async function sendMagicLink(_: LoginState, form: FormData): Promise<Logi
   // "Use a different email": back to the empty form.
   const intent = form.get('intent');
   if (intent === 'change-email') return {};
-  const email = String(form.get('email') ?? '').trim().toLowerCase();
+  const email = String(form.get('email') ?? '')
+    .trim()
+    .toLowerCase();
   // "Send a new email" from the Check your email screen: on failure, stay on that screen,
   // because the code already sent still works (DECISIONS #150).
   const resend = intent === 'resend';
@@ -27,7 +29,8 @@ export async function sendMagicLink(_: LoginState, form: FormData): Promise<Logi
     options: { emailRedirectTo: `${APP_URL}/auth/callback?next=${encodeURIComponent(safeNext(form.get('next')))}` },
   });
   if (error) {
-    if (error.status === 429) return { error: emailRefusedMessage(error.message, email), ...(resend ? { sent: email } : {}) };
+    if (error.status === 429)
+      return { error: emailRefusedMessage(error.message, email), ...(resend ? { sent: email } : {}) };
     if (mightBeBetaFull(error.message)) {
       const { data: full } = await supabase.rpc('beta_is_full');
       return { error: signupRefusal(error.message, !!full) === 'full' ? BETA_FULL_MESSAGE : SIGNUP_FAILED_MESSAGE };
@@ -48,7 +51,9 @@ export interface CodeState {
  * the person does, which uses it up; a code can't be used that way (DECISIONS #145).
  */
 export async function verifyCode(_: CodeState, form: FormData): Promise<CodeState> {
-  const email = String(form.get('email') ?? '').trim().toLowerCase();
+  const email = String(form.get('email') ?? '')
+    .trim()
+    .toLowerCase();
   const code = normalizeCode(form.get('code'));
   const typed = String(form.get('code') ?? '').slice(0, 20);
   if (!code) return { error: 'Enter the 6-digit code from the email.', code: typed };
@@ -56,7 +61,10 @@ export async function verifyCode(_: CodeState, form: FormData): Promise<CodeStat
   const { error } = await supabase.auth.verifyOtp({ email, token: code, type: 'email' });
   if (error) {
     if (error.status === 429) return { error: 'Too many tries. Wait a few minutes, then try again.', code: typed };
-    return { error: 'That code didn’t work. Check it, or send a new email. Each code works once, for 60 minutes.', code: typed };
+    return {
+      error: 'That code didn’t work. Check it, or send a new email. Each code works once, for 60 minutes.',
+      code: typed,
+    };
   }
   redirect(safeNext(form.get('next')));
 }

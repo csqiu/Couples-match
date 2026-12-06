@@ -68,7 +68,10 @@ export async function deferQuestion(left: string, right: string, flag: boolean):
 /** Flags a question to discuss together, or unflags it. */
 export async function setQuestionFlag(left: string, right: string, flag: boolean): Promise<{ error?: string }> {
   if (!PAIR.test(left) || !PAIR.test(right)) return { error: 'Unknown pair.' };
-  return updateCoupleSettings((s) => ({ ...s, flaggedQuestions: withKey(s.flaggedQuestions, questionKey(left, right), flag) }));
+  return updateCoupleSettings((s) => ({
+    ...s,
+    flaggedQuestions: withKey(s.flaggedQuestions, questionKey(left, right), flag),
+  }));
 }
 
 /** Takes back an answer (its pin, if any, goes with it). */

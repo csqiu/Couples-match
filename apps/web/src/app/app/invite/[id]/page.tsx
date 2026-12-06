@@ -21,7 +21,9 @@ export default async function InAppInvitePage({ params }: { params: Promise<{ id
   const { data } = await supabase.rpc('my_pending_invites');
   const invite = data?.find((i) => i.invite_id === id);
   const ctx = await getContext();
-  const leaving = invite ? leavingNotice(ctx?.couple, ctx?.partner ? displayName(ctx.partner) : null, invite.match_year) : null;
+  const leaving = invite
+    ? leavingNotice(ctx?.couple, ctx?.partner ? displayName(ctx.partner) : null, invite.match_year)
+    : null;
 
   return (
     <Card tone="strong" className="mx-auto mt-6 max-w-md p-6 sm:p-[30px]">
@@ -29,8 +31,9 @@ export default async function InAppInvitePage({ params }: { params: Promise<{ id
       {invite ? (
         <div className="flex flex-col gap-5">
           <p className="text-sm text-muted">
-            <strong className="text-text">{invite.inviter_name}</strong> invited you to build your Couples Match list together for{' '}
-            {invite.match_type === 'main' ? 'the Main Residency Match' : `the ${invite.match_name} match`}, {invite.match_year}.
+            <strong className="text-text">{invite.inviter_name}</strong> invited you to build your Couples Match list
+            together for {invite.match_type === 'main' ? 'the Main Residency Match' : `the ${invite.match_name} match`},{' '}
+            {invite.match_year}.
           </p>
           <AcceptForm
             action={acceptMyInvite.bind(null, id)}
@@ -38,12 +41,17 @@ export default async function InAppInvitePage({ params }: { params: Promise<{ id
             leaving={leaving?.text}
             {...(leaving ? { label: leaving.label } : {})}
           />
-          <DeclineForm action={declineMyInvite.bind(null, id)} stayWith={stayWith(ctx?.couple, ctx?.partner ? displayName(ctx.partner) : null)} />
+          <DeclineForm
+            action={declineMyInvite.bind(null, id)}
+            stayWith={stayWith(ctx?.couple, ctx?.partner ? displayName(ctx.partner) : null)}
+          />
         </div>
       ) : (
         <p className="text-sm text-muted">
           This invite isn’t open anymore. It may have been accepted, cancelled or expired.{' '}
-          <Link href="/app" className="underline underline-offset-2">Back to Pairwise</Link>
+          <Link href="/app" className="underline underline-offset-2">
+            Back to Pairwise
+          </Link>
         </p>
       )}
     </Card>

@@ -42,22 +42,34 @@ export function ImportView() {
       <div>
         <h1 className="page-title">Import programs</h1>
         <p className="mt-1 max-w-2xl text-sm text-muted">
-          Upload a spreadsheet saved as CSV. Each row is looked up on the map, its specialty matched to our list, and checked against
-          programs already listed. Nothing is saved until you confirm. Only import from sources we’re allowed to use
-          (see docs/data-sources.md).
+          Upload a spreadsheet saved as CSV. Each row is looked up on the map, its specialty matched to our list, and
+          checked against programs already listed. Nothing is saved until you confirm. Only import from sources we’re
+          allowed to use (see docs/data-sources.md).
         </p>
       </div>
 
       <Card className="flex flex-col gap-3 p-4 sm:p-4">
         <p className="text-sm">
-          Columns (first row): <code className="rounded bg-surface-2 px-1 text-xs">{COLUMNS}</code>. Only name, specialty, city and state are required. Up to 300 rows per file.
+          Columns (first row): <code className="rounded bg-surface-2 px-1 text-xs">{COLUMNS}</code>. Only name,
+          specialty, city and state are required. Up to 300 rows per file.
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="CSV file" htmlFor={`${id}-file`}>
-            <Input id={`${id}-file`} type="file" accept=".csv,text/csv" className="py-2" onChange={(e) => onFile(e.target.files?.[0])} />
+            <Input
+              id={`${id}-file`}
+              type="file"
+              accept=".csv,text/csv"
+              className="py-2"
+              onChange={(e) => onFile(e.target.files?.[0])}
+            />
           </Field>
           <Field label="Source name" htmlFor={`${id}-src`} hint="Where the data came from; recorded on every program.">
-            <Input id={`${id}-src`} value={source} onChange={(e) => setSource(e.target.value)} placeholder="e.g. acgme-2027" />
+            <Input
+              id={`${id}-src`}
+              value={source}
+              onChange={(e) => setSource(e.target.value)}
+              placeholder="e.g. acgme-2027"
+            />
           </Field>
         </div>
         <Button
@@ -73,15 +85,23 @@ export function ImportView() {
             })
           }
         >
-          <Upload className="h-4 w-4" aria-hidden /> {busy && !preview ? 'Finding programs on the map… (about a second a row)' : `Check ${fileName || 'file'}`}
+          <Upload className="h-4 w-4" aria-hidden />{' '}
+          {busy && !preview ? 'Finding programs on the map… (about a second a row)' : `Check ${fileName || 'file'}`}
         </Button>
-        {error ? <p className="text-sm text-danger" role="alert">{error}</p> : null}
+        {error ? (
+          <p className="text-sm text-danger" role="alert">
+            {error}
+          </p>
+        ) : null}
       </Card>
 
       {saved ? (
         <Card className="p-4 text-sm sm:p-4" role="status">
           Saved: {saved.inserted} new, {saved.updated} updated. Anything flagged is now in the{' '}
-          <Link href="/admin" className="text-accent underline">review queue</Link>.
+          <Link href="/admin" className="text-accent underline">
+            review queue
+          </Link>
+          .
         </Card>
       ) : null}
 
@@ -89,9 +109,11 @@ export function ImportView() {
         <Card className="flex flex-col gap-4 p-4 sm:p-4" data-testid="import-preview">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm">
-              <strong>{preview.rows}</strong> rows → <strong>{preview.programs.filter((p) => !p.isUpdate).length}</strong> new,{' '}
-              <strong>{preview.programs.filter((p) => p.isUpdate).length}</strong> updates, <strong>{flagged.length}</strong> flagged for review,{' '}
-              <strong>{preview.duplicates.length}</strong> skipped as possible duplicates, <strong>{preview.rejected.length}</strong> rejected.
+              <strong>{preview.rows}</strong> rows →{' '}
+              <strong>{preview.programs.filter((p) => !p.isUpdate).length}</strong> new,{' '}
+              <strong>{preview.programs.filter((p) => p.isUpdate).length}</strong> updates,{' '}
+              <strong>{flagged.length}</strong> flagged for review, <strong>{preview.duplicates.length}</strong> skipped
+              as possible duplicates, <strong>{preview.rejected.length}</strong> rejected.
             </p>
             <Button
               disabled={busy || !preview.programs.length}
@@ -112,7 +134,11 @@ export function ImportView() {
             {preview.programs.map((p) => (
               <Row key={p.id} name={p.name} detail={`${p.specialtyName} · ${p.address}`}>
                 {p.isUpdate ? <Badge>Update</Badge> : <Badge tone="accent">New</Badge>}
-                {p.reasons.map((r) => <Badge key={r} tone="warn">{REASON[r] ?? r}</Badge>)}
+                {p.reasons.map((r) => (
+                  <Badge key={r} tone="warn">
+                    {REASON[r] ?? r}
+                  </Badge>
+                ))}
               </Row>
             ))}
           </Section>

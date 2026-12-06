@@ -90,13 +90,22 @@ function useEngineResult<T>(makeRequest: () => EngineRequest, key: string) {
 }
 
 export function useAnalysis(data: CoupleData, opts: AnalyzeOptions) {
-  return useEngineResult<import('./analysis').Analysis>(() => ({ kind: 'analyze', data, opts }), JSON.stringify(['a', data, opts]));
+  return useEngineResult<import('./analysis').Analysis>(
+    () => ({ kind: 'analyze', data, opts }),
+    JSON.stringify(['a', data, opts]),
+  );
 }
 
 export function useFinalList(data: CoupleData, opts: ListOptions) {
-  return useEngineResult<import('./final-list').FinalList>(() => ({ kind: 'list', data, opts }), JSON.stringify(['l', data, opts]));
+  return useEngineResult<import('./final-list').FinalList>(
+    () => ({ kind: 'list', data, opts }),
+    JSON.stringify(['l', data, opts]),
+  );
 }
 
 export function useExplore(data: CoupleData, opts: import('./explore').ExploreOptions) {
-  return useEngineResult<import('./explore').ExploreResult>(() => ({ kind: 'explore', data, opts }), JSON.stringify(['e', data, opts]));
+  return useEngineResult<import('./explore').ExploreResult>(
+    () => ({ kind: 'explore', data, opts }),
+    JSON.stringify(['e', data, opts]),
+  );
 }

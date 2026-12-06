@@ -18,7 +18,17 @@ import { allOpenQuestions, nextQuestions } from '../questions';
 import { rankPairs } from '../rank';
 import { createRng } from '../rng';
 import { scorePairs } from '../scoring';
-import type { Comparison, CoupleSettings, EngineInput, ModelLayout, ModelParams, PairId, ProgramInfo, RankEntry, Tier } from '../types';
+import type {
+  Comparison,
+  CoupleSettings,
+  EngineInput,
+  ModelLayout,
+  ModelParams,
+  PairId,
+  ProgramInfo,
+  RankEntry,
+  Tier,
+} from '../types';
 
 const METROS = [
   { name: 'Boston', lat: 42.36, lon: -71.06, cbsa: '14460' },
@@ -157,7 +167,9 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
   const rng = createRng(input.seed * 31 + (strategy === 'active' ? 1 : 2));
   const pairs = buildCandidates(input);
   const graph = buildConstraintGraph(pairs, input);
-  const engineInput: EngineInput = opts.engineSettings ? { ...input, settings: { ...input.settings, ...opts.engineSettings } } : input;
+  const engineInput: EngineInput = opts.engineSettings
+    ? { ...input, settings: { ...input.settings, ...opts.engineSettings } }
+    : input;
   const byId = new Map(pairs.map((p) => [p.id, p]));
   const layout = buildLayout(pairs);
 
