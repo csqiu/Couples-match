@@ -1384,6 +1384,13 @@ linked to the entries below. Later entries often change earlier ones; entries ma
      - `ListView` itself keeps the drag and drop, moves, clashes and the shown order,
        because those share most of the page's state. Split them next if the file grows.
 
+163. **The theme warm-up is split by step** (`apps/web/src/app/warmup/`). `warmup-flow.tsx`
+     was 754 lines, the largest file in the app; it's now about 260 and keeps the step bar,
+     the saved progress and the intro. Ranking (`warmup-rank.tsx`), this or that
+     (`warmup-compare.tsx`) and the ordered themes (`warmup-themes.tsx`) moved out as they
+     were. Layout only: nothing changed on screen. Its one lint warning (reading saved
+     progress in an effect) is fixed with the other React warnings, in their own change.
+
 164. **No lint warnings left; React's compiler rules are errors.** The 21 warnings from #161
      are fixed, and `set-state-in-effect`, `refs`, `purity` and `exhaustive-deps` now fail
      CI. Four patterns replaced them; use them in new code:

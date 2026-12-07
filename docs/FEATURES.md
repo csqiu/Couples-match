@@ -154,7 +154,7 @@ Email sign-in with a 6-digit code or a link; Google sign-in is optional.
 ## Public pages
 
 - **Landing** (`/`): `app/page.tsx`, `components/landing/`, `lib/merge-animation.ts` (tested in `lib/merge-animation.test.ts`). Decisions #97, #141–142.
-- **Theme warm-up** (`/warmup`): `app/warmup/warmup-flow.tsx`, `lib/warmup.ts` (tested in `lib/warmup.test.ts`). Decision #140.
+- **Theme warm-up** (`/warmup`): `app/warmup/warmup-flow.tsx` (steps and saved progress), `app/warmup/warmup-rank.tsx` (rank fonts and colors), `app/warmup/warmup-compare.tsx` (this or that), `app/warmup/warmup-themes.tsx` (the ordered themes), `lib/warmup.ts` (tested in `lib/warmup.test.ts`). Decision #140.
 - **Guides** (`/guides`, `/guides/[slug]`): content in `content/guides.ts`, rendering in `lib/guide-html.ts` (tested in `lib/guides.test.ts`). In-app help panel: `components/help-panel.tsx`, `lib/help.ts`. Decision #133.
 - **Privacy and terms**: `app/privacy/page.tsx`, `app/terms/page.tsx`, content in `content/legal.ts`.
 - **Branding** (name, colours, links): `brand.ts`. Decision #55.
