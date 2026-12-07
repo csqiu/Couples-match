@@ -158,8 +158,8 @@ export interface SimulationOptions {
    * which build the true order). For comparing rule sets against the same hidden couple.
    */
   engineSettings?: Partial<CoupleSettings>;
-  /** Only ask easy comparisons (isEasyComparison). Experimental. */
-  easyOnly?: boolean;
+  /** Ask only easy comparisons, or easy ones first (QuestionOptions.easy). Experimental. */
+  easy?: 'only' | 'first';
   /** Question window in list positions. Default: the engine's own (scaled with list size). */
   window?: number;
 }
@@ -182,12 +182,14 @@ export interface SimulationResult {
   listRelevantByQuestion: number[];
   /** Open questions before any answer. */
   poolSize: number;
+  /** Answers to questions that weren't easy comparisons. */
+  hardAnswers: number;
   /** Mean time to choose a question, in ms. */
   pickMs: number;
 }
 
 export function simulateCouple(input: EngineInput, truth: ModelParams, opts: SimulationOptions): SimulationResult {
-  const { strategy, questions = 40, noise = 0.1, particles, topK = 100, perProgram = false, window, easyOnly } = opts;
+  const { strategy, questions = 40, noise = 0.1, particles, topK = 100, perProgram = false, window, easy } = opts;
   const rng = createRng(input.seed * 31 + (strategy === 'active' ? 1 : 2));
   const pairs = buildCandidates(input);
   const graph = buildConstraintGraph(pairs, input);
@@ -212,6 +214,7 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
   let doneAt: number | null = null;
   let doneAtWholeList: number | null = null;
   let poolSize = 0;
+  let hardAnswers = 0;
   const listTau: number[] = [];
   const listRelevant: number[] = [];
   let pickMs = 0;
@@ -228,20 +231,21 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
     listRelevant.push(kendallTauRelevant(trueOrder, list.position, LIST_ROWS));
     if (doneAt === null && learningStatus(list, posterior, comparisons).done) doneAt = q;
     if (doneAtWholeList === null && learningStatus(list, posterior, comparisons, LIST_ROWS).done) doneAtWholeList = q;
-    if (q === 0) poolSize = allOpenQuestions(list, posterior, { window, easyOnly }).length;
+    if (q === 0) poolSize = allOpenQuestions(list, posterior, { window, easy }).length;
     if (q === questions) break;
 
     // The random baseline draws from the same pool (same window) as the active strategy.
     const t0 = performance.now();
     const pick =
       strategy === 'active'
-        ? nextQuestions(list, posterior, 1, { comparisons, window, easyOnly })[0]
+        ? nextQuestions(list, posterior, 1, { comparisons, window, easy })[0]
         : (() => {
-            const open = allOpenQuestions(list, posterior, { comparisons, window, easyOnly });
+            const open = allOpenQuestions(list, posterior, { comparisons, window, easy });
             return open.length ? open[Math.floor(rng.next() * open.length)] : undefined;
           })();
     pickMs += performance.now() - t0;
     if (!pick) break;
+    if (!pick.easy) hardAnswers++;
 
     const diff = trueScore(pick.left) - trueScore(pick.right);
     let winner: Comparison['winner'] = diff >= 0 ? 'left' : 'right';
@@ -262,6 +266,7 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
     listTauByQuestion: listTau,
     listRelevantByQuestion: listRelevant,
     poolSize,
+    hardAnswers,
     pickMs: comparisons.length ? pickMs / comparisons.length : 0,
   };
 }

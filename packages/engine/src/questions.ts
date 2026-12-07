@@ -94,6 +94,8 @@ export interface Question {
   tradeoff: boolean;
   /** One pair gives one partner Tier A, the other pair the other partner: left to the couple. */
   clash: boolean;
+  /** The two pairs share a program, or one of them is Together (isEasyComparison). */
+  easy: boolean;
   value: number;
   kind: 'calibration' | 'active';
 }
@@ -105,8 +107,12 @@ export interface QuestionOptions {
   window?: number;
   /** Questions (questionKey) the couple chose to come back to later: not asked for now. */
   skip?: Iterable<string>;
-  /** Only ask comparisons that are easy to picture (isEasyComparison). Experimental: bench only. */
-  easyOnly?: boolean;
+  /**
+   * Experimental (bench only). 'only': ask just the comparisons that are easy to picture
+   * (isEasyComparison). 'first': ask those while any is useful, then fall back to every
+   * open question, so rows that only a harder comparison can settle still get asked.
+   */
+  easy?: 'only' | 'first';
 }
 
 /**
@@ -163,7 +169,7 @@ interface Ctx {
   asked: Set<string>;
   /** Scratch space for feature differences. */
   diff: Float64Array;
-  easyOnly: boolean;
+  easy?: 'only' | 'first';
 }
 
 function makeCtx(
@@ -171,7 +177,7 @@ function makeCtx(
   posterior: Posterior,
   comparisons: Comparison[],
   skip: Iterable<string> = [],
-  easyOnly = false,
+  easy?: 'only' | 'first',
 ): Ctx {
   const g = list.graph;
   const position = new Int32Array(g.n);
@@ -189,7 +195,7 @@ function makeCtx(
     impactPrefix,
     asked: new Set([...comparisons.map((c) => questionKey(c.left, c.right)), ...skip]),
     diff: new Float64Array(posterior.layout?.dim ?? THETA_DIM),
-    easyOnly,
+    easy,
   };
 }
 
@@ -217,6 +223,7 @@ function evaluate(ctx: Ctx, u: number, v: number, kind: Question['kind']): Quest
     impact,
     tradeoff,
     clash,
+    easy: isEasyComparison(ctx.g.pairs[u], ctx.g.pairs[v]),
     value: uncertainty * impact * (tradeoff ? TRADEOFF_BOOST : 1) * (clash ? TIER_CLASH_BOOST : 1),
     kind,
   };
@@ -262,13 +269,22 @@ function openQuestions(list: RankedList, ctx: Ctx, window: number): Array<[numbe
       const u = order[i];
       const v = order[j];
       if (hardOrdered(ctx.closure, u, v)) continue;
-      if (ctx.easyOnly && !isEasyComparison(ctx.g.pairs[u], ctx.g.pairs[v])) continue;
+      if (ctx.easy === 'only' && !isEasyComparison(ctx.g.pairs[u], ctx.g.pairs[v])) continue;
       if (ctx.asked.has(questionKey(ctx.g.pairs[u].id, ctx.g.pairs[v].id))) continue;
       if (moot(ctx, u, v)) continue;
       out.push([u, v]);
     }
   }
   return out;
+}
+
+const useful = (q: Question) => q.uncertainty > ASK_MIN_UNCERTAINTY;
+
+/** With easy: 'first', the easy questions while any of them is useful; otherwise every question. */
+function easyFirst(ctx: Ctx, qs: Question[]): Question[] {
+  if (ctx.easy !== 'first') return qs;
+  const easy = qs.filter((q) => q.easy);
+  return easy.some(useful) ? easy : qs;
 }
 
 const byValue = (a: Question, b: Question) =>
@@ -281,7 +297,7 @@ const byValue = (a: Question, b: Question) =>
  * question that trades one partner's program against the other's at the same distance.
  */
 export function calibrationQuestions(list: RankedList, posterior: Posterior, opts: QuestionOptions = {}): Question[] {
-  const ctx = makeCtx(list, posterior, opts.comparisons ?? [], opts.skip, opts.easyOnly);
+  const ctx = makeCtx(list, posterior, opts.comparisons ?? [], opts.skip, opts.easy);
   const g = ctx.g;
   const templates: Array<[Band, Band] | 'partners'> = [
     ['apart', 'together'],
@@ -293,7 +309,9 @@ export function calibrationQuestions(list: RankedList, posterior: Posterior, opt
   ];
   // Calibrate near the top of the list, where it matters: search the top 30 positions
   // first and widen only if a template finds nothing there.
-  const all = openQuestions(list, ctx, Math.max(opts.window ?? listWindow(ctx.g), 40));
+  const all = openQuestions(list, ctx, Math.max(opts.window ?? listWindow(ctx.g), 40)).filter(
+    ([u, v]) => !ctx.easy || isEasyComparison(g.pairs[u], g.pairs[v]),
+  );
   const pools = CALIBRATION_SEARCH_DEPTHS.map((depth) =>
     all.filter(([u, v]) => ctx.position[u] < depth && ctx.position[v] < depth),
   );
@@ -361,13 +379,15 @@ export function nextQuestions(list: RankedList, posterior: Posterior, k = 1, opt
   }
   if (out.length >= k) return out;
 
-  const ctx = makeCtx(list, posterior, comparisons, opts.skip, opts.easyOnly);
-  const candidates = openQuestions(list, ctx, opts.window ?? listWindow(ctx.g))
-    .map(([u, v]) => evaluate(ctx, u, v, 'active'))
-    .filter((q) => !seen.has(questionKey(q.left, q.right)))
-    .sort(byValue);
+  const ctx = makeCtx(list, posterior, comparisons, opts.skip, opts.easy);
+  const candidates = easyFirst(
+    ctx,
+    openQuestions(list, ctx, opts.window ?? listWindow(ctx.g))
+      .map(([u, v]) => evaluate(ctx, u, v, 'active'))
+      .filter((q) => !seen.has(questionKey(q.left, q.right))),
+  ).sort(byValue);
   // Nothing useful left: the model is near-certain of every question still open.
-  if (!candidates.some((q) => q.uncertainty > ASK_MIN_UNCERTAINTY)) return out;
+  if (!candidates.some(useful)) return out;
   for (const q of candidates) {
     if (out.length >= k) break;
     out.push(q);
@@ -377,8 +397,11 @@ export function nextQuestions(list: RankedList, posterior: Posterior, k = 1, opt
 
 /** Every open question (unordered by the hard graph, within the window, not yet asked). Used for baselines. */
 export function allOpenQuestions(list: RankedList, posterior: Posterior, opts: QuestionOptions = {}): Question[] {
-  const ctx = makeCtx(list, posterior, opts.comparisons ?? [], opts.skip, opts.easyOnly);
-  return openQuestions(list, ctx, opts.window ?? listWindow(ctx.g)).map(([u, v]) => evaluate(ctx, u, v, 'active'));
+  const ctx = makeCtx(list, posterior, opts.comparisons ?? [], opts.skip, opts.easy);
+  return easyFirst(
+    ctx,
+    openQuestions(list, ctx, opts.window ?? listWindow(ctx.g)).map(([u, v]) => evaluate(ctx, u, v, 'active')),
+  );
 }
 
 // ---------------------------------------------------------------------------
