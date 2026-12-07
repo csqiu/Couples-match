@@ -15,7 +15,12 @@ export function HelpPanel({ pages }: { pages: Record<string, HelpSection[]> }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => setOpen(false), [pathname]);
+  // A new page closes the panel.
+  const [shownFor, setShownFor] = useState(pathname);
+  if (pathname !== shownFor) {
+    setShownFor(pathname);
+    setOpen(false);
+  }
   useEffect(() => {
     if (!open) return;
     closeRef.current?.focus();

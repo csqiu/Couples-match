@@ -12,7 +12,8 @@ const EASE = 'cubic-bezier(0.45, 0, 0.2, 1)';
 export function MergeBackdrop() {
   const ref = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 1440, h: 900 });
-  const [step, setStep] = useState(STILL_STEP);
+  // The animation's beat; with reduced motion the still frame is shown instead.
+  const [beat, setBeat] = useState(0);
   const [still, setStill] = useState(true);
 
   useEffect(() => {
@@ -35,24 +36,24 @@ export function MergeBackdrop() {
   }, []);
 
   useEffect(() => {
-    if (still) {
-      setStep(STILL_STEP);
-      return;
-    }
+    if (still) return;
     let s = 0;
     let timer: ReturnType<typeof setTimeout>;
     const tick = () => {
       timer = setTimeout(() => {
         s = (s + 1) % BEATS.length;
-        setStep(s);
+        setBeat(s);
         tick();
       }, BEATS[s]);
     };
-    setStep(0);
     tick();
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      setBeat(0); // the next run starts from the top
+    };
   }, [still]);
 
+  const step = still ? STILL_STEP : beat;
   const g = geometry(size.w, size.h);
   const f = frame(step, g);
   const half = g.pw / 2;

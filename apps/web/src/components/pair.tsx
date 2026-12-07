@@ -9,7 +9,7 @@
  * full name one size up; distance is always the band chip; numbers are mono. Colour is never
  * the only cue: order (partner 1 first / on top) and the names say whose program it is.
  */
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useId, useRef, useState, type ReactNode } from 'react';
 import { Avatar } from '@/components/avatar';
 import { MiniMap } from '@/components/mini-map';
 import { BandBadge } from '@/components/proximity';
@@ -275,15 +275,17 @@ export function PairDetails({
   const root = useRef<HTMLDivElement>(null);
   const id = useId();
 
+  // Always the latest close(), without re-adding the listeners on every render.
+  const closeNow = useEffectEvent(() => close());
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeNow();
     // A press outside closes it, except on controls that act on it (marked data-keep-details).
     const onDown = (e: PointerEvent) =>
       root.current &&
       !root.current.contains(e.target as Node) &&
       !(e.target as Element).closest?.('[data-keep-details]') &&
-      close();
+      closeNow();
     document.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', onDown);
     return () => {

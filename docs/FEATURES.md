@@ -215,5 +215,6 @@ Builds `supabase/seed/programs.sql` from the NRMP directory. Never edit that fil
 - **Proximity colours:** `components/proximity.tsx` (#75)
 - **App shell and progress rail:** `components/app-shell.tsx`, `components/progress-rail.tsx`
 - **Primitives:** `components/ui/`
-- **Looks (fonts and palettes), theme toggle:** `lib/looks.ts`, `components/theme-toggle.tsx`, `components/look-preview.tsx`
+- **Looks (fonts and palettes), theme toggle:** `lib/looks.ts`, `lib/use-saved-look.ts`, `components/theme-toggle.tsx`, `components/look-preview.tsx`
+- **Browser-only values** (after hydration, a ticking clock): `lib/use-hydrated.ts` (tested in `lib/use-hydrated.test.ts`) (#164)
 - **Accessibility and phone layout:** e2e `layout-a11y.spec.ts`, `layout.spec.ts` (#96)

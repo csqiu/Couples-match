@@ -66,13 +66,15 @@ function useEngineResult<T>(makeRequest: () => EngineRequest, key: string) {
   const call = useEngine();
   const [result, setResult] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(true);
   const [attempt, setAttempt] = useState(0);
+  // Busy until the run for these inputs (and this attempt) has finished.
+  const run = `${attempt}:${key}`;
+  const [finished, setFinished] = useState<string | null>(null);
+  const busy = finished !== run;
   const latest = useRef(0);
 
   useEffect(() => {
     const id = ++latest.current;
-    setBusy(true);
     call(makeRequest())
       .then((r) => {
         if (id !== latest.current) return;
@@ -80,9 +82,10 @@ function useEngineResult<T>(makeRequest: () => EngineRequest, key: string) {
         setError(null);
       })
       .catch((e: Error) => id === latest.current && setError(e.message))
-      .finally(() => id === latest.current && setBusy(false));
+      .finally(() => id === latest.current && setFinished(run));
+    // makeRequest is a new function every render; `key` stands for its inputs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, call, attempt]);
+  }, [run, call]);
 
   /** Runs the same request again (after an error). */
   const retry = useCallback(() => setAttempt((n) => n + 1), []);

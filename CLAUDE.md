@@ -30,7 +30,7 @@ pnpm check                         # everything below except e2e: run before eve
 pnpm check:migrations              # migration names and numbering
 pnpm check:docs                    # file paths in docs/FEATURES.md, the summary and this file exist
 pnpm format                        # Prettier: format everything (format:check only checks)
-pnpm lint                          # ESLint: errors fail CI; warnings are to fix when nearby
+pnpm lint                          # ESLint: errors fail CI (there are no warnings left; keep it so)
 pnpm typecheck
 pnpm test                          # all packages; skips database tests if there's no database
 pnpm test:db                       # database tests; needs Postgres + PostGIS or DATABASE_URL
@@ -51,7 +51,10 @@ build on every PR. Don't merge a red PR, and never skip or delete a test to make
 - Add or update tests with every engine/lib change.
 - Run `pnpm format` before committing. Don't hand-format or fight Prettier.
 - Don't silence ESLint errors; fix them. An `eslint-disable` needs a comment saying why.
-  When you work in a file with lint warnings, fix them there.
+- React: don't call setState straight in an effect or touch refs during render (lint errors).
+  For browser-only values use `apps/web/src/lib/use-hydrated.ts` (`useHydrated`, `useNow`)
+  or `apps/web/src/lib/use-saved-look.ts`; for state that follows a prop, compare with the
+  previous prop while rendering. DECISIONS.md #164 has the patterns.
 - Added, moved or renamed a feature's files? Update `docs/FEATURES.md` in the same PR.
 - Keep files small. When a file you're working in is over ~500 lines (e.g.
   `apps/web/src/app/warmup/warmup-flow.tsx`), split out the part you're changing.

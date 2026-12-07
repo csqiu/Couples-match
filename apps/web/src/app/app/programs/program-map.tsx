@@ -1,7 +1,7 @@
 'use client';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { GeoJSONSource, MapLayerMouseEvent, Map as MlMap } from 'maplibre-gl';
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { MapPoint } from './types';
 
 const STYLE = {
@@ -34,8 +34,11 @@ export function ProgramMap({
 }) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<MlMap | null>(null);
-  const latest = useRef(points);
-  latest.current = points;
+  // The map is built once; its layers read the latest pins and colours when (re)drawn.
+  const latest = useRef({ points, mySlot });
+  useLayoutEffect(() => {
+    latest.current = { points, mySlot };
+  });
 
   useEffect(() => {
     let disposed = false;
@@ -57,7 +60,7 @@ export function ProgramMap({
 
       const addLayers = () => {
         if (m.getSource('programs')) return;
-        m.addSource('programs', { type: 'geojson', data: toGeoJSON(latest.current) });
+        m.addSource('programs', { type: 'geojson', data: toGeoJSON(latest.current.points) });
         m.addLayer({
           id: 'partner',
           type: 'circle',
@@ -67,7 +70,7 @@ export function ProgramMap({
             'circle-radius': 7,
             'circle-color': 'rgba(0,0,0,0)',
             'circle-stroke-width': 2.5,
-            'circle-stroke-color': css(mySlot === 1 ? '--partner-2' : '--partner-1'),
+            'circle-stroke-color': css(latest.current.mySlot === 1 ? '--partner-2' : '--partner-1'),
           },
         });
         m.addLayer({
@@ -77,7 +80,7 @@ export function ProgramMap({
           filter: ['==', ['get', 'owner'], 'me'],
           paint: {
             'circle-radius': 5.5,
-            'circle-color': css(mySlot === 1 ? '--partner-1' : '--partner-2'),
+            'circle-color': css(latest.current.mySlot === 1 ? '--partner-1' : '--partner-2'),
             'circle-stroke-width': 1.5,
             'circle-stroke-color': css('--surface'),
           },
@@ -95,7 +98,7 @@ export function ProgramMap({
           m.on('mouseenter', layer, () => (m.getCanvas().style.cursor = 'pointer'));
           m.on('mouseleave', layer, () => (m.getCanvas().style.cursor = ''));
         }
-        fit(m, latest.current);
+        fit(m, latest.current.points);
         m.once('idle', () => exposePins(m));
       };
       m.on('style.load', addLayers);

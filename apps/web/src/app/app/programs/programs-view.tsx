@@ -133,7 +133,7 @@ export function ProgramsView({
     );
     obs.observe(el);
     return () => obs.disconnect();
-  }, [hasMore, searching, loadingMore, results.length, query, specialty, state]);
+  }, [hasMore, searching, loadingMore, results.length, query, specialty, state, toast]);
 
   const points: MapPoint[] = useMemo(() => {
     const pt = (p: ProgramLite, owner: MapPoint['owner']) =>
