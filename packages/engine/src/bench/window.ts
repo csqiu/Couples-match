@@ -4,11 +4,12 @@
  *
  *   pnpm --filter @pairwise/engine exec tsx src/bench/window.ts
  *     [--programs 15,25,40] [--windows 20,30,scaled] [--questions 80] [--couples 12]
+ *     [--checkpoints 40,60,80] [--noise 0.1] [--truth even|uneven]
  *
  * Prints one line per (programs, window, strategy, checkpoint) as tab-separated values.
  */
 import { questionWindow } from '../defaults';
-import { hiddenParams, simulateCouple, simulatedInput } from './simulate';
+import { hiddenParams, simulateCouple, simulatedInput, simulatedLayout } from './simulate';
 
 const args = process.argv.slice(2);
 const opt = (name: string, dflt: string) => {
@@ -19,7 +20,12 @@ const sizes = opt('programs', '15,25,40').split(',').map(Number);
 const windows = opt('windows', '20,30,scaled').split(',');
 const questions = Number(opt('questions', '80'));
 const couples = Number(opt('couples', '12'));
-const CHECKPOINTS = [40, 60, 80].filter((q) => q <= questions);
+const noise = Number(opt('noise', '0.1'));
+const unevenTruth = opt('truth', 'even') === 'uneven';
+const CHECKPOINTS = opt('checkpoints', '40,60,80')
+  .split(',')
+  .map(Number)
+  .filter((q) => q <= questions);
 
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
@@ -51,9 +57,9 @@ for (const n of sizes) {
     const random = [];
     for (let seed = 1; seed <= couples; seed++) {
       const input = simulatedInput(seed, n);
-      const truth = hiddenParams(seed);
-      active.push(simulateCouple(input, truth, { strategy: 'active', questions, window }));
-      random.push(simulateCouple(input, truth, { strategy: 'random', questions, window }));
+      const truth = hiddenParams(seed, unevenTruth ? simulatedLayout(input) : undefined);
+      active.push(simulateCouple(input, truth, { strategy: 'active', questions, window, noise }));
+      random.push(simulateCouple(input, truth, { strategy: 'random', questions, window, noise }));
     }
     const done = active.map((a) => a.doneAt).filter((d): d is number => d !== null);
     for (const q of CHECKPOINTS) {
