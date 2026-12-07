@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useSavedLook } from '@/lib/use-saved-look';
 import { LookSwatch } from '@/components/look-preview';
 import { cn } from '@/lib/cn';
-import { DEFAULT_LOOK, FONTS, PALETTES, lookName, savedLook, type Look } from '@/lib/looks';
+import { FONTS, PALETTES, lookName, savedLook, type Look } from '@/lib/looks';
 
 const same = (a: Look, b: Look) => a.font === b.font && a.palette === b.palette;
 
@@ -19,19 +20,16 @@ function preview(look: Look) {
  * "Back to your look" puts the saved one back. Each tile keeps its own fonts and colors.
  */
 export function ThemeTryout() {
-  const [saved, setSaved] = useState<Look>(DEFAULT_LOOK);
-  const [shown, setShown] = useState<Look>(DEFAULT_LOOK);
+  const saved = useSavedLook();
+  // The look being tried on this page; until one is picked, the saved one.
+  const [tried, setTried] = useState<Look | null>(null);
+  const shown = tried ?? saved;
 
-  useEffect(() => {
-    const s = savedLook();
-    setSaved(s);
-    setShown(s);
-    return () => preview(savedLook());
-  }, []);
+  useEffect(() => () => preview(savedLook()), []);
 
   const show = (look: Look) => {
     preview(look);
-    setShown(look);
+    setTried(look);
   };
 
   return (

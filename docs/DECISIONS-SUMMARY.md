@@ -96,7 +96,8 @@ the bullet here in the same PR. If it replaces an older entry, add a row to
   `packages/db/src/database.types.ts` holds friendly names on top (#48 is out of date).
 - Hosted Supabase project, publishable key only, no service-role key in the app (#50, #111).
 - **Deployed** on Vercel from `main` (`docs/deploy.md`; #99 is out of date).
-- Tooling: CI, migration and doc checks, the feature map (#159).
+- Tooling: CI, migration and doc checks, the feature map (#159); ESLint and Prettier (#161),
+  with React's compiler rules as errors and their replacement patterns (#164).
 
 ## Replaced entries
 

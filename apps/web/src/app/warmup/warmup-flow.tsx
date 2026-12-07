@@ -1,12 +1,11 @@
 'use client';
 import { ArrowRight, Check } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/toast';
 import { cn } from '@/lib/cn';
 import {
   applyLook,
-  DEFAULT_LOOK,
   fontOf,
   FONTS,
   isFontId,
@@ -17,13 +16,13 @@ import {
   PALETTES,
   parseLookId,
   readWarmupProgress,
-  savedLook,
   saveLookList,
   saveWarmupProgress,
   type FontId,
-  type Look,
   type PaletteId,
 } from '@/lib/looks';
+import { useHydrated } from '@/lib/use-hydrated';
+import { useSavedLook } from '@/lib/use-saved-look';
 import { runWarmup, type WarmupAnswer } from '@/lib/warmup';
 import { Compare } from './warmup-compare';
 import { FontRow, PaletteRow, RankStep } from './warmup-rank';
@@ -55,35 +54,34 @@ const START: Progress = {
   answers: [],
 };
 
-export function WarmupFlow({ signedIn }: { signedIn: boolean }) {
-  const [p, setP] = useState<Progress>(START);
-  const [current, setCurrent] = useState<Look>(DEFAULT_LOOK);
-  const toast = useToast();
+/** Where this device left off, if it's from the current set of fonts and colors. */
+function savedProgress(): Progress {
+  const saved = readWarmupProgress<Progress>();
+  const valid =
+    saved &&
+    STEPS.some((s) => s.id === saved.step) &&
+    saved.fonts?.length === FONTS.length &&
+    saved.palettes?.length === PALETTES.length &&
+    // Progress from an older set of fonts or colors starts over.
+    saved.fonts.every(isFontId) &&
+    saved.palettes.every(isPaletteId) &&
+    (saved.answers ?? []).every((a) => parseLookId(a.left) && parseLookId(a.right));
+  return saved && valid ? { ...START, ...saved, answers: saved.answers ?? [] } : START;
+}
 
-  // Pick up where this device left off, and follow the look if it changes elsewhere.
-  useEffect(() => {
-    const saved = readWarmupProgress<Progress>();
-    const valid =
-      saved &&
-      STEPS.some((s) => s.id === saved.step) &&
-      saved.fonts?.length === FONTS.length &&
-      saved.palettes?.length === PALETTES.length &&
-      // Progress from an older set of fonts or colors starts over.
-      saved.fonts.every(isFontId) &&
-      saved.palettes.every(isPaletteId) &&
-      (saved.answers ?? []).every((a) => parseLookId(a.left) && parseLookId(a.right));
-    if (saved && valid) {
-      setP({ ...START, ...saved, answers: saved.answers ?? [] });
-    }
-    const sync = () => setCurrent(savedLook());
-    sync();
-    window.addEventListener('pairwise-look', sync);
-    return () => window.removeEventListener('pairwise-look', sync);
-  }, []);
+export function WarmupFlow({ signedIn }: { signedIn: boolean }) {
+  // Progress starts from what this device saved (read once hydrated, so the first render
+  // matches the server's), and is ours from the first change on.
+  const hydrated = useHydrated();
+  const resumed = useMemo(() => (hydrated ? savedProgress() : START), [hydrated]);
+  const [changed, setP] = useState<Progress | null>(null);
+  const p = changed ?? resumed;
+  const current = useSavedLook();
+  const toast = useToast();
 
   const update = (next: Partial<Progress>) =>
     setP((prev) => {
-      const merged = { ...prev, ...next };
+      const merged = { ...(prev ?? resumed), ...next };
       const idx = STEPS.findIndex((s) => s.id === merged.step);
       merged.reached = Math.max(merged.reached, idx);
       saveWarmupProgress(merged);

@@ -31,12 +31,14 @@ export default defineConfig([
     rules: {
       // App Router only: there is no pages/ directory for this rule to check.
       '@next/next/no-html-link-for-pages': 'off',
-      // React Compiler readiness rules. They flag patterns that work today (setState in an
-      // effect for hydration-safe reads, refs read during render, Date.now() in a server
-      // render). Warnings for now; fix them when working in those files, then make them errors.
-      'react-hooks/set-state-in-effect': 'warn',
-      'react-hooks/refs': 'warn',
-      'react-hooks/purity': 'warn',
+      // React Compiler readiness rules: no setState straight in an effect, no refs read or
+      // written during render, nothing impure (Date.now()) in render. See DECISIONS.md #164 for
+      // the patterns to use instead (useHydrated, useSavedLook, layout-effect refs).
+      'react-hooks/set-state-in-effect': 'error',
+      'react-hooks/refs': 'error',
+      'react-hooks/purity': 'error',
+      // Missing effect dependencies are usually bugs; the few deliberate ones say why.
+      'react-hooks/exhaustive-deps': 'error',
     },
   },
 

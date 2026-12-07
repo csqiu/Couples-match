@@ -12,7 +12,12 @@ export function StarButton({ id, label, starred }: { id: string; label: string; 
   const [on, setOn] = useState(starred);
   const [pending, start] = useTransition();
   const toast = useToast();
-  useEffect(() => setOn(starred), [starred]);
+  // A new value from the server wins over the local one.
+  const [seen, setSeen] = useState(starred);
+  if (starred !== seen) {
+    setSeen(starred);
+    setOn(starred);
+  }
   return (
     <button
       type="button"

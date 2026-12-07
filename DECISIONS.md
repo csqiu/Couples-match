@@ -1390,3 +1390,30 @@ linked to the entries below. Later entries often change earlier ones; entries ma
      (`warmup-compare.tsx`) and the ordered themes (`warmup-themes.tsx`) moved out as they
      were. Layout only: nothing changed on screen. Its one lint warning (reading saved
      progress in an effect) is fixed with the other React warnings, in their own change.
+
+164. **No lint warnings left; React's compiler rules are errors.** The 21 warnings from #161
+     are fixed, and `set-state-in-effect`, `refs`, `purity` and `exhaustive-deps` now fail
+     CI. Four patterns replaced them; use them in new code:
+     - **Values only the browser knows** (time zone, settings saved on this device) are read
+       with `useSyncExternalStore`, not set in an effect after mount: `useHydrated()` and
+       `useNow()` (`lib/use-hydrated.ts`), `useSavedLook()` (`lib/use-saved-look.ts`), and the
+       theme toggle reads its saved mode the same way. The server render, and so hydration,
+       still sees the defaults; a component that mounts later gets the real value straight
+       away instead of flashing the default.
+     - **State that follows a prop** (a star, a program code, the board after a live update,
+       the help panel closing on a new page) compares with the previous prop while rendering,
+       React's documented pattern, instead of an effect.
+     - **"Latest value" refs** for map and realtime callbacks are updated in a layout effect,
+       not during render. The program map's partner colours read the same ref, so the map is
+       still built once.
+     - **Derived instead of reset:** the engine's `busy` flag is "the run for these inputs
+       hasn't finished"; the brackets belong to the row they were measured for; the
+       landing backdrop shows its still frame when motion is reduced. Nothing to clear.
+     - The setup page is a server component, so its 30-day cut-off reads the clock in a
+       small helper; the purity rule is about components that re-render in the browser.
+     - The two unexplained `eslint-disable`s in `live.tsx` now say why.
+     - Checked in a browser on a production build: theme toggle, theme try-out, warm-up
+       (progress kept across a reload, Start Over, using a theme). `/warmup` sometimes logs
+       a hydration mismatch (React #418) on `main` too, at the same rate; not this change.
+       `MergeBackdrop` is fixed but not used on any page.
+
