@@ -142,6 +142,9 @@ export function kendallTauRelevant(trueOrder: PairId[], position: Map<PairId, nu
   return concordant + discordant ? (concordant - discordant) / (concordant + discordant) : 1;
 }
 
+/** The most rows a couple can certify: the "whole list" for the bench. */
+export const LIST_ROWS = 300;
+
 export interface SimulationOptions {
   strategy: 'active' | 'random';
   questions?: number;
@@ -155,6 +158,8 @@ export interface SimulationOptions {
    * which build the true order). For comparing rule sets against the same hidden couple.
    */
   engineSettings?: Partial<CoupleSettings>;
+  /** Only ask easy comparisons (isEasyComparison). Experimental. */
+  easyOnly?: boolean;
   /** Question window in list positions. Default: the engine's own (scaled with list size). */
   window?: number;
 }
@@ -170,12 +175,19 @@ export interface SimulationResult {
   answered: number;
   /** Answers given when the engine first said "done" (null: not within `questions`). */
   doneAt: number | null;
+  /** Same, with the stopping rule looking at the whole list (up to LIST_ROWS rows). */
+  doneAtWholeList: number | null;
+  /** τ and relevant τ over the true top LIST_ROWS rows. */
+  listTauByQuestion: number[];
+  listRelevantByQuestion: number[];
+  /** Open questions before any answer. */
+  poolSize: number;
   /** Mean time to choose a question, in ms. */
   pickMs: number;
 }
 
 export function simulateCouple(input: EngineInput, truth: ModelParams, opts: SimulationOptions): SimulationResult {
-  const { strategy, questions = 40, noise = 0.1, particles, topK = 100, perProgram = false, window } = opts;
+  const { strategy, questions = 40, noise = 0.1, particles, topK = 100, perProgram = false, window, easyOnly } = opts;
   const rng = createRng(input.seed * 31 + (strategy === 'active' ? 1 : 2));
   const pairs = buildCandidates(input);
   const graph = buildConstraintGraph(pairs, input);
@@ -198,6 +210,10 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
   const tauByQuestion: number[] = [];
   const relevant: number[] = [];
   let doneAt: number | null = null;
+  let doneAtWholeList: number | null = null;
+  let poolSize = 0;
+  const listTau: number[] = [];
+  const listRelevant: number[] = [];
   let pickMs = 0;
   const fit = () => fitModel(prior, comparisons, { pairs, settings: engineInput.settings, seed: input.seed });
 
@@ -208,16 +224,20 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
     const list = rankPairs(answered, scorePairs(pairs, posterior, engineInput.settings), { length: 10_000 });
     tauByQuestion.push(kendallTau(trueOrder, list.position, topK));
     relevant.push(kendallTauRelevant(trueOrder, list.position, topK));
+    listTau.push(kendallTau(trueOrder, list.position, LIST_ROWS));
+    listRelevant.push(kendallTauRelevant(trueOrder, list.position, LIST_ROWS));
     if (doneAt === null && learningStatus(list, posterior, comparisons).done) doneAt = q;
+    if (doneAtWholeList === null && learningStatus(list, posterior, comparisons, LIST_ROWS).done) doneAtWholeList = q;
+    if (q === 0) poolSize = allOpenQuestions(list, posterior, { window, easyOnly }).length;
     if (q === questions) break;
 
     // The random baseline draws from the same pool (same window) as the active strategy.
     const t0 = performance.now();
     const pick =
       strategy === 'active'
-        ? nextQuestions(list, posterior, 1, { comparisons, window })[0]
+        ? nextQuestions(list, posterior, 1, { comparisons, window, easyOnly })[0]
         : (() => {
-            const open = allOpenQuestions(list, posterior, { comparisons, window });
+            const open = allOpenQuestions(list, posterior, { comparisons, window, easyOnly });
             return open.length ? open[Math.floor(rng.next() * open.length)] : undefined;
           })();
     pickMs += performance.now() - t0;
@@ -238,6 +258,10 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
     relevantByQuestion: relevant,
     answered: comparisons.length,
     doneAt,
+    doneAtWholeList,
+    listTauByQuestion: listTau,
+    listRelevantByQuestion: listRelevant,
+    poolSize,
     pickMs: comparisons.length ? pickMs / comparisons.length : 0,
   };
 }

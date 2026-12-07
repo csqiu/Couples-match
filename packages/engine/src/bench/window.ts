@@ -4,7 +4,10 @@
  *
  *   pnpm --filter @pairwise/engine exec tsx src/bench/window.ts
  *     [--programs 15,25,40] [--windows 20,30,scaled] [--questions 80] [--couples 12]
- *     [--checkpoints 40,60,80] [--noise 0.1] [--truth even|uneven]
+ *     [--checkpoints 40,60,80] [--noise 0.1] [--truth even|uneven] [--easy]
+ *
+ * --easy: only ask easy comparisons (the pairs share a program, or one is Together).
+ * "list" columns are over the top 300 rows instead of the top 100.
  *
  * Prints one line per (programs, window, strategy, checkpoint) as tab-separated values.
  */
@@ -21,6 +24,7 @@ const windows = opt('windows', '20,30,scaled').split(',');
 const questions = Number(opt('questions', '80'));
 const couples = Number(opt('couples', '12'));
 const noise = Number(opt('noise', '0.1'));
+const easyOnly = args.includes('--easy');
 const unevenTruth = opt('truth', 'even') === 'uneven';
 const CHECKPOINTS = opt('checkpoints', '40,60,80')
   .split(',')
@@ -47,21 +51,30 @@ console.log(
     'done: median answers',
     'done: max',
     'pick ms',
+    'list rel tau',
+    'list rel min',
+    'random list rel',
+    'done (whole list): couples',
+    'median',
+    'max',
+    'pool at start',
+    'ran out of questions',
   ].join('\t'),
 );
 for (const n of sizes) {
   for (const w of windows) {
     const window = w === 'scaled' ? undefined : Number(w);
-    const label = w === 'scaled' ? `scaled (${questionWindow(n, n)})` : `fixed ${w}`;
+    const label = (w === 'scaled' ? `scaled (${questionWindow(n, n)})` : `fixed ${w}`) + (easyOnly ? ', easy' : '');
     const active = [];
     const random = [];
     for (let seed = 1; seed <= couples; seed++) {
       const input = simulatedInput(seed, n);
       const truth = hiddenParams(seed, unevenTruth ? simulatedLayout(input) : undefined);
-      active.push(simulateCouple(input, truth, { strategy: 'active', questions, window, noise }));
-      random.push(simulateCouple(input, truth, { strategy: 'random', questions, window, noise }));
+      active.push(simulateCouple(input, truth, { strategy: 'active', questions, window, noise, easyOnly }));
+      random.push(simulateCouple(input, truth, { strategy: 'random', questions, window, noise, easyOnly }));
     }
     const done = active.map((a) => a.doneAt).filter((d): d is number => d !== null);
+    const doneAll = active.map((a) => a.doneAtWholeList).filter((d): d is number => d !== null);
     for (const q of CHECKPOINTS) {
       const at = (xs: number[]) => xs[Math.min(q, xs.length - 1)];
       const tau = active.map((a) => at(a.tauByQuestion));
@@ -84,6 +97,14 @@ for (const n of sizes) {
           done.length ? median(done) : '-',
           done.length ? Math.max(...done) : '-',
           mean(active.map((a) => a.pickMs)).toFixed(1),
+          f(mean(active.map((a) => at(a.listRelevantByQuestion)))),
+          f(Math.min(...active.map((a) => at(a.listRelevantByQuestion)))),
+          f(mean(random.map((r) => at(r.listRelevantByQuestion)))),
+          `${doneAll.length}/${couples}`,
+          doneAll.length ? median(doneAll) : '-',
+          doneAll.length ? Math.max(...doneAll) : '-',
+          Math.round(mean(active.map((a) => a.poolSize))),
+          `${active.filter((a) => a.answered < questions).length}/${couples}`,
         ].join('\t'),
       );
     }

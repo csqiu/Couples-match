@@ -105,6 +105,8 @@ export interface QuestionOptions {
   window?: number;
   /** Questions (questionKey) the couple chose to come back to later: not asked for now. */
   skip?: Iterable<string>;
+  /** Only ask comparisons that are easy to picture (isEasyComparison). Experimental: bench only. */
+  easyOnly?: boolean;
 }
 
 /**
@@ -132,6 +134,16 @@ export function isTierClash(x: Pair, y: Pair): boolean {
   return (onlyA(x, 0) && onlyA(y, 1)) || (onlyA(x, 1) && onlyA(y, 0));
 }
 
+/**
+ * A comparison that is easy to picture: the two pairs share a program (one partner's
+ * outcome is the same in both), or one of the pairs is Together.
+ */
+export function isEasyComparison(x: Pair, y: Pair): boolean {
+  return (
+    x.programs[0] === y.programs[0] || x.programs[1] === y.programs[1] || x.band === 'together' || y.band === 'together'
+  );
+}
+
 /** One pair is closer together while the other gives at least one partner a better program. */
 export function isTradeoff(x: Pair, y: Pair): boolean {
   const bx = BAND_ORDER[x.band];
@@ -151,9 +163,16 @@ interface Ctx {
   asked: Set<string>;
   /** Scratch space for feature differences. */
   diff: Float64Array;
+  easyOnly: boolean;
 }
 
-function makeCtx(list: RankedList, posterior: Posterior, comparisons: Comparison[], skip: Iterable<string> = []): Ctx {
+function makeCtx(
+  list: RankedList,
+  posterior: Posterior,
+  comparisons: Comparison[],
+  skip: Iterable<string> = [],
+  easyOnly = false,
+): Ctx {
   const g = list.graph;
   const position = new Int32Array(g.n);
   list.order.forEach((id, i) => (position[g.index.get(id)!] = i));
@@ -170,6 +189,7 @@ function makeCtx(list: RankedList, posterior: Posterior, comparisons: Comparison
     impactPrefix,
     asked: new Set([...comparisons.map((c) => questionKey(c.left, c.right)), ...skip]),
     diff: new Float64Array(posterior.layout?.dim ?? THETA_DIM),
+    easyOnly,
   };
 }
 
@@ -242,6 +262,7 @@ function openQuestions(list: RankedList, ctx: Ctx, window: number): Array<[numbe
       const u = order[i];
       const v = order[j];
       if (hardOrdered(ctx.closure, u, v)) continue;
+      if (ctx.easyOnly && !isEasyComparison(ctx.g.pairs[u], ctx.g.pairs[v])) continue;
       if (ctx.asked.has(questionKey(ctx.g.pairs[u].id, ctx.g.pairs[v].id))) continue;
       if (moot(ctx, u, v)) continue;
       out.push([u, v]);
@@ -260,7 +281,7 @@ const byValue = (a: Question, b: Question) =>
  * question that trades one partner's program against the other's at the same distance.
  */
 export function calibrationQuestions(list: RankedList, posterior: Posterior, opts: QuestionOptions = {}): Question[] {
-  const ctx = makeCtx(list, posterior, opts.comparisons ?? [], opts.skip);
+  const ctx = makeCtx(list, posterior, opts.comparisons ?? [], opts.skip, opts.easyOnly);
   const g = ctx.g;
   const templates: Array<[Band, Band] | 'partners'> = [
     ['apart', 'together'],
@@ -340,7 +361,7 @@ export function nextQuestions(list: RankedList, posterior: Posterior, k = 1, opt
   }
   if (out.length >= k) return out;
 
-  const ctx = makeCtx(list, posterior, comparisons, opts.skip);
+  const ctx = makeCtx(list, posterior, comparisons, opts.skip, opts.easyOnly);
   const candidates = openQuestions(list, ctx, opts.window ?? listWindow(ctx.g))
     .map(([u, v]) => evaluate(ctx, u, v, 'active'))
     .filter((q) => !seen.has(questionKey(q.left, q.right)))
@@ -356,7 +377,7 @@ export function nextQuestions(list: RankedList, posterior: Posterior, k = 1, opt
 
 /** Every open question (unordered by the hard graph, within the window, not yet asked). Used for baselines. */
 export function allOpenQuestions(list: RankedList, posterior: Posterior, opts: QuestionOptions = {}): Question[] {
-  const ctx = makeCtx(list, posterior, opts.comparisons ?? [], opts.skip);
+  const ctx = makeCtx(list, posterior, opts.comparisons ?? [], opts.skip, opts.easyOnly);
   return openQuestions(list, ctx, opts.window ?? listWindow(ctx.g)).map(([u, v]) => evaluate(ctx, u, v, 'active'));
 }
 
@@ -378,11 +399,17 @@ export interface LearningStatus {
   done: boolean;
 }
 
-export function learningStatus(list: RankedList, posterior: Posterior, comparisons: Comparison[] = []): LearningStatus {
+export function learningStatus(
+  list: RankedList,
+  posterior: Posterior,
+  comparisons: Comparison[] = [],
+  /** How many rows from the top to look at. */
+  stopTop = STOP_TOP,
+): LearningStatus {
   const g = list.graph;
   const closure = hardClosure(g);
   const m = posteriorMoments(posterior);
-  const top = Math.min(STOP_TOP, list.order.length);
+  const top = Math.min(stopTop, list.order.length);
   const diff = new Float64Array(posterior.layout?.dim ?? THETA_DIM);
   const orderSure = (u: number, v: number) => {
     const fu = pairFeatures(g.pairs[u], g.settings, posterior.layout);
