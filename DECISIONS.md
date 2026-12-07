@@ -1366,3 +1366,20 @@ linked to the entries below. Later entries often change earlier ones; entries ma
        files, layout only.
      - `MapView` gets the list length but doesn't use it; its own Top menu picks how many
        pairs to show. Left as it was, with a comment.
+
+162. **The final list page is split into files** (`apps/web/src/app/app/list/`). `list-view.tsx`
+     was 1,400 lines; it's now about 440, and no file in the folder is over 450. Layout only:
+     nothing a couple sees or does changed.
+     - **Components** moved out as they were: rows and the column header (`list-rows.tsx`),
+       the toolbar, the side cards (list settings, fees, checklist, trades), the
+       available-pairs panel, the notices (held programs, rule clash, over-limit badge) and
+       the save-version button.
+     - **State moved into three hooks.** `useLocalList` holds what this page changed but the
+       server copy doesn't have yet (settings, new moves, the slider's delayed save) and
+       decides when the server copy wins (bug log #23). `useBrackets` works out the
+       relationship brackets; `useBatchEdit` the batch remove and put back.
+     - **The slider's delayed save lives in `useLocalList`**, next to the save counter it
+       changes. React's lint rules don't allow a component to change a value a hook gave
+       it, and the counter and the timer belong together anyway.
+     - `ListView` itself keeps the drag and drop, moves, clashes and the shown order,
+       because those share most of the page's state. Split them next if the file grows.

@@ -70,7 +70,8 @@ Answers that go in a circle or break a rule, explained in plain language, with w
 ### 6. Final list: `/app/list`
 The ordered list of pairs: drag to reorder, batch edit, "why is this here?", fees,
 "Try an outcome", CSV export and the pre-certification checklist.
-- **UI:** `app/app/list/list-view.tsx` (large; split it when you work in it), `app/app/list/batch-panel.tsx`, `app/app/list/brackets.tsx`, `app/app/list/simulator.tsx`, `app/app/list/actions.ts`
+- **UI:** `app/app/list/list-view.tsx` (the page: drag and drop, moves, clashes), `app/app/list/list-rows.tsx` (rows, column header, band counts), `app/app/list/list-toolbar.tsx`, `app/app/list/side-cards.tsx` (list settings, fees, checklist, trades), `app/app/list/available-panel.tsx`, `app/app/list/notices.tsx` (held programs, rule clash, over-limit badge), `app/app/list/save-version-button.tsx`, `app/app/list/batch-panel.tsx`, `app/app/list/brackets.tsx`, `app/app/list/simulator.tsx`, `app/app/list/actions.ts`
+- **State hooks:** `app/app/list/use-local-list.ts` (unsaved settings and moves shown at once), `app/app/list/use-brackets.ts`, `app/app/list/use-batch-edit.ts`
 - **Logic:** `lib/final-list.ts`, `lib/list-ties.ts`, `lib/batch-filter.ts`, `lib/csv-export.ts`, `lib/server-list.ts`; engine `packages/engine/src/tidy.ts`, `packages/engine/src/equivalence.ts`, `packages/engine/src/fees.ts`
 - **Data:** `list_versions`, `pins`
 - **Tests:** `lib/final-list.test.ts`, `lib/list-ties.test.ts`, `lib/batch-filter.test.ts`, `app/app/list/simulator.test.ts`, `packages/engine/test/list-shape.test.ts`, `packages/engine/test/equivalence.test.ts`
