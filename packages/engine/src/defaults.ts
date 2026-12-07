@@ -58,8 +58,18 @@ export const PRIOR_LOG_SD = {
   spacing: 0.8,
 };
 
-/** Active learning (Section 5.6). */
-export const QUESTION_WINDOW = 20;
+/**
+ * Active learning (Section 5.6). Questions are looked for among pairs at most
+ * questionWindow(n, m) list positions apart, where n and m are the number of acceptable
+ * programs on each partner's list. A one-step trade-off (one partner up a program, the
+ * other down one) sits about n or m rows apart, so the window grows with the lists and
+ * never goes below QUESTION_WINDOW_MIN (DECISIONS.md #163).
+ */
+export const QUESTION_WINDOW_MIN = 20;
+export const QUESTION_WINDOW_PER_PROGRAM = 1.5;
+export function questionWindow(n: number, m: number): number {
+  return Math.max(QUESTION_WINDOW_MIN, Math.round(QUESTION_WINDOW_PER_PROGRAM * Math.max(n, m)));
+}
 export const CALIBRATION_QUESTIONS = 5;
 /** Calibration questions are looked for among the top N list positions, widening in these steps. */
 export const CALIBRATION_SEARCH_DEPTHS = [30, 60, 100];
@@ -69,10 +79,21 @@ export const TIER_CLASH_BOOST = 1.5;
 /** Positions beyond this count less toward a question's impact. */
 export const IMPACT_FOCUS_TOP = 100;
 export const IMPACT_TAIL_WEIGHT = 0.25;
-export const STOP_ORDER_CONFIDENCE = 0.9;
+/**
+ * Stopping (DECISIONS.md #163): "done" when at least STOP_ADJACENT_FRACTION of neighbouring
+ * rows in the top STOP_TOP are settled. A row is settled by a hard rule, an answer, being
+ * moot, or the model being STOP_ORDER_CONFIDENCE sure of its order. There is no cap on
+ * the number of answers.
+ */
+export const STOP_ORDER_CONFIDENCE = 0.95;
 export const STOP_ADJACENT_FRACTION = 0.9;
 export const STOP_TOP = 100;
-export const MAX_QUESTIONS = 40;
+/**
+ * When the model is at least STOP_ORDER_CONFIDENCE sure of every question left, there is
+ * nothing useful to ask and no question is offered. In terms of a question's
+ * `uncertainty` (1 − |2p − 1|), that is at most this.
+ */
+export const ASK_MIN_UNCERTAINTY = 2 * (1 - STOP_ORDER_CONFIDENCE);
 /**
  * A comparison between two pairs is moot when a pair from their "box" (see mootWitnesses
  * in equivalence.ts) sits above both: whenever both are reachable in the Match, that pair

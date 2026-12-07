@@ -116,10 +116,16 @@ linked to the entries below. Later entries often change earlier ones; entries ma
     improved results:
     - mean τ: 0.952 → 0.962;
     - active beat random: 10/12 → 11/12.
+
+    *Partly replaced by #163:* calibration questions are looked for among pairs up to
+    max(40, the scaled window) rows apart, not a fixed 40. The rest holds.
 23. **The question pool** is pairs within 20 positions in the current *full* order (not
     just the truncated list) that the hard rules don't already order and that haven't
     been asked. The random baseline draws from the same pool, so the benchmark isolates
     the *choice* of question.
+
+    *Partly replaced by #163:* the window is no longer a fixed 20. It scales with the
+    longer list. The rest holds.
 24. **`nextQuestions(list, posterior, k, opts)`** takes the ranked list instead of
     `(pairs, graph, …)`. It needs the current positions, and the list already carries
     the graph and pairs. `fitModel(prior, comparisons, ctx)` takes the candidate pairs

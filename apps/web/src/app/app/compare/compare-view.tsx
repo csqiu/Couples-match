@@ -227,7 +227,7 @@ export function CompareView({
           {result.done ? (
             <>
               {' '}
-              Your list is in good shape — you can stop here or continue on to{' '}
+              Your list is in good shape. You can stop here{q ? ' or keep answering' : ''}. Next:{' '}
               <Link href="/app/conflicts" className="font-medium text-accent underline-offset-2 hover:underline">
                 resolve conflicts{result.conflicts.length ? ` (${result.conflicts.length})` : ''}
               </Link>
@@ -284,11 +284,14 @@ export function CompareView({
       ) : (
         <Empty
           title="No more questions for now"
-          body="Your answers and the rules already order your list. Check for conflicts, then review the final list."
+          body="Nothing useful is left to ask. Your rules and answers settle your list, and the app is confident about the rest. You can still compare any two pairs yourself."
         >
           <Link href="/app/conflicts" className={buttonVariants()}>
             Check Conflicts
           </Link>
+          <Button variant="secondary" onClick={toggleSpecific}>
+            Make a Specific Comparison
+          </Button>
         </Empty>
       )}
 

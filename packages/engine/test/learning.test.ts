@@ -3,7 +3,6 @@ import {
   CALIBRATION_QUESTIONS,
   DEFAULT_PARAMS,
   LATENT_DIM,
-  MAX_QUESTIONS,
   buildCandidates,
   buildConstraintGraph,
   certainAnswerPin,
@@ -11,6 +10,10 @@ import {
   fitModel,
   hardClosure,
   hardOrdered,
+  listWindow,
+  questionWindow,
+  QUESTION_WINDOW_MIN,
+  allOpenQuestions,
   latentToParams,
   learningStatus,
   nextQuestions,
@@ -194,22 +197,114 @@ describe('Question selection', () => {
 });
 
 describe('Stopping', () => {
-  it('stops after 40 answers, and list confidence is a fraction', () => {
+  it('"done" comes from list confidence, never from the number of answers', () => {
     const input = simulatedInput(8);
     const { pairs, graph, prior } = setup(input);
     const list = rankPairs(graph, scorePairs(pairs, prior, input.settings));
     const status = learningStatus(list, prior, []);
     expect(status.confidence).toBeGreaterThanOrEqual(0);
-    expect(status.confidence).toBeLessThanOrEqual(1);
-    const many = Array.from({ length: MAX_QUESTIONS }, (_, i) => ({
+    expect(status.confidence).toBeLessThan(0.9);
+    expect(status.done).toBe(false);
+    // 200 answers about pairs that aren't on the list teach nothing: still not done.
+    const many = Array.from({ length: 200 }, (_, i) => ({
       id: `c${i}`,
       left: `l${i}`,
       right: `r${i}`,
       winner: 'left' as const,
     }));
-    expect(learningStatus(list, prior, many).done).toBe(true);
+    const after = learningStatus(list, prior, many);
+    expect(after.answered).toBe(200);
+    expect(after.confidence).toBe(status.confidence);
+    expect(after.done).toBe(false);
   });
 
+  it('neighbouring rows settled by an answer count as settled, even a tie the model stays unsure of', () => {
+    const input = simulatedInput(8);
+    const { pairs, graph, prior } = setup(input);
+    const list = rankPairs(graph, scorePairs(pairs, prior, input.settings));
+    const before = learningStatus(list, prior, []);
+    // Answer "Too Close to Call" on every neighbouring pair in the top 100 that no rule orders.
+    const closure = hardClosure(graph);
+    const ties: Comparison[] = [];
+    for (let i = 0; i + 1 < Math.min(100, list.order.length); i++) {
+      const [u, v] = [graph.index.get(list.order[i])!, graph.index.get(list.order[i + 1])!];
+      if (!hardOrdered(closure, u, v)) {
+        ties.push({ id: `t${i}`, left: list.order[i], right: list.order[i + 1], winner: 'tie' });
+      }
+    }
+    expect(ties.length).toBeGreaterThan(0);
+    // Same list and same model: only the answers differ. Near-ties can't keep "done" false.
+    const after = learningStatus(list, prior, ties);
+    expect(after.confidence).toBeGreaterThan(before.confidence);
+    expect(after.confidence).toBe(1);
+    expect(after.done).toBe(true);
+  });
+
+  it('with nothing left to ask, there is no question and the list is done', () => {
+    // One program each: the rules order all three rows.
+    const input = simulatedInput(8, 1);
+    const { list, posterior } = runEngine(input);
+    expect(nextQuestions(list, posterior, 3, { comparisons: [] })).toEqual([]);
+    expect(learningStatus(list, posterior, [])).toMatchObject({ confidence: 1, done: true });
+  });
+
+  it('offers no question once the model is near-certain of every one left', () => {
+    const input = simulatedInput(8);
+    const { pairs, graph } = setup(input);
+    // A model with no uncertainty: one particle, with uneven numbers so no two pairs score the same.
+    const params = {
+      base: [
+        { A: 1.41, B: 1.013, C: 0.307 },
+        { A: 1.37, B: 0.979, C: 0.291 },
+      ] as [(typeof DEFAULT_PARAMS.base)[0], (typeof DEFAULT_PARAMS.base)[1]],
+      s: [0.2137, 0.1871] as [number, number],
+      pen: { commutable: 0.1137, drivable: 0.3071, apart: 0.6113 },
+      vNM: -0.8,
+    };
+    const sure = { particles: [params], weights: [1] };
+    const list = rankPairs(graph, scorePairs(pairs, sure, input.settings));
+    const answered = Array.from({ length: CALIBRATION_QUESTIONS }, (_, i) => ({
+      id: `c${i}`,
+      left: `l${i}`,
+      right: `r${i}`,
+      winner: 'left' as const,
+    }));
+    expect(allOpenQuestions(list, sure, { comparisons: answered }).length).toBeGreaterThan(0);
+    expect(nextQuestions(list, sure, 1, { comparisons: answered })).toEqual([]);
+  });
+});
+
+describe('Question window', () => {
+  it('scales with the longer list and never goes below 20', () => {
+    expect(QUESTION_WINDOW_MIN).toBe(20);
+    expect(questionWindow(1, 1)).toBe(20);
+    expect(questionWindow(13, 10)).toBe(20);
+    expect(questionWindow(15, 15)).toBe(23);
+    expect(questionWindow(25, 12)).toBe(38);
+    expect(questionWindow(12, 40)).toBe(60);
+    for (let n = 0; n <= 300; n++) expect(questionWindow(n, n)).toBeGreaterThanOrEqual(20);
+  });
+
+  it('is read from the couple’s lists, and questions reach that far apart', () => {
+    for (const [perPartner, window] of [
+      [5, 20],
+      [15, 23],
+      [40, 60],
+    ]) {
+      const input = simulatedInput(3, perPartner);
+      const { pairs, graph, prior } = setup(input);
+      expect(listWindow(graph)).toBe(window);
+      const list = rankPairs(graph, scorePairs(pairs, prior, input.settings), { length: 10_000 });
+      const gaps = allOpenQuestions(list, prior).map((q) =>
+        Math.abs(list.position.get(q.left)! - list.position.get(q.right)!),
+      );
+      expect(Math.max(...gaps)).toBeLessThanOrEqual(window);
+      if (perPartner > 5) expect(Math.max(...gaps)).toBe(window);
+    }
+  });
+});
+
+describe('Stopping, over time', () => {
   it('list confidence rises as simulated couples answer (on average)', () => {
     // One couple can start confident and stay flat; across couples it rises.
     const first: number[] = [];

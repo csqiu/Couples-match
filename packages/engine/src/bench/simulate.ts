@@ -14,7 +14,7 @@ import { PRIOR_LOG_SD, withDefaults } from '../defaults';
 import { buildLayout, pairFeatures, dot, paramsToTheta } from '../features';
 import { buildConstraintGraph } from '../graph';
 import { LATENT_DIM, fitModel, latentDim, latentToParams, priorPosterior } from '../learning';
-import { allOpenQuestions, nextQuestions } from '../questions';
+import { allOpenQuestions, learningStatus, nextQuestions } from '../questions';
 import { rankPairs } from '../rank';
 import { createRng } from '../rng';
 import { scorePairs } from '../scoring';
@@ -42,7 +42,11 @@ const METROS = [
   { name: 'Houston', lat: 29.76, lon: -95.37, cbsa: '26420' },
 ] as const;
 
-/** A realistic-looking couple: ~15 programs each spread over a handful of shared metros. */
+/**
+ * A realistic-looking couple: `perPartner` programs each (15 by default) spread over a
+ * handful of shared metros. Tier sizes are drawn for 15 programs (1–3 Tier A, 5–8 Tier B)
+ * and scaled with the list, so bigger couples keep the same mix of tiers.
+ */
 export function simulatedInput(seed: number, perPartner = 15, settings: Partial<CoupleSettings> = {}): EngineInput {
   const rng = createRng(seed);
   // Each couple applies in a subset of metros (that's what makes "together" possible).
@@ -50,8 +54,9 @@ export function simulatedInput(seed: number, perPartner = 15, settings: Partial<
   const programs: Record<string, ProgramInfo> = {};
   const lists: [RankEntry[], RankEntry[]] = [[], []];
   for (const k of [0, 1] as const) {
-    const nA = rng.int(1, 3);
-    const nB = rng.int(5, 8);
+    const scale = perPartner / 15;
+    const nA = Math.max(1, Math.round(rng.int(1, 3) * scale));
+    const nB = Math.round(rng.int(5, 8) * scale);
     for (let i = 0; i < perPartner; i++) {
       const m = rng.pick(metros);
       const id = `p${k + 1}-${i}`;
@@ -150,6 +155,8 @@ export interface SimulationOptions {
    * which build the true order). For comparing rule sets against the same hidden couple.
    */
   engineSettings?: Partial<CoupleSettings>;
+  /** Question window in list positions. Default: the engine's own (scaled with list size). */
+  window?: number;
 }
 
 export interface SimulationResult {
@@ -159,11 +166,16 @@ export interface SimulationResult {
   /** Same, counting only orderings that can change the outcome (kendallTauRelevant). */
   relevantBefore: number;
   relevantAfter: number;
+  relevantByQuestion: number[];
   answered: number;
+  /** Answers given when the engine first said "done" (null: not within `questions`). */
+  doneAt: number | null;
+  /** Mean time to choose a question, in ms. */
+  pickMs: number;
 }
 
 export function simulateCouple(input: EngineInput, truth: ModelParams, opts: SimulationOptions): SimulationResult {
-  const { strategy, questions = 40, noise = 0.1, particles, topK = 100, perProgram = false } = opts;
+  const { strategy, questions = 40, noise = 0.1, particles, topK = 100, perProgram = false, window } = opts;
   const rng = createRng(input.seed * 31 + (strategy === 'active' ? 1 : 2));
   const pairs = buildCandidates(input);
   const graph = buildConstraintGraph(pairs, input);
@@ -185,6 +197,8 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
   const comparisons: Comparison[] = [];
   const tauByQuestion: number[] = [];
   const relevant: number[] = [];
+  let doneAt: number | null = null;
+  let pickMs = 0;
   const fit = () => fitModel(prior, comparisons, { pairs, settings: engineInput.settings, seed: input.seed });
 
   for (let q = 0; q <= questions; q++) {
@@ -194,15 +208,19 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
     const list = rankPairs(answered, scorePairs(pairs, posterior, engineInput.settings), { length: 10_000 });
     tauByQuestion.push(kendallTau(trueOrder, list.position, topK));
     relevant.push(kendallTauRelevant(trueOrder, list.position, topK));
+    if (doneAt === null && learningStatus(list, posterior, comparisons).done) doneAt = q;
     if (q === questions) break;
 
+    // The random baseline draws from the same pool (same window) as the active strategy.
+    const t0 = performance.now();
     const pick =
       strategy === 'active'
-        ? nextQuestions(list, posterior, 1, { comparisons })[0]
+        ? nextQuestions(list, posterior, 1, { comparisons, window })[0]
         : (() => {
-            const open = allOpenQuestions(list, posterior, { comparisons });
+            const open = allOpenQuestions(list, posterior, { comparisons, window });
             return open.length ? open[Math.floor(rng.next() * open.length)] : undefined;
           })();
+    pickMs += performance.now() - t0;
     if (!pick) break;
 
     const diff = trueScore(pick.left) - trueScore(pick.right);
@@ -217,6 +235,9 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
     tauByQuestion,
     relevantBefore: relevant[0],
     relevantAfter: relevant[relevant.length - 1],
+    relevantByQuestion: relevant,
     answered: comparisons.length,
+    doneAt,
+    pickMs: comparisons.length ? pickMs / comparisons.length : 0,
   };
 }

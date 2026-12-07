@@ -28,8 +28,13 @@ the bullet here in the same PR. If it replaces an older entry, add a row to
   version reproduces exactly (#16–#19, #25). Per-program values were built and left off
   (#119). "Scenarios" were tried and dropped (#158).
 - **Questions:** 5 calibration questions first (#22), then the most uncertain ones
-  near the top (#20, #23). Questions whose answer can't change the match ("moot") are
+  near the top (#20, #23). The engine looks at pairs up to max(20, 1.5 × the longer
+  list) rows apart (#163). Questions whose answer can't change the match ("moot") are
   never asked (#112, #117).
+- **Stopping:** "done" means 90% of neighbouring rows in the top 100 are settled: by a
+  rule, an answer, being moot, or the model being 95% sure. There is no cap on answers,
+  and couples can keep answering after "done". When every question left is near-certain,
+  none is offered (#163).
 - **Conflicts:** circles and rule breaks are shown, never block the list (#10), and are
   resolved with rule exceptions (#69, #118). Disagreements between partners don't count
   until settled (#9, #68).
@@ -106,6 +111,7 @@ Entries whose main point no longer holds. Read the newer entry instead.
 |---|---|---|
 | #5, #69 (part) | Tier A collisions ask the couple which partner gets priority | No priority question; clashes go to score and answers (#125, #126) |
 | #8 | Pins come only from the `pins` input | Every counted answer is also a rule (#118) |
+| #22, #23 (part) | Questions come from pairs within 20 rows (40 for calibration) | The window scales with list size (#163) |
 | #29 | 57 hand-entered seed programs | Geocoded (#83), then merged into NRMP tracks (#100–#106) |
 | #38, #49 | No Supabase project; two pieces untested | Hosted project, both pieces checked (#50) |
 | #48 | Database types are hand-written | Generated into `packages/db/src/supabase.types.ts` |

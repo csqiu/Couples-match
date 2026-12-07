@@ -3,18 +3,18 @@
  */
 import { stronglyConnected } from './conflicts';
 import {
+  ASK_MIN_UNCERTAINTY,
   CALIBRATION_QUESTIONS,
   IMPACT_FOCUS_TOP,
   IMPACT_TAIL_WEIGHT,
   CALIBRATION_SEARCH_DEPTHS,
-  MAX_QUESTIONS,
   MOOT_CONFIDENCE,
-  QUESTION_WINDOW,
   STOP_ADJACENT_FRACTION,
   STOP_ORDER_CONFIDENCE,
   STOP_TOP,
   TIER_CLASH_BOOST,
   TRADEOFF_BOOST,
+  questionWindow,
 } from './defaults';
 import { THETA_DIM, pairFeatures, type PairFeatures } from './features';
 import { mootWitnesses } from './equivalence';
@@ -22,7 +22,7 @@ import { isHub, type Graph } from './graph';
 import { linearMoments, orderConfidence, posteriorMoments, predictiveApprox, type PosteriorMoments } from './posterior';
 import type { RankedList } from './rank';
 import { effectiveComparisons } from './conflicts';
-import type { Band, Comparison, Pair, PairId, Pin, Posterior } from './types';
+import { NO_MATCH, type Band, type Comparison, type Pair, type PairId, type Pin, type Posterior } from './types';
 
 // ---------------------------------------------------------------------------
 // Reachability in the hard graph
@@ -101,9 +101,22 @@ export interface Question {
 export interface QuestionOptions {
   /** Answers so far (to skip questions already asked and to decide on calibration). */
   comparisons?: Comparison[];
+  /** How many list positions apart two pairs may be. Default: listWindow(list.graph). */
   window?: number;
   /** Questions (questionKey) the couple chose to come back to later: not asked for now. */
   skip?: Iterable<string>;
+}
+
+/**
+ * The question window for a couple: questionWindow(n, m), with n and m the number of
+ * acceptable programs on each partner's list (read from the candidate pairs).
+ */
+export function listWindow(g: Graph): number {
+  const programs: [Set<string>, Set<string>] = [new Set(), new Set()];
+  for (const p of g.pairs) {
+    for (const k of [0, 1] as const) if (p.programs[k] !== NO_MATCH) programs[k].add(p.programs[k]);
+  }
+  return questionWindow(programs[0].size, programs[1].size);
 }
 
 const BAND_ORDER: Record<Band, number> = { together: 0, commutable: 1, drivable: 2, apart: 3, no_match: 4 };
@@ -259,7 +272,7 @@ export function calibrationQuestions(list: RankedList, posterior: Posterior, opt
   ];
   // Calibrate near the top of the list, where it matters: search the top 30 positions
   // first and widen only if a template finds nothing there.
-  const all = openQuestions(list, ctx, Math.max(opts.window ?? QUESTION_WINDOW, 40));
+  const all = openQuestions(list, ctx, Math.max(opts.window ?? listWindow(ctx.g), 40));
   const pools = CALIBRATION_SEARCH_DEPTHS.map((depth) =>
     all.filter(([u, v]) => ctx.position[u] < depth && ctx.position[v] < depth),
   );
@@ -309,7 +322,9 @@ export function calibrationQuestions(list: RankedList, posterior: Posterior, opt
 
 /**
  * The k most useful next questions. While fewer than CALIBRATION_QUESTIONS
- * answers count, unanswered calibration questions come first.
+ * answers count, unanswered calibration questions come first. Returns none when
+ * nothing useful is left: every pair in the window is ordered by a rule or an answer,
+ * moot, already asked, or near-certain (ASK_MIN_UNCERTAINTY).
  */
 export function nextQuestions(list: RankedList, posterior: Posterior, k = 1, opts: QuestionOptions = {}): Question[] {
   const comparisons = opts.comparisons ?? [];
@@ -326,10 +341,12 @@ export function nextQuestions(list: RankedList, posterior: Posterior, k = 1, opt
   if (out.length >= k) return out;
 
   const ctx = makeCtx(list, posterior, comparisons, opts.skip);
-  const candidates = openQuestions(list, ctx, opts.window ?? QUESTION_WINDOW)
+  const candidates = openQuestions(list, ctx, opts.window ?? listWindow(ctx.g))
     .map(([u, v]) => evaluate(ctx, u, v, 'active'))
     .filter((q) => !seen.has(questionKey(q.left, q.right)))
     .sort(byValue);
+  // Nothing useful left: the model is near-certain of every question still open.
+  if (!candidates.some((q) => q.uncertainty > ASK_MIN_UNCERTAINTY)) return out;
   for (const q of candidates) {
     if (out.length >= k) break;
     out.push(q);
@@ -340,17 +357,24 @@ export function nextQuestions(list: RankedList, posterior: Posterior, k = 1, opt
 /** Every open question (unordered by the hard graph, within the window, not yet asked). Used for baselines. */
 export function allOpenQuestions(list: RankedList, posterior: Posterior, opts: QuestionOptions = {}): Question[] {
   const ctx = makeCtx(list, posterior, opts.comparisons ?? [], opts.skip);
-  return openQuestions(list, ctx, opts.window ?? QUESTION_WINDOW).map(([u, v]) => evaluate(ctx, u, v, 'active'));
+  return openQuestions(list, ctx, opts.window ?? listWindow(ctx.g)).map(([u, v]) => evaluate(ctx, u, v, 'active'));
 }
 
 // ---------------------------------------------------------------------------
 // Stopping
 
 export interface LearningStatus {
-  /** Fraction of adjacent rows in the top of the list whose order the model is ≥ 90% sure of. Shown as "list confidence". */
+  /**
+   * Fraction of neighbouring rows in the top of the list whose order is settled: by a hard
+   * rule, by an answer, because it can't matter (moot), or because the model is
+   * ≥ STOP_ORDER_CONFIDENCE sure of it. Shown as "list confidence".
+   */
   confidence: number;
   answered: number;
-  /** True when it is reasonable to stop suggesting questions (the couple may continue). */
+  /**
+   * True when the list is settled enough to stop (confidence ≥ STOP_ADJACENT_FRACTION).
+   * It never comes from the number of answers, and the couple may keep answering.
+   */
   done: boolean;
 }
 
@@ -371,6 +395,10 @@ export function learningStatus(list: RankedList, posterior: Posterior, compariso
   const adjacentSure = (c: number, x: number) =>
     (list.position.get(g.pairs[c].id) ?? Infinity) < (list.position.get(g.pairs[x].id) ?? Infinity) &&
     orderSure(c, x) >= MOOT_CONFIDENCE;
+  // An answered question is settled even when no rule orders it (Too Close to Call, or an
+  // answer set aside in Conflicts): it won't be asked again, so it must not hold "done" back.
+  const counted = effectiveComparisons(comparisons).counted;
+  const answeredKeys = new Set(counted.map((c) => questionKey(c.left, c.right)));
   let sure = 0;
   let total = 0;
   for (let i = 0; i + 1 < top; i++) {
@@ -379,6 +407,7 @@ export function learningStatus(list: RankedList, posterior: Posterior, compariso
     total++;
     if (
       mustRankAbove(closure, u, v) ||
+      answeredKeys.has(questionKey(list.order[i], list.order[i + 1])) ||
       isMootComparison(g, u, v, (c, x) => mustRankAbove(closure, c, x) || adjacentSure(c, x))
     ) {
       sure++;
@@ -387,8 +416,7 @@ export function learningStatus(list: RankedList, posterior: Posterior, compariso
     if (orderSure(u, v) >= STOP_ORDER_CONFIDENCE) sure++;
   }
   const confidence = total ? sure / total : 1;
-  const answered = effectiveComparisons(comparisons).counted.length;
-  return { confidence, answered, done: confidence >= STOP_ADJACENT_FRACTION || answered >= MAX_QUESTIONS };
+  return { confidence, answered: counted.length, done: confidence >= STOP_ADJACENT_FRACTION };
 }
 
 /** The pin to save when the couple answers with "I'm certain" on. */

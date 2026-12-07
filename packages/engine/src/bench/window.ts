@@ -1,0 +1,85 @@
+/**
+ * Question-window benchmark (DECISIONS.md #163): how the learner does with a fixed or a
+ * scaled question window, at several list sizes, and how many answers "done" takes.
+ *
+ *   pnpm --filter @pairwise/engine exec tsx src/bench/window.ts
+ *     [--programs 15,25,40] [--windows 20,30,scaled] [--questions 80] [--couples 12]
+ *
+ * Prints one line per (programs, window, strategy, checkpoint) as tab-separated values.
+ */
+import { questionWindow } from '../defaults';
+import { hiddenParams, simulateCouple, simulatedInput } from './simulate';
+
+const args = process.argv.slice(2);
+const opt = (name: string, dflt: string) => {
+  const i = args.indexOf(`--${name}`);
+  return i >= 0 ? args[i + 1] : dflt;
+};
+const sizes = opt('programs', '15,25,40').split(',').map(Number);
+const windows = opt('windows', '20,30,scaled').split(',');
+const questions = Number(opt('questions', '80'));
+const couples = Number(opt('couples', '12'));
+const CHECKPOINTS = [40, 60, 80].filter((q) => q <= questions);
+
+const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
+const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
+const f = (x: number) => x.toFixed(3);
+
+console.log(
+  [
+    'programs',
+    'window',
+    'answers',
+    'tau',
+    'tau min',
+    'rel tau',
+    'rel min',
+    'random tau',
+    'random rel',
+    'active>random',
+    'done: couples',
+    'done: median answers',
+    'done: max',
+    'pick ms',
+  ].join('\t'),
+);
+for (const n of sizes) {
+  for (const w of windows) {
+    const window = w === 'scaled' ? undefined : Number(w);
+    const label = w === 'scaled' ? `scaled (${questionWindow(n, n)})` : `fixed ${w}`;
+    const active = [];
+    const random = [];
+    for (let seed = 1; seed <= couples; seed++) {
+      const input = simulatedInput(seed, n);
+      const truth = hiddenParams(seed);
+      active.push(simulateCouple(input, truth, { strategy: 'active', questions, window }));
+      random.push(simulateCouple(input, truth, { strategy: 'random', questions, window }));
+    }
+    const done = active.map((a) => a.doneAt).filter((d): d is number => d !== null);
+    for (const q of CHECKPOINTS) {
+      const at = (xs: number[]) => xs[Math.min(q, xs.length - 1)];
+      const tau = active.map((a) => at(a.tauByQuestion));
+      const rel = active.map((a) => at(a.relevantByQuestion));
+      const rTau = random.map((r) => at(r.tauByQuestion));
+      const rRel = random.map((r) => at(r.relevantByQuestion));
+      console.log(
+        [
+          n,
+          label,
+          q,
+          f(mean(tau)),
+          f(Math.min(...tau)),
+          f(mean(rel)),
+          f(Math.min(...rel)),
+          f(mean(rTau)),
+          f(mean(rRel)),
+          `${rel.filter((x, i) => x > rRel[i]).length}/${couples}`,
+          `${done.length}/${couples}`,
+          done.length ? median(done) : '-',
+          done.length ? Math.max(...done) : '-',
+          mean(active.map((a) => a.pickMs)).toFixed(1),
+        ].join('\t'),
+      );
+    }
+  }
+}
