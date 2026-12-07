@@ -111,6 +111,8 @@ export interface QuestionOptions {
    * Experimental (bench only). 'only': ask just the comparisons that are easy to picture
    * (isEasyComparison). 'first': ask those while any is useful, then fall back to every
    * open question, so rows that only a harder comparison can settle still get asked.
+   * Either way, a question that puts the partners at odds is swapped for the simpler
+   * question from its box that settles it, when there is one (boxShortcut).
    */
   easy?: 'only' | 'first';
 }
@@ -140,14 +142,19 @@ export function isTierClash(x: Pair, y: Pair): boolean {
   return (onlyA(x, 0) && onlyA(y, 1)) || (onlyA(x, 1) && onlyA(y, 0));
 }
 
+/** Each partner gets a better program in a different pair: one gains where the other gives way. */
+export function isAtOdds(x: Pair, y: Pair): boolean {
+  return Math.sign(x.rank[0] - y.rank[0]) * Math.sign(x.rank[1] - y.rank[1]) < 0;
+}
+
 /**
  * A comparison that is easy to picture: the two pairs share a program (one partner's
- * outcome is the same in both), or one of the pairs is Together.
+ * outcome is the same in both), or one of the pairs is Together and the partners aren't
+ * at odds (isAtOdds).
  */
 export function isEasyComparison(x: Pair, y: Pair): boolean {
-  return (
-    x.programs[0] === y.programs[0] || x.programs[1] === y.programs[1] || x.band === 'together' || y.band === 'together'
-  );
+  if (x.programs[0] === y.programs[0] || x.programs[1] === y.programs[1]) return true;
+  return (x.band === 'together' || y.band === 'together') && !isAtOdds(x, y);
 }
 
 /** One pair is closer together while the other gives at least one partner a better program. */
@@ -269,11 +276,52 @@ function openQuestions(list: RankedList, ctx: Ctx, window: number): Array<[numbe
       const u = order[i];
       const v = order[j];
       if (hardOrdered(ctx.closure, u, v)) continue;
-      if (ctx.easy === 'only' && !isEasyComparison(ctx.g.pairs[u], ctx.g.pairs[v])) continue;
       if (ctx.asked.has(questionKey(ctx.g.pairs[u].id, ctx.g.pairs[v].id))) continue;
       if (moot(ctx, u, v)) continue;
       out.push([u, v]);
     }
+  }
+  return out;
+}
+
+/**
+ * For a question that puts the partners at odds, the simpler question that settles it.
+ * S is the pair from their box that gives each partner their better program. When a rule
+ * already puts S above one of the two, comparing S with the other one decides both: if S
+ * loses, the other pair is above both; if S wins, S is above both and their order is moot.
+ * The two pairs asked about share a program. Null when there is no such shortcut, or it
+ * can't be asked (already answered, or moot itself).
+ */
+function boxShortcut(ctx: Ctx, u: number, v: number): [number, number] | null {
+  const x = ctx.g.pairs[u];
+  const y = ctx.g.pairs[v];
+  if (!isAtOdds(x, y)) return null;
+  const id = x.rank[0] < y.rank[0] ? `${x.programs[0]}|${y.programs[1]}` : `${y.programs[0]}|${x.programs[1]}`;
+  const s = ctx.g.index.get(id);
+  if (s === undefined) return null;
+  const aboveU = mustRankAbove(ctx.closure, s, u);
+  const aboveV = mustRankAbove(ctx.closure, s, v);
+  if (aboveU === aboveV) return null;
+  const other = aboveU ? v : u;
+  if (hardOrdered(ctx.closure, s, other)) return null;
+  if (ctx.asked.has(questionKey(ctx.g.pairs[s].id, ctx.g.pairs[other].id))) return null;
+  if (moot(ctx, s, other)) return null;
+  return [s, other];
+}
+
+/** The open questions for this couple: openQuestions, with the `easy` option applied. */
+function candidatePairs(list: RankedList, ctx: Ctx, window: number): Array<[number, number]> {
+  const open = openQuestions(list, ctx, window);
+  if (!ctx.easy) return open;
+  const seen = new Set<string>();
+  const out: Array<[number, number]> = [];
+  for (const [u, v] of open) {
+    const [a, b] = boxShortcut(ctx, u, v) ?? [u, v];
+    const key = questionKey(ctx.g.pairs[a].id, ctx.g.pairs[b].id);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    if (ctx.easy === 'only' && !isEasyComparison(ctx.g.pairs[a], ctx.g.pairs[b])) continue;
+    out.push([a, b]);
   }
   return out;
 }
@@ -309,7 +357,7 @@ export function calibrationQuestions(list: RankedList, posterior: Posterior, opt
   ];
   // Calibrate near the top of the list, where it matters: search the top 30 positions
   // first and widen only if a template finds nothing there.
-  const all = openQuestions(list, ctx, Math.max(opts.window ?? listWindow(ctx.g), 40)).filter(
+  const all = candidatePairs(list, ctx, Math.max(opts.window ?? listWindow(ctx.g), 40)).filter(
     ([u, v]) => !ctx.easy || isEasyComparison(g.pairs[u], g.pairs[v]),
   );
   const pools = CALIBRATION_SEARCH_DEPTHS.map((depth) =>
@@ -382,7 +430,7 @@ export function nextQuestions(list: RankedList, posterior: Posterior, k = 1, opt
   const ctx = makeCtx(list, posterior, comparisons, opts.skip, opts.easy);
   const candidates = easyFirst(
     ctx,
-    openQuestions(list, ctx, opts.window ?? listWindow(ctx.g))
+    candidatePairs(list, ctx, opts.window ?? listWindow(ctx.g))
       .map(([u, v]) => evaluate(ctx, u, v, 'active'))
       .filter((q) => !seen.has(questionKey(q.left, q.right))),
   ).sort(byValue);
@@ -400,7 +448,7 @@ export function allOpenQuestions(list: RankedList, posterior: Posterior, opts: Q
   const ctx = makeCtx(list, posterior, opts.comparisons ?? [], opts.skip, opts.easy);
   return easyFirst(
     ctx,
-    openQuestions(list, ctx, opts.window ?? listWindow(ctx.g)).map(([u, v]) => evaluate(ctx, u, v, 'active')),
+    candidatePairs(list, ctx, opts.window ?? listWindow(ctx.g)).map(([u, v]) => evaluate(ctx, u, v, 'active')),
   );
 }
 
