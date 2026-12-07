@@ -54,7 +54,7 @@ build on every PR. Don't merge a red PR, and never skip or delete a test to make
   When you work in a file with lint warnings, fix them there.
 - Added, moved or renamed a feature's files? Update `docs/FEATURES.md` in the same PR.
 - Keep files small. When a file you're working in is over ~500 lines (e.g.
-  `apps/web/src/app/warmup/warmup-flow.tsx`), split out the part you're changing.
+  `apps/web/src/lib/final-list.ts`), split out the part you're changing.
 
 ## Migrations
 - A schema change is a new file in `supabase/migrations/`: `YYYYMMDDNNNNNN_name.sql`,
