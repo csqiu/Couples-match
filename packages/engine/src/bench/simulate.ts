@@ -9,10 +9,12 @@
  * gets to their true list.
  */
 import { buildCandidates, splitPairId } from '../candidates';
+import { NO_MATCH } from '../types';
 import { mootWitnesses } from '../equivalence';
 import { PRIOR_LOG_SD, withDefaults } from '../defaults';
 import { buildLayout, pairFeatures, dot, paramsToTheta } from '../features';
 import { buildConstraintGraph } from '../graph';
+import { hardClosure, mustRankAbove } from '../questions';
 import { LATENT_DIM, fitModel, latentDim, latentToParams, priorPosterior } from '../learning';
 import { allOpenQuestions, learningStatus, nextQuestions, type EasyMode } from '../questions';
 import { rankPairs } from '../rank';
@@ -24,10 +26,12 @@ import type {
   EngineInput,
   ModelLayout,
   ModelParams,
+  Pair,
   PairId,
   ProgramInfo,
   RankEntry,
   Tier,
+  TierARuleMode,
 } from '../types';
 
 const METROS = [
@@ -160,6 +164,17 @@ export interface SimulationOptions {
   engineSettings?: Partial<CoupleSettings>;
   /** Which comparisons to ask (QuestionOptions.easy). Default: the engine's ('first'). */
   easy?: EasyMode;
+  /**
+   * 'order': the couple answers from their true list (which includes their own hard rules),
+   * not from true scores alone. Needed when the engine's rules differ from the couple's.
+   */
+  answerBy?: 'score' | 'order';
+  /**
+   * Tier A probes (prototype): before anything else, ask each partner with a hard Tier A
+   * rule two questions that cross the rule where the model doubts it most. 'any': one
+   * answer against the rule turns it off for that partner; 'both': it takes both.
+   */
+  tierAProbes?: 'any' | 'both';
   /** Question window in list positions. Default: the engine's own (QUESTION_WINDOW). */
   window?: number;
 }
@@ -186,6 +201,9 @@ export interface SimulationResult {
   hardAnswers: number;
   /** Mean time to choose a question, in ms. */
   pickMs: number;
+  /** Tier A probes asked, and the partners whose rule they turned off. */
+  probesAsked: number;
+  ruleTurnedOff: [boolean, boolean];
 }
 
 export function simulateCouple(input: EngineInput, truth: ModelParams, opts: SimulationOptions): SimulationResult {
@@ -193,7 +211,7 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
   const rng = createRng(input.seed * 31 + (strategy === 'active' ? 1 : 2));
   const pairs = buildCandidates(input);
   const graph = buildConstraintGraph(pairs, input);
-  const engineInput: EngineInput = opts.engineSettings
+  let engineInput: EngineInput = opts.engineSettings
     ? { ...input, settings: { ...input.settings, ...opts.engineSettings } }
     : input;
   const byId = new Map(pairs.map((p) => [p.id, p]));
@@ -219,8 +237,69 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
   const listRelevant: number[] = [];
   let pickMs = 0;
   const fit = () => fitModel(prior, comparisons, { pairs, settings: engineInput.settings, seed: input.seed });
+  const truePosition = new Map(trueOrder.map((id, i) => [id, i]));
+  const answer = (left: PairId, right: PairId): Comparison['winner'] => {
+    const diff =
+      opts.answerBy === 'order'
+        ? truePosition.get(right)! - truePosition.get(left)!
+        : trueScore(left) - trueScore(right);
+    const winner = diff >= 0 ? 'left' : 'right';
+    return rng.next() < noise ? (winner === 'left' ? 'right' : 'left') : winner;
+  };
 
-  for (let q = 0; q <= questions; q++) {
+  // Tier A probes: for each partner whose rule is hard, the two rule-ordered questions the
+  // model (without the rule) doubts most. X gives that partner Tier A, Y doesn't.
+  let probesAsked = 0;
+  const ruleTurnedOff: [boolean, boolean] = [false, false];
+  if (opts.tierAProbes) {
+    const closure = hardClosure(buildConstraintGraph(pairs, engineInput));
+    const noRule = { ...engineInput.settings, tierARule: ['off', 'off'] as [TierARuleMode, TierARuleMode] };
+    const priorScores = scorePairs(pairs, prior, noRule);
+    const mean = (id: PairId) => priorScores.get(id)!.mean;
+    const matched = (p: Pair) => p.programs[0] !== NO_MATCH && p.programs[1] !== NO_MATCH;
+    for (const k of [0, 1] as const) {
+      if (engineInput.settings.tierARule[k] !== 'hard') continue;
+      const tops = pairs.filter((p) => matched(p) && p.tier[k] === 'A');
+      const bottoms = pairs.filter((p) => matched(p) && p.tier[k] !== 'A');
+      const crossing: Array<{ x: Pair; y: Pair; doubt: number }> = [];
+      for (const x of tops) {
+        for (const y of bottoms) {
+          if (!mustRankAbove(closure, graph.index.get(x.id)!, graph.index.get(y.id)!)) continue;
+          crossing.push({ x, y, doubt: mean(y.id) - mean(x.id) });
+        }
+      }
+      crossing.sort((a, b) => b.doubt - a.doubt);
+      const asked: Array<{ x: Pair; y: Pair }> = [];
+      for (const c of crossing) {
+        if (asked.length === 2) break;
+        if (asked.some((a) => a.x === c.x || a.y === c.y)) continue;
+        asked.push(c);
+      }
+      const probes: Comparison[] = asked.map(({ x, y }, i) => ({
+        id: `probe${k}-${i}`,
+        left: x.id,
+        right: y.id,
+        winner: answer(x.id, y.id),
+        seq: comparisons.length + i + 1,
+      }));
+      probesAsked += probes.length;
+      const against = probes.filter((c) => c.winner === 'right').length;
+      const off = probes.length > 0 && (opts.tierAProbes === 'any' ? against >= 1 : against === probes.length);
+      if (off) {
+        ruleTurnedOff[k] = true;
+        const tierARule = [...engineInput.settings.tierARule] as [TierARuleMode, TierARuleMode];
+        tierARule[k] = 'off';
+        engineInput = { ...engineInput, settings: { ...engineInput.settings, tierARule } };
+        comparisons.push(...probes);
+      } else {
+        // The rule stays: an answer against it would only be a conflict, so it is left out.
+        comparisons.push(...probes.filter((c) => c.winner === 'left'));
+      }
+    }
+  }
+  const firstQuestion = Math.min(probesAsked, questions);
+
+  for (let q = firstQuestion; q <= questions; q++) {
     const posterior = fit();
     // As in the app, every answer so far holds in the list (answers are hard rules).
     const answered = buildConstraintGraph(pairs, { ...engineInput, comparisons });
@@ -231,7 +310,14 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
     listRelevant.push(kendallTauRelevant(trueOrder, list.position, LIST_ROWS));
     if (doneAt === null && learningStatus(list, posterior, comparisons).done) doneAt = q;
     if (doneAtWholeList === null && learningStatus(list, posterior, comparisons, LIST_ROWS).done) doneAtWholeList = q;
-    if (q === 0) poolSize = allOpenQuestions(list, posterior, { window, easy }).length;
+    // Probes come first: the curves start where they end.
+    while (tauByQuestion.length <= q) {
+      tauByQuestion.push(tauByQuestion[tauByQuestion.length - 1]);
+      relevant.push(relevant[relevant.length - 1]);
+      listTau.push(listTau[listTau.length - 1]);
+      listRelevant.push(listRelevant[listRelevant.length - 1]);
+    }
+    if (q === firstQuestion) poolSize = allOpenQuestions(list, posterior, { window, easy }).length;
     if (q === questions) break;
 
     // The random baseline draws from the same pool (same window) as the active strategy.
@@ -247,9 +333,7 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
     if (!pick) break;
     if (!pick.easy) hardAnswers++;
 
-    const diff = trueScore(pick.left) - trueScore(pick.right);
-    let winner: Comparison['winner'] = diff >= 0 ? 'left' : 'right';
-    if (rng.next() < noise) winner = winner === 'left' ? 'right' : 'left';
+    const winner = answer(pick.left, pick.right);
     comparisons.push({ id: `q${q + 1}`, left: pick.left, right: pick.right, winner, seq: q + 1 });
   }
 
@@ -268,5 +352,7 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
     poolSize,
     hardAnswers,
     pickMs: comparisons.length ? pickMs / comparisons.length : 0,
+    probesAsked,
+    ruleTurnedOff,
   };
 }
