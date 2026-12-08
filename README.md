@@ -76,10 +76,12 @@ engine also knows how *sure* it is. It uses that to:
 
 - **Pick the next question.** It asks where it is least sure *and* where the answer would
   move the most rows. Questions that trade distance against program quality get a boost,
-  because they teach it the most. It looks further apart on longer lists, so it still
-  finds the questions where one of you moves up a program and the other moves down. The
-  first 5 questions are standard "calibration"
+  because they teach it the most. The first 5 questions are standard "calibration"
   questions near the top of your list.
+- **Ask easy questions first.** A question is easy when both pairs share a program, or
+  when one pair is together and neither of you has to give way for the other. A question
+  that sets you against each other is swapped for a simpler one that settles it whenever
+  there is one. The few that are left come last, and the page marks them.
 - **Know when to stop.** "List confidence" is the share of neighbouring rows in your top
   100 that are settled: by a rule, by one of your answers, or because the engine is at
   least 95% sure of their order. It suggests stopping at 90%. There is no fixed number of
@@ -98,12 +100,12 @@ identical:
 
 | | Before any questions | After 40 questions |
 |---|---|---|
-| Pairwise's question choice | 0.845 | **0.955** (lowest couple: 0.892) |
-| Random questions | 0.845 | 0.921 (lowest couple: 0.845) |
+| Pairwise's question choice | 0.845 | **0.936** (lowest couple: 0.865) |
+| Random questions | 0.845 | 0.907 (lowest couple: 0.766) |
 
 Counting only the orderings that can change where a couple matches (for the rest, the
-order never decides the match), the score is 0.892 before any questions and **0.982**
-after 40 of Pairwise's questions (lowest couple 0.945), against 0.957 with random ones.
+order never decides the match), the score is 0.892 before any questions and **0.984**
+after 40 of Pairwise's questions (lowest couple 0.959), against 0.963 with random ones.
 Every answer holds in the list, including the 1 in 10 that are wrong on purpose.
 
 Run it yourself with `pnpm --filter @pairwise/engine bench`.

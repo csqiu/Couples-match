@@ -14,7 +14,7 @@ import { PRIOR_LOG_SD, withDefaults } from '../defaults';
 import { buildLayout, pairFeatures, dot, paramsToTheta } from '../features';
 import { buildConstraintGraph } from '../graph';
 import { LATENT_DIM, fitModel, latentDim, latentToParams, priorPosterior } from '../learning';
-import { allOpenQuestions, learningStatus, nextQuestions } from '../questions';
+import { allOpenQuestions, learningStatus, nextQuestions, type EasyMode } from '../questions';
 import { rankPairs } from '../rank';
 import { createRng } from '../rng';
 import { scorePairs } from '../scoring';
@@ -158,9 +158,9 @@ export interface SimulationOptions {
    * which build the true order). For comparing rule sets against the same hidden couple.
    */
   engineSettings?: Partial<CoupleSettings>;
-  /** Ask only easy comparisons, or easy ones first (QuestionOptions.easy). Experimental. */
-  easy?: 'only' | 'first';
-  /** Question window in list positions. Default: the engine's own (scaled with list size). */
+  /** Which comparisons to ask (QuestionOptions.easy). Default: the engine's ('first'). */
+  easy?: EasyMode;
+  /** Question window in list positions. Default: the engine's own (QUESTION_WINDOW). */
   window?: number;
 }
 

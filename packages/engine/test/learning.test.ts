@@ -10,9 +10,7 @@ import {
   fitModel,
   hardClosure,
   hardOrdered,
-  listWindow,
-  questionWindow,
-  QUESTION_WINDOW_MIN,
+  QUESTION_WINDOW,
   allOpenQuestions,
   latentToParams,
   learningStatus,
@@ -275,31 +273,16 @@ describe('Stopping', () => {
 });
 
 describe('Question window', () => {
-  it('scales with the longer list and never goes below 20', () => {
-    expect(QUESTION_WINDOW_MIN).toBe(20);
-    expect(questionWindow(1, 1)).toBe(20);
-    expect(questionWindow(13, 10)).toBe(20);
-    expect(questionWindow(15, 15)).toBe(23);
-    expect(questionWindow(25, 12)).toBe(38);
-    expect(questionWindow(12, 40)).toBe(60);
-    for (let n = 0; n <= 300; n++) expect(questionWindow(n, n)).toBeGreaterThanOrEqual(20);
-  });
-
-  it('is read from the couple’s lists, and questions reach that far apart', () => {
-    for (const [perPartner, window] of [
-      [5, 20],
-      [15, 23],
-      [40, 60],
-    ]) {
+  it('is 20 rows, whatever the list size', () => {
+    expect(QUESTION_WINDOW).toBe(20);
+    for (const perPartner of [5, 15, 40]) {
       const input = simulatedInput(3, perPartner);
       const { pairs, graph, prior } = setup(input);
-      expect(listWindow(graph)).toBe(window);
       const list = rankPairs(graph, scorePairs(pairs, prior, input.settings), { length: 10_000 });
-      const gaps = allOpenQuestions(list, prior).map((q) =>
+      const gaps = allOpenQuestions(list, prior, { easy: 'off' }).map((q) =>
         Math.abs(list.position.get(q.left)! - list.position.get(q.right)!),
       );
-      expect(Math.max(...gaps)).toBeLessThanOrEqual(window);
-      if (perPartner > 5) expect(Math.max(...gaps)).toBe(window);
+      expect(Math.max(...gaps)).toBeLessThanOrEqual(20);
     }
   });
 });

@@ -59,17 +59,11 @@ export const PRIOR_LOG_SD = {
 };
 
 /**
- * Active learning (Section 5.6). Questions are looked for among pairs at most
- * questionWindow(n, m) list positions apart, where n and m are the number of acceptable
- * programs on each partner's list. A one-step trade-off (one partner up a program, the
- * other down one) sits about n or m rows apart, so the window grows with the lists and
- * never goes below QUESTION_WINDOW_MIN (DECISIONS.md #163).
+ * Active learning (Section 5.6). Questions are looked for among pairs at most this many
+ * list positions apart. A window that grows with the lists was tried and not adopted
+ * (DECISIONS.md #163).
  */
-export const QUESTION_WINDOW_MIN = 20;
-export const QUESTION_WINDOW_PER_PROGRAM = 1.5;
-export function questionWindow(n: number, m: number): number {
-  return Math.max(QUESTION_WINDOW_MIN, Math.round(QUESTION_WINDOW_PER_PROGRAM * Math.max(n, m)));
-}
+export const QUESTION_WINDOW = 20;
 export const CALIBRATION_QUESTIONS = 5;
 /** Calibration questions are looked for among the top N list positions, widening in these steps. */
 export const CALIBRATION_SEARCH_DEPTHS = [30, 60, 100];

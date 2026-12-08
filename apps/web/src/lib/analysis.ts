@@ -9,6 +9,7 @@ import {
   reasonsBetween,
   describeConflict,
   describeLink,
+  isAtOdds,
   learningStatus,
   nextQuestions,
   questionKey,
@@ -44,6 +45,8 @@ export interface QuestionView {
   flagged: boolean;
   /** Set when the partner already answered this one (separate answering). */
   partnerAnswer?: 'left' | 'right' | 'tie';
+  /** Each partner gets a better program in a different pair: a harder question (DECISIONS.md #163). */
+  atOdds: boolean;
 }
 
 export interface ConflictView {
@@ -114,6 +117,11 @@ export function analyze(data: CoupleData, opts: AnalyzeOptions): Analysis {
     return p ? view(p) : undefined;
   };
 
+  const atOdds = (a: string, b: string) => {
+    const [x, y] = [byId.get(a), byId.get(b)];
+    return !!x && !!y && isAtOdds(x, y);
+  };
+
   const rankOf = (id: string) => {
     const i = list.position.get(id);
     return i === undefined ? null : i + 1;
@@ -151,6 +159,7 @@ export function analyze(data: CoupleData, opts: AnalyzeOptions): Analysis {
           kind: 'partner',
           partnerAnswer: pending.winner,
           flagged: flaggedKeys.has(questionKey(l.id, r.id)),
+          atOdds: atOdds(l.id, r.id),
         };
       } else {
         question = toQuestion(nextQuestions(list, posterior, 1, { comparisons: input.comparisons, skip: deferred })[0]);
@@ -164,7 +173,7 @@ export function analyze(data: CoupleData, opts: AnalyzeOptions): Analysis {
       const [a, b] = splitKey(k);
       const l = viewById(a);
       const r = viewById(b);
-      if (l && r) question = { left: l, right: r, kind: 'later', flagged: flaggedKeys.has(k) };
+      if (l && r) question = { left: l, right: r, kind: 'later', flagged: flaggedKeys.has(k), atOdds: atOdds(a, b) };
     }
   }
 
@@ -189,7 +198,15 @@ export function analyze(data: CoupleData, opts: AnalyzeOptions): Analysis {
     if (!q) return null;
     const l = viewById(q.left);
     const r = viewById(q.right);
-    return l && r ? { left: l, right: r, kind: q.kind, flagged: flaggedKeys.has(questionKey(l.id, r.id)) } : null;
+    return l && r
+      ? {
+          left: l,
+          right: r,
+          kind: q.kind,
+          flagged: flaggedKeys.has(questionKey(l.id, r.id)),
+          atOdds: atOdds(l.id, r.id),
+        }
+      : null;
   }
 
   return {

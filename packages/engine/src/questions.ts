@@ -9,12 +9,12 @@ import {
   IMPACT_TAIL_WEIGHT,
   CALIBRATION_SEARCH_DEPTHS,
   MOOT_CONFIDENCE,
+  QUESTION_WINDOW,
   STOP_ADJACENT_FRACTION,
   STOP_ORDER_CONFIDENCE,
   STOP_TOP,
   TIER_CLASH_BOOST,
   TRADEOFF_BOOST,
-  questionWindow,
 } from './defaults';
 import { THETA_DIM, pairFeatures, type PairFeatures } from './features';
 import { mootWitnesses } from './equivalence';
@@ -22,7 +22,7 @@ import { isHub, type Graph } from './graph';
 import { linearMoments, orderConfidence, posteriorMoments, predictiveApprox, type PosteriorMoments } from './posterior';
 import type { RankedList } from './rank';
 import { effectiveComparisons } from './conflicts';
-import { NO_MATCH, type Band, type Comparison, type Pair, type PairId, type Pin, type Posterior } from './types';
+import { type Band, type Comparison, type Pair, type PairId, type Pin, type Posterior } from './types';
 
 // ---------------------------------------------------------------------------
 // Reachability in the hard graph
@@ -103,31 +103,23 @@ export interface Question {
 export interface QuestionOptions {
   /** Answers so far (to skip questions already asked and to decide on calibration). */
   comparisons?: Comparison[];
-  /** How many list positions apart two pairs may be. Default: listWindow(list.graph). */
+  /** How many list positions apart two pairs may be. Default: QUESTION_WINDOW. */
   window?: number;
   /** Questions (questionKey) the couple chose to come back to later: not asked for now. */
   skip?: Iterable<string>;
   /**
-   * Experimental (bench only). 'only': ask just the comparisons that are easy to picture
-   * (isEasyComparison). 'first': ask those while any is useful, then fall back to every
-   * open question, so rows that only a harder comparison can settle still get asked.
-   * Either way, a question that puts the partners at odds is swapped for the simpler
+   * Which comparisons to ask (DECISIONS.md #163). Default 'first'.
+   * - 'first': the ones that are easy to picture (isEasyComparison) while any is useful,
+   *   then every open question, so rows only a harder comparison can settle still get asked.
+   * - 'only': just the easy ones.
+   * - 'off': every open question, as before #163 (for benchmarks).
+   * Unless 'off', a question that puts the partners at odds is swapped for the simpler
    * question from its box that settles it, when there is one (boxShortcut).
    */
-  easy?: 'only' | 'first';
+  easy?: EasyMode;
 }
 
-/**
- * The question window for a couple: questionWindow(n, m), with n and m the number of
- * acceptable programs on each partner's list (read from the candidate pairs).
- */
-export function listWindow(g: Graph): number {
-  const programs: [Set<string>, Set<string>] = [new Set(), new Set()];
-  for (const p of g.pairs) {
-    for (const k of [0, 1] as const) if (p.programs[k] !== NO_MATCH) programs[k].add(p.programs[k]);
-  }
-  return questionWindow(programs[0].size, programs[1].size);
-}
+export type EasyMode = 'first' | 'only' | 'off';
 
 const BAND_ORDER: Record<Band, number> = { together: 0, commutable: 1, drivable: 2, apart: 3, no_match: 4 };
 
@@ -176,7 +168,7 @@ interface Ctx {
   asked: Set<string>;
   /** Scratch space for feature differences. */
   diff: Float64Array;
-  easy?: 'only' | 'first';
+  easy: EasyMode;
 }
 
 function makeCtx(
@@ -184,7 +176,7 @@ function makeCtx(
   posterior: Posterior,
   comparisons: Comparison[],
   skip: Iterable<string> = [],
-  easy?: 'only' | 'first',
+  easy: EasyMode = 'first',
 ): Ctx {
   const g = list.graph;
   const position = new Int32Array(g.n);
@@ -312,7 +304,7 @@ function boxShortcut(ctx: Ctx, u: number, v: number): [number, number] | null {
 /** The open questions for this couple: openQuestions, with the `easy` option applied. */
 function candidatePairs(list: RankedList, ctx: Ctx, window: number): Array<[number, number]> {
   const open = openQuestions(list, ctx, window);
-  if (!ctx.easy) return open;
+  if (ctx.easy === 'off') return open;
   const seen = new Set<string>();
   const out: Array<[number, number]> = [];
   for (const [u, v] of open) {
@@ -357,8 +349,8 @@ export function calibrationQuestions(list: RankedList, posterior: Posterior, opt
   ];
   // Calibrate near the top of the list, where it matters: search the top 30 positions
   // first and widen only if a template finds nothing there.
-  const all = candidatePairs(list, ctx, Math.max(opts.window ?? listWindow(ctx.g), 40)).filter(
-    ([u, v]) => !ctx.easy || isEasyComparison(g.pairs[u], g.pairs[v]),
+  const all = candidatePairs(list, ctx, Math.max(opts.window ?? QUESTION_WINDOW, 40)).filter(
+    ([u, v]) => ctx.easy === 'off' || isEasyComparison(g.pairs[u], g.pairs[v]),
   );
   const pools = CALIBRATION_SEARCH_DEPTHS.map((depth) =>
     all.filter(([u, v]) => ctx.position[u] < depth && ctx.position[v] < depth),
@@ -430,7 +422,7 @@ export function nextQuestions(list: RankedList, posterior: Posterior, k = 1, opt
   const ctx = makeCtx(list, posterior, comparisons, opts.skip, opts.easy);
   const candidates = easyFirst(
     ctx,
-    candidatePairs(list, ctx, opts.window ?? listWindow(ctx.g))
+    candidatePairs(list, ctx, opts.window ?? QUESTION_WINDOW)
       .map(([u, v]) => evaluate(ctx, u, v, 'active'))
       .filter((q) => !seen.has(questionKey(q.left, q.right))),
   ).sort(byValue);
@@ -448,7 +440,7 @@ export function allOpenQuestions(list: RankedList, posterior: Posterior, opts: Q
   const ctx = makeCtx(list, posterior, opts.comparisons ?? [], opts.skip, opts.easy);
   return easyFirst(
     ctx,
-    candidatePairs(list, ctx, opts.window ?? listWindow(ctx.g)).map(([u, v]) => evaluate(ctx, u, v, 'active')),
+    candidatePairs(list, ctx, opts.window ?? QUESTION_WINDOW).map(([u, v]) => evaluate(ctx, u, v, 'active')),
   );
 }
 

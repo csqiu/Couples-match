@@ -117,15 +117,17 @@ linked to the entries below. Later entries often change earlier ones; entries ma
     - mean τ: 0.952 → 0.962;
     - active beat random: 10/12 → 11/12.
 
-    *Partly replaced by #163:* calibration questions are looked for among pairs up to
-    max(40, the scaled window) rows apart, not a fixed 40. The rest holds.
+    *Partly replaced by #163:* calibration questions come only from easy comparisons, so
+    the "partner 1 does better vs. partner 2 does better" template is no longer asked.
+    The rest holds.
 23. **The question pool** is pairs within 20 positions in the current *full* order (not
     just the truncated list) that the hard rules don't already order and that haven't
     been asked. The random baseline draws from the same pool, so the benchmark isolates
     the *choice* of question.
 
-    *Partly replaced by #163:* the window is no longer a fixed 20. It scales with the
-    longer list. The rest holds.
+    *Partly replaced by #163:* easy comparisons from this pool are asked first, and a
+    question that sets the partners at odds is swapped for a simpler one that may sit
+    outside the 20 rows. The window itself is still 20.
 24. **`nextQuestions(list, posterior, k, opts)`** takes the ranked list instead of
     `(pairs, graph, …)`. It needs the current positions, and the list already carries
     the graph and pairs. `fitModel(prior, comparisons, ctx)` takes the candidate pairs
@@ -1389,3 +1391,92 @@ linked to the entries below. Later entries often change earlier ones; entries ma
        it, and the counter and the timer belong together anyway.
      - `ListView` itself keeps the drag and drop, moves, clashes and the shown order,
        because those share most of the page's state. Split them next if the file grows.
+
+## Question tuning (December 2026)
+
+163. **Easy comparisons first; no cap on answers; "done" at 95%**
+     (`packages/engine/src/questions.ts`, `packages/engine/src/defaults.ts`,
+     `compare/question-block.tsx`). Benchmarks: `packages/engine/src/bench/window.ts`, 12
+     simulated couples per cell, 1 in 10 answers wrong, relevant τ over the top 100
+     (lowest couple in brackets).
+     - **Easy comparisons first.** A comparison is easy when the two pairs share a program
+       (one partner's outcome is the same in both), or one pair is Together and the
+       partners aren't at odds. "At odds" means each partner gets a better program in a
+       different pair: one gains where the other gives way. Those questions are hard to
+       picture and set a couple against each other. The engine asks easy comparisons while
+       any is useful, then every open question, so no row is left that can't be asked.
+       "Make a specific comparison" still allows any two pairs.
+     - **The box shortcut.** Take an at-odds question between X and Y, and let S be the
+       pair from their box (#117) that gives each partner their better program. When a rule
+       already puts S above one of them, the engine asks S against the other one instead.
+       Those two share a program. If S loses, the other pair is above both; if S wins, S is
+       above both and X against Y is moot. Either answer settles the original question.
+       The simpler question is asked even when its pairs are more than 20 rows apart. In
+       the simulated couples, 32–49% of open questions are "Together, at odds", and about
+       two thirds of those have this shortcut.
+     - **At-odds questions with no shortcut** come last. They are the only direct way to
+       learn how a couple weighs one partner's program against the other's. Within 80
+       answers a couple gets 3.6 of them on average at 15 programs each, 0.9 at 25 and none
+       at 40. The page marks them ("A harder one…"). The calibration template that asked
+       one up front (#22) no longer fires.
+     - **Results**, after 40 / 60 / 80 answers:
+
+       | | 15 programs each | 25 | 40 |
+       |---|---|---|---|
+       | Every comparison (before) | 0.982 / 0.983 / 0.984 (0.945) | 0.982 / 0.982 / 0.983 (0.953) | 0.976 / 0.981 / 0.983 (0.926) |
+       | Easy first + shortcut (now) | 0.984 / 0.986 / 0.987 (0.959) | 0.982 / 0.987 / 0.988 (0.967) | 0.971 / 0.976 / 0.979 (0.956) |
+       | Random, every comparison | 0.957 / 0.964 / 0.965 | 0.985 / 0.986 / 0.986 | 0.976 / 0.978 / 0.983 |
+       | Random, easy pool | 0.963 / 0.961 / 0.963 | 0.977 / 0.977 / 0.981 | 0.969 / 0.972 / 0.969 |
+
+       Level or ahead at 15 and 25 programs, and the worst couple is better at every size.
+       At 40 programs the mean is 0.004–0.005 behind, and the first 20 answers are slower
+       (0.924 at 10 and 0.950 at 20, against 0.938 and 0.965). We accept that: the benchmark
+       can't show the gain from questions that are easier to answer, and wrong answers are
+       what hold the result near 0.98 (with no wrong answers, 25 programs reaches 0.992).
+       The first row at 15 programs and 40 answers is #158's baseline (0.982). Raw τ at 15
+       programs fell from 0.955 to 0.936; the difference is in moot orderings.
+     - **A window that grows with the list was tried and not adopted.** The idea: a
+       one-step trade-off (one partner up a program, the other down one) sits about as many
+       rows apart as the lists are long, so look max(20, 1.5 × the longer list) rows apart
+       instead of 20. With every comparison allowed:
+
+       | Window | 15 programs each | 25 | 40 |
+       |---|---|---|---|
+       | 20 | 0.982 / 0.983 / 0.984 | 0.982 / 0.982 / 0.983 | 0.976 / 0.981 / 0.983 |
+       | 30 | 0.981 / 0.983 / 0.985 | 0.978 / 0.982 / 0.982 | 0.973 / 0.977 / 0.982 |
+       | Scaled (23 / 38 / 60) | 0.980 / 0.981 / 0.981 | 0.982 / 0.983 / 0.985 | 0.967 / 0.970 / 0.982 |
+
+       With easy first and the shortcut, the scaled window gives 0.981 / 0.984 / 0.985 at
+       15, 0.980 / 0.984 / 0.986 at 25 and 0.966 / 0.974 / 0.981 at 40: behind 20 rows
+       almost everywhere. The shortcut already reaches the trade-offs outside the window.
+       `QUESTION_WINDOW` stays 20; the bench keeps `--windows scaled`.
+     - **No cap on answers.** "Done" used to fire after 40 answers whatever the list looked
+       like (`MAX_QUESTIONS`, removed). It now comes only from list confidence: at least
+       90% of neighbouring rows in the top 100 settled. A row is settled by a rule, by a
+       counted answer (also Too Close to Call, or an answer set aside in Conflicts: neither
+       is asked again, so neither may hold "done" back), by being moot, or by the model
+       being 95% sure of the order (`STOP_ORDER_CONFIDENCE`, was 0.9).
+     - **Nothing useful left.** When the model is at least 95% sure of every open question,
+       none is offered (`ASK_MIN_UNCERTAINTY`), and the page says so: "No more questions
+       for now", with a way into a specific comparison. Couples can always keep answering
+       after "done" while questions remain.
+     - **Answers until "done"** (couples reaching it within 80 answers; median):
+       15 programs 11 of 12, 56 answers; 25 programs 12 of 12, 25; 40 programs 5 of 12, 4.
+       **Known gap:** on long lists "done" can fire after a handful of answers, when
+       relevant τ is still about 0.9, and for other couples never. The rule only looks at
+       neighbouring rows, which on long lists are mostly settled by rules or moot. Looking
+       at the whole list (up to 300 rows) instead of the top 100 doesn't fix it: at 40
+       programs the same couples are "done" after about 10 answers, and at 25 programs
+       nobody is within 80. It needs a better measure; not changed here.
+     - **Active against random.** On longer lists, random questions from the same pool do
+       about as well as chosen ones once 40 answers are in; choosing helps most at 15
+       programs. The pool's filters (20 rows, not rule-ordered, not moot) do much of the
+       work, and the simulated couples are exactly the 12-parameter model, which any 20–40
+       sensible answers pin down.
+     - **Bigger simulated couples.** `simulatedInput(seed, perPartner)` scales its tiers
+       with the list (drawn for 15 programs: 1–3 Tier A, 5–8 Tier B). The bench runs 15, 25
+       and 40 programs each.
+     - **Speed** (`src/bench/scale.ts`, 40 programs each, 1,680 pairs): choosing a question
+       takes about 55 ms after the calibration questions and 90–110 ms during them (80–90
+       ms before this change). The calibration search looks 40 rows apart; that is where
+       the time goes. `src/bench/fuzz.ts`: 300 couples, no broken promises.

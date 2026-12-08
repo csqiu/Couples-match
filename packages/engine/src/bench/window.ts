@@ -1,18 +1,19 @@
 /**
- * Question-window benchmark (DECISIONS.md #163): how the learner does with a fixed or a
- * scaled question window, at several list sizes, and how many answers "done" takes.
+ * Question-choice benchmark (DECISIONS.md #163): how the learner does with easy
+ * comparisons first or every comparison, with a fixed or a scaled question window, at
+ * several list sizes, and how many answers "done" takes.
  *
  *   pnpm --filter @pairwise/engine exec tsx src/bench/window.ts
  *     [--programs 15,25,40] [--windows 20,30,scaled] [--questions 80] [--couples 12]
- *     [--checkpoints 40,60,80] [--noise 0.1] [--truth even|uneven] [--easy only|first]
+ *     [--checkpoints 40,60,80] [--noise 0.1] [--truth even|uneven] [--easy first|only|off]
  *
- * --easy only: ask just the easy comparisons (the pairs share a program, or one is
- * Together). --easy first: ask those while any is useful, then any open question.
+ * --easy: which comparisons to ask (QuestionOptions.easy). 'off' is the engine before #163.
+ * --windows scaled: max(20, 1.5 × programs per partner), which was tried and not adopted.
  * "list" columns are over the top 300 rows instead of the top 100.
  *
  * Prints one line per (programs, window, strategy, checkpoint) as tab-separated values.
  */
-import { questionWindow } from '../defaults';
+import type { EasyMode } from '../questions';
 import { hiddenParams, simulateCouple, simulatedInput, simulatedLayout } from './simulate';
 
 const args = process.argv.slice(2);
@@ -25,7 +26,9 @@ const windows = opt('windows', '20,30,scaled').split(',');
 const questions = Number(opt('questions', '80'));
 const couples = Number(opt('couples', '12'));
 const noise = Number(opt('noise', '0.1'));
-const easy = args.includes('--easy') ? (opt('easy', 'only') as 'only' | 'first') : undefined;
+const easy = opt('easy', 'first') as EasyMode;
+/** The scaled window that was tried: 1.5 × the longer list, never below 20. */
+const scaledWindow = (n: number) => Math.max(20, Math.round(1.5 * n));
 const unevenTruth = opt('truth', 'even') === 'uneven';
 const CHECKPOINTS = opt('checkpoints', '40,60,80')
   .split(',')
@@ -65,8 +68,8 @@ console.log(
 );
 for (const n of sizes) {
   for (const w of windows) {
-    const window = w === 'scaled' ? undefined : Number(w);
-    const label = (w === 'scaled' ? `scaled (${questionWindow(n, n)})` : `fixed ${w}`) + (easy ? `, easy ${easy}` : '');
+    const window = w === 'scaled' ? scaledWindow(n) : Number(w);
+    const label = (w === 'scaled' ? `scaled (${scaledWindow(n)})` : `fixed ${w}`) + `, easy ${easy}`;
     const active = [];
     const random = [];
     for (let seed = 1; seed <= couples; seed++) {
