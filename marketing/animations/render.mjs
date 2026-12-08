@@ -1,0 +1,67 @@
+// Renders animation pages to 1080x1920 MP4s, frame by frame.
+//   node marketing/animations/render.mjs [name ...] [--fps 30] [--clean] [--still 2.5]
+// --clean renders without captions (name-clean.mp4). --still writes one PNG at that time.
+// Needs playwright (with Chromium) and ffmpeg on the PATH. Output: marketing/animations/out/
+import { spawn } from 'node:child_process';
+import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createRequire } from 'node:module';
+
+// require() also finds a globally installed Playwright, which import does not.
+const { chromium } = createRequire(import.meta.url)('playwright');
+
+const here = dirname(fileURLToPath(import.meta.url));
+const args = process.argv.slice(2);
+const flag = (name) => {
+  const i = args.indexOf(name);
+  return i < 0 ? null : args.splice(i, 2)[1];
+};
+const fps = Number(flag('--fps') ?? 30);
+const still = flag('--still');
+const clean = args.includes('--clean');
+const names = args.filter((a) => !a.startsWith('--'));
+const pages = names.length
+  ? names
+  : readdirSync(here)
+      .filter((f) => /^\d\w-.*\.html$/.test(f))
+      .map((f) => f.replace('.html', ''));
+const out = join(here, 'out');
+mkdirSync(out, { recursive: true });
+
+const browser = await chromium.launch();
+for (const name of pages) {
+  const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
+  page.on('pageerror', (e) => console.error(`[${name}]`, e.message));
+  await page.goto(`${pathToFileURL(join(here, `${name}.html`))}?capture${clean ? '&captions=0' : ''}`);
+  await page.waitForFunction(() => window.__ready === true);
+  const duration = await page.evaluate(() => window.__duration);
+  if (still !== null) {
+    for (const s of still.split(',')) {
+      await page.evaluate((t) => window.__renderAt(t), Number(s));
+      writeFileSync(join(out, `${name}@${s}.png`), await page.screenshot({ type: 'png' }));
+    }
+    await page.close();
+    continue;
+  }
+  const file = join(out, `${name}${clean ? '-clean' : ''}.mp4`);
+  const ff = spawn(
+    'ffmpeg',
+    // prettier-ignore
+    ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-',
+     '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', file],
+    { stdio: ['pipe', 'inherit', 'inherit'] },
+  );
+  const done = new Promise((res, rej) => ff.on('close', (c) => (c ? rej(new Error(`ffmpeg exited ${c}`)) : res())));
+  const frames = Math.round(duration * fps);
+  for (let f = 0; f < frames; f++) {
+    await page.evaluate((t) => window.__renderAt(t), f / fps);
+    const png = await page.screenshot({ type: 'png' });
+    if (!ff.stdin.write(png)) await new Promise((r) => ff.stdin.once('drain', r));
+  }
+  ff.stdin.end();
+  await done;
+  await page.close();
+  console.log(`${name}: ${frames} frames -> ${file}`);
+}
+await browser.close();

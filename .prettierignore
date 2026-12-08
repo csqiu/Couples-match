@@ -15,3 +15,6 @@ apps/web/next-env.d.ts
 .next/
 dist/
 coverage/
+
+# Generated from globals.css by marketing/animations/gen-palettes.mjs
+marketing/animations/palettes.js

@@ -1,0 +1,43 @@
+# Social video animations
+
+Short vertical (1080 × 1920) animations for social media videos. Each one is a small web
+page that draws itself from the app's real colors, fonts and logo, so it stays on brand.
+
+| File | What it shows | Length |
+| --- | --- | --- |
+| `1a-logo-wipe` | The logo; each look wipes in as a circle from the mark, then the default | 8 s |
+| `1b-logo-reel` | A phone; the looks spin past like a reel and land on the default | 8 s |
+| `1c-logo-grid` | All 16 looks as tiles; a highlight lands on the default, which fills the screen | 8 s |
+| `2a-pairs-collapse` | Two lists become a 10 × 10 grid of pairs, get shuffled, and fall into a heap | 10 s |
+| `2b-pairs-tangle` | Two lists, a line for every pair, then a tangle | 10 s |
+| `2c-pairs-tower` | Two lists become a stack of 225 pairs that sways and comes down | 10 s |
+| `3a-steps-phone` | The steps as screens in a phone | 15 s |
+| `3b-steps-morph` | The steps as one continuous shot; the top pair becomes the logo | 15 s |
+| `3c-steps-poster` | The steps as dark, poster-style cuts | 15 s |
+
+## Preview
+
+Open `index.html` in a browser to see them all playing, or open one page on its own.
+Add `?captions=0` to the address to hide the captions.
+
+## Make the videos
+
+Needs Node, Playwright (with Chromium), ffmpeg and an internet connection (for Google Fonts).
+
+```bash
+node marketing/animations/render.mjs                      # all nine, 30 fps
+node marketing/animations/render.mjs 1a-logo-wipe --fps 60
+node marketing/animations/render.mjs 2b-pairs-tangle --clean   # no captions
+```
+
+The MP4s land in `marketing/animations/out/` (not committed).
+
+## Change one
+
+- Each page has a `.js` file with the same name. It calls `PW.run({ duration, render })`;
+  `render(t)` draws the frame at `t` seconds. Nothing uses CSS transitions or timers, so
+  the live page and the rendered video always match.
+- `lib.js` and `lib.css` hold the shared pieces: easing, the logo, looks.
+- `palettes.js` is generated from `apps/web/src/app/globals.css`. If the app's colors
+  change, run `node marketing/animations/gen-palettes.mjs`.
+- Program names and distances are made-up examples.

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pairwise social animations</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 32px;
+        background: #f4f5f0;
+        color: #232620;
+        font-family: system-ui, sans-serif;
+      }
+      h1 {
+        font-size: 24px;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 32px 0 12px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+        gap: 20px;
+      }
+      figure {
+        margin: 0;
+      }
+      iframe {
+        width: 100%;
+        aspect-ratio: 9 / 16;
+        border: 0;
+        border-radius: 16px;
+        background: #111;
+      }
+      figcaption {
+        margin-top: 8px;
+        font-size: 14px;
+      }
+      a {
+        color: #3d6838;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Pairwise social animations</h1>
+    <p>
+      Each one plays live here and loops. Open a page on its own to see it full size. Add <code>?captions=0</code> to
+      hide the captions.
+    </p>
+    <div id="list"></div>
+    <script>
+      const groups = [
+        [
+          '1. The logo through every look',
+          [
+            ['1a-logo-wipe', 'A: circle wipes'],
+            ['1b-logo-reel', 'B: phone reel'],
+            ['1c-logo-grid', 'C: sixteen tiles'],
+          ],
+        ],
+        [
+          '2. Two lists, every pair, a mess',
+          [
+            ['2a-pairs-collapse', 'A: the grid collapses'],
+            ['2b-pairs-tangle', 'B: the tangle'],
+            ['2c-pairs-tower', 'C: the tower comes down'],
+          ],
+        ],
+        [
+          '3. The steps',
+          [
+            ['3a-steps-phone', 'A: in the app'],
+            ['3b-steps-morph', 'B: one continuous shot'],
+            ['3c-steps-poster', 'C: poster cuts'],
+          ],
+        ],
+      ];
+      const list = document.getElementById('list');
+      for (const [title, items] of groups) {
+        const h2 = document.createElement('h2');
+        h2.textContent = title;
+        const row = document.createElement('div');
+        row.className = 'row';
+        for (const [name, label] of items) {
+          const fig = document.createElement('figure');
+          fig.innerHTML = `<iframe src="${name}.html" loading="lazy"></iframe><figcaption><a href="${name}.html">${label}</a></figcaption>`;
+          row.append(fig);
+        }
+        list.append(h2, row);
+      }
+    </script>
+  </body>
+</html>
