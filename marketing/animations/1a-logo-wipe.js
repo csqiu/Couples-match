@@ -1,12 +1,15 @@
 // Logo 1A: every look wipes in as a circle growing out of the mark, faster and faster,
 // then slows and settles on the default look.
 // With window.OPT.cuts (1d-logo-cuts.html) the looks hard-cut instead, and the logo keeps
-// one size and one left edge so it does not jump as the fonts change.
+// one size and one left edge so it does not jump as the fonts change. OPT.names = false
+// hides the look names, and OPT.bigUrl shows the web address as a large pill (1e-logo-plain.html).
 (() => {
   const { h, look, logo, p, E, lerp, rng, FONTS, PALETTE_NAMES } = PW;
   const stage = document.getElementById('stage');
   const SIZE = 130;
-  const CUTS = !!(window.OPT && window.OPT.cuts);
+  const OPT = window.OPT || {};
+  const CUTS = !!OPT.cuts;
+  const NAMES = OPT.names !== false;
   const TOP = 800;
 
   function scene() {
@@ -29,10 +32,20 @@
       text: 'The smart way to couples match.',
       style: 'position:absolute;left:0;right:0;top:1030px;text-align:center;font-size:54px;font-weight:600',
     });
-    const url = h('div.mono', {
-      text: 'getpairwise.app',
-      style: 'position:absolute;left:0;right:0;top:1700px;text-align:center;font-size:34px;color:var(--muted)',
-    });
+    const url = OPT.bigUrl
+      ? h(
+          'div',
+          { style: 'position:absolute;left:0;right:0;top:1190px;display:flex;justify-content:center' },
+          h('span.pill.mono', {
+            text: 'getpairwise.app',
+            style:
+              'padding:26px 56px;font-size:56px;font-weight:600;background:var(--action);color:var(--action-fg);box-shadow:var(--shadow-button)',
+          }),
+        )
+      : h('div.mono', {
+          text: 'getpairwise.app',
+          style: 'position:absolute;left:0;right:0;top:1700px;text-align:center;font-size:34px;color:var(--muted)',
+        });
     root.append(b1, b2, wrap, pill, tag, url);
     let key = '';
     const s = { root, lg, wrap, pill, tag, url, b1, b2, fit: 1, width: 0 };
@@ -113,11 +126,13 @@
         const sc = fixed ? fixed.sc : S.fit * (1 + 0.06 * pop);
         S.wrap.style.transform = `scale(${sc.toFixed(4)})`;
         S.lg.meet(S === B && i === n ? 1 - settle : 0);
-        S.pill.style.opacity = S === B && i === n ? (1 - p(t, LAND + 0.2, 0.4)).toFixed(3) : 1;
+        S.pill.style.opacity = !NAMES ? 0 : S === B && i === n ? (1 - p(t, LAND + 0.2, 0.4)).toFixed(3) : 1;
         const tagIn = S === B && i === n ? p(t, LAND + 0.9, 0.7, E.out) : 0;
         S.tag.style.opacity = tagIn.toFixed(3);
         S.tag.style.transform = `translateY(${lerp(30, 0, tagIn).toFixed(1)}px)`;
-        S.url.style.opacity = (S === B && i === n ? p(t, LAND + 1.4, 0.7, E.out) : 0).toFixed(3);
+        const urlIn = S === B && i === n ? p(t, LAND + 1.4, 0.7, E.out) : 0;
+        S.url.style.opacity = urlIn.toFixed(3);
+        if (OPT.bigUrl) S.url.style.transform = `translateY(${lerp(30, 0, urlIn).toFixed(1)}px)`;
         S.b1.style.transform = `translate(${drift.toFixed(1)}px,${(-drift * 0.6).toFixed(1)}px)`;
         S.b2.style.transform = `translate(${(-drift).toFixed(1)}px,${(drift * 0.6).toFixed(1)}px)`;
       }

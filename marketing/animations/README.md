@@ -8,6 +8,7 @@ page that draws itself from the app's real colors, fonts and logo, so it stays o
 | `1a-logo-wipe` | The logo; each look wipes in as a circle from the mark, then the default | 8 s |
 | `1b-logo-reel` | A phone; the looks spin past like a reel and land on the default | 8 s |
 | `1d-logo-cuts` | 1a with hard cuts instead of wipes; the logo keeps one size and position | 8 s |
+| `1e-logo-plain` | 1d without the look names, and the web address as a large pill | 8 s |
 | `1c-logo-grid` | All 16 looks as tiles; a highlight lands on the default, which fills the screen | 8 s |
 | `2a-pairs-collapse` | Two lists become a 10 × 10 grid of pairs, get shuffled, and fall into a heap | 10 s |
 | `2b-pairs-tangle` | Two lists, a line for every pair, then a tangle | 10 s |
@@ -40,7 +41,7 @@ The MP4s land in `marketing/animations/out/` (not committed).
 - Each page has a `.js` file with the same name. It calls `PW.run({ duration, render })`;
   `render(t)` draws the frame at `t` seconds. Nothing uses CSS transitions or timers, so
   the live page and the rendered video always match.
-- `1d`, `2d` and `3d` reuse the script of `1a`, `2c` and `3b`: their pages set
+- `1d`, `1e`, `2d` and `3d` reuse the script of `1a`, `2c` and `3b`: their pages set
   `window.OPT` first to switch the variant on.
 - `lib.js` and `lib.css` hold the shared pieces: easing, the logo, looks.
 - `palettes.js` is generated from `apps/web/src/app/globals.css`. If the app's colors
