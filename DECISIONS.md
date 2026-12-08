@@ -1552,8 +1552,15 @@ linked to the entries below. Later entries often change earlier ones; entries ma
        and 3 of 24 for couples who do. Those wrong drops are the 1 in 10 wrong
        answers: one slip turns the rule off. We accept that. The partner's Tier A programs
        still score highest, the page says the rule is off, and changing the answer brings
-       it back. Asking for two answers against it would miss more of the couples the rule
-       is wrong for.
+       it back.
+     - **Tried: two answers against the rule before it is turned off** (`--drop-after 2`
+       in the bench; the first answer against stands as an exception to the rule, and a
+       partner gets up to three probes). Couples who follow the rule: 0.980 / 0.976, with
+       0 and 1 of 24 rules wrongly dropped. Couples who don't: 0.944 / 0.911, with 15 and
+       19 of 24 dropped, and the worst couple at 0.789 / 0.754 against 0.942 / 0.859 with
+       one answer. It gains 0.005 for one group and loses about 0.02 for the other, more
+       for the worst couple. A wrong drop is shown on the page and can be undone; a missed
+       couple is silent. One answer stays.
      - **The cost of a wrong drop.** Over every ordering, moot ones included, a
        rule-following couple at 15 programs falls from 0.936 to 0.880 after 40 answers
        (lowest couple 0.586, was 0.865), below random questions (0.907). Three of the 12
