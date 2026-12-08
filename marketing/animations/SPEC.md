@@ -21,7 +21,7 @@ scenes that come from `3e-steps-full.js`; `README.md` describes what works today
 
 **Pass 1, draft.** Input is a script, or a scratch recording that gets transcribed. The
 tool makes a storyboard and renders a draft with sound effects. With text only, timing is
-estimated at 150 words a minute. The draft comes with teleprompter cues for the review
+estimated at 215 words a minute. The draft comes with teleprompter cues for the review
 page, so the final voice can be recorded while watching it.
 
 **Pass 2, refit.** Input is the final recording and the same storyboard. The tool

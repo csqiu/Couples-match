@@ -55,7 +55,7 @@ export function align(script, heard) {
  * `wpm` words a minute, a breath after each sentence and a short one after a comma.
  * Returns the same shape a transcript has: [{ start, end, word }].
  */
-export function estimate(script, wpm = 150) {
+export function estimate(script, wpm = 215) {
   const each = 60 / wpm;
   let t = 1;
   return script

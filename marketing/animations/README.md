@@ -117,8 +117,8 @@ Not built yet: the logo-through-the-looks and tower scenes, and square and wide 
 node marketing/animations/make.mjs draft marketing/animations/boards/how-it-works.json
 ```
 
-No recording needed. The tool guesses when each word would be said (150 words a minute;
-change it with `--wpm 200`), times the scenes to that, and writes to `out/<name>/`:
+No recording needed. The tool guesses when each word would be said (215 words a minute;
+change it with `--wpm 180`), times the scenes to that, and writes to `out/<name>/`:
 `<name>-draft.mp4` with sound effects only, and `cues.txt`, the script split by scene with
 the time each one starts. Paste the cues into a teleprompter and record against the draft.
 Give a scene a `"label"` to name its cue; otherwise the scene type is used. Add

@@ -1,5 +1,5 @@
 // Fits a storyboard to a voice recording and makes the finished clip.
-//   node marketing/animations/make.mjs draft boards/name.json [--voice scratch.m4a] [--wpm 150]
+//   node marketing/animations/make.mjs draft boards/name.json [--voice scratch.m4a] [--wpm 215]
 //   node marketing/animations/make.mjs refit boards/name.json --voice recording.m4a [--fps 60]
 // draft without a recording guesses when each word would be said and makes the pictures and
 // sound effects only, plus cues.txt for the teleprompter. With a recording, and for refit:
@@ -23,11 +23,11 @@ const flag = (name) => {
 };
 const voiceFile = flag('--voice');
 const fpsFlag = flag('--fps');
-const wpm = Number(flag('--wpm') ?? 150);
+const wpm = Number(flag('--wpm') ?? 215);
 const [command, boardFile] = args;
 const fps = fpsFlag ?? (command === 'draft' ? '30' : '60');
 if (!['draft', 'refit'].includes(command) || !boardFile || (command === 'refit' && !voiceFile)) {
-  console.error(`Usage: node make.mjs draft boards/name.json [--voice scratch.m4a] [--wpm 150] [--fps 30]
+  console.error(`Usage: node make.mjs draft boards/name.json [--voice scratch.m4a] [--wpm 215] [--fps 30]
        node make.mjs refit boards/name.json --voice recording.m4a [--fps 60]`);
   process.exit(1);
 }
