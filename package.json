@@ -10,7 +10,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "pnpm -r test",
+    "test": "pnpm -r test && node --test marketing/animations/fit.test.mjs",
     "test:db": "pnpm --filter @pairwise/db test:db",
     "typecheck": "pnpm -r typecheck",
     "engine:cli": "pnpm --filter @pairwise/engine cli"

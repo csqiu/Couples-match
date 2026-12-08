@@ -1,0 +1,4 @@
+faster-whisper
+noisereduce
+soundfile
+scipy

@@ -108,8 +108,49 @@ can travel from the grid to the list to the logo. `board.js` explains what a sce
 has to provide. `3g-steps-voiced` was first built by hand on top of `3e-steps-full.js`;
 the storyboard version matches it frame for frame.
 
-Not built yet: the logo-through-the-looks and tower scenes, square and wide shapes, and
-pinning moments to spoken words (see `SPEC.md`).
+Not built yet: the logo-through-the-looks and tower scenes, and square and wide shapes
+(see `SPEC.md`).
+
+## Fit a storyboard to a voice
+
+```bash
+pip install -r marketing/animations/requirements.txt
+node marketing/animations/make.mjs refit marketing/animations/boards/how-it-works.json --voice recording.m4a
+```
+
+This transcribes the recording, lines its words up with the storyboard's `script`, retimes
+the scenes, cleans the voice, mixes it with the sound effects, and writes to
+`out/<name>/`: the MP4 with and without captions, `report.txt`, and a folder and zip for
+DaVinci Resolve. Read the report: it lists words that differ from the script, how fast each
+scene runs, and the loudness. Nobody listens inside the tool, so play the clip too.
+
+A storyboard for this pins scenes to words in place of seconds:
+
+```json
+{
+  "name": "how-it-works",
+  "script": "Now combine the lists. With 12 programs each, that's 144 different possibilities.",
+  "cut": { "after": "getpairwise.app" },
+  "remove": ["um", { "words": "the", "nth": 2 }],
+  "hold": 3,
+  "mix": { "voice": -4, "effects": -9 },
+  "scenes": [{ "scene": "grid", "from": "Now combine", "pins": { "total": { "after": "144", "offset": -0.2 } } }]
+}
+```
+
+- `from` is the first words of the sentence the scene belongs to. The scene starts a
+  quarter of a second before them.
+- A pin is the words a moment should land on: `"words"` or `{ "on": "words" }` for when
+  they start, `{ "after": "words" }` for when they end, with an optional `offset` in seconds.
+- `cut` drops the recording `before` or `after` some words. `remove` takes words out of the
+  middle, such as a stutter (`nth` picks the second or third time they are said).
+- `hold` is how long the last picture stays after the voice ends. `mix` sets the voice and
+  effects levels in dB.
+- A new recording of the same script needs no changes to the storyboard: run the command again.
+
+`fit.mjs` does the word matching (tests in `fit.test.mjs`), `transcribe.py` and `voice.py`
+the speech-to-text and noise removal, `package.mjs` the Resolve timeline. The speech model
+downloads from huggingface.co the first time.
 
 ## Change one
 

@@ -1,8 +1,8 @@
 # Animation tool: spec
 
 A command that turns a script or a voice recording into a finished Pairwise clip, in the
-look and sound of the clips in this folder. Step 1 of the build order is done for the scenes that
-come from `3e-steps-full.js`; see "Storyboards" in `README.md` for what works today.
+look and sound of the clips in this folder. Steps 1 and 2 of the build order are done for the
+scenes that come from `3e-steps-full.js`; `README.md` describes what works today.
 
 ## Decisions
 

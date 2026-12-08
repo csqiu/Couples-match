@@ -1,0 +1,30 @@
+{
+  "name": "how-it-works",
+  "shape": "tall",
+  "count": 12,
+  "script": "Couples matching? Let me show you why Pairwise is the smartest way to make your rank list. Start with you and your partner's programs. Put them in order as if you were applying individually. Now combine the lists. With 12 programs each, that's 144 different possibilities. So how do we put these in order? If you compared all of them head to head, that'd be over 10,000 different comparisons. But it turns out that only a few dozen comparisons really matter, the rest follow from common sense and logic. Sometimes, it's hard to make a decision, and if your answers conflict, Pairwise will find those loops and you and your partner decide how to settle it. With enough comparisons, you get your final rank list, true to what you both actually want. So go ahead and give your med school love a chance. It's completely free to use at getpairwise.app. Pairwise, the smart way to couples match.",
+  "cut": { "after": "getpairwise.app" },
+  "hold": 3,
+  "mix": { "voice": -4, "effects": -9 },
+  "scenes": [
+    { "scene": "lists", "from": "Couples matching", "pins": { "tidy": { "after": "rank list" } } },
+    { "scene": "grid", "from": "Now combine", "pins": { "total": { "after": "144", "offset": -0.2 } } },
+    {
+      "scene": "number",
+      "from": "So how do we",
+      "pins": { "start": "If you compared", "counted": { "after": "10,000", "offset": 0.4 } }
+    },
+    { "scene": "this-or-that", "from": "only a few dozen" },
+    { "scene": "this-or-that", "from": "common sense" },
+    { "scene": "loop", "from": "and if your answers conflict" },
+    { "scene": "list", "from": "With enough comparisons" },
+    {
+      "scene": "ending",
+      "from": "So go ahead",
+      "pins": {
+        "logo": { "on": "So go ahead", "offset": 0.75 },
+        "address": { "on": "It's completely free", "offset": 0.6 }
+      }
+    }
+  ]
+}

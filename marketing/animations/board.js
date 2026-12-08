@@ -73,6 +73,8 @@
     scenes.forEach((S, i) => {
       if (typeof S.params.at === 'number' || i === 0) anchors.push([S.params.at || 0, S.start]);
       for (const name in S.params.pins || {}) {
+        // A pin written as words has no time until make.mjs fits the storyboard to a voice.
+        if (typeof S.params.pins[name] !== 'number') continue;
         if (!(name in (S.moments || {})))
           throw new Error(`Storyboard scene ${i + 1} (${S.params.scene}) has no moment called "${name}".`);
         anchors.push([S.params.pins[name], S.start + S.moments[name]]);
@@ -89,6 +91,15 @@
       });
     }
     const warp = timed ? PW.warp(anchors) : null;
+
+    // For make.mjs: when each scene plays, before and after retiming.
+    window.__timeline = scenes.map((S) => ({
+      scene: S.params.scene,
+      title: S.params.title === null ? '' : ({ ...S.title, ...S.params.title }.word ?? ''),
+      length: S.length,
+      at: warp ? warp.out(S.start) : S.start,
+      until: warp ? warp.out(S.start + S.length) : S.start + S.length,
+    }));
 
     const sounds = [];
     scenes.forEach((S) => {
