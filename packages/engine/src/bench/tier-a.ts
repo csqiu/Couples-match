@@ -10,6 +10,7 @@
  * Relevant τ over the true top 100. Tab-separated output.
  */
 import type { TierARuleMode } from '../types';
+import { tierATest } from '../tier-a';
 import { hiddenParams, simulateCouple, simulatedInput } from './simulate';
 
 const args = process.argv.slice(2);
@@ -20,6 +21,8 @@ const opt = (name: string, dflt: string) => {
 const sizes = opt('programs', '15,25').split(',').map(Number);
 const questions = Number(opt('questions', '40'));
 const couples = Number(opt('couples', '12'));
+tierATest.dropAfter = Number(opt('drop-after', '1'));
+const only = opt('only', '');
 const CHECKPOINTS = [10, 20, 40].filter((q) => q <= questions);
 
 const both = (m: TierARuleMode): [TierARuleMode, TierARuleMode] => [m, m];
@@ -52,6 +55,7 @@ console.log(
 for (const n of sizes) {
   for (const [truthName, truthRule] of TRUTHS) {
     for (const [engineName, engineRule, tierAProbes] of ENGINES) {
+      if (only && engineName !== only) continue;
       const runs = [];
       for (let seed = 1; seed <= couples; seed++) {
         const input = simulatedInput(seed, n, { tierARule: both(truthRule) });

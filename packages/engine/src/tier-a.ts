@@ -39,19 +39,29 @@ export function tierARuleOrders(x: Pair, y: Pair, k: PartnerIndex, settings: Cou
   return !(settings.tierARule[o] === 'hard' && top(y, o) && x.tier[o] !== 'A');
 }
 
+/**
+ * Bench knob (src/bench/tier-a.ts): how many answers against a partner's rule drop it.
+ * With more than one, an earlier answer against the rule stands as an exception to it.
+ */
+export const tierATest = { dropAfter: 1 };
+
 /** Counted answers across each partner's Tier A rule: how many, and how many went against it. */
 export function tierAEvidence(
   pairs: Pair[],
   settings: CoupleSettings,
   comparisons: Comparison[],
   exceptions: RuleException[] = [],
-): [{ across: number; against: number }, { across: number; against: number }] {
+): [
+  { across: number; against: number; lost: Array<[PairId, PairId]> },
+  { across: number; against: number; lost: Array<[PairId, PairId]> },
+] {
   const byId = new Map<PairId, Pair>(pairs.map((p) => [p.id, p]));
   // An answer the couple set aside in Conflicts (its link was broken) doesn't count.
   const setAside = new Set(exceptions.map((e) => `${e.higher}>${e.lower}`));
-  const out: [{ across: number; against: number }, { across: number; against: number }] = [
-    { across: 0, against: 0 },
-    { across: 0, against: 0 },
+  // lost: [Tier A pair, the pair chosen over it] for each answer against the rule.
+  const out: ReturnType<typeof tierAEvidence> = [
+    { across: 0, against: 0, lost: [] },
+    { across: 0, against: 0, lost: [] },
   ];
   for (const c of effectiveComparisons(comparisons).counted) {
     const [l, r] = [byId.get(c.left), byId.get(c.right)];
@@ -66,7 +76,10 @@ export function tierAEvidence(
       const [won, lost] = c.winner === 'left' ? [c.left, c.right] : [c.right, c.left];
       if (setAside.has(`${won}>${lost}`)) continue;
       out[k].across++;
-      if ((c.winner === 'left') !== ruleSaysLeft) out[k].against++;
+      if ((c.winner === 'left') !== ruleSaysLeft) {
+        out[k].against++;
+        out[k].lost.push([lost, won]);
+      }
     }
   }
   return out;
@@ -82,8 +95,8 @@ export function tierARuleStatus(
   const status = (k: PartnerIndex): TierARuleStatus => {
     const mode = settings.tierARule[k];
     if (mode !== 'hard') return mode;
-    if (evidence[k].against > 0) return 'dropped';
-    return evidence[k].across >= TIER_A_PROBES ? 'confirmed' : 'untested';
+    if (evidence[k].against >= tierATest.dropAfter) return 'dropped';
+    return evidence[k].across - evidence[k].against >= TIER_A_PROBES ? 'confirmed' : 'untested';
   };
   return [status(0), status(1)];
 }

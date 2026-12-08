@@ -5,7 +5,7 @@
 import { effectiveComparisons } from './answers';
 import { isNoMatchPair, pairId } from './candidates';
 import { DOMINANCE_BAND_RANK } from './geo';
-import { effectiveTierARule, tierARuleStatus, type TierARuleStatus } from './tier-a';
+import { effectiveTierARule, tierAEvidence, tierARuleStatus, tierATest, type TierARuleStatus } from './tier-a';
 import {
   NO_MATCH,
   type CoupleSettings,
@@ -236,6 +236,16 @@ export function buildConstraintGraph(pairs: Pair[], input: EngineInput): Graph {
     exceptedBelow.get(x)!.add(y);
   }
   const excepted = (x: number, y: number) => exceptedBelow.get(x)?.has(y) ?? false;
+  // An answer against a Tier A rule that hasn't dropped it stands as an exception.
+  const lostToAnswers =
+    tierATest.dropAfter > 1 ? tierAEvidence(pairs, settings, input.comparisons, input.exceptions) : [];
+  for (const e of lostToAnswers) {
+    for (const [top, chosen] of e.lost) {
+      const [x, y] = [g.index.get(top)!, g.index.get(chosen)!];
+      if (!exceptedBelow.has(x)) exceptedBelow.set(x, new Set());
+      exceptedBelow.get(x)!.add(y);
+    }
+  }
 
   // 1. Dominance (automatic).
   for (const [x, y] of dominanceReduction(pairs)) {
