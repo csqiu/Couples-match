@@ -19,13 +19,17 @@ page that draws itself from the app's real colors, fonts and logo, so it stays o
 | `3c-steps-poster` | The steps as dark, poster-style cuts | 15 s |
 | `3e-steps-full` | The long version: 12 programs each, shows that only the comparisons that matter get asked, the finished list, then the logo with a large web address | 30 s |
 | `3f-steps-minute` | 3e at half speed | 60 s |
-| `3g-steps-voiced` | 3e with each scene stretched or squeezed to follow a recorded voice-over | 46.5 s |
+| `3g-steps-voiced` | 3e rebuilt from a storyboard, each scene stretched or squeezed to follow a recorded voice-over | 46.5 s |
 | `3d-steps-list` | 3b, but the pairs line up as the finished list before the logo | 18 s |
 
 ## Preview
 
 Open `index.html` in a browser to see them all playing, or open one page on its own.
 Add `?captions=0` to the address to hide the captions.
+
+Storyboard clips (below) load a JSON file, which a browser only allows from a server. Run
+`python3 -m http.server` in this folder and open
+`http://localhost:8000/board.html?board=3g-steps-voiced`.
 
 ## Make the videos
 
@@ -50,17 +54,62 @@ The tower's collapse has five sounds: `clatter` (the default), `beads`, `paper`,
 and `drop`. `2d-pairs-tower-12` uses `drop`. Try another with `--set fall=beads`, or
 `?fall=beads` on the page.
 
-`3g-steps-voiced` sets `window.OPT.warp`: a list of `[time in this clip, time in 3e]` pairs
-that says when each moment of 3e should happen. The pictures follow a smooth curve through
-those points, and each sound effect moves to its new time without being sped up or slowed
-down. Render it with `--wav` to keep the sound effects as a separate file for mixing with a
-voice track. The voice recording itself is not in this repo.
+Render with `--wav` to keep the sound effects as a separate file for mixing with a voice
+track. Voice recordings are not kept in this repo.
 
 ```bash
 node marketing/animations/render.mjs 3e-steps-full --sound-only   # new sound, same pictures
 node marketing/animations/render.mjs 3e-steps-full --silent       # no sound
 node marketing/animations/render.mjs 2d-pairs-tower-12 --sound-only --set fall=beads
 ```
+
+## Storyboards
+
+A storyboard is a JSON file in `boards/` that lists scenes from `scenes/` in order.
+`board.html` plays it, and `render.mjs` renders it by name like any other clip:
+
+```bash
+node marketing/animations/render.mjs 3g-steps-voiced --fps 60 --wav
+node marketing/animations/render.mjs example-short
+```
+
+```json
+{
+  "count": 12,
+  "scenes": [
+    { "scene": "lists", "at": 0, "pins": { "tidy": 4.6 } },
+    { "scene": "grid", "at": 9.7, "pins": { "total": 13.4 } },
+    { "scene": "ending" }
+  ]
+}
+```
+
+- `count` is how many programs each partner has (3 to 12).
+- `at` is the second the scene should start. `pins` name a moment inside the scene and the
+  second it should happen. Leave both out and the scenes play at their natural pace.
+- Between those times the pictures follow a smooth curve. Sound effects move to their new
+  times; they are never sped up or slowed down.
+- `duration` cuts the clip at that second. `ends` is when the last scene would finish.
+- `"title": null` on a scene hides its step title; `"title": { "word": "…", "sub": "…" }` changes it.
+
+| Scene | What it shows | Parameters | Moments to pin |
+| --- | --- | --- | --- |
+| `lists` | Two lists appear and get dragged into order | | `tidy`, `ranked` |
+| `grid` | Every pair forms in a grid, with a counter | | `total` |
+| `number` | The pairs drop into a pool and a big number counts up | `value`, `above`, `below`, `note` | `start`, `counted` |
+| `this-or-that` | Two pairs come up as cards, one is picked, the pool reorders | `options`, `pick` | `locked`, `asked`, `picked`, `moved` |
+| `loop` | Three pairs chase in a circle, then line up | `question`, `fixed` | `caught`, `fixed` |
+| `list` | The top pairs become the finished list | `rows` | `rows` |
+| `ending` | The top pair becomes the logo; tagline and address | `tagline`, `address` | `logo`, `address` |
+| `card` | Plain words, for a sentence with no picture yet | `text`, `small`, `length` | `shown` |
+
+The pairs are one shared cast (`scenes/world.js`) that every scene moves in turn, so a pair
+can travel from the grid to the list to the logo. `board.js` explains what a scene file
+has to provide. `3g-steps-voiced` was first built by hand on top of `3e-steps-full.js`;
+the storyboard version matches it frame for frame.
+
+Not built yet: the logo-through-the-looks and tower scenes, square and wide shapes, and
+pinning moments to spoken words (see `SPEC.md`).
 
 ## Change one
 

@@ -7,9 +7,19 @@
 // the pictures of an MP4 that is already rendered and only replaces its sound. --set passes
 // an option to the page (as ?key=value) and adds the value to the file name; with
 // --sound-only it starts from the plain MP4 if that variant is not rendered yet.
+// A name with no page of its own but a storyboard in boards/name.json plays through board.html.
 // Needs playwright (with Chromium) and ffmpeg on the PATH. Output: marketing/animations/out/
 import { spawn } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
@@ -34,9 +44,14 @@ const keepWav = args.includes('--wav');
 const names = args.filter((a) => !a.startsWith('--'));
 const pages = names.length
   ? names
-  : readdirSync(here)
-      .filter((f) => /^\d\w-.*\.html$/.test(f))
-      .map((f) => f.replace('.html', ''));
+  : [
+      ...readdirSync(here)
+        .filter((f) => /^\d\w-.*\.html$/.test(f))
+        .map((f) => f.replace('.html', '')),
+      ...readdirSync(join(here, 'boards'))
+        .filter((f) => f.endsWith('.json'))
+        .map((f) => f.replace('.json', '')),
+    ];
 const out = join(here, 'out');
 mkdirSync(out, { recursive: true });
 
@@ -44,8 +59,11 @@ const browser = await chromium.launch();
 for (const name of pages) {
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
   page.on('pageerror', (e) => console.error(`[${name}]`, e.message));
+  const boardFile = join(here, 'boards', `${name}.json`);
+  const isBoard = !existsSync(join(here, `${name}.html`)) && existsSync(boardFile);
+  if (isBoard) await page.addInitScript((board) => (window.BOARD = board), JSON.parse(readFileSync(boardFile, 'utf8')));
   await page.goto(
-    `${pathToFileURL(join(here, `${name}.html`))}?capture${clean ? '&captions=0' : ''}${set ? `&${set}` : ''}`,
+    `${pathToFileURL(join(here, `${isBoard ? 'board' : name}.html`))}?capture${clean ? '&captions=0' : ''}${set ? `&${set}` : ''}`,
   );
   await page.waitForFunction(() => window.__ready === true);
   const duration = await page.evaluate(() => window.__duration);

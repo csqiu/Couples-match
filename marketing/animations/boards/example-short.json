@@ -1,0 +1,13 @@
+{
+  "name": "example-short",
+  "count": 6,
+  "scenes": [
+    { "scene": "card", "text": ["Couples", "matching?"], "small": "Here is the short version." },
+    { "scene": "lists" },
+    { "scene": "grid" },
+    { "scene": "number", "value": 630, "above": "36 pairs could be compared" },
+    { "scene": "this-or-that" },
+    { "scene": "list", "rows": 5 },
+    { "scene": "ending", "tagline": "Free for every couple." }
+  ]
+}

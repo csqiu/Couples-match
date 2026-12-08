@@ -80,7 +80,10 @@
             ['3d-steps-list', 'D: one continuous shot, ending on the list'],
             ['3e-steps-full', 'E: 30 seconds, 12 programs each'],
             ['3f-steps-minute', 'F: E at half speed, one minute'],
-            ['3g-steps-voiced', 'G: E timed to the voice-over, 46.5 seconds'],
+            [
+              'board.html?board=3g-steps-voiced',
+              'G: E timed to the voice-over, from a storyboard (needs a local server)',
+            ],
           ],
         ],
       ];
@@ -92,7 +95,8 @@
         row.className = 'row';
         for (const [name, label] of items) {
           const fig = document.createElement('figure');
-          fig.innerHTML = `<iframe src="${name}.html" loading="lazy"></iframe><figcaption><a href="${name}.html">${label}</a></figcaption>`;
+          const src = name.includes('.html') ? name : `${name}.html`;
+          fig.innerHTML = `<iframe src="${src}" loading="lazy"></iframe><figcaption><a href="${src}">${label}</a></figcaption>`;
           row.append(fig);
         }
         list.append(h2, row);

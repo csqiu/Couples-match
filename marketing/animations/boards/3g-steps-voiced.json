@@ -1,0 +1,17 @@
+{
+  "name": "3g-steps-voiced",
+  "shape": "tall",
+  "count": 12,
+  "duration": 46.5,
+  "ends": 49,
+  "scenes": [
+    { "scene": "lists", "at": 0, "pins": { "tidy": 4.6 } },
+    { "scene": "grid", "at": 9.7, "pins": { "total": 13.4 } },
+    { "scene": "number", "at": 15.1, "pins": { "start": 16.9, "counted": 20.5 } },
+    { "scene": "this-or-that", "at": 22.4 },
+    { "scene": "this-or-that", "at": 25.2 },
+    { "scene": "loop", "at": 28.7 },
+    { "scene": "list", "at": 33.7 },
+    { "scene": "ending", "at": 38.4, "pins": { "logo": 39.4, "address": 41.6 } }
+  ]
+}
