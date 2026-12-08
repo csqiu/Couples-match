@@ -215,6 +215,7 @@ Builds `supabase/seed/programs.sql` from the NRMP directory. Never edit that fil
 - **Pairs** (one component, four sizes): `components/pair.tsx`, `lib/pair-view.ts` (#128)
 - **Proximity colours:** `components/proximity.tsx` (#75)
 - **App shell and progress rail:** `components/app-shell.tsx`, `components/progress-rail.tsx`
+- **Logo and browser icon:** `components/logo.tsx`; `app/icon.svg`, `app/favicon.ico`, `app/apple-icon.png` (the last two are drawn from the SVG by `apps/web/scripts/make-icons.mjs`) (#167)
 - **Primitives:** `components/ui/`
 - **Looks (fonts and palettes), theme toggle:** `lib/looks.ts`, `lib/use-saved-look.ts`, `components/theme-toggle.tsx`, `components/look-preview.tsx`
 - **Browser-only values** (after hydration, a ticking clock): `lib/use-hydrated.ts` (tested in `lib/use-hydrated.test.ts`) (#164)

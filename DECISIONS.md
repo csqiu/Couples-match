@@ -1579,3 +1579,16 @@ linked to the entries below. Later entries often change earlier ones; entries ma
      - **Files.** The reachability helpers moved from `questions.ts` to
        `packages/engine/src/closure.ts` to keep it under 500 lines. `ENGINE_VERSION` is
        0.5.0: the same answers can now give a different list.
+
+## Browser icon (December 2026)
+
+167. **The browser icon is the two-circle mark, with no tile behind it.** The site had no
+     icon, so tabs and Google results showed a blank globe. `apps/web/src/app/icon.svg`
+     is the logo's two circles in the default look's sage and plum, filling the square so
+     it still reads at 16 px. The overlap is drawn as its own shape, because an icon can't
+     blend with what is behind it. The SVG switches to the dark-mode colours when the
+     browser is dark. `favicon.ico` (16, 32, 48 px) is for browsers and crawlers that ask
+     for it by name; `apple-icon.png` puts the mark on the page background, because iOS
+     fills see-through corners with black. Both are drawn from the SVG by
+     `apps/web/scripts/make-icons.mjs`. The icon does not follow the look a user picks:
+     Google and bookmarks need one fixed image.
