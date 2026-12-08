@@ -256,7 +256,7 @@ Try the outcomes that worry you: one of you doesn't get your top choices, you on
 Pairwise builds every possible pair of your programs and puts them in order. A few rules always hold:
 
 - **Common sense:** a pair that's at least as good for both of you, and no farther apart, goes higher.
-- **Tier A:** a pair that gives you a Tier A program, while your partner matches somewhere, goes above pairs that don't.
+- **Tier A:** a pair that gives you a Tier A program, while your partner matches somewhere, goes above pairs that don't. "This or that" checks this with a question or two. If you pick the other pair, the rule is turned off for that partner.
 - **No Match goes last:** every pair where you both match goes above every pair where one of you doesn't.
 - **What you told it:** your "this or that" answers, and any row you drag, stay put.
 

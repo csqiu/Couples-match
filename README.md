@@ -52,7 +52,9 @@ The engine has two layers.
   pair Y, and no farther apart, X goes above Y. Example: you both get your #1 program in
   the same city, versus you both get your #2 programs in that same city.
 - **Tier A rule.** Any pair that gives you a Tier A program, while your partner matches
-  somewhere, goes above every pair that doesn't give you Tier A.
+  somewhere, goes above every pair that doesn't give you Tier A. "This or that" checks
+  this with a question or two. If you pick the other pair, the rule is turned off for
+  that partner, and the page tells you.
 - **When your Tier A programs clash, you decide.** If one pair gives one of you Tier A and
   another gives the other one Tier A, neither partner's rule wins. The score and your
   "this or that" answers order them, and those questions are asked early.
@@ -218,6 +220,7 @@ Inside `packages/engine/src`:
 | `candidates.ts` | Builds every possible pair |
 | `scoring.ts` | The score for each pair |
 | `graph.ts` | The hard rules as a graph of "X must be above Y" |
+| `tier-a.ts`, `tier-a-probes.ts` | Checks each partner's Tier A rule with a few questions; turns it off if an answer goes against it |
 | `conflicts.ts` | Finds circles, Tier A collisions, surprising answers and partner disagreements |
 | `rank.ts` | Produces the list, explains it, and checks manual drags |
 | `fees.ts` | NRMP fee estimate |

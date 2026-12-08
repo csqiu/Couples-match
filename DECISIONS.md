@@ -1513,3 +1513,52 @@ linked to the entries below. Later entries often change earlier ones; entries ma
        takes about 55 ms after the calibration questions and 90–110 ms during them (80–90
        ms before this change). The calibration search looks 40 rows apart; that is where
        the time goes. `src/bench/fuzz.ts`: 300 couples, no broken promises.
+
+166. **The Tier A rule is tested with probe questions, and one answer against it turns it
+     off** (`packages/engine/src/tier-a.ts`, `packages/engine/src/tier-a-probes.ts`,
+     `packages/engine/src/graph.ts`). Changes #5 and #12: the rule is still on by default,
+     but no longer taken on trust.
+     - **Why.** "This or that" never asks about two pairs a rule already orders, so a
+       couple who doesn't really hold the Tier A rule was never asked anything that could
+       show it. Their list stayed wrong however many questions they answered.
+     - **Probes.** After the 5 calibration questions, each partner with a hard Tier A rule
+       gets up to `TIER_A_PROBES` (2) questions across it. A probe keeps the other
+       partner's program the same in both pairs, so it is an easy comparison (#165): "is
+       your Tier A program worth being farther apart than this other program of yours?"
+       The Tier A pair is in a farther distance band, so only the Tier A rule orders the
+       two. Of those, the engine asks the one the model doubts most, and skips a partner
+       when the model already agrees with the rule. The page says what the question is
+       checking.
+     - **Dropping the rule.** One counted answer against a partner's rule turns it off for
+       that partner only. There is no conflict to resolve. Two answers across it, none
+       against, and the rule is confirmed and not probed again. The status (`off`,
+       `strong`, `untested`, `confirmed`, `dropped`) is worked out from the answers each
+       run and is not stored: change the answer and the rule comes back. Too Close to Call
+       counts as an answer across the rule but not against it. An answer set aside in
+       Conflicts doesn't count. The Compare page says when a partner's rule is off.
+     - **Results** (`packages/engine/src/bench/tier-a.ts`, 12 simulated couples, 1 in 10
+       answers wrong, relevant τ over the top 100 after 40 answers, 15 / 25 programs each).
+       A couple either holds the rule or doesn't hold it at all:
+
+       | The engine's rule | Couple follows the rule | Couple doesn't |
+       |---|---|---|
+       | Hard, never tested (before) | 0.984 / 0.982 | 0.833 / 0.722 |
+       | Strong (score bonus) | 0.982 / 0.976 | 0.875 / 0.794 |
+       | Off | 0.969 / 0.965 | 0.967 / 0.930 |
+       | Hard, probed (now) | 0.975 / 0.972 | 0.967 / 0.928 |
+
+       Probing costs a rule-following couple about 0.01 and brings a couple who doesn't
+       follow it level with having no rule. A couple who follows the rule gets 3.8 probes on average; one who doesn't gets 2.4–2.7. Rules
+       dropped: 18 of 24 and 21 of 24 for couples who don't follow the rule , and 3
+       and 3 of 24 for couples who do. Those wrong drops are the 1 in 10 wrong
+       answers: one slip turns the rule off. We accept that. The partner's Tier A programs
+       still score highest, the page says the rule is off, and changing the answer brings
+       it back. Asking for two answers against it would miss more of the couples the rule
+       is wrong for.
+     - **Not chosen.** Making "strong" the default: better than hard for couples who don't
+       follow the rule, but far behind probing. Probes that trade against the other
+       partner's program (the prototype): they did no better (0.974 / 0.972 and 0.957 / 0.915),
+       and they are at-odds questions (#165), the hardest kind to answer.
+     - **Files.** The reachability helpers moved from `questions.ts` to
+       `packages/engine/src/closure.ts` to keep it under 500 lines. `ENGINE_VERSION` is
+       0.5.0: the same answers can now give a different list.
