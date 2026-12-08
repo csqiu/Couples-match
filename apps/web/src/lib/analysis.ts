@@ -45,7 +45,7 @@ export interface QuestionView {
   flagged: boolean;
   /** Set when the partner already answered this one (separate answering). */
   partnerAnswer?: 'left' | 'right' | 'tie';
-  /** Each partner gets a better program in a different pair: a harder question (DECISIONS.md #163). */
+  /** Each partner gets a better program in a different pair: a harder question (DECISIONS.md #165). */
   atOdds: boolean;
 }
 

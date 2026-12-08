@@ -57,7 +57,7 @@ comparison" (the old Explore page, which now redirects here).
 - **Logic:** `lib/analysis.ts`, `lib/explore.ts`, `lib/specific.ts`, `lib/pair-view.ts`, `lib/use-analysis.ts` → `lib/engine.worker.ts`
 - **Data:** `comparisons`
 - **Tests:** `lib/analysis.test.ts`, `lib/explore.test.ts`, `lib/specific.test.ts`, `lib/pair-view.test.ts`
-- **Decisions:** #20–24, #65–68, #71, #112, #118, #122–124, #134, #157–158, #163
+- **Decisions:** #20–24, #65–68, #71, #112, #118, #122–124, #134, #157–158, #165
 
 ### 5. Conflicts: `/app/conflicts`
 Answers that go in a circle or break a rule, explained in plain language, with ways to resolve them.
@@ -154,7 +154,7 @@ Email sign-in with a 6-digit code or a link; Google sign-in is optional.
 ## Public pages
 
 - **Landing** (`/`): `app/page.tsx`, `components/landing/`, `lib/merge-animation.ts` (tested in `lib/merge-animation.test.ts`). Decisions #97, #141–142.
-- **Theme warm-up** (`/warmup`): `app/warmup/warmup-flow.tsx`, `lib/warmup.ts` (tested in `lib/warmup.test.ts`). Decision #140.
+- **Theme warm-up** (`/warmup`): `app/warmup/warmup-flow.tsx` (steps and saved progress), `app/warmup/warmup-rank.tsx` (rank fonts and colors), `app/warmup/warmup-compare.tsx` (this or that), `app/warmup/warmup-themes.tsx` (the ordered themes), `lib/warmup.ts` (tested in `lib/warmup.test.ts`). Decision #140.
 - **Guides** (`/guides`, `/guides/[slug]`): content in `content/guides.ts`, rendering in `lib/guide-html.ts` (tested in `lib/guides.test.ts`). In-app help panel: `components/help-panel.tsx`, `lib/help.ts`. Decision #133.
 - **Privacy and terms**: `app/privacy/page.tsx`, `app/terms/page.tsx`, content in `content/legal.ts`.
 - **Branding** (name, colours, links): `brand.ts`. Decision #55.
@@ -180,7 +180,7 @@ Worker (`apps/web/src/lib/engine.worker.ts`, #65). Try it with `pnpm engine:cli`
 | `scoring.ts`, `features.ts` | Soft layer: pair scores from the model parameters | #6–7, #16 |
 | `learning.ts`, `posterior.ts`, `rng.ts` | Learning trade-offs from answers (Bayesian, seeded) | #17–18, #22, #26 |
 | `answers.ts` | Which answers count | #8–9, #118 |
-| `questions.ts` | Which "this or that" question to ask next, and when to stop | #20–21, #23–24, #112, #163 |
+| `questions.ts` | Which "this or that" question to ask next, and when to stop | #20–21, #23–24, #112, #165 |
 | `conflicts.ts`, `text.ts` | Finding circles and rule breaks; plain-language explanations | #9–10, #15 |
 | `rank.ts` | Producing the list and explaining each position | #10, #19 |
 | `tidy.ts`, `equivalence.ts` | Readable list order that matches the same way; rows that can't matter | #117, #120 |
@@ -215,5 +215,6 @@ Builds `supabase/seed/programs.sql` from the NRMP directory. Never edit that fil
 - **Proximity colours:** `components/proximity.tsx` (#75)
 - **App shell and progress rail:** `components/app-shell.tsx`, `components/progress-rail.tsx`
 - **Primitives:** `components/ui/`
-- **Looks (fonts and palettes), theme toggle:** `lib/looks.ts`, `components/theme-toggle.tsx`, `components/look-preview.tsx`
+- **Looks (fonts and palettes), theme toggle:** `lib/looks.ts`, `lib/use-saved-look.ts`, `components/theme-toggle.tsx`, `components/look-preview.tsx`
+- **Browser-only values** (after hydration, a ticking clock): `lib/use-hydrated.ts` (tested in `lib/use-hydrated.test.ts`) (#164)
 - **Accessibility and phone layout:** e2e `layout-a11y.spec.ts`, `layout.spec.ts` (#96)

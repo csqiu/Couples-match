@@ -108,11 +108,11 @@ export interface QuestionOptions {
   /** Questions (questionKey) the couple chose to come back to later: not asked for now. */
   skip?: Iterable<string>;
   /**
-   * Which comparisons to ask (DECISIONS.md #163). Default 'first'.
+   * Which comparisons to ask (DECISIONS.md #165). Default 'first'.
    * - 'first': the ones that are easy to picture (isEasyComparison) while any is useful,
    *   then every open question, so rows only a harder comparison can settle still get asked.
    * - 'only': just the easy ones.
-   * - 'off': every open question, as before #163 (for benchmarks).
+   * - 'off': every open question, as before #165 (for benchmarks).
    * Unless 'off', a question that puts the partners at odds is swapped for the simpler
    * question from its box that settles it, when there is one (boxShortcut).
    */

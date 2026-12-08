@@ -117,7 +117,7 @@ linked to the entries below. Later entries often change earlier ones; entries ma
     - mean τ: 0.952 → 0.962;
     - active beat random: 10/12 → 11/12.
 
-    *Partly replaced by #163:* calibration questions come only from easy comparisons, so
+    *Partly replaced by #165:* calibration questions come only from easy comparisons, so
     the "partner 1 does better vs. partner 2 does better" template is no longer asked.
     The rest holds.
 23. **The question pool** is pairs within 20 positions in the current *full* order (not
@@ -125,7 +125,7 @@ linked to the entries below. Later entries often change earlier ones; entries ma
     been asked. The random baseline draws from the same pool, so the benchmark isolates
     the *choice* of question.
 
-    *Partly replaced by #163:* easy comparisons from this pool are asked first, and a
+    *Partly replaced by #165:* easy comparisons from this pool are asked first, and a
     question that sets the partners at odds is swapped for a simpler one that may sit
     outside the 20 rows. The window itself is still 20.
 24. **`nextQuestions(list, posterior, k, opts)`** takes the ranked list instead of
@@ -1392,9 +1392,42 @@ linked to the entries below. Later entries often change earlier ones; entries ma
      - `ListView` itself keeps the drag and drop, moves, clashes and the shown order,
        because those share most of the page's state. Split them next if the file grows.
 
+163. **The theme warm-up is split by step** (`apps/web/src/app/warmup/`). `warmup-flow.tsx`
+     was 754 lines, the largest file in the app; it's now about 260 and keeps the step bar,
+     the saved progress and the intro. Ranking (`warmup-rank.tsx`), this or that
+     (`warmup-compare.tsx`) and the ordered themes (`warmup-themes.tsx`) moved out as they
+     were. Layout only: nothing changed on screen. Its one lint warning (reading saved
+     progress in an effect) is fixed with the other React warnings, in their own change.
+
+164. **No lint warnings left; React's compiler rules are errors.** The 21 warnings from #161
+     are fixed, and `set-state-in-effect`, `refs`, `purity` and `exhaustive-deps` now fail
+     CI. Four patterns replaced them; use them in new code:
+     - **Values only the browser knows** (time zone, settings saved on this device) are read
+       with `useSyncExternalStore`, not set in an effect after mount: `useHydrated()` and
+       `useNow()` (`lib/use-hydrated.ts`), `useSavedLook()` (`lib/use-saved-look.ts`), and the
+       theme toggle reads its saved mode the same way. The server render, and so hydration,
+       still sees the defaults; a component that mounts later gets the real value straight
+       away instead of flashing the default.
+     - **State that follows a prop** (a star, a program code, the board after a live update,
+       the help panel closing on a new page) compares with the previous prop while rendering,
+       React's documented pattern, instead of an effect.
+     - **"Latest value" refs** for map and realtime callbacks are updated in a layout effect,
+       not during render. The program map's partner colours read the same ref, so the map is
+       still built once.
+     - **Derived instead of reset:** the engine's `busy` flag is "the run for these inputs
+       hasn't finished"; the brackets belong to the row they were measured for; the
+       landing backdrop shows its still frame when motion is reduced. Nothing to clear.
+     - The setup page is a server component, so its 30-day cut-off reads the clock in a
+       small helper; the purity rule is about components that re-render in the browser.
+     - The two unexplained `eslint-disable`s in `live.tsx` now say why.
+     - Checked in a browser on a production build: theme toggle, theme try-out, warm-up
+       (progress kept across a reload, Start Over, using a theme). `/warmup` sometimes logs
+       a hydration mismatch (React #418) on `main` too, at the same rate; not this change.
+       `MergeBackdrop` is fixed but not used on any page.
+
 ## Question tuning (December 2026)
 
-163. **Easy comparisons first; no cap on answers; "done" at 95%**
+165. **Easy comparisons first; no cap on answers; "done" at 95%**
      (`packages/engine/src/questions.ts`, `packages/engine/src/defaults.ts`,
      `compare/question-block.tsx`). Benchmarks: `packages/engine/src/bench/window.ts`, 12
      simulated couples per cell, 1 in 10 answers wrong, relevant τ over the top 100

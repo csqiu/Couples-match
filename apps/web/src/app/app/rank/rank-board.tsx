@@ -22,7 +22,7 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import { isValidProgramCode } from '@pairwise/engine';
 import { ChevronDown, ChevronUp, GripVertical, Trash2 } from 'lucide-react';
-import { useEffect, useId, useMemo, useRef, useState, useTransition } from 'react';
+import { useId, useLayoutEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { TierBadge } from '@/components/ui/badge';
 import { Select } from '@/components/ui/field';
 import { Switch } from '@/components/ui/switch';
@@ -83,7 +83,9 @@ export function RankBoard({ initial }: { initial: BoardEntry[] }) {
   const dragStart = useRef<Board<BoardEntry> | null>(null);
   // The board as it is now, for Undo after a removal (other moves may have happened since).
   const latest = useRef(board);
-  latest.current = board;
+  useLayoutEffect(() => {
+    latest.current = board;
+  });
   // Stable id so dnd-kit's accessibility ids match between server and client render.
   const dndId = useId();
 
@@ -91,10 +93,11 @@ export function RankBoard({ initial }: { initial: BoardEntry[] }) {
   const initialKey = initial
     .map((e) => `${e.programId}:${e.tier}:${e.acceptable}:${e.nrmpCode}:${e.officialCode ?? ''}`)
     .join('|');
-  useEffect(() => {
+  const [seenKey, setSeenKey] = useState(initialKey);
+  if (initialKey !== seenKey) {
+    setSeenKey(initialKey);
     if (!activeId) setBoard(group(initial));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialKey]);
+  }
 
   const byId = useMemo(() => new Map(flatten(board).map((e) => [e.programId, e])), [board]);
   const rankOf = useMemo(() => new Map(flatten(board).map((e, i) => [e.programId, i + 1])), [board]);
@@ -362,7 +365,11 @@ function RowCard({
   const toast = useToast();
   const [code, setCode] = useState(entry.nrmpCode);
   const [codeError, setCodeError] = useState<string | null>(null);
-  useEffect(() => setCode(entry.nrmpCode), [entry.nrmpCode]);
+  const [seenCode, setSeenCode] = useState(entry.nrmpCode);
+  if (entry.nrmpCode !== seenCode) {
+    setSeenCode(entry.nrmpCode);
+    setCode(entry.nrmpCode);
+  }
 
   return (
     <div

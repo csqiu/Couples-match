@@ -14,6 +14,14 @@ import { InviteForm, ProfileForm, SettingsForm, StartCoupleForm, type SpecialtyO
 
 export const metadata: Metadata = { title: 'Setup' };
 
+/**
+ * The time `days` ago. A server component renders once per request, so reading the clock is
+ * fine here; React's purity rule is for components that re-render in the browser.
+ */
+function daysAgo(days: number) {
+  return new Date(Date.now() - days * 86400_000).toISOString();
+}
+
 export default async function SetupPage({
   searchParams,
 }: {
@@ -41,7 +49,7 @@ export default async function SetupPage({
         .from('couples')
         .select('dissolved_at')
         .eq('status', 'dissolved')
-        .gt('dissolved_at', new Date(Date.now() - 30 * 86400_000).toISOString())
+        .gt('dissolved_at', daysAgo(30))
         .order('dissolved_at', { ascending: false })
         .limit(1)
         .maybeSingle();

@@ -1,7 +1,7 @@
 'use client';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { GeoJSONSource, Map as MlMap } from 'maplibre-gl';
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 const STYLE = {
   light: 'https://tiles.openfreemap.org/styles/positron',
@@ -50,7 +50,9 @@ export function MiniMap({ points, label, className }: { points: MiniPoint[]; lab
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<MlMap | null>(null);
   const latest = useRef(points);
-  latest.current = points;
+  useLayoutEffect(() => {
+    latest.current = points;
+  });
 
   useEffect(() => {
     let disposed = false;

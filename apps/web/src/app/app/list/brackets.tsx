@@ -41,12 +41,14 @@ export function Brackets({
   rankOf: (id: string) => number;
   names: [string, string];
 }) {
-  const [lines, setLines] = useState<Line[]>([]);
+  // The brackets last measured, and the row they were measured for. Only that row's show, so
+  // a row losing focus (or a new row taking it) hides old brackets without a reset.
+  const [measured, setMeasured] = useState<{ focus: string; lines: Line[] } | null>(null);
   const last = useRef('');
+  const active = !!focus && !!(holds.above || holds.below);
 
   useEffect(() => {
-    if (!focus || (!holds.above && !holds.below)) {
-      setLines([]);
+    if (!focus || !active) {
       last.current = '';
       return;
     }
@@ -75,16 +77,17 @@ export function Brackets({
         const from = mid(self) + (side === 'above' ? -6 : 6) * (hold.crossed ? -1 : 1);
         next.push({ side, hold, from, to, off, rowLeft: self.left - box.left });
       }
-      const key = JSON.stringify(next);
+      const key = focus + JSON.stringify(next);
       if (key !== last.current) {
         last.current = key;
-        setLines(next);
+        setMeasured({ focus, lines: next });
       }
     };
     measure();
     return () => cancelAnimationFrame(frame);
-  }, [container, focus, holds]);
+  }, [container, focus, holds, active]);
 
+  const lines = active && measured?.focus === focus ? measured.lines : [];
   if (!focus || !lines.length) return null;
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 z-20">

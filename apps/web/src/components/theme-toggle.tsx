@@ -1,6 +1,6 @@
 'use client';
 import { Monitor, Moon, Sun } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 
 type Mode = 'system' | 'light' | 'dark';
 const KEY = 'pairwise-theme';
@@ -17,13 +17,22 @@ function apply(mode: Mode) {
   window.dispatchEvent(new Event('pairwise-theme'));
 }
 
+function savedMode(): Mode {
+  try {
+    return (localStorage.getItem(KEY) as Mode) || 'system';
+  } catch {
+    return 'system';
+  }
+}
+
+function subscribe(onChange: () => void) {
+  window.addEventListener('pairwise-theme', onChange);
+  return () => window.removeEventListener('pairwise-theme', onChange);
+}
+
 export function ThemeToggle() {
-  const [mode, setMode] = useState<Mode>('system');
-  useEffect(() => {
-    try {
-      setMode((localStorage.getItem(KEY) as Mode) || 'system');
-    } catch {}
-  }, []);
+  // The saved mode, re-read whenever any toggle changes it ('system' on the server).
+  const mode = useSyncExternalStore(subscribe, savedMode, () => 'system' as Mode);
   const next: Record<Mode, Mode> = { system: 'light', light: 'dark', dark: 'system' };
   const Icon = mode === 'light' ? Sun : mode === 'dark' ? Moon : Monitor;
   return (
@@ -33,7 +42,6 @@ export function ThemeToggle() {
       aria-label={`Theme: ${mode}. Switch to ${next[mode]}.`}
       onClick={() => {
         const m = next[mode];
-        setMode(m);
         try {
           localStorage.setItem(KEY, m);
         } catch {}

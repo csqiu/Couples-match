@@ -1,5 +1,5 @@
 /**
- * Question-choice benchmark (DECISIONS.md #163): how the learner does with easy
+ * Question-choice benchmark (DECISIONS.md #165): how the learner does with easy
  * comparisons first or every comparison, with a fixed or a scaled question window, at
  * several list sizes, and how many answers "done" takes.
  *
@@ -7,7 +7,7 @@
  *     [--programs 15,25,40] [--windows 20,30,scaled] [--questions 80] [--couples 12]
  *     [--checkpoints 40,60,80] [--noise 0.1] [--truth even|uneven] [--easy first|only|off]
  *
- * --easy: which comparisons to ask (QuestionOptions.easy). 'off' is the engine before #163.
+ * --easy: which comparisons to ask (QuestionOptions.easy). 'off' is the engine before #165.
  * --windows scaled: max(20, 1.5 × programs per partner), which was tried and not adopted.
  * "list" columns are over the top 300 rows instead of the top 100.
  *

@@ -61,7 +61,7 @@ export const PRIOR_LOG_SD = {
 /**
  * Active learning (Section 5.6). Questions are looked for among pairs at most this many
  * list positions apart. A window that grows with the lists was tried and not adopted
- * (DECISIONS.md #163).
+ * (DECISIONS.md #165).
  */
 export const QUESTION_WINDOW = 20;
 export const CALIBRATION_QUESTIONS = 5;
@@ -74,7 +74,7 @@ export const TIER_CLASH_BOOST = 1.5;
 export const IMPACT_FOCUS_TOP = 100;
 export const IMPACT_TAIL_WEIGHT = 0.25;
 /**
- * Stopping (DECISIONS.md #163): "done" when at least STOP_ADJACENT_FRACTION of neighbouring
+ * Stopping (DECISIONS.md #165): "done" when at least STOP_ADJACENT_FRACTION of neighbouring
  * rows in the top STOP_TOP are settled. A row is settled by a hard rule, an answer, being
  * moot, or the model being STOP_ORDER_CONFIDENCE sure of its order. There is no cap on
  * the number of answers.

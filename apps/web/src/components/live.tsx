@@ -1,7 +1,7 @@
 'use client';
 import { setActivity, subscribeToCouple, type Activity, type PresenceState } from '@pairwise/db';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Avatar } from '@/components/avatar';
 import { browserClient } from '@/lib/supabase/client';
 
@@ -41,7 +41,9 @@ export function Live({
   // One channel for the whole visit; moving between pages only updates what I'm doing, so the
   // partner's indicator doesn't drop out and come back on every page change (bug log #42).
   const activityRef = useRef(activity);
-  activityRef.current = activity;
+  useLayoutEffect(() => {
+    activityRef.current = activity;
+  });
   const channelRef = useRef<ReturnType<typeof subscribeToCouple> | null>(null);
   const subscribed = useRef(false);
 
@@ -72,12 +74,14 @@ export function Live({
       subscribed.current = false;
       if (channel) void supabase.removeChannel(channel);
     };
+    // One channel per visit: `me` is a new object every render, so only its fields are listed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [coupleId, me.userId, me.displayName, router]);
 
   useEffect(() => {
     const channel = channelRef.current;
     if (channel && subscribed.current) void setActivity(channel, { ...me, activity }, activity);
+    // Only a change of page should send an update, not a new `me` object.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activity]);
 

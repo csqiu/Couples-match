@@ -30,7 +30,7 @@ function setup(input: EngineInput) {
 const pair = (a: string, b: string, rank: [number, number], band: Pair['band']) =>
   ({ id: `${a}|${b}`, programs: [a, b], rank, band }) as Pair;
 
-describe('Easy comparisons (DECISIONS.md #163)', () => {
+describe('Easy comparisons (DECISIONS.md #165)', () => {
   it('sharing a program is easy, whatever the distance', () => {
     expect(isEasyComparison(pair('a1', 'b1', [1, 1], 'apart'), pair('a1', 'b2', [1, 2], 'drivable'))).toBe(true);
     expect(isEasyComparison(pair('a1', 'b1', [1, 1], 'apart'), pair('a2', 'b1', [2, 1], 'apart'))).toBe(true);
