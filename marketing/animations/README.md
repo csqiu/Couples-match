@@ -111,6 +111,19 @@ the storyboard version matches it frame for frame.
 Not built yet: the logo-through-the-looks and tower scenes, and square and wide shapes
 (see `SPEC.md`).
 
+## Draft a clip from the script alone
+
+```bash
+node marketing/animations/make.mjs draft marketing/animations/boards/how-it-works.json
+```
+
+No recording needed. The tool guesses when each word would be said (150 words a minute;
+change it with `--wpm 200`), times the scenes to that, and writes to `out/<name>/`:
+`<name>-draft.mp4` with sound effects only, and `cues.txt`, the script split by scene with
+the time each one starts. Paste the cues into a teleprompter and record against the draft.
+Give a scene a `"label"` to name its cue; otherwise the scene type is used. Add
+`--voice scratch.m4a` to time the draft from a rough recording instead of the guess.
+
 ## Fit a storyboard to a voice
 
 ```bash

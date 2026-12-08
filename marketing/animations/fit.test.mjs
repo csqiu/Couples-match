@@ -1,7 +1,7 @@
 // Run with: node --test marketing/animations/fit.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { align, find, fit, tokens } from './fit.mjs';
+import { align, cueText, estimate, find, fit, tokens } from './fit.mjs';
 
 /** Words one after another, each 0.3 s long with 0.1 s between, starting at `at`. */
 const say = (text, at = 1) =>
@@ -79,4 +79,19 @@ test('words that are missing stop the run with a clear message', () => {
   const bad = board();
   bad.scenes[1].from = 'Then combine';
   assert.throws(() => fit(bad, say(bad.script)), /Scene 2 \(grid\)/);
+});
+
+test('a draft guesses word times from the script and writes teleprompter cues', () => {
+  const b = board({ cut: { after: 'getpairwise.app' } });
+  const words = estimate(b.script, 150);
+  assert.equal(words.length, 14);
+  assert.ok(words[4].start - words[3].end > 0.45, 'a breath after the first sentence');
+  const r = fit(b, words);
+  assert.deepEqual(r.notes, []);
+  assert.ok(r.board.scenes[1].at > 1 && r.board.scenes[2].at > r.board.scenes[1].at);
+  assert.deepEqual(
+    r.cues.map((c) => c.text),
+    ['Start with two lists.', 'Now combine them into 144 pairs.', 'Go to getpairwise.app'],
+  );
+  assert.match(cueText(r.cues), /^0:00  lists\nStart with two lists\.\n\n0:0\d  grid\n/);
 });

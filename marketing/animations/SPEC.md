@@ -118,5 +118,5 @@ Nobody listens or watches inside the tool. The person reviewing the clip is the 
 1. Scene library, tall only, and the storyboard format. Rebuild 3G from a storyboard and
    compare frames with the hand-built one.
 2. `refit`: transcribe, align, time, voice, mix, package.
-3. `draft` from text, with teleprompter cues.
+3. `draft` from text, with teleprompter cues. Built.
 4. Square and wide layouts.

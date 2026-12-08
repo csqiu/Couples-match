@@ -1,5 +1,8 @@
 // Fits a storyboard to a voice recording and makes the finished clip.
+//   node marketing/animations/make.mjs draft boards/name.json [--voice scratch.m4a] [--wpm 150]
 //   node marketing/animations/make.mjs refit boards/name.json --voice recording.m4a [--fps 60]
+// draft without a recording guesses when each word would be said and makes the pictures and
+// sound effects only, plus cues.txt for the teleprompter. With a recording, and for refit:
 // It transcribes the recording, lines the words up with the storyboard's script, retimes
 // the scenes, cleans the voice, mixes it with the sound effects and packages everything in
 // marketing/animations/out/name/: the MP4 with and without captions, report.txt, and a
@@ -9,7 +12,7 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fit } from './fit.mjs';
+import { cueText, estimate, fit } from './fit.mjs';
 import { resolveFolder } from './package.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -19,10 +22,13 @@ const flag = (name) => {
   return i < 0 ? null : args.splice(i, 2)[1];
 };
 const voiceFile = flag('--voice');
-const fps = flag('--fps') ?? '60';
+const fpsFlag = flag('--fps');
+const wpm = Number(flag('--wpm') ?? 150);
 const [command, boardFile] = args;
-if (command !== 'refit' || !boardFile || !voiceFile) {
-  console.error('Usage: node make.mjs refit boards/name.json --voice recording.m4a [--fps 60]');
+const fps = fpsFlag ?? (command === 'draft' ? '30' : '60');
+if (!['draft', 'refit'].includes(command) || !boardFile || (command === 'refit' && !voiceFile)) {
+  console.error(`Usage: node make.mjs draft boards/name.json [--voice scratch.m4a] [--wpm 150] [--fps 30]
+       node make.mjs refit boards/name.json --voice recording.m4a [--fps 60]`);
   process.exit(1);
 }
 
@@ -54,24 +60,31 @@ const say = (line) => {
   report.push(line);
 };
 
-// 1. What was said, and when.
-console.log('Transcribing…');
-const wordsFile = join(work, 'words.json');
-run('python3', [join(here, 'transcribe.py'), resolve(voiceFile), wordsFile]);
-const words = JSON.parse(readFileSync(wordsFile, 'utf8'));
+// 1. What was said, and when. A draft without a recording guesses from the script.
+let words;
+if (voiceFile) {
+  console.log('Transcribing…');
+  const wordsFile = join(work, 'words.json');
+  run('python3', [join(here, 'transcribe.py'), resolve(voiceFile), wordsFile]);
+  words = JSON.parse(readFileSync(wordsFile, 'utf8'));
+} else words = estimate(board.script || '', wpm);
 
 // 2. Fit the storyboard to it.
 const fitted = fit(board, words);
 const fittedFile = join(work, 'board.json');
 writeFileSync(fittedFile, JSON.stringify(fitted.board, null, 2));
 say(`${name}: ${fitted.board.duration} s; the voice runs from ${fitted.offset.toFixed(2)} s to ${fitted.voiceEnd} s.`);
-say('');
-say('Script against the recording');
-say(
-  fitted.notes.length
-    ? fitted.notes.map((n) => `  ${n}`).join('\n')
-    : '  Every word of the script was heard, with nothing extra.',
-);
+// Cues for the teleprompter on the review page: record the final voice against these.
+writeFileSync(join(out, 'cues.txt'), `${cueText(fitted.cues)}\n`);
+if (voiceFile) {
+  say('');
+  say('Script against the recording');
+  say(
+    fitted.notes.length
+      ? fitted.notes.map((n) => `  ${n}`).join('\n')
+      : '  Every word of the script was heard, with nothing extra.',
+  );
+} else say(`No recording: word times are a guess at ${wpm} words a minute.`);
 
 // 3. Pictures and sound effects.
 console.log('Rendering…');
@@ -89,6 +102,20 @@ timeline.forEach((S, i) => {
     `  ${String(i + 1).padStart(2)}. ${S.scene.padEnd(13)} ${S.at.toFixed(1).padStart(5)} s  ${speed.toFixed(2)}x${warn}`,
   );
 });
+
+// A draft without a recording stops here: pictures and sound effects only.
+if (!voiceFile) {
+  for (const variant of ['', '-clean']) {
+    // prettier-ignore
+    ffmpeg('-i', join(work, `${name}${variant}.mp4`), '-i', join(work, `${name}.wav`), '-map', '0:v', '-map', '1:a',
+      '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', join(out, `${name}-draft${variant}.mp4`));
+  }
+  writeFileSync(join(out, 'report.txt'), `${report.join('\n')}\n`);
+  console.log(
+    `\nDraft: ${out}\nRecord the voice against ${name}-draft.mp4 (cues.txt has the teleprompter text), then run refit.`,
+  );
+  process.exit(0);
+}
 
 // 4. The voice: noise, cuts and levels in Python, then tone and loudness in ffmpeg.
 console.log('Cleaning the voice…');

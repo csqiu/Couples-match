@@ -5,6 +5,11 @@
 /** A word as compared: lower case, no punctuation. "10,000" and "10000" are the same. */
 export const norm = (word) => word.toLowerCase().replace(/[^a-z0-9]/g, '');
 /** The comparable words of a text. Hyphens and dashes split words. */
+/** Teleprompter text for the review page: a time and label line, then the words under it. */
+export const cueText = (cues) =>
+  cues
+    .map((c) => `${Math.floor(c.t / 60)}:${String(Math.floor(c.t % 60)).padStart(2, '0')}  ${c.label}\n${c.text}`)
+    .join('\n\n');
 export const tokens = (text) => text.replace(/[-–—]/g, ' ').split(/\s+/).map(norm).filter(Boolean);
 
 /** Index of the first place `phrase` appears in `list` at or after `from`, or -1. */
@@ -43,6 +48,26 @@ export function align(script, heard) {
     else j--;
   }
   return { match, extra: used.map((u, k) => (u ? -1 : k)).filter((k) => k >= 0) };
+}
+
+/**
+ * Guesses when each word of a script would be said, for a draft made before any recording:
+ * `wpm` words a minute, a breath after each sentence and a short one after a comma.
+ * Returns the same shape a transcript has: [{ start, end, word }].
+ */
+export function estimate(script, wpm = 150) {
+  const each = 60 / wpm;
+  let t = 1;
+  return script
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => {
+      // Long words take a little longer than short ones.
+      const dur = each * (0.7 + 0.3 * Math.min(norm(word).length / 5, 2));
+      const w = { start: t, end: t + dur * 0.85, word };
+      t += dur + (/[.?!]["')]*$/.test(word) ? 0.45 : /[,;:]$/.test(word) ? 0.18 : 0);
+      return w;
+    });
 }
 
 const PAD = 0.15; // seconds of recording kept before the first word and around a cut
@@ -174,6 +199,7 @@ export function fit(board, words) {
   // Scenes start a little before their sentence; pins land on their words.
   const before = board.before ?? 0.25;
   let pos = 0;
+  const starts = [];
   const scenes = board.scenes.map((S, k) => {
     const out = { ...S };
     if (typeof S.from === 'string') {
@@ -181,6 +207,7 @@ export function fit(board, words) {
       if (i < 0)
         throw new Error(`Scene ${k + 1} (${S.scene}): the script does not contain "${S.from}" after scene ${k}.`);
       pos = i;
+      starts.push({ i, label: S.label ?? S.scene });
       if (typeof S.at !== 'number') out.at = k === 0 ? 0 : round(Math.max(0, timeOf(i).start - before));
     }
     if (S.pins) {
@@ -211,7 +238,18 @@ export function fit(board, words) {
     if (h.start - prev > 0.5) quiet.push([prev + 0.15, h.start - 0.15]);
   });
 
+  // Teleprompter cues: the words of each scene, and the second its first word is said.
+  const cues = starts
+    .filter((c) => c.i < cutFrom || cutFrom <= 0)
+    .map((c, k, list) => {
+      const end = Math.min(k + 1 < list.length ? list[k + 1].i : script.length, cutFrom > 0 ? cutFrom : script.length);
+      return { t: timeOf(c.i).start, label: c.label, text: scriptWords.slice(c.i, end).join(' ') };
+    });
+  if (cues.length && starts[0].i > cutTo)
+    cues[0].text = `${scriptWords.slice(cutTo, starts[0].i).join(' ')} ${cues[0].text}`.trim();
+
   return {
+    cues,
     board: { ...board, scenes, duration: board.duration ?? round(voiceEnd + (board.hold ?? 3)) },
     segments: segments.map((s) => ({ a: s.a, b: s.b, out: s.out })),
     offset,
