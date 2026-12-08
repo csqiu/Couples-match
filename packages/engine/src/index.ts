@@ -53,7 +53,7 @@ export function runEngine(input: EngineInput, posterior?: Posterior): EngineResu
     seed: input.seed,
   });
   const scores = scorePairs(pairs, posterior, input.settings);
-  const conflicts = findConflicts(graph, posterior, input.comparisons);
+  const conflicts = findConflicts(graph, posterior, input.comparisons, input.exceptions);
   const list = rankPairs(graph, scores);
   return { posterior, pairs, graph, conflicts, list };
 }

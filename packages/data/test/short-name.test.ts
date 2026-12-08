@@ -4,6 +4,8 @@ import { shortProgramName } from '../src/short-name';
 describe('shortProgramName', () => {
   it.each([
     ['Johns Hopkins Hosp — Plastic Surgery - Integrated', 'Hopkins Plastics'],
+    ['Johns Hopkins All Childrens Hosp-FL — Pediatrics', 'Hopkins All Children’s Peds'],
+    ['Johns Hopkins/Bayview-MD — Internal Medicine', 'Hopkins Bayview IM'],
     ['MGB-Massachusetts Gen Hosp — Orthopaedic Surgery', 'MGH Ortho'],
     ['Mass General Brigham — Plastic Surgery - Integrated', 'MGB Plastics'],
     ['Massachusetts General Brigham — Dermatology', 'MGB Derm'],

@@ -42,7 +42,8 @@ the bullet here in the same PR. If it replaces an older entry, add a row to
   gap (#165).
 - **Conflicts:** circles and rule breaks are shown, never block the list (#10), and are
   resolved with rule exceptions (#69, #118). Disagreements between partners don't count
-  until settled (#9, #68).
+  until settled (#9, #68). An answer set aside in a circle isn't asked about again (#170).
+  The dashboard and This or that count answers the same way: one per question (#169).
 - **The list** is the engine's full order, up to 300 rows (#72, #73), shown in a
   readable order that matches exactly the same way (#120). Unreachable rows are flagged
   (#117).
@@ -66,6 +67,7 @@ the bullet here in the same PR. If it replaces an older entry, add a row to
 - **Final list:** dragging against a rule keeps the move and opens a conflict (#136).
   "Try an outcome" simulates the match (#121). Export is CSV and a printable PDF page (#80).
 - **Private tiers** are hidden in the UI only; both partners' rows are readable (#42, #62).
+  Every page that shows tiers hides them, the final list included (#168).
 - **One way to show a pair**, in four sizes (#128). Short names are derived, and each
   person can set their own (#115, #129).
 - **Looks:** 16 font and colour combinations, picked in the warm-up, saved on the device

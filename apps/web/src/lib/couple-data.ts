@@ -1,6 +1,7 @@
 import 'server-only';
 import type { CoupleData, StoredSettings } from '@pairwise/db';
 import { displayName, type AppContext } from './context';
+import { hiddenTierSlot } from './private-tiers';
 import { createClient } from './supabase/server';
 
 export interface CoupleBundle {
@@ -10,6 +11,8 @@ export interface CoupleBundle {
   names: [string, string];
   answerMode: 'together' | 'separately';
   privateTiers: boolean;
+  /** The partner (0 = A, 1 = B) whose tiers I must not be shown, or null (DECISIONS #42, #168). */
+  hideTierOf: 0 | 1 | null;
 }
 
 /** Everything the engine needs about the couple, read as the signed-in member (RLS applies). */
@@ -73,5 +76,6 @@ export async function loadCoupleBundle(
     names: ctx.role === 'a' ? [mine, partner] : [partner, mine],
     answerMode: settings.answerMode === 'separately' ? 'separately' : 'together',
     privateTiers: settings.privacy === 'private_tiers',
+    hideTierOf: hiddenTierSlot(settings.privacy === 'private_tiers', ctx.role),
   };
 }

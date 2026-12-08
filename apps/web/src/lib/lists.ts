@@ -1,4 +1,5 @@
 /** Lists (fresh starts) and their numbered versions: labels and dashboard summaries. Pure. */
+import { effectiveComparisons } from '@pairwise/engine';
 
 /** "2.3": list number, then the version's number within that list. */
 export function versionLabel(listNumber: number, minor: number): string {
@@ -25,7 +26,7 @@ export interface ListCounts {
 
 interface DraftShape {
   ranks?: Array<{ userId?: string }>;
-  comparisons?: unknown[];
+  comparisons?: AnswerRow[];
   exceptions?: unknown[];
 }
 
@@ -34,7 +35,37 @@ export function countsFromDraft(draft: unknown): ListCounts {
   const d = (draft && typeof draft === 'object' ? draft : {}) as DraftShape;
   const programs: Record<string, number> = {};
   for (const r of d.ranks ?? []) if (r.userId) programs[r.userId] = (programs[r.userId] ?? 0) + 1;
-  return { programs, answers: d.comparisons?.length ?? 0, resolved: d.exceptions?.length ?? 0 };
+  return { programs, answers: countAnswers(d.comparisons ?? []), resolved: d.exceptions?.length ?? 0 };
+}
+
+/** One answer as the dashboard reads it: a `comparisons` row or an entry in a parked draft. */
+export interface AnswerRow {
+  left: string;
+  right: string;
+  winner: 'left' | 'right' | 'tie';
+  answeredBy?: string | null;
+  bothAgreed?: boolean | null;
+}
+
+/**
+ * How many answers count, given the rows oldest first. Answering a question again adds a
+ * row, and so does each partner when they answer separately, so the rows are not the
+ * number of answers. This is the engine's own count, the one the Compare step shows:
+ * one per question, none for a question the partners still disagree on (DECISIONS #169).
+ */
+export function countAnswers(rows: AnswerRow[]): number {
+  const answers = rows
+    .filter((r) => r && r.left && r.right)
+    .map((r, i) => ({
+      id: String(i),
+      left: r.left,
+      right: r.right,
+      winner: r.winner,
+      answeredBy: r.answeredBy ?? undefined,
+      bothAgreed: r.bothAgreed ?? false,
+      seq: i,
+    }));
+  return effectiveComparisons(answers).counted.length;
 }
 
 export type ListStep = 'rank' | 'compare' | 'conflicts' | 'list';

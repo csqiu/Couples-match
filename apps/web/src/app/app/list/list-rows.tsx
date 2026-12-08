@@ -16,6 +16,7 @@ import type { RowReach } from './simulator';
 export function Row({
   row,
   names,
+  hideTierOf = null,
   total,
   overLimit,
   onRemove,
@@ -26,6 +27,8 @@ export function Row({
 }: {
   row: ListRow;
   names: [string, string];
+  /** The partner whose tiers are private to me, if any. */
+  hideTierOf?: 0 | 1 | null;
   total: number;
   overLimit: boolean;
   onRemove?: () => void;
@@ -98,6 +101,7 @@ export function Row({
           <PairMedium
             pair={row.pair}
             names={names}
+            hideTierOf={hideTierOf}
             heading={`Rank ${row.rank} of ${total}`}
             why={<WhyText parts={row.whyParts} names={names} fallback={row.why} />}
           >

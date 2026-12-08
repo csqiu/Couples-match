@@ -9,6 +9,7 @@ import { EngineError } from '@/components/engine-error';
 import { PairChip } from '@/components/pair';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { useToast } from '@/components/ui/toast';
+import { hiddenTierSlot } from '@/lib/private-tiers';
 import type { FlaggedView, QuestionView } from '@/lib/analysis';
 import { useAnalysis } from '@/lib/use-analysis';
 import { answer, deferQuestion, setQuestionFlag, undoAnswer } from './actions';
@@ -116,7 +117,7 @@ export function CompareView({
 
   const opts = useMemo(() => ({ me, names, answerMode }), [me, names, answerMode]);
   const { result, busy, error, retry } = useAnalysis(merged, opts);
-  const hideTierOf = privateTiers ? (role === 'a' ? 1 : 0) : null;
+  const hideTierOf = hiddenTierSlot(privateTiers, role);
   const partnerName = role === 'a' ? names[1] : names[0];
 
   /** Every answer holds in the list (a rule); a clash with another rule goes to Conflicts. */

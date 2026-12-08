@@ -138,6 +138,13 @@ describe('Fitting', () => {
     const confirmed = [...answers, { ...odd, locked: true }];
     const again = findConflicts(graph, post, confirmed).map((c) => c.id);
     expect(again).not.toContain('surprise:odd');
+
+    // Nor once they set it aside while sorting out a circle: it has had its second look.
+    const setAside = findConflicts(graph, post, all, [{ higher: far.id, lower: near.id }]).map((c) => c.id);
+    expect(setAside).not.toContain('surprise:odd');
+    // An exception the other way round is a different link, and changes nothing.
+    const other = findConflicts(graph, post, all, [{ higher: near.id, lower: far.id }]).map((c) => c.id);
+    expect(other).toContain('surprise:odd');
   });
 });
 

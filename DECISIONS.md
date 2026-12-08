@@ -1592,3 +1592,40 @@ linked to the entries below. Later entries often change earlier ones; entries ma
      fills see-through corners with black. Both are drawn from the SVG by
      `apps/web/scripts/make-icons.mjs`. The icon does not follow the look a user picks:
      Google and bookmarks need one fixed image.
+
+## Fixes from an end-to-end test (December 2026)
+
+168. **Private tiers are hidden on the final list too.** #42 hides a partner's tiers in
+     the UI, but only This or that and Conflicts did it. A row's details on the final list
+     and the program picker in "Add pairs" showed both partners' tiers. Which partner to
+     hide is now worked out in one place, `apps/web/src/lib/private-tiers.ts`
+     (`hiddenTierSlot`), and the list bundle carries it (`hideTierOf`) to every pair the
+     list draws. Still UI only (#62). Known gap: the text that explains a Tier A question
+     or a dropped Tier A rule names the partner whose rule it is, which tells the other
+     partner that a program is in Tier A.
+
+169. **The dashboard counts answers the way This or that does.** The dashboard counted
+     `comparisons` rows, so a question answered again (a specific comparison, a conflict,
+     or each partner answering separately) counted twice: "43 answers" next to "42 answers
+     so far". Both now use the engine's count: one per question, none for a question the
+     partners still disagree on (#9). The open list is counted in the app
+     (`countAnswers` in `apps/web/src/lib/lists.ts`); closed lists by the same rule in
+     `list_draft_counts`, which still never sends a draft (#132).
+
+170. **An answer set aside in a circle is not asked about again.** A set-aside answer stays
+     as evidence for the model (#118), so "One more look" could ask about it straight
+     after the couple had looked at it and chosen to set it aside. `findConflicts` now
+     skips answers with an exception. The model still learns from them.
+
+171. **Smaller fixes from the same test.**
+     - **Short names.** Johns Hopkins All Children's (St Petersburg, FL) was "Hopkins
+       Peds", the same as Baltimore. It is now "Hopkins All Children’s", and Bayview is
+       "Hopkins Bayview".
+     - **Database tests on a Supabase server.** `pg_cron` can only be created in the
+       `postgres` database, and the tests build their own. The test setup now skips the
+       `_schedule` migrations when the server has `pg_cron`; they only schedule jobs.
+     - **Fuzz check.** The Tier A check in `packages/engine/src/bench/fuzz.ts` used the
+       rule from the settings. Since #166 an answer can drop the rule, so it now checks
+       the rule in force (`effectiveTierARule`).
+     - **Prettier** ignores Playwright's output folders, so `pnpm check` passes after a
+       local e2e run.

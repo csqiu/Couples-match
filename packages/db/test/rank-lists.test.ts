@@ -212,6 +212,36 @@ describe('Lists and numbered versions', () => {
       expect(await db.query('select * from list_draft_counts($1)', [coupleId])).toEqual([
         { list_id: first, programs: { [a.id]: 3, [b.id]: 2 }, answers: 1, resolved: 0 },
       ]);
+      // An answer given again counts once; a question the partners disagree on doesn't count.
+      await db.one('select open_list($1)', [first]);
+      const again = [`${IM[1]}|${PEDS[1]}`, `${IM[0]}|${PEDS[0]}`];
+      const other = [`${IM[0]}|${PEDS[1]}`, `${IM[1]}|${PEDS[0]}`];
+      const answer = (who: string, [left, right]: string[], winner: string) =>
+        db.query(
+          `insert into comparisons (couple_id, pair_left, pair_right, winner, answered_by) values ($1, $2, $3, $4, $5)`,
+          [coupleId, left, right, winner, who],
+        );
+      await answer(a.id, again, 'right');
+      await answer(a.id, other, 'left');
+      const second = await db.one<{ id: string }>('select id from rank_lists where couple_id = $1 and id <> $2', [
+        coupleId,
+        first,
+      ]);
+      const answersOf = async () => {
+        await db.one('select open_list($1)', [second.id]);
+        const rows = await db.query<{ list_id: string; answers: number }>(
+          'select list_id, answers from list_draft_counts($1)',
+          [coupleId],
+        );
+        await db.one('select open_list($1)', [first]);
+        return rows.find((r) => r.list_id === first)?.answers;
+      };
+      expect(await answersOf()).toBe(2);
+      await db.as(b);
+      await answer(b.id, other, 'right');
+      await db.as(a);
+      expect(await answersOf()).toBe(1);
+      await db.one('select open_list($1)', [second.id]);
       // Someone outside the couple sees nothing.
       const eve = await db.createUser('eve@example.com');
       await db.as(eve);

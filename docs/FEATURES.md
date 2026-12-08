@@ -72,10 +72,10 @@ The ordered list of pairs: drag to reorder, batch edit, "why is this here?", fee
 "Try an outcome", CSV export and the pre-certification checklist.
 - **UI:** `app/app/list/list-view.tsx` (the page: drag and drop, moves, clashes), `app/app/list/list-rows.tsx` (rows, column header, band counts), `app/app/list/list-toolbar.tsx`, `app/app/list/side-cards.tsx` (list settings, fees, checklist, trades), `app/app/list/available-panel.tsx`, `app/app/list/notices.tsx` (held programs, rule clash, over-limit badge), `app/app/list/save-version-button.tsx`, `app/app/list/batch-panel.tsx`, `app/app/list/brackets.tsx`, `app/app/list/simulator.tsx`, `app/app/list/actions.ts`
 - **State hooks:** `app/app/list/use-local-list.ts` (unsaved settings and moves shown at once), `app/app/list/use-brackets.ts`, `app/app/list/use-batch-edit.ts`
-- **Logic:** `lib/final-list.ts`, `lib/list-ties.ts`, `lib/batch-filter.ts`, `lib/csv-export.ts`, `lib/server-list.ts`; engine `packages/engine/src/tidy.ts`, `packages/engine/src/equivalence.ts`, `packages/engine/src/fees.ts`
+- **Logic:** `lib/final-list.ts`, `lib/list-ties.ts`, `lib/batch-filter.ts`, `lib/csv-export.ts`, `lib/server-list.ts`, `lib/private-tiers.ts` (whose tiers to hide; also used by This or that and Conflicts); engine `packages/engine/src/tidy.ts`, `packages/engine/src/equivalence.ts`, `packages/engine/src/fees.ts`
 - **Data:** `list_versions`, `pins`
-- **Tests:** `lib/final-list.test.ts`, `lib/list-ties.test.ts`, `lib/batch-filter.test.ts`, `app/app/list/simulator.test.ts`, `packages/engine/test/list-shape.test.ts`, `packages/engine/test/equivalence.test.ts`
-- **Decisions:** #72–76, #80–81, #113–114, #117, #120–121, #136
+- **Tests:** `lib/final-list.test.ts`, `lib/list-ties.test.ts`, `lib/batch-filter.test.ts`, `lib/private-tiers.test.ts`, `app/app/list/simulator.test.ts`, `packages/engine/test/list-shape.test.ts`, `packages/engine/test/equivalence.test.ts`
+- **Decisions:** #72–76, #80–81, #113–114, #117, #120–121, #136, #168
 
 ## Around the flow
 
@@ -85,7 +85,7 @@ Progress through the steps, the open list and its versions, pending invites.
 - **Logic:** `lib/steps.ts`, `lib/lists.ts`, `lib/help.ts`
 - **Data:** `rank_lists`, `list_versions`, `comparisons`, `individual_ranks`, `rule_exceptions`; RPCs `start_list`, `open_list`, `list_draft_counts`, `my_pending_invites`
 - **Tests:** `lib/lists.test.ts`, `lib/help.test.ts`, `packages/db/test/rank-lists.test.ts`
-- **Decisions:** #130–132
+- **Decisions:** #130–132, #169
 
 ### Versions: `/app/versions`
 Saved, numbered versions (X.Y) of a list; side-by-side diff; restore.

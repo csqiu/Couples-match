@@ -56,12 +56,15 @@ function download(name: string, text: string) {
 export function ListView({
   data,
   names,
+  hideTierOf,
   matchType,
   storedLength,
   nextVersion,
 }: {
   data: CoupleData;
   names: [string, string];
+  /** The partner whose tiers are private to me, if any. */
+  hideTierOf: 0 | 1 | null;
   matchType: MatchType;
   storedLength: number;
   /** The number saving now would give, e.g. "3.2". */
@@ -297,6 +300,7 @@ export function ListView({
           items={batchItems}
           programs={result.programs}
           names={names}
+          hideTierOf={hideTierOf}
           onRemove={(items) => batchRemove(items)}
           onPutBack={batchPutBack}
           onClose={() => setBatch(false)}
@@ -354,6 +358,7 @@ export function ListView({
                         reach={sim ? (sim.reach[r.rank - 1] ?? 'out') : undefined}
                         overLimit={r.rank > RANK_LIMIT}
                         names={names}
+                        hideTierOf={hideTierOf}
                         total={rows.length}
                         onRemove={r.added ? () => void includePair(r.pairId, false) : undefined}
                         onPicked={(on) => setPicked((cur) => (on ? r.pairId : cur === r.pairId ? null : cur))}

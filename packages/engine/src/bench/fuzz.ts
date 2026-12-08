@@ -8,6 +8,7 @@ import {
   NO_MATCH,
   breakLink,
   dominates,
+  effectiveTierARule,
   findCycles,
   isNoMatchPair,
   proposeMove,
@@ -126,18 +127,17 @@ function checkList(seed: number, input: EngineInput, label: string) {
     }
     // Tier A (hard): a pair giving k Tier A (other matched) above every pair not giving k Tier A,
     // unless the other pair gives the other partner Tier A under a hard rule (a clash).
+    // An answer against a partner's rule turns it off (DECISIONS.md #166), so check the rules
+    // that still apply, not the ones the couple set.
+    const tierARule = effectiveTierARule(r.graph.tierA);
     for (const k of [0, 1] as const) {
-      if (input.settings.tierARule[k] !== 'hard') continue;
+      if (tierARule[k] !== 'hard') continue;
       const o = 1 - k;
       for (const x of pairs) {
         if (x.tier[k] !== 'A' || x.programs[o] === NO_MATCH) continue;
         for (const y of pairs) {
           if (y.tier[k] === 'A') continue;
-          const clash =
-            input.settings.tierARule[o] === 'hard' &&
-            y.tier[o] === 'A' &&
-            y.programs[k] !== NO_MATCH &&
-            x.tier[o] !== 'A';
+          const clash = tierARule[o] === 'hard' && y.tier[o] === 'A' && y.programs[k] !== NO_MATCH && x.tier[o] !== 'A';
           if (clash) continue;
           if (pos.get(x.id)! > pos.get(y.id)!) {
             fail(seed, `${label}: Tier A (partner ${k + 1}) broken: ${x.id} below ${y.id}`);
