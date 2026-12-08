@@ -102,12 +102,16 @@ identical:
 
 | | Before any questions | After 40 questions |
 |---|---|---|
-| Pairwise's question choice | 0.845 | **0.936** (lowest couple: 0.865) |
+| Pairwise's question choice | 0.845 | 0.880 (lowest couple: 0.586) |
 | Random questions | 0.845 | 0.907 (lowest couple: 0.766) |
 
 Counting only the orderings that can change where a couple matches (for the rest, the
-order never decides the match), the score is 0.892 before any questions and **0.984**
-after 40 of Pairwise's questions (lowest couple 0.959), against 0.963 with random ones.
+order never decides the match), the score is 0.892 before any questions and **0.975**
+after 40 of Pairwise's questions (lowest couple 0.902), against 0.963 with random ones.
+The first table is lower than random because of the Tier A check: these couples do hold
+the Tier A rule, and for 3 of the 12 a wrong answer turns it off. Most of what that
+moves is order that can't change the match. For couples who don't hold the rule, the
+check is what gets their list right (0.83 without it, 0.97 with it).
 Every answer holds in the list, including the 1 in 10 that are wrong on purpose.
 
 Run it yourself with `pnpm --filter @pairwise/engine bench`.

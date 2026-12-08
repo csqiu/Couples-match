@@ -1526,9 +1526,8 @@ linked to the entries below. Later entries often change earlier ones; entries ma
        partner's program the same in both pairs, so it is an easy comparison (#165): "is
        your Tier A program worth being farther apart than this other program of yours?"
        The Tier A pair is in a farther distance band, so only the Tier A rule orders the
-       two. Of those, the engine asks the one the model doubts most, and skips a partner
-       when the model already agrees with the rule. The page says what the question is
-       checking.
+       two. Of those, the engine asks the one the model doubts most. The page says what
+       the question is checking.
      - **Dropping the rule.** One counted answer against a partner's rule turns it off for
        that partner only. There is no conflict to resolve. Two answers across it, none
        against, and the rule is confirmed and not probed again. The status (`off`,
@@ -1555,6 +1554,17 @@ linked to the entries below. Later entries often change earlier ones; entries ma
        still score highest, the page says the rule is off, and changing the answer brings
        it back. Asking for two answers against it would miss more of the couples the rule
        is wrong for.
+     - **The cost of a wrong drop.** Over every ordering, moot ones included, a
+       rule-following couple at 15 programs falls from 0.936 to 0.880 after 40 answers
+       (lowest couple 0.586, was 0.865), below random questions (0.907). Three of the 12
+       couples lose a rule to a wrong answer, and without it many Tier A pairs sit in the
+       wrong place, mostly where the order can't change the match. On the orderings that
+       can, it is the 0.984 to 0.975 above (lowest couple 0.902, was 0.959).
+     - **Tried: skip a probe when the model is already sure it agrees with the rule.**
+       Slightly better for couples who follow the rule (0.978 / 0.977), much worse for
+       those who don't (0.904 / 0.836; only 15 and 14 of 24 rules dropped, and the worst
+       couple is no better than with no probes). The model's own Tier A values make it
+       sure in exactly the cases that need the question. Removed.
      - **Not chosen.** Making "strong" the default: better than hard for couples who don't
        follow the rule, but far behind probing. Probes that trade against the other
        partner's program (the prototype): they did no better (0.974 / 0.972 and 0.957 / 0.915),

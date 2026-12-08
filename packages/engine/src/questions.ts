@@ -385,8 +385,6 @@ export function nextQuestions(list: RankedList, posterior: Posterior, k = 1, opt
     for (const p of tierAProbes(list, comparisons, opts.skip)) {
       if (out.length >= k) return out;
       const q = evaluate(ctx, ctx.g.index.get(p.left)!, ctx.g.index.get(p.right)!, 'probe');
-      // Nothing to test when the model, without the rule, is already sure it agrees.
-      if (q.left === p.left && !useful(q)) continue;
       out.push({ ...q, probePartner: p.partner });
       seen.add(questionKey(q.left, q.right));
     }
