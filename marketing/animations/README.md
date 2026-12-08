@@ -18,6 +18,7 @@ page that draws itself from the app's real colors, fonts and logo, so it stays o
 | `3b-steps-morph` | The steps as one continuous shot; the top pair becomes the logo | 15 s |
 | `3c-steps-poster` | The steps as dark, poster-style cuts | 15 s |
 | `3e-steps-full` | The long version: 12 programs each, shows that only the comparisons that matter get asked, the finished list, then the logo with a large web address | 30 s |
+| `3f-steps-minute` | 3e at half speed | 60 s |
 | `3d-steps-list` | 3b, but the pairs line up as the finished list before the logo | 18 s |
 
 ## Preview
@@ -39,7 +40,7 @@ The MP4s land in `marketing/animations/out/` (not committed).
 
 ## Sound
 
-`1a`, `1d`, `1e`, `2c`, `2d` and `3e` have quiet sound effects: soft notes, pops, ticks and
+`1a`, `1d`, `1e`, `2c`, `2d`, `3e` and `3f` have quiet sound effects: soft notes, pops, ticks and
 whooshes timed to what happens on screen. Nothing is recorded; `sound.mjs` synthesizes
 every sound, so there are no audio files and nothing to license. Each of those scripts
 lists its cues in `window.__sounds`, worked out from the same timings as the pictures.
@@ -54,7 +55,7 @@ node marketing/animations/render.mjs 3e-steps-full --silent       # no sound
 - Each page has a `.js` file with the same name. It calls `PW.run({ duration, render })`;
   `render(t)` draws the frame at `t` seconds. Nothing uses CSS transitions or timers, so
   the live page and the rendered video always match.
-- `1d`, `1e`, `2d` and `3d` reuse the script of `1a`, `2c` and `3b`: their pages set
+- `1d`, `1e`, `2d`, `3d` and `3f` reuse the script of `1a`, `2c`, `3b` and `3e`: their pages set
   `window.OPT` first to switch the variant on.
 - `lib.js` and `lib.css` hold the shared pieces: easing, the logo, looks.
 - `palettes.js` is generated from `apps/web/src/app/globals.css`. If the app's colors

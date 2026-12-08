@@ -52,7 +52,7 @@ for (const name of pages) {
   }
   const file = join(out, `${name}${clean ? '-clean' : ''}.mp4`);
   const cues = silent ? null : await page.evaluate(() => window.__sounds ?? null);
-  const wav = join(out, `${name}.wav`);
+  const wav = join(out, `${name}${clean ? '-clean' : ''}.wav`);
   if (cues) writeFileSync(wav, soundTrack(cues, duration));
   const run = (ffArgs, stdin = 'ignore') => {
     const proc = spawn('ffmpeg', ['-y', '-loglevel', 'error', ...ffArgs], { stdio: [stdin, 'inherit', 'inherit'] });
@@ -70,7 +70,7 @@ for (const name of pages) {
     await run(['-i', file, '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
                '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', tmp]).done;
     renameSync(tmp, file);
-    rmSync(wav);
+    rmSync(wav, { force: true });
     console.log(`${name}: ${cues.length} sound cues -> ${file}`);
     continue;
   }
@@ -86,7 +86,7 @@ for (const name of pages) {
   }
   ff.stdin.end();
   await ff.done;
-  if (cues) rmSync(wav);
+  if (cues) rmSync(wav, { force: true });
   await page.close();
   console.log(`${name}: ${frames} frames -> ${file}`);
 }

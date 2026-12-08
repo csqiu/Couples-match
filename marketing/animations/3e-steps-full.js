@@ -2,6 +2,7 @@
 // ranked, cross into a 12 x 12 grid of pairs (each pair is the two-circle mark), wait in
 // list order while only the comparisons that matter are asked, three answers get caught
 // in a loop, the pairs line up as the finished list, and the top pair becomes the logo.
+// window.OPT.stretch plays the whole thing that many times slower (3f-steps-minute.html: 2).
 (() => {
   const { h, svg, look, logo, put, p, E, clamp, lerp, rng, win, penta } = PW;
   const stage = document.getElementById('stage');
@@ -9,6 +10,7 @@
   stage.classList.add('wash');
   const rand = rng(9);
   const N = 12;
+  const STRETCH = (window.OPT && window.OPT.stretch) || 1;
   const T = { pair: 5, ask: 10, loop: 18.3, list: 22, end: 25.6 };
 
   // Programs, in each partner's final rank order, with rough coordinates so the
@@ -418,11 +420,12 @@
   [0, 2, 3, 5].forEach((step, k) => cue(T.end + 0.9 + k * 0.045, 'note', penta(step), 0.5, { tau: 1.0 }));
   cue(T.end + 0.9, 'thud', 65, 0.3);
   cue(T.end + 1.45, 'pop', 520, 0.3);
-  window.__sounds = sounds;
+  window.__sounds = sounds.map((c) => ({ ...c, t: c.t * STRETCH }));
 
   PW.run({
-    duration: 30,
-    render(t) {
+    duration: 30 * STRETCH,
+    render(time) {
+      const t = time / STRETCH;
       if (!markX) markX = 540 - big.offsetWidth / 2 + 130 * 0.75;
       steps.forEach((S) => {
         const o = win(t, S.a + 0.15, S.b + 0.05, 0.3);

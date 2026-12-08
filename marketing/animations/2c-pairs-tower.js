@@ -126,7 +126,7 @@
     Bar.pile = { x: best.cx, y: 1890 - rest, w, rot: (rand() - 0.5) * 50 };
   });
 
-  // Sound: pops as the lists grow, ticks that speed up as the stack doubles, a slide and a
+  // Sound: pops as the lists grow, ticks that speed up as the stack doubles, a tick and a
   // knock for each row moved, then a clatter as it all lands.
   const sounds = [];
   for (let side = 0; side < 2; side++)
@@ -147,18 +147,15 @@
     sounds.push({ t, s: 'tick', f: 700 + 1100 * (Math.log(k) / Math.log(TOTAL)), v: 0.2 });
   }
   sounds.push({ t: 4.75, s: 'note', f: penta(12), v: 0.3, tau: 0.4 });
-  moves.forEach((M) => {
-    sounds.push({
-      t: M.at,
-      s: 'whoosh',
-      f: 1400,
-      f2: 2800,
-      dur: Math.min(0.22, M.dur * 0.5),
-      v: 0.13,
-      pan: M.dir * 0.5,
+  // Only the moves that happen before the stack gives way: a light tick as a row is
+  // pulled out and a knock as it goes back in, each a little higher than the last.
+  moves
+    .filter((M) => M.at < FALL - 0.25)
+    .forEach((M, k) => {
+      sounds.push({ t: M.at, s: 'tick', f: 1300 + k * 60, v: 0.2, pan: M.dir * 0.4 });
+      const back = M.at + M.dur * 0.92;
+      if (back < FALL - 0.05) sounds.push({ t: back, s: 'wood', f: 330 + k * 18, v: 0.24, pan: M.dir * 0.2 });
     });
-    sounds.push({ t: M.at + M.dur * 0.92, s: 'wood', f: 320 + ((M.bar * 37) % 200), v: 0.2, pan: M.dir * 0.2 });
-  });
   sounds.push({ t: FALL - 0.05, s: 'whoosh', f: 900, f2: 180, dur: 1.1, v: 0.4 });
   bars.forEach((Bar) => {
     const up = (Bar.i + 0.5) / TOTAL;
