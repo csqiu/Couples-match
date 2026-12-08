@@ -57,6 +57,36 @@ describe('analyze', () => {
     }
   });
 
+  it('checks the Tier A rule after calibration, and one answer against it turns it off for that partner', () => {
+    const data = couple({ settings: { tierAPriority: 'case_by_case' } });
+    let seq = 0;
+    const answer = (q: { left: { id: string }; right: { id: string } }, winner: 'left' | 'right') =>
+      data.comparisons.push({
+        id: `t${seq}`,
+        pair_left: q.left.id,
+        pair_right: q.right.id,
+        winner,
+        answered_by: A,
+        both_agreed: true,
+        locked: false,
+        seq: ++seq,
+      });
+    let r = analyze(data, opts());
+    expect(r.tierA).toEqual(['untested', 'untested']);
+    // Answer until a probe comes up (it follows the calibration questions).
+    for (let i = 0; i < 8 && r.question?.kind !== 'probe'; i++) {
+      answer(r.question!, 'left');
+      r = analyze(data, opts());
+    }
+    expect(r.question?.kind).toBe('probe');
+    const k = r.question!.probePartner!;
+    // The left pair is the one the list has higher: the Tier A pair. Pick the other.
+    answer(r.question!, 'right');
+    r = analyze(data, opts());
+    expect(r.tierA[k]).toBe('dropped');
+    expect(r.conflicts).toHaveLength(0);
+  });
+
   it('never asks who gets Tier A priority: clashing tier rules are left to this or that', () => {
     const r = analyze(couple(), opts());
     expect(r.conflicts).toHaveLength(0);

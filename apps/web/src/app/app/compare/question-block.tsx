@@ -40,6 +40,16 @@ export function QuestionBlock({
           You saved this one for later. Ready to answer it?
         </p>
       ) : null}
+      {q.kind === 'probe' && q.probePartner !== undefined ? (
+        <p
+          className="rounded-2xl border border-glass-border bg-glass-strong px-4 py-3 text-sm"
+          data-testid="probe-note"
+        >
+          A check on the Tier A rule. One pair has a Tier A program for {names[q.probePartner]} but is farther apart.
+          Your list puts Tier A first. If you’d pick the other pair, the rule is turned off for {names[q.probePartner]}{' '}
+          and your answers decide instead.
+        </p>
+      ) : null}
       {q.atOdds ? (
         <p
           className="rounded-2xl border border-glass-border bg-glass-strong px-4 py-3 text-sm"

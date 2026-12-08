@@ -5,7 +5,7 @@ import type { CoupleSettings, DistanceBands, ModelParams } from './types';
 import { NRMP_RULES } from './rules';
 
 /** Bumped whenever a change could reorder a saved list. Stored with each version. */
-export const ENGINE_VERSION = '0.4.0';
+export const ENGINE_VERSION = '0.5.0';
 
 export const DEFAULT_DISTANCE_BANDS: DistanceBands = {
   togetherMi: 30,
@@ -29,6 +29,13 @@ export const DEFAULT_PARAMS: ModelParams = {
 
 /** Score bonus used when the Tier A rule is in "strong" (soft) mode. */
 export const TIER_A_STRONG_BONUS = 4.0;
+
+/**
+ * How many answers across a partner's hard Tier A rule count as having tested it. Until
+ * then "this or that" asks probe questions; one answer against the rule turns it off for
+ * that partner (DECISIONS.md #166).
+ */
+export const TIER_A_PROBES = 2;
 
 /** Bradley–Terry sharpness: P(left) = sigmoid(BT_BETA * (S_left - S_right)). */
 export const BT_BETA = 6;

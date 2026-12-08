@@ -1,16 +1,16 @@
 /**
- * Tier A rule benchmark (prototype): how the list does when the couple does or doesn't
- * really follow the Tier A rule, with the engine's rule hard, strong, off, or tested by
- * two probe questions per partner first.
+ * Tier A rule benchmark (DECISIONS.md #166): how the list does when the couple does or
+ * doesn't really follow the Tier A rule, with the engine's rule hard and never tested
+ * (before), strong, off, or hard and tested by probe questions (now).
  *
  *   pnpm --filter @pairwise/engine exec tsx src/bench/tier-a.ts
  *     [--programs 15,25] [--questions 40] [--couples 12]
  *
- * The couple answers from their true list, so their own rules show in their answers.
+ * The couple answers from their true scores and their own hard rules.
  * Relevant τ over the true top 100. Tab-separated output.
  */
 import type { TierARuleMode } from '../types';
-import { hiddenParams, simulateCouple, simulatedInput, type SimulationOptions } from './simulate';
+import { hiddenParams, simulateCouple, simulatedInput } from './simulate';
 
 const args = process.argv.slice(2);
 const opt = (name: string, dflt: string) => {
@@ -27,18 +27,27 @@ const TRUTHS: Array<[string, TierARuleMode]> = [
   ['follows the rule', 'hard'],
   ["doesn't follow it", 'off'],
 ];
-const ENGINES: Array<[string, TierARuleMode, SimulationOptions['tierAProbes']]> = [
-  ['hard', 'hard', undefined],
-  ['strong', 'strong', undefined],
-  ['off', 'off', undefined],
-  ['probe, off after 1 against', 'hard', 'any'],
-  ['probe, off after 2 against', 'hard', 'both'],
+const ENGINES: Array<[string, TierARuleMode, boolean]> = [
+  ['hard, never tested', 'hard', false],
+  ['strong', 'strong', false],
+  ['off', 'off', false],
+  ['hard, probed', 'hard', true],
 ];
 
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 const f = (x: number) => x.toFixed(3);
 console.log(
-  ['programs', 'couple', 'engine rule', 'answers', 'rel tau', 'rel min', 'tau', 'rules turned off'].join('\t'),
+  [
+    'programs',
+    'couple',
+    'engine rule',
+    'answers',
+    'rel tau',
+    'rel min',
+    'tau',
+    'probes asked (mean)',
+    'rules dropped',
+  ].join('\t'),
 );
 for (const n of sizes) {
   for (const [truthName, truthRule] of TRUTHS) {
@@ -50,7 +59,6 @@ for (const n of sizes) {
           simulateCouple(input, hiddenParams(seed), {
             strategy: 'active',
             questions,
-            answerBy: 'order',
             engineSettings: { tierARule: both(engineRule) },
             tierAProbes,
           }),
@@ -68,7 +76,8 @@ for (const n of sizes) {
             f(mean(rel)),
             f(Math.min(...rel)),
             f(mean(runs.map((r) => at(r.tauByQuestion)))),
-            `${runs.reduce((a, r) => a + r.ruleTurnedOff.filter(Boolean).length, 0)}/${2 * couples}`,
+            mean(runs.map((r) => r.probesAsked)).toFixed(1),
+            `${runs.reduce((a, r) => a + r.tierA.filter((t) => t === 'dropped').length, 0)}/${2 * couples}`,
           ].join('\t'),
         );
       }

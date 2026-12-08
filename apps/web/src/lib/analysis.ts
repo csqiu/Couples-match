@@ -18,6 +18,7 @@ import {
   type Conflict,
   type EdgeReason,
   type Link,
+  type TierARuleStatus,
 } from '@pairwise/engine';
 
 import { linkSource, pairViewer, shortNamed, type LinkSource, type PairView, type ProgramSide } from './pair-view';
@@ -39,8 +40,13 @@ export interface LinkView extends Link {
 export interface QuestionView {
   left: PairView;
   right: PairView;
-  /** 'later': one the couple chose to come back to, asked once the others run out. */
-  kind: 'calibration' | 'active' | 'partner' | 'later';
+  /**
+   * 'later': one the couple chose to come back to, asked once the others run out.
+   * 'probe': a check on one partner's Tier A rule (DECISIONS.md #166).
+   */
+  kind: 'calibration' | 'active' | 'probe' | 'partner' | 'later';
+  /** For a probe: whose Tier A rule it checks (0 = partner 1). */
+  probePartner?: 0 | 1;
   /** Flagged to discuss together. */
   flagged: boolean;
   /** Set when the partner already answered this one (separate answering). */
@@ -95,6 +101,8 @@ export interface Analysis {
   confidence: number;
   answered: number;
   done: boolean;
+  /** Where each partner's Tier A rule stands, given the answers (DECISIONS.md #166). */
+  tierA: [TierARuleStatus, TierARuleStatus];
   conflicts: ConflictView[];
   /** Links dropped earlier, which can be brought back (bug log #33). */
   setAside: SetAsideView[];
@@ -109,7 +117,7 @@ export interface AnalyzeOptions {
 export function analyze(data: CoupleData, opts: AnalyzeOptions): Analysis {
   const input = buildEngineInput(data);
   const hasBothLists = input.lists[0].some((e) => e.acceptable) && input.lists[1].some((e) => e.acceptable);
-  const { pairs, conflicts, list, posterior } = runEngine(input);
+  const { pairs, conflicts, list, posterior, graph } = runEngine(input);
   const byId = new Map(pairs.map((p) => [p.id, p]));
   const view = pairViewer(input);
   const viewById = (id: string) => {
@@ -203,6 +211,7 @@ export function analyze(data: CoupleData, opts: AnalyzeOptions): Analysis {
           left: l,
           right: r,
           kind: q.kind,
+          probePartner: q.probePartner,
           flagged: flaggedKeys.has(questionKey(l.id, r.id)),
           atOdds: atOdds(l.id, r.id),
         }
@@ -217,6 +226,7 @@ export function analyze(data: CoupleData, opts: AnalyzeOptions): Analysis {
     confidence: status.confidence,
     answered: effectiveComparisons(input.comparisons).counted.length,
     done: status.done,
+    tierA: graph.tierA,
     conflicts: conflicts.map((c) => conflictView(c)),
     setAside: setAsideViews(),
   };
