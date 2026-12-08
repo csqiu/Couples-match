@@ -7,7 +7,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/cn';
 import { displayName, requireContext } from '@/lib/context';
-import { continueStep, stepStatus, versionLabel, type ListCounts, type ListStep } from '@/lib/lists';
+import { continueStep, countAnswers, stepStatus, versionLabel, type ListCounts, type ListStep } from '@/lib/lists';
 import { LIST_STEPS } from '@/lib/steps';
 import { createClient } from '@/lib/supabase/server';
 import { NewListDialog, OpenListButton, StarButton } from './dashboard-controls';
@@ -23,7 +23,12 @@ export default async function Dashboard() {
 
   const [ranks, answers, resolved, lists, versions, parked] = await Promise.all([
     supabase.from('individual_ranks').select('user_id').eq('couple_id', coupleId),
-    supabase.from('comparisons').select('id', { count: 'exact', head: true }).eq('couple_id', coupleId),
+    // Rows, not a row count: an answer given twice counts once (DECISIONS #169).
+    supabase
+      .from('comparisons')
+      .select('pair_left, pair_right, winner, answered_by, both_agreed')
+      .eq('couple_id', coupleId)
+      .order('seq'),
     supabase.from('rule_exceptions').select('id', { count: 'exact', head: true }).eq('couple_id', coupleId),
     // Closed lists are counted in the database, not downloaded whole (bug log #43).
     supabase
@@ -57,7 +62,15 @@ export default async function Dashboard() {
     programs: Object.fromEntries(
       people.map((p) => [p.id, (ranks.data ?? []).filter((r) => r.user_id === p.id).length]),
     ),
-    answers: answers.count ?? 0,
+    answers: countAnswers(
+      (answers.data ?? []).map((c) => ({
+        left: c.pair_left,
+        right: c.pair_right,
+        winner: c.winner,
+        answeredBy: c.answered_by,
+        bothAgreed: c.both_agreed,
+      })),
+    ),
     resolved: resolved.count ?? 0,
   };
   const allVersions = (versions.data ?? []).map((v) => ({ ...v, pairCount: v.pair_count ?? 0 }));

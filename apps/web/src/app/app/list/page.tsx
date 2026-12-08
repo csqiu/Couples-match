@@ -21,6 +21,7 @@ export default async function ListPage() {
     <ListView
       data={bundle.data}
       names={bundle.names}
+      hideTierOf={bundle.hideTierOf}
       matchType={ctx.couple.match_type}
       storedLength={settings.listLength ?? NRMP_RULES.maxRanksPerPartner}
       nextVersion={ctx.list ? nextVersionLabel(ctx.list.number, count ?? 0) : null}

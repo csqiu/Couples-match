@@ -139,7 +139,12 @@ export function preferenceProbability(g: Graph, posterior: Posterior, a: PairId,
   return predictiveExact(posteriorMoments(posterior), x, fa.bonus - fb.bonus);
 }
 
-export function findConflicts(g: Graph, posterior: Posterior, comparisons: Comparison[]): Conflict[] {
+export function findConflicts(
+  g: Graph,
+  posterior: Posterior,
+  comparisons: Comparison[],
+  exceptions: RuleException[] = [],
+): Conflict[] {
   const conflicts: Conflict[] = [];
 
   for (const links of findCycles(g)) {
@@ -147,12 +152,15 @@ export function findConflicts(g: Graph, posterior: Posterior, comparisons: Compa
     conflicts.push({ kind: 'cycle', id: `cycle:${ids.join(',')}`, links });
   }
 
+  // An answer the couple set aside when they sorted out a circle has had its second look:
+  // it no longer holds in the list, so asking "still true?" about it would be a repeat (DECISIONS #170).
+  const setAside = new Set(exceptions.map((e) => `${e.higher}>${e.lower}`));
   const { counted, disagreements } = effectiveComparisons(comparisons);
   for (const c of counted) {
     // Ties can't be surprising; locked answers were confirmed ("Still true? Yes"), so don't ask again.
     if (c.winner === 'tie' || c.locked) continue;
     const [won, lost] = c.winner === 'left' ? [c.left, c.right] : [c.right, c.left];
-    if (!g.index.has(won) || !g.index.has(lost)) continue;
+    if (!g.index.has(won) || !g.index.has(lost) || setAside.has(`${won}>${lost}`)) continue;
     const pOther = 1 - preferenceProbability(g, posterior, won, lost);
     if (pOther > SURPRISE_THRESHOLD) {
       conflicts.push({ kind: 'surprising_answer', id: `surprise:${c.id}`, comparison: c, predictedOtherWay: pOther });

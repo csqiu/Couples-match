@@ -95,7 +95,13 @@ export default async function setup(project: TestProject) {
   url.pathname = `/${dbName}`;
   const db = new pg.Client({ connectionString: url.toString() });
   await db.connect();
+  // pg_cron can only be created in the server's `postgres` database, so on a server that
+  // offers it (`supabase start`) the schedule migration would fail in this fresh database.
+  // It only schedules the daily purge; the tests call purge_dissolved_couples() directly.
+  const { rows } = await db.query(`select 1 from pg_available_extensions where name = 'pg_cron'`);
+  const skip = rows.length ? /_schedule\.sql$/ : null;
   for (const file of sqlFiles()) {
+    if (skip?.test(file)) continue;
     try {
       await db.query(readFileSync(file, 'utf8'));
     } catch (e) {

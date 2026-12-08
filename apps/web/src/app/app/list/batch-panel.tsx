@@ -41,6 +41,7 @@ export function BatchPanel({
   items,
   programs,
   names,
+  hideTierOf = null,
   onRemove,
   onPutBack,
   onClose,
@@ -49,6 +50,8 @@ export function BatchPanel({
   items: BatchItem[];
   programs: [ProgramOption[], ProgramOption[]];
   names: [string, string];
+  /** The partner whose tiers are private to me, if any. */
+  hideTierOf?: 0 | 1 | null;
   onRemove: (items: BatchItem[]) => Promise<void>;
   onPutBack: (items: BatchItem[]) => Promise<void>;
   onClose: () => void;
@@ -160,7 +163,7 @@ export function BatchPanel({
                 picked={criteria.programs[k]}
                 noMatch={false}
                 multi
-                showTiers
+                showTiers={hideTierOf !== k}
                 placeholder={`Add ${names[k]}’s Programs`}
                 onChange={(id) => {
                   const now = criteria.programs[k];

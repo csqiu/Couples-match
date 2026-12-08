@@ -7,6 +7,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useToast } from '@/components/ui/toast';
+import { hiddenTierSlot } from '@/lib/private-tiers';
 import type { ConflictView, SetAsideView } from '@/lib/analysis';
 import { cn } from '@/lib/cn';
 import { useAnalysis } from '@/lib/use-analysis';
@@ -50,7 +51,7 @@ export function ConflictsView({
   }, [result, focus]);
   const [pending, setPending] = useState<string | null>(null);
   const toast = useToast();
-  const hideTierOf = privateTiers ? (role === 'a' ? 1 : 0) : null;
+  const hideTierOf = hiddenTierSlot(privateTiers, role);
   const partnerName = role === 'a' ? names[1] : names[0];
 
   // A card stays locked after its action until the recalculated conflicts arrive, so a second

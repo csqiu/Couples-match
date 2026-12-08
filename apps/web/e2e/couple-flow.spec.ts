@@ -252,6 +252,29 @@ test('two partners: setup, invite, accept, choose programs, rank and tier, compa
   await disagreement.getByRole('button', { name: 'Choose this pair' }).first().click();
   await expect(sam.getByText('No conflicts')).toBeVisible();
 
+  // --- Private tiers: Sam sees Sam's own tiers, never Alex's, on the final list too (DECISIONS #168) ---
+  await alex.goto('/app/setup');
+  await alex.getByText('Private tiers', { exact: true }).click();
+  await alex.getByRole('button', { name: 'Save settings' }).click();
+  await expect(alex.getByText('Settings saved.')).toBeVisible();
+  await sam.goto('/app/list');
+  await sam
+    .getByTestId('final-list')
+    .getByRole('button', { name: /^Rank 1: .*Show details\.$/ })
+    .click();
+  const samDetails = sam.getByRole('dialog', { name: /^Rank 1:/ });
+  await expect(samDetails).toContainText(/Sam · #\d+ · Tier [ABC]/);
+  await expect(samDetails).not.toContainText(/Alex · #\d+ · Tier/);
+  await sam.keyboard.press('Escape');
+  await sam.getByTestId('batch-toggle').click();
+  await sam.getByRole('button', { name: /Add Alex’s Programs/ }).click();
+  const alexPrograms = sam.getByRole('listbox', { name: 'Alex’s rank list' });
+  await expect(alexPrograms.getByRole('option').first()).toBeVisible();
+  await expect(alexPrograms).not.toContainText('Tier');
+  await alex.getByText('Everything', { exact: true }).click();
+  await alex.getByRole('button', { name: 'Save settings' }).click();
+  await expect(alex.getByText('Settings saved.')).toBeVisible();
+
   // --- Step 6: final list, versions, export ------------------------------------------------------
   await alex.goto('/app/list');
   const finalList = alex.getByTestId('final-list');

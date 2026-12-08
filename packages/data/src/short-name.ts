@@ -6,6 +6,9 @@
 
 /** Well-known institutions, matched against the start of the institution name (case-insensitive). */
 const INSTITUTIONS: Array<[RegExp, string]> = [
+  // Hopkins' other hospitals are their own programs: plain "Hopkins" would read as Baltimore.
+  [/^johns hopkins all child/i, 'Hopkins All Children’s'],
+  [/^johns hopkins\W*bayview/i, 'Hopkins Bayview'],
   [/^johns hopkins/i, 'Hopkins'],
   [/^(mgb-)?(massachusetts|mass) gen(eral)? brigham\b/i, 'MGB'],
   [/^(mgb-)?(massachusetts|mass) gen(eral)?\b/i, 'MGH'],

@@ -15,3 +15,7 @@ apps/web/next-env.d.ts
 .next/
 dist/
 coverage/
+
+# Playwright output
+apps/web/test-results/
+apps/web/playwright-report/
