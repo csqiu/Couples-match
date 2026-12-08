@@ -1,12 +1,14 @@
 // Renders animation pages to 1080x1920 MP4s, frame by frame.
 //   node marketing/animations/render.mjs [name ...] [--fps 30] [--clean] [--still 2.5]
-//                                        [--silent] [--sound-only]
+//                                        [--silent] [--sound-only] [--set fall=beads]
 // --clean renders without captions (name-clean.mp4). --still writes one PNG at that time.
 // Pages that list sound cues get a sound track; --silent leaves it off. --sound-only keeps
-// the pictures of an MP4 that is already rendered and only replaces its sound.
+// the pictures of an MP4 that is already rendered and only replaces its sound. --set passes
+// an option to the page (as ?key=value) and adds the value to the file name; with
+// --sound-only it starts from the plain MP4 if that variant is not rendered yet.
 // Needs playwright (with Chromium) and ffmpeg on the PATH. Output: marketing/animations/out/
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
@@ -23,6 +25,7 @@ const flag = (name) => {
 };
 const fps = Number(flag('--fps') ?? 30);
 const still = flag('--still');
+const set = flag('--set');
 const clean = args.includes('--clean');
 const silent = args.includes('--silent');
 const soundOnly = args.includes('--sound-only');
@@ -39,7 +42,9 @@ const browser = await chromium.launch();
 for (const name of pages) {
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
   page.on('pageerror', (e) => console.error(`[${name}]`, e.message));
-  await page.goto(`${pathToFileURL(join(here, `${name}.html`))}?capture${clean ? '&captions=0' : ''}`);
+  await page.goto(
+    `${pathToFileURL(join(here, `${name}.html`))}?capture${clean ? '&captions=0' : ''}${set ? `&${set}` : ''}`,
+  );
   await page.waitForFunction(() => window.__ready === true);
   const duration = await page.evaluate(() => window.__duration);
   if (still !== null) {
@@ -50,9 +55,10 @@ for (const name of pages) {
     await page.close();
     continue;
   }
-  const file = join(out, `${name}${clean ? '-clean' : ''}.mp4`);
+  const base = `${name}${clean ? '-clean' : ''}`;
+  const file = join(out, `${base}${set ? `-${set.split('=')[1]}` : ''}.mp4`);
   const cues = silent ? null : await page.evaluate(() => window.__sounds ?? null);
-  const wav = join(out, `${name}${clean ? '-clean' : ''}.wav`);
+  const wav = file.replace(/\.mp4$/, '.wav');
   if (cues) writeFileSync(wav, soundTrack(cues, duration));
   const run = (ffArgs, stdin = 'ignore') => {
     const proc = spawn('ffmpeg', ['-y', '-loglevel', 'error', ...ffArgs], { stdio: [stdin, 'inherit', 'inherit'] });
@@ -61,6 +67,7 @@ for (const name of pages) {
   };
   if (soundOnly) {
     await page.close();
+    if (cues && !existsSync(file) && existsSync(join(out, `${base}.mp4`))) copyFileSync(join(out, `${base}.mp4`), file);
     if (!cues || !existsSync(file)) {
       console.log(`${name}: skipped (${cues ? 'no video yet' : 'no sound cues'})`);
       continue;

@@ -156,19 +156,84 @@
       const back = M.at + M.dur * 0.92;
       if (back < FALL - 0.05) sounds.push({ t: back, s: 'wood', f: 330 + k * 18, v: 0.24, pan: M.dir * 0.2 });
     });
-  sounds.push({ t: FALL - 0.05, s: 'whoosh', f: 900, f2: 180, dur: 1.1, v: 0.4 });
-  bars.forEach((Bar) => {
-    const up = (Bar.i + 0.5) / TOTAL;
-    sounds.push({
-      t: FALL + up * 0.55 + 0.62,
-      s: 'wood',
-      f: 260 + ((Bar.i * 53) % 420),
-      v: 0.1 + ((Bar.i * 7) % 5) * 0.025,
-      pan: (Bar.pile.x - 540) / 600,
+  // The collapse has a few sounds to choose from: ?fall=beads, paper, cascade or drop.
+  // With no choice it is a whoosh, a wooden clatter and two thumps.
+  const fallSound = new URLSearchParams(location.search).get('fall') || (window.OPT && window.OPT.fall) || 'clatter';
+  const landing = (Bar) => FALL + ((Bar.i + 0.5) / TOTAL) * 0.55 + 0.62;
+  const panOf = (Bar) => (Bar.pile.x - 540) / 600;
+  if (fallSound === 'beads') {
+    // Like a jar of beads spilling: lots of tiny, bright, glassy plinks and nothing low.
+    bars.forEach((Bar) => {
+      sounds.push({
+        t: landing(Bar),
+        s: 'note',
+        f: penta(9 + ((Bar.i * 7) % 9)),
+        tau: 0.045,
+        v: 0.1 + ((Bar.i * 3) % 4) * 0.02,
+        pan: panOf(Bar),
+      });
+      if (Bar.i % 3 === 0)
+        sounds.push({
+          t: landing(Bar) + 0.3,
+          s: 'note',
+          f: penta(11 + ((Bar.i * 5) % 8)),
+          tau: 0.03,
+          v: 0.06,
+          pan: panOf(Bar),
+        });
     });
-  });
-  sounds.push({ t: FALL + 0.62, s: 'thud', f: 60, v: 0.5 });
-  sounds.push({ t: FALL + 1.05, s: 'thud', f: 52, v: 0.32 });
+  } else if (fallSound === 'paper') {
+    // Like a stack of cards sliding off a table: soft rustles, no notes, one quiet thump.
+    sounds.push({ t: FALL - 0.05, s: 'whoosh', f: 1200, f2: 300, dur: 1.0, v: 0.22 });
+    for (let k = 0; k < 16; k++)
+      sounds.push({
+        t: FALL + 0.2 + k * 0.07 + (k % 3) * 0.012,
+        s: 'whoosh',
+        f: 1800 + (k % 4) * 500,
+        f2: 4200 - (k % 3) * 600,
+        dur: 0.11 + (k % 4) * 0.035,
+        v: 0.2 - k * 0.008,
+        pan: ((k * 5) % 9) / 4.5 - 1,
+      });
+    sounds.push({ t: FALL + 0.7, s: 'thud', f: 55, v: 0.22 });
+  } else if (fallSound === 'cascade') {
+    // Musical: a run of soft notes tumbling down the scale to a low one.
+    for (let k = 0; k < 16; k++)
+      sounds.push({
+        t: FALL + 0.12 + 1.15 * Math.pow(k / 15, 0.85),
+        s: 'note',
+        f: penta(13 - k),
+        tau: 0.2,
+        v: 0.3,
+        pan: k % 2 ? 0.3 : -0.3,
+      });
+    sounds.push({ t: FALL + 1.36, s: 'note', f: penta(-5), tau: 0.8, v: 0.42 });
+  } else if (fallSound === 'drop') {
+    // Minimal: one tone sinking, a soft thump, and a few knocks as it settles.
+    sounds.push({ t: FALL + 0.02, s: 'slide', f: 520, f2: 75, dur: 0.72, v: 0.36 });
+    sounds.push({ t: FALL + 0.68, s: 'thud', f: 52, v: 0.5 });
+    for (let k = 0; k < 6; k++)
+      sounds.push({
+        t: FALL + 0.85 + k * 0.11 + k * k * 0.012,
+        s: 'wood',
+        f: 300 + ((k * 67) % 160),
+        v: 0.2 - k * 0.028,
+        pan: k % 2 ? 0.4 : -0.4,
+      });
+  } else {
+    sounds.push({ t: FALL - 0.05, s: 'whoosh', f: 900, f2: 180, dur: 1.1, v: 0.4 });
+    bars.forEach((Bar) =>
+      sounds.push({
+        t: landing(Bar),
+        s: 'wood',
+        f: 260 + ((Bar.i * 53) % 420),
+        v: 0.1 + ((Bar.i * 7) % 5) * 0.025,
+        pan: panOf(Bar),
+      }),
+    );
+    sounds.push({ t: FALL + 0.62, s: 'thud', f: 60, v: 0.5 });
+    sounds.push({ t: FALL + 1.05, s: 'thud', f: 52, v: 0.32 });
+  }
   window.__sounds = sounds;
 
   const count = h('div.display', {

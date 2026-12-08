@@ -45,9 +45,13 @@ whooshes timed to what happens on screen. Nothing is recorded; `sound.mjs` synth
 every sound, so there are no audio files and nothing to license. Each of those scripts
 lists its cues in `window.__sounds`, worked out from the same timings as the pictures.
 
+The tower's collapse has four other sounds to try: `beads`, `paper`, `cascade` and `drop`
+(`--set fall=beads`, or `?fall=beads` on the page).
+
 ```bash
 node marketing/animations/render.mjs 3e-steps-full --sound-only   # new sound, same pictures
 node marketing/animations/render.mjs 3e-steps-full --silent       # no sound
+node marketing/animations/render.mjs 2d-pairs-tower-12 --sound-only --set fall=beads
 ```
 
 ## Change one

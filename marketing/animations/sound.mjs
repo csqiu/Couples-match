@@ -74,6 +74,17 @@ const VOICES = {
     }
     return out;
   },
+  /** A soft tone that slides from f to f2, like something sinking. */
+  slide({ f = 500, f2 = 70, dur = 0.7 }) {
+    const out = new Float32Array(Math.ceil(RATE * dur));
+    let phase = 0;
+    for (let i = 0; i < out.length; i++) {
+      const u = i / out.length;
+      phase += (2 * Math.PI * f * Math.pow(f2 / f, u)) / RATE;
+      out[i] = Math.sin(phase) * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.6)), 1.2);
+    }
+    return out;
+  },
   /** Air moving: noise through a band-pass filter that sweeps from f to f2. */
   whoosh({ f = 400, f2 = 1600, dur = 0.5 }, rnd) {
     const out = new Float32Array(Math.ceil(RATE * dur));
