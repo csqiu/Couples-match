@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <!-- The Pairwise mark: two overlapping circles, one per partner (see .logo-mark in globals.css). -->
+  <style>
+    .p1 { fill: #5f7d5a; }
+    .p2 { fill: #6b4a7a; }
+    .both { fill: #28242b; }
+    @media (prefers-color-scheme: dark) {
+      .p1 { fill: #7fa278; }
+      .p2 { fill: #9a74ab; }
+      .both { fill: #ccccd3; }
+    }
+  </style>
+  <circle class="p1" cx="16.5" cy="24" r="15" />
+  <circle class="p2" cx="31.5" cy="24" r="15" />
+  <path class="both" d="M24 11.01A15 15 0 0 1 24 36.99A15 15 0 0 1 24 11.01Z" />
+</svg>
