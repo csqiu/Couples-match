@@ -19,7 +19,7 @@ page that draws itself from the app's real colors, fonts and logo, so it stays o
 | `3c-steps-poster` | The steps as dark, poster-style cuts | 15 s |
 | `3e-steps-full` | The long version: 12 programs each, shows that only the comparisons that matter get asked, the finished list, then the logo with a large web address | 30 s |
 | `3f-steps-minute` | 3e at half speed | 60 s |
-| `3g-steps-voiced` | 3e with each scene stretched or squeezed to follow a recorded voice-over | 49 s |
+| `3g-steps-voiced` | 3e with each scene stretched or squeezed to follow a recorded voice-over | 46.5 s |
 | `3d-steps-list` | 3b, but the pairs line up as the finished list before the logo | 18 s |
 
 ## Preview

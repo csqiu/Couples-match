@@ -426,7 +426,7 @@
   window.__sounds = sounds.map((c) => ({ ...c, t: WARP ? WARP.out(c.t) : c.t * STRETCH }));
 
   PW.run({
-    duration: WARP ? WARP.duration : 30 * STRETCH,
+    duration: (window.OPT && window.OPT.duration) || (WARP ? WARP.duration : 30 * STRETCH),
     render(time) {
       const t = WARP ? WARP.src(time) : time / STRETCH;
       if (!markX) markX = 540 - big.offsetWidth / 2 + 130 * 0.75;
