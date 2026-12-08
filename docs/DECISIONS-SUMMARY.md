@@ -16,7 +16,9 @@ the bullet here in the same PR. If it replaces an older entry, add a row to
 - **Hard rules:**
   - common sense ("dominance"): at least as good for both and no farther apart goes higher (#4, #11);
   - Tier A rule: a pair giving you Tier A (partner matched) goes above every pair that
-    doesn't (#5, #12). "Strong" mode is a +4.0 score bonus instead of a rule (#6, #125);
+    doesn't (#5, #12). "Strong" mode is a +4.0 score bonus instead of a rule (#6, #125).
+    The rule is tested: each partner gets up to 2 probe questions across it, and one
+    counted answer against it turns it off for that partner (#166);
   - No Match pairs go last, in a fixed order, unless the couple turns that off (#12, #114);
   - **every counted answer is a rule** (#118). There is no "strong preference" answer (#124);
   - manual drags are pins, replayed where they were dropped (#113, #136).
@@ -114,6 +116,7 @@ Entries whose main point no longer holds. Read the newer entry instead.
 | Entry | What it said | Now |
 |---|---|---|
 | #5, #69 (part) | Tier A collisions ask the couple which partner gets priority | No priority question; clashes go to score and answers (#125, #126) |
+| #5, #12 (part) | The hard Tier A rule always holds | It is probed, and one answer against it turns it off for that partner (#166) |
 | #8 | Pins come only from the `pins` input | Every counted answer is also a rule (#118) |
 | #22, #23 (part) | Any open pair within 20 rows can be asked; one calibration question trades partner against partner | Easy comparisons first, with the box shortcut (#165) |
 | #29 | 57 hand-entered seed programs | Geocoded (#83), then merged into NRMP tracks (#100–#106) |

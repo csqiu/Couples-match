@@ -154,11 +154,11 @@ describe('Question selection', () => {
     expect(qs.filter((q) => q.tradeoff).length).toBeGreaterThanOrEqual(3);
   });
 
-  it('never asks about pairs the hard rules already order, or questions already answered', () => {
+  it('apart from Tier A probes, never asks about pairs the hard rules already order, or questions already answered', () => {
     const closure = hardClosure(graph);
     const asked: Comparison[] = [];
     for (let i = 0; i < 12; i++) {
-      const [q] = nextQuestions(list, prior, 1, { comparisons: asked });
+      const [q] = nextQuestions(list, prior, 1, { comparisons: asked, tierAProbes: false });
       expect(hardOrdered(closure, graph.index.get(q.left)!, graph.index.get(q.right)!)).toBe(false);
       expect(
         asked.some((c) => (c.left === q.left && c.right === q.right) || (c.left === q.right && c.right === q.left)),
@@ -166,7 +166,7 @@ describe('Question selection', () => {
       expect(Math.abs(list.position.get(q.left)! - list.position.get(q.right)!)).toBeLessThanOrEqual(40);
       asked.push({ id: `c${i}`, left: q.left, right: q.right, winner: 'left', seq: i });
     }
-    const [after] = nextQuestions(list, prior, 1, { comparisons: asked });
+    const [after] = nextQuestions(list, prior, 1, { comparisons: asked, tierAProbes: false });
     expect(after.kind).toBe('active');
   });
 
@@ -177,7 +177,7 @@ describe('Question selection', () => {
       right: `none${i}b`,
       winner: 'left' as const,
     }));
-    const qs = nextQuestions(list, prior, 10, { comparisons: asked });
+    const qs = nextQuestions(list, prior, 10, { comparisons: asked, tierAProbes: false });
     for (let i = 1; i < qs.length; i++) expect(qs[i - 1].value).toBeGreaterThanOrEqual(qs[i].value);
     for (const q of qs)
       expect(q.value).toBeCloseTo(q.uncertainty * q.impact * (q.tradeoff ? 1.5 : 1) * (q.clash ? 1.5 : 1), 10);
@@ -268,7 +268,7 @@ describe('Stopping', () => {
       winner: 'left' as const,
     }));
     expect(allOpenQuestions(list, sure, { comparisons: answered }).length).toBeGreaterThan(0);
-    expect(nextQuestions(list, sure, 1, { comparisons: answered })).toEqual([]);
+    expect(nextQuestions(list, sure, 1, { comparisons: answered, tierAProbes: false })).toEqual([]);
   });
 });
 
@@ -305,7 +305,8 @@ describe('Stopping, over time', () => {
         const c = learningStatus(list, posterior, comparisons).confidence;
         if (i === 0) first.push(c);
         if (i === 20) last.push(c);
-        const [q] = nextQuestions(list, posterior, 1, { comparisons });
+        // The Tier A probes are tested on their own (tier-a.test.ts).
+        const [q] = nextQuestions(list, posterior, 1, { comparisons, tierAProbes: false });
         const s = scorePairs(
           pairs.filter((p) => p.id === q.left || p.id === q.right),
           { particles: [truth], weights: [1] },

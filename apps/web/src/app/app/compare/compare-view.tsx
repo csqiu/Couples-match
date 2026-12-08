@@ -244,6 +244,19 @@ export function CompareView({
         </p>
       </div>
 
+      {result.tierA.map((status, k) =>
+        status === 'dropped' ? (
+          <p
+            key={k}
+            className="rounded-2xl border border-glass-border bg-glass-strong px-4 py-3 text-sm"
+            data-testid="tier-a-dropped"
+          >
+            Tier A no longer always comes first for {names[k]}. One of your answers put another pair above a Tier A
+            pair, so your answers and the score now decide. Change that answer to bring the rule back.
+          </p>
+        ) : null,
+      )}
+
       {!specific && q ? <HowToAnswer defaultOpen={result.answered < 5} /> : null}
 
       {specific ? (

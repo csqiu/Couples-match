@@ -5,6 +5,7 @@
 import { effectiveComparisons } from './answers';
 import { isNoMatchPair, pairId } from './candidates';
 import { DOMINANCE_BAND_RANK } from './geo';
+import { effectiveTierARule, tierAEvidence, tierARuleStatus, tierATest, type TierARuleStatus } from './tier-a';
 import {
   NO_MATCH,
   type CoupleSettings,
@@ -38,6 +39,8 @@ export interface Graph {
   /** Reasons keyed by from * size + to. */
   reasons: Map<number, EdgeReason[]>;
   settings: CoupleSettings;
+  /** Where each partner's Tier A rule stands, given the answers (tier-a.ts). A dropped rule has no edges. */
+  tierA: [TierARuleStatus, TierARuleStatus];
   /** Pins that refer to pairs that are not candidates (excluded, or a program was removed). */
   ignoredPins: number[];
   /**
@@ -71,6 +74,10 @@ function createGraph(pairs: Pair[], settings: CoupleSettings): Graph {
     in: Array.from({ length: size }, () => []),
     reasons: new Map(),
     settings,
+    tierA: [
+      settings.tierARule[0] === 'hard' ? 'untested' : settings.tierARule[0],
+      settings.tierARule[1] === 'hard' ? 'untested' : settings.tierARule[1],
+    ],
     ignoredPins: [],
     drags: [],
     dragStage: new Map(),
@@ -229,6 +236,16 @@ export function buildConstraintGraph(pairs: Pair[], input: EngineInput): Graph {
     exceptedBelow.get(x)!.add(y);
   }
   const excepted = (x: number, y: number) => exceptedBelow.get(x)?.has(y) ?? false;
+  // An answer against a Tier A rule that hasn't dropped it stands as an exception.
+  const lostToAnswers =
+    tierATest.dropAfter > 1 ? tierAEvidence(pairs, settings, input.comparisons, input.exceptions) : [];
+  for (const e of lostToAnswers) {
+    for (const [top, chosen] of e.lost) {
+      const [x, y] = [g.index.get(top)!, g.index.get(chosen)!];
+      if (!exceptedBelow.has(x)) exceptedBelow.set(x, new Set());
+      exceptedBelow.get(x)!.add(y);
+    }
+  }
 
   // 1. Dominance (automatic).
   for (const [x, y] of dominanceReduction(pairs)) {
@@ -266,9 +283,12 @@ export function buildConstraintGraph(pairs: Pair[], input: EngineInput): Graph {
     bottom: boolean[];
   }
   const matched = (p: Pair, k: PartnerIndex) => p.programs[1 - k] !== NO_MATCH;
+  // A partner's rule is dropped once a counted answer goes against it (DECISIONS.md #166).
+  g.tierA = tierARuleStatus(pairs, settings, input.comparisons, input.exceptions);
+  const tierARule = effectiveTierARule(g.tierA);
   const rules: TierRule[] = [];
   for (const k of [0, 1] as const) {
-    if (settings.tierARule[k] === 'hard') {
+    if (tierARule[k] === 'hard') {
       rules.push({
         partner: k,
         reason: { kind: 'tier_a', partner: k },

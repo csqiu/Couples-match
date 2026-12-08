@@ -52,7 +52,9 @@ The engine has two layers.
   pair Y, and no farther apart, X goes above Y. Example: you both get your #1 program in
   the same city, versus you both get your #2 programs in that same city.
 - **Tier A rule.** Any pair that gives you a Tier A program, while your partner matches
-  somewhere, goes above every pair that doesn't give you Tier A.
+  somewhere, goes above every pair that doesn't give you Tier A. "This or that" checks
+  this with a question or two. If you pick the other pair, the rule is turned off for
+  that partner, and the page tells you.
 - **When your Tier A programs clash, you decide.** If one pair gives one of you Tier A and
   another gives the other one Tier A, neither partner's rule wins. The score and your
   "this or that" answers order them, and those questions are asked early.
@@ -100,12 +102,16 @@ identical:
 
 | | Before any questions | After 40 questions |
 |---|---|---|
-| Pairwise's question choice | 0.845 | **0.936** (lowest couple: 0.865) |
+| Pairwise's question choice | 0.845 | 0.880 (lowest couple: 0.586) |
 | Random questions | 0.845 | 0.907 (lowest couple: 0.766) |
 
 Counting only the orderings that can change where a couple matches (for the rest, the
-order never decides the match), the score is 0.892 before any questions and **0.984**
-after 40 of Pairwise's questions (lowest couple 0.959), against 0.963 with random ones.
+order never decides the match), the score is 0.892 before any questions and **0.975**
+after 40 of Pairwise's questions (lowest couple 0.902), against 0.963 with random ones.
+The first table is lower than random because of the Tier A check: these couples do hold
+the Tier A rule, and for 3 of the 12 a wrong answer turns it off. Most of what that
+moves is order that can't change the match. For couples who don't hold the rule, the
+check is what gets their list right (0.83 without it, 0.97 with it).
 Every answer holds in the list, including the 1 in 10 that are wrong on purpose.
 
 Run it yourself with `pnpm --filter @pairwise/engine bench`.
@@ -218,6 +224,7 @@ Inside `packages/engine/src`:
 | `candidates.ts` | Builds every possible pair |
 | `scoring.ts` | The score for each pair |
 | `graph.ts` | The hard rules as a graph of "X must be above Y" |
+| `tier-a.ts`, `tier-a-probes.ts` | Checks each partner's Tier A rule with a few questions; turns it off if an answer goes against it |
 | `conflicts.ts` | Finds circles, Tier A collisions, surprising answers and partner disagreements |
 | `rank.ts` | Produces the list, explains it, and checks manual drags |
 | `fees.ts` | NRMP fee estimate |

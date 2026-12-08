@@ -1,7 +1,7 @@
 /**
  * Choosing the next comparison (Section 5.6) and knowing when to stop.
  */
-import { stronglyConnected } from './conflicts';
+import { hardClosure, hardOrdered, mustRankAbove, type Closure } from './closure';
 import {
   ASK_MIN_UNCERTAINTY,
   CALIBRATION_QUESTIONS,
@@ -18,64 +18,20 @@ import {
 } from './defaults';
 import { THETA_DIM, pairFeatures, type PairFeatures } from './features';
 import { mootWitnesses } from './equivalence';
-import { isHub, type Graph } from './graph';
+import { tierAProbes } from './tier-a-probes';
+import type { Graph } from './graph';
 import { linearMoments, orderConfidence, posteriorMoments, predictiveApprox, type PosteriorMoments } from './posterior';
 import type { RankedList } from './rank';
 import { effectiveComparisons } from './conflicts';
-import { type Band, type Comparison, type Pair, type PairId, type Pin, type Posterior } from './types';
-
-// ---------------------------------------------------------------------------
-// Reachability in the hard graph
-
-export interface Closure {
-  words: number;
-  /** reach[u] has bit v set when pair u must rank above pair v. */
-  reach: Uint32Array[];
-}
-
-const closureCache = new WeakMap<Graph, Closure>();
-
-/** Transitive closure over real pairs (edges inside unresolved cycles are ignored, as in ranking). */
-export function hardClosure(g: Graph): Closure {
-  const cached = closureCache.get(g);
-  if (cached) return cached;
-  const { compOf, comps } = stronglyConnected(g);
-  const cyclic = comps.some((c) => c.length > 1);
-  const ignore = (u: number, v: number) => cyclic && compOf[u] === compOf[v];
-
-  // Topological order of all nodes (hubs included).
-  const indeg = new Int32Array(g.size);
-  for (let u = 0; u < g.size; u++) for (const v of g.out[u]) if (!ignore(u, v)) indeg[v]++;
-  const topo: number[] = [];
-  for (let u = 0; u < g.size; u++) if (indeg[u] === 0) topo.push(u);
-  for (let i = 0; i < topo.length; i++) {
-    for (const v of g.out[topo[i]]) if (!ignore(topo[i], v) && --indeg[v] === 0) topo.push(v);
-  }
-
-  const words = Math.ceil(g.n / 32);
-  const reach = Array.from({ length: g.size }, () => new Uint32Array(words));
-  for (let i = topo.length - 1; i >= 0; i--) {
-    const u = topo[i];
-    const ru = reach[u];
-    for (const v of g.out[u]) {
-      if (ignore(u, v)) continue;
-      if (!isHub(g, v)) ru[v >>> 5] |= 1 << (v & 31);
-      const rv = reach[v];
-      for (let w = 0; w < words; w++) ru[w] |= rv[w];
-    }
-  }
-  const c = { words, reach };
-  closureCache.set(g, c);
-  return c;
-}
-
-export function mustRankAbove(c: Closure, u: number, v: number): boolean {
-  return (c.reach[u][v >>> 5] & (1 << (v & 31))) !== 0;
-}
-
-export function hardOrdered(c: Closure, u: number, v: number): boolean {
-  return mustRankAbove(c, u, v) || mustRankAbove(c, v, u);
-}
+import {
+  type Band,
+  type Comparison,
+  type Pair,
+  type PairId,
+  type PartnerIndex,
+  type Pin,
+  type Posterior,
+} from './types';
 
 // ---------------------------------------------------------------------------
 // Questions
@@ -97,7 +53,9 @@ export interface Question {
   /** The two pairs share a program, or one of them is Together (isEasyComparison). */
   easy: boolean;
   value: number;
-  kind: 'calibration' | 'active';
+  kind: 'calibration' | 'active' | 'probe';
+  /** For a probe: the partner whose Tier A rule it tests (DECISIONS.md #166). */
+  probePartner?: PartnerIndex;
 }
 
 export interface QuestionOptions {
@@ -117,6 +75,8 @@ export interface QuestionOptions {
    * question from its box that settles it, when there is one (boxShortcut).
    */
   easy?: EasyMode;
+  /** false: don't ask Tier A probe questions (for benchmarks). */
+  tierAProbes?: boolean;
 }
 
 export type EasyMode = 'first' | 'only' | 'off';
@@ -420,6 +380,16 @@ export function nextQuestions(list: RankedList, posterior: Posterior, k = 1, opt
   if (out.length >= k) return out;
 
   const ctx = makeCtx(list, posterior, comparisons, opts.skip, opts.easy);
+  // Then the Tier A probes: each partner's hard rule is tested before it is relied on.
+  if (opts.tierAProbes !== false && answered >= CALIBRATION_QUESTIONS) {
+    for (const p of tierAProbes(list, comparisons, opts.skip)) {
+      if (out.length >= k) return out;
+      const q = evaluate(ctx, ctx.g.index.get(p.left)!, ctx.g.index.get(p.right)!, 'probe');
+      out.push({ ...q, probePartner: p.partner });
+      seen.add(questionKey(q.left, q.right));
+    }
+  }
+  if (out.length >= k) return out;
   const candidates = easyFirst(
     ctx,
     candidatePairs(list, ctx, opts.window ?? QUESTION_WINDOW)

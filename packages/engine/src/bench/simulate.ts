@@ -13,6 +13,8 @@ import { mootWitnesses } from '../equivalence';
 import { PRIOR_LOG_SD, withDefaults } from '../defaults';
 import { buildLayout, pairFeatures, dot, paramsToTheta } from '../features';
 import { buildConstraintGraph } from '../graph';
+import type { TierARuleStatus } from '../tier-a';
+import { hardClosure, mustRankAbove } from '../closure';
 import { LATENT_DIM, fitModel, latentDim, latentToParams, priorPosterior } from '../learning';
 import { allOpenQuestions, learningStatus, nextQuestions, type EasyMode } from '../questions';
 import { rankPairs } from '../rank';
@@ -160,6 +162,8 @@ export interface SimulationOptions {
   engineSettings?: Partial<CoupleSettings>;
   /** Which comparisons to ask (QuestionOptions.easy). Default: the engine's ('first'). */
   easy?: EasyMode;
+  /** false: the engine asks no Tier A probe questions (as before DECISIONS.md #166). */
+  tierAProbes?: boolean;
   /** Question window in list positions. Default: the engine's own (QUESTION_WINDOW). */
   window?: number;
 }
@@ -186,6 +190,9 @@ export interface SimulationResult {
   hardAnswers: number;
   /** Mean time to choose a question, in ms. */
   pickMs: number;
+  /** Tier A probes asked, and where each partner's rule stood at the end. */
+  probesAsked: number;
+  tierA: [TierARuleStatus, TierARuleStatus];
 }
 
 export function simulateCouple(input: EngineInput, truth: ModelParams, opts: SimulationOptions): SimulationResult {
@@ -219,6 +226,22 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
   const listRelevant: number[] = [];
   let pickMs = 0;
   const fit = () => fitModel(prior, comparisons, { pairs, settings: engineInput.settings, seed: input.seed });
+  // The couple answers from their true scores, except where one of their own hard rules
+  // orders the two pairs: then the rule speaks (it is part of their true list).
+  const trueClosure = hardClosure(graph);
+  const answer = (left: PairId, right: PairId): Comparison['winner'] => {
+    const [l, r] = [graph.index.get(left)!, graph.index.get(right)!];
+    const winner = mustRankAbove(trueClosure, l, r)
+      ? 'left'
+      : mustRankAbove(trueClosure, r, l)
+        ? 'right'
+        : trueScore(left) - trueScore(right) >= 0
+          ? 'left'
+          : 'right';
+    return rng.next() < noise ? (winner === 'left' ? 'right' : 'left') : winner;
+  };
+  let probesAsked = 0;
+  let tierA: [TierARuleStatus, TierARuleStatus] = graph.tierA;
 
   for (let q = 0; q <= questions; q++) {
     const posterior = fit();
@@ -231,6 +254,7 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
     listRelevant.push(kendallTauRelevant(trueOrder, list.position, LIST_ROWS));
     if (doneAt === null && learningStatus(list, posterior, comparisons).done) doneAt = q;
     if (doneAtWholeList === null && learningStatus(list, posterior, comparisons, LIST_ROWS).done) doneAtWholeList = q;
+    tierA = answered.tierA;
     if (q === 0) poolSize = allOpenQuestions(list, posterior, { window, easy }).length;
     if (q === questions) break;
 
@@ -238,7 +262,7 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
     const t0 = performance.now();
     const pick =
       strategy === 'active'
-        ? nextQuestions(list, posterior, 1, { comparisons, window, easy })[0]
+        ? nextQuestions(list, posterior, 1, { comparisons, window, easy, tierAProbes: opts.tierAProbes })[0]
         : (() => {
             const open = allOpenQuestions(list, posterior, { comparisons, window, easy });
             return open.length ? open[Math.floor(rng.next() * open.length)] : undefined;
@@ -246,10 +270,9 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
     pickMs += performance.now() - t0;
     if (!pick) break;
     if (!pick.easy) hardAnswers++;
+    if (pick.kind === 'probe') probesAsked++;
 
-    const diff = trueScore(pick.left) - trueScore(pick.right);
-    let winner: Comparison['winner'] = diff >= 0 ? 'left' : 'right';
-    if (rng.next() < noise) winner = winner === 'left' ? 'right' : 'left';
+    const winner = answer(pick.left, pick.right);
     comparisons.push({ id: `q${q + 1}`, left: pick.left, right: pick.right, winner, seq: q + 1 });
   }
 
@@ -268,5 +291,7 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
     poolSize,
     hardAnswers,
     pickMs: comparisons.length ? pickMs / comparisons.length : 0,
+    probesAsked,
+    tierA,
   };
 }
