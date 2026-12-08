@@ -1,11 +1,12 @@
 // Lists 2C: two lists of 15 become one stack of 225 pairs that grows until each pair is
 // a sliver. Someone starts moving rows around, the stack sways, and it comes down.
+// window.OPT.n sets the list length (2d-pairs-tower-12.html uses 12, so 144 pairs).
 (() => {
   const { h, look, put, p, E, clamp, lerp, rng, win } = PW;
   const stage = document.getElementById('stage');
   look(stage, 'tech', 'sageplum');
   stage.classList.add('wash');
-  const N = 15;
+  const N = (window.OPT && window.OPT.n) || 15;
   const TOTAL = N * N;
   const A = [
     'UCSF',
@@ -135,7 +136,7 @@
     return el;
   };
   const caps = [
-    [cap('15 programs each.'), 0.2, 2.0],
+    [cap(`${N} programs each.`), 0.2, 2.0],
     [cap('Every possible pair.'), 2.2, 4.8],
     [cap('Sort them by hand?'), 5.0, FALL + 0.3],
     [cap('There has to be a better way.'), FALL + 1.0, 20],
@@ -202,7 +203,7 @@
         put(Bar.el, x - w / 2, y - hh / 2, born, 1, rot);
       });
       const shown = Math.floor(n);
-      count.textContent = t < 2.3 ? '15 × 15' : `${shown} pair${shown === 1 ? '' : 's'}`;
+      count.textContent = t < 2.3 ? `${N} × ${N}` : `${shown} pair${shown === 1 ? '' : 's'}`;
       count.style.opacity = p(t, 0.3, 0.3).toFixed(3);
     },
   });

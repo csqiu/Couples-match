@@ -1,27 +1,30 @@
 // Steps 3B: one continuous shot. Program pills get ranked, cross into a grid of pairs
 // (each pair is the two-circle mark), two pairs at a time come forward for "this or
 // that", three get caught in a loop and straightened out, and the top pair becomes the logo.
+// With window.OPT.list (3d-steps-list.html) the pairs first line up as the finished list.
 (() => {
   const { h, svg, look, logo, put, p, E, clamp, lerp, rng, win } = PW;
   const stage = document.getElementById('stage');
   look(stage, 'tech', 'sageplum');
   stage.classList.add('wash');
   const rand = rng(9);
-  const T = { pair: 3.2, ask: 6.6, loop: 10.4, end: 13.2 };
+  const LIST = !!(window.OPT && window.OPT.list);
+  const T = { pair: 3.2, ask: 6.6, loop: 10.4, list: 13.2, end: LIST ? 16.1 : 13.2 };
 
   // Step titles ----------------------------------------------------------------
   const steps = [
     ['Rank', 'Each of you ranks your own programs.', 0, T.pair],
     ['Pair up', 'Every program with every program.', T.pair, T.ask],
     ['This or that', 'Quick questions teach it what matters to you.', T.ask, T.loop],
-    ['Untangle', 'Answers that go in a circle get caught.', T.loop, T.end],
+    ['Untangle', 'Answers that go in a circle get caught.', T.loop, T.list],
+    ...(LIST ? [['Your list', 'Every pair, in your true order.', T.list, T.end]] : []),
   ].map(([word, sub, a, b], i) => {
     const title = h(
       'div.abs',
       { style: 'left:0;width:1080px;display:flex;justify-content:center;align-items:center;gap:28px' },
       [
         h('span.mono', {
-          text: i + 1,
+          text: i < 4 ? i + 1 : '✓',
           style:
             'width:92px;height:92px;border-radius:50%;background:var(--action);color:var(--action-fg);font-size:50px;font-weight:600;display:flex;align-items:center;justify-content:center',
         }),
@@ -230,6 +233,56 @@
   });
   stage.append(badge);
 
+  // The finished list: the top pairs become rows, and the gap between a pair's circles
+  // shows how far apart the two programs are.
+  const SHOWN = 7;
+  const ROW = (i) => 548 + i * 150;
+  const MILES = {
+    '2,0': ['11 mi', 'commutable'],
+    '0,2': ['2,700 mi', 'apart'],
+    '0,0': ['2,400 mi', 'apart'],
+    '1,1': ['90 mi', 'drivable'],
+    '1,2': ['270 mi', 'drivable'],
+    '0,1': ['2,450 mi', 'apart'],
+    '1,0': ['370 mi', 'drivable'],
+  };
+  const GAP = { commutable: 0.5, drivable: 0.85, apart: 1.45 };
+  const listRows = LIST
+    ? ORD3.slice(0, SHOWN).map((k, i) => {
+        const K = tokens[k];
+        const [dist, band] = MILES[`${K.r},${K.c}`];
+        K.listGap = GAP[band];
+        const el = h(
+          'div.abs.glass',
+          {
+            style:
+              'left:70px;width:940px;height:126px;border-radius:40px;display:flex;align-items:center;font-size:42px;font-weight:600',
+          },
+          [
+            h('span.mono', {
+              text: i + 1,
+              style: 'width:110px;text-align:center;font-size:40px;color:var(--plum-deep)',
+            }),
+            h('span', {
+              style: 'margin-left:228px;flex:1',
+              html: `<span class="c1">${NAMES[0][K.r]}</span> · <span class="c2">${NAMES[1][K.c]}</span>`,
+            }),
+            h('span.pill', {
+              text: dist,
+              style: `margin-right:28px;padding:10px 24px;font-size:30px;color:var(--band-${band});background:color-mix(in srgb, var(--band-${band}) 13%, transparent)`,
+            }),
+          ],
+        );
+        stage.insertBefore(el, tokens[0].a);
+        return el;
+      })
+    : [];
+  const more = h('div.abs.muted', {
+    text: `+ ${16 - SHOWN} more pairs`,
+    style: 'left:0;width:1080px;text-align:center;font-size:38px;font-weight:600',
+  });
+  stage.append(more);
+
   // The ending.
   const big = logo(130);
   const bigWrap = h('div.abs', { style: 'left:0;top:800px;width:1080px;display:flex;justify-content:center' }, big);
@@ -245,7 +298,7 @@
   let markX = 0;
 
   PW.run({
-    duration: 15,
+    duration: T.end + 1.8,
     render(t) {
       if (!markX) markX = 540 - big.offsetWidth / 2 + 130 * 0.75;
       steps.forEach((S) => {
@@ -324,13 +377,26 @@
           s = lerp(s, 130, u);
           K.at = { x, y };
         }
+        // The finished list: the top pairs take their rows, the rest step back.
+        let listed = 1;
+        if (LIST) {
+          const rank = ORD3.indexOf(K.k);
+          const u = p(t, T.list + 0.15 + Math.min(rank, SHOWN) * 0.05, 0.75, E.inOut);
+          if (rank < SHOWN) {
+            x = lerp(x, 272, u);
+            y = lerp(y, ROW(rank) + 63, u);
+            s = lerp(s, 70, u);
+            g = lerp(g, K.listGap, u);
+          } else listed = 1 - p(t, T.list + 0.1, 0.5);
+        }
         // The ending: the top pair becomes the logo's mark, the rest fade.
         if (K.k === ORD3[0]) {
           x = lerp(x, markX, endIn);
           y = lerp(y, 865, endIn);
           s = lerp(s, 130, endIn);
+          g = lerp(g, 0.5, endIn);
           o = 1 - p(t, T.end + 0.9, 0.15);
-        } else o = 1 - p(t, T.end, 0.5);
+        } else o = listed * (1 - p(t, T.end, 0.5));
         // Before the pair forms, its circles are on their way from the two pills.
         const ax = lerp(165, x - (g * s) / 2, form);
         const ay = lerp(K.gy, y, form);
@@ -396,6 +462,12 @@
       badge.textContent = ok ? '✓ You decide which answer gives way' : 'A beats B beats C beats A?';
       badge.style.color = ok ? 'var(--band-together)' : 'var(--warn)';
       put(badge, 0, 1330, win(t, T.loop + 0.9, T.loop + 2.5, 0.25));
+
+      listRows.forEach((el, i) => {
+        const inn = p(t, T.list + 0.45 + i * 0.07, 0.45, E.out);
+        put(el, 0, ROW(i) + (1 - inn) * 40, inn * (1 - p(t, T.end, 0.4)));
+      });
+      put(more, 0, 1630, LIST ? p(t, T.list + 1.1, 0.4) * (1 - p(t, T.end, 0.4)) : 0);
 
       // Ending.
       const wordIn = p(t, T.end + 0.75, 0.5, E.out);

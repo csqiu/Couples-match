@@ -1,9 +1,12 @@
 // Logo 1A: every look wipes in as a circle growing out of the mark, faster and faster,
 // then slows and settles on the default look.
+// With window.OPT.cuts (1d-logo-cuts.html) the looks hard-cut instead, and the logo keeps
+// one size and one left edge so it does not jump as the fonts change.
 (() => {
   const { h, look, logo, p, E, lerp, rng, FONTS, PALETTE_NAMES } = PW;
   const stage = document.getElementById('stage');
   const SIZE = 130;
+  const CUTS = !!(window.OPT && window.OPT.cuts);
   const TOP = 800;
 
   function scene() {
@@ -72,9 +75,29 @@
   }
   const LAND = at[n];
 
+  // Hard cuts: one scale and one left edge for every font. The default look is centered
+  // and the widest font still fits.
+  let fixed = null;
+  const measure = () => {
+    const w = {};
+    for (const font of Object.keys(FONTS)) {
+      A.set({ font, pal: 'sageplum', dark: false });
+      w[font] = A.width;
+    }
+    const widest = Math.max(...Object.values(w));
+    const sc = Math.min(1, 900 / w.tech, 500 / (widest - w.tech / 2));
+    fixed = { sc, left: 540 - (w.tech * sc) / 2 };
+    for (const S of [A, B]) {
+      S.wrap.style.justifyContent = 'flex-start';
+      S.wrap.style.left = `${fixed.left.toFixed(1)}px`;
+      S.wrap.style.transformOrigin = '0 50%';
+    }
+  };
+
   PW.run({
     duration: 8,
     render(t) {
+      if (CUTS && !fixed) measure();
       let i = 0;
       while (i < n && t >= at[i + 1]) i++;
       const from = seq[Math.max(0, i - 1)];
@@ -82,12 +105,12 @@
       A.set(from);
       B.set(to);
       const wipeDur = i === n ? 0.75 : Math.min(0.5, (at[i + 1] - at[i]) * 0.95);
-      const wipe = i === 0 ? 1 : p(t, at[i], wipeDur, i === n ? E.inOut : E.out);
-      const pop = i === 0 ? 0 : Math.exp(-(t - at[i]) * 10);
+      const wipe = i === 0 || CUTS ? 1 : p(t, at[i], wipeDur, i === n ? E.inOut : E.out);
+      const pop = i === 0 || CUTS ? 0 : Math.exp(-(t - at[i]) * 10);
       const settle = p(t, LAND + 0.25, 1.1, E.inOut);
       const drift = Math.sin(t * 0.7) * 30;
       for (const S of [A, B]) {
-        const sc = S.fit * (1 + 0.06 * pop);
+        const sc = fixed ? fixed.sc : S.fit * (1 + 0.06 * pop);
         S.wrap.style.transform = `scale(${sc.toFixed(4)})`;
         S.lg.meet(S === B && i === n ? 1 - settle : 0);
         S.pill.style.opacity = S === B && i === n ? (1 - p(t, LAND + 0.2, 0.4)).toFixed(3) : 1;

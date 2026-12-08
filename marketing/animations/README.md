@@ -7,13 +7,16 @@ page that draws itself from the app's real colors, fonts and logo, so it stays o
 | --- | --- | --- |
 | `1a-logo-wipe` | The logo; each look wipes in as a circle from the mark, then the default | 8 s |
 | `1b-logo-reel` | A phone; the looks spin past like a reel and land on the default | 8 s |
+| `1d-logo-cuts` | 1a with hard cuts instead of wipes; the logo keeps one size and position | 8 s |
 | `1c-logo-grid` | All 16 looks as tiles; a highlight lands on the default, which fills the screen | 8 s |
 | `2a-pairs-collapse` | Two lists become a 10 × 10 grid of pairs, get shuffled, and fall into a heap | 10 s |
 | `2b-pairs-tangle` | Two lists, a line for every pair, then a tangle | 10 s |
 | `2c-pairs-tower` | Two lists become a stack of 225 pairs that sways and comes down | 10 s |
+| `2d-pairs-tower-12` | 2c with 12 programs each (144 pairs) | 10 s |
 | `3a-steps-phone` | The steps as screens in a phone | 15 s |
 | `3b-steps-morph` | The steps as one continuous shot; the top pair becomes the logo | 15 s |
 | `3c-steps-poster` | The steps as dark, poster-style cuts | 15 s |
+| `3d-steps-list` | 3b, but the pairs line up as the finished list before the logo | 18 s |
 
 ## Preview
 
@@ -25,7 +28,7 @@ Add `?captions=0` to the address to hide the captions.
 Needs Node, Playwright (with Chromium), ffmpeg and an internet connection (for Google Fonts).
 
 ```bash
-node marketing/animations/render.mjs                      # all nine, 30 fps
+node marketing/animations/render.mjs                      # all of them, 30 fps
 node marketing/animations/render.mjs 1a-logo-wipe --fps 60
 node marketing/animations/render.mjs 2b-pairs-tangle --clean   # no captions
 ```
@@ -37,6 +40,8 @@ The MP4s land in `marketing/animations/out/` (not committed).
 - Each page has a `.js` file with the same name. It calls `PW.run({ duration, render })`;
   `render(t)` draws the frame at `t` seconds. Nothing uses CSS transitions or timers, so
   the live page and the rendered video always match.
+- `1d`, `2d` and `3d` reuse the script of `1a`, `2c` and `3b`: their pages set
+  `window.OPT` first to switch the variant on.
 - `lib.js` and `lib.css` hold the shared pieces: easing, the logo, looks.
 - `palettes.js` is generated from `apps/web/src/app/globals.css`. If the app's colors
   change, run `node marketing/animations/gen-palettes.mjs`.
