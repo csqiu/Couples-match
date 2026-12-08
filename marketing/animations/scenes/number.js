@@ -32,6 +32,7 @@
       length,
       cast: true,
       moments: { start: 0.6, counted: 1.5 },
+      frame: world.poolFrame,
       title: { n: 3, word: 'This or that', sub: 'It asks only the comparisons that matter most.' },
       token(K, lt, st, t) {
         const toPool = p(lt, (K.r + K.c) * 0.012, 0.7, E.inOut);

@@ -52,6 +52,7 @@
       length,
       cast: true,
       moments: { rows: 1.2 },
+      frame: [520, 1700],
       title: { n: '✓', word: 'Your list', sub: 'Every pair, in your true order.' },
       token(K, lt, st) {
         const rank = world.finalRank()[K.k];

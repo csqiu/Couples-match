@@ -76,6 +76,7 @@
     return {
       length,
       moments: { tidy: 1.9, ranked: 4.5 },
+      frame: [440, 1570],
       title: { n: 1, word: 'Rank', sub: 'Each of you ranks your own programs.' },
       render(lt, t) {
         // With a grid scene the pills turn into its headers and leave when it ends;

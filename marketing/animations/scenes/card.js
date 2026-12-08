@@ -22,6 +22,7 @@
     return {
       length,
       moments: { shown: 0.5 },
+      frame: [560, 1340],
       title: null,
       token(K, lt, st) {
         st.o *= 1 - win(lt, 0, length, 0.3);

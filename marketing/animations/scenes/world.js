@@ -42,7 +42,7 @@
     `${(mi < 100 ? Math.round(mi) : mi < 1000 ? Math.round(mi / 10) * 10 : Math.round(mi / 50) * 50).toLocaleString('en-US')} mi`;
 
   /** board.count sets how many programs each partner has (3 to 12); board.programs replaces the names. */
-  PW.world = (board, stage) => {
+  PW.world = (board, stage, shape = {}) => {
     const N = Math.max(3, Math.min(12, board.count || 12));
     const PROGRAMS = (board.programs || DEFAULT_PROGRAMS).map((list) => list.slice(0, N));
     const miles = (r, c) => {
@@ -90,8 +90,12 @@
     };
     const ranks = [rankFor(0)];
     const reorders = [];
-    const COLS = 18;
-    const poolXY = (slot) => ({ x: 81 + (slot % COLS) * 54, y: 1436 + Math.floor(slot / COLS) * 54 });
+    // Where the pairs wait: under the scene when tall or square, beside it when wide.
+    const POOL = shape.pool || { x: 81, y: 1436, cols: 18 };
+    const poolXY = (slot) => ({
+      x: POOL.x + (slot % POOL.cols) * 54,
+      y: POOL.y + Math.floor(slot / POOL.cols) * 54,
+    });
 
     const world = {
       N,
@@ -102,6 +106,8 @@
       tokens,
       milesText,
       poolXY,
+      /** The band a scene uses when it shows the waiting pairs under it. */
+      poolFrame: shape.pool ? [450, 1420] : [450, 1890],
       /** Set by the grid scene: when (in clip time before retiming) it starts and ends. */
       grid: null,
       /** Which scenes are on the storyboard, so a scene can tell what comes before and after. */

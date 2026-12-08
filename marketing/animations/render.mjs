@@ -1,7 +1,7 @@
 // Renders animation pages to 1080x1920 MP4s, frame by frame.
 //   node marketing/animations/render.mjs [name ...] [--fps 30] [--clean] [--still 2.5]
 //                                        [--silent] [--sound-only] [--wav] [--set fall=beads]
-//                                        [--board file.json] [--out folder]
+//                                        [--board file.json] [--out folder] [--shape wide]
 // --clean renders without captions (name-clean.mp4). --still writes one PNG at that time.
 // Pages that list sound cues get a sound track; --silent leaves it off and --wav also
 // keeps the sound track as name.wav. --sound-only keeps
@@ -11,6 +11,7 @@
 // A name with no page of its own but a storyboard in boards/name.json plays through board.html.
 // --board plays that storyboard file under the given name, and --out picks the output folder;
 // make.mjs uses both. A storyboard also gets name.timeline.json: when each scene plays.
+// --shape square or wide renders a storyboard at 1080x1080 or 1920x1080 (name-square.mp4).
 // Needs playwright (with Chromium) and ffmpeg on the PATH. Output: marketing/animations/out/
 import { spawn } from 'node:child_process';
 import {
@@ -42,6 +43,9 @@ const still = flag('--still');
 const set = flag('--set');
 const boardFlag = flag('--board');
 const outFlag = flag('--out');
+const shape = flag('--shape') ?? 'tall';
+const SIZES = { tall: [1080, 1920], square: [1080, 1080], wide: [1920, 1080] };
+if (!SIZES[shape]) throw new Error(`--shape must be tall, square or wide, not "${shape}".`);
 const clean = args.includes('--clean');
 const silent = args.includes('--silent');
 const soundOnly = args.includes('--sound-only');
@@ -62,13 +66,17 @@ mkdirSync(out, { recursive: true });
 
 const browser = await chromium.launch();
 for (const name of pages) {
-  const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ deviceScaleFactor: 1 });
   page.on('pageerror', (e) => console.error(`[${name}]`, e.message));
   const boardFile = boardFlag ?? join(here, 'boards', `${name}.json`);
   const isBoard = boardFlag !== null || (!existsSync(join(here, `${name}.html`)) && existsSync(boardFile));
+  // Only storyboards have other shapes; the hand-built pages are tall.
+  const [width, height] = SIZES[isBoard ? shape : 'tall'];
+  await page.setViewportSize({ width, height });
+  const shaped = isBoard && shape !== 'tall' ? `-${shape}` : '';
   if (isBoard) await page.addInitScript((board) => (window.BOARD = board), JSON.parse(readFileSync(boardFile, 'utf8')));
   await page.goto(
-    `${pathToFileURL(join(here, `${isBoard ? 'board' : name}.html`))}?capture${clean ? '&captions=0' : ''}${set ? `&${set}` : ''}`,
+    `${pathToFileURL(join(here, `${isBoard ? 'board' : name}.html`))}?capture${clean ? '&captions=0' : ''}${set ? `&${set}` : ''}${shaped ? `&shape=${shape}` : ''}`,
   );
   await page.waitForFunction(() => window.__ready === true);
   const duration = await page.evaluate(() => window.__duration);
@@ -77,12 +85,12 @@ for (const name of pages) {
   if (still !== null) {
     for (const s of still.split(',')) {
       await page.evaluate((t) => window.__renderAt(t), Number(s));
-      writeFileSync(join(out, `${name}@${s}.png`), await page.screenshot({ type: 'png' }));
+      writeFileSync(join(out, `${name}${shaped}@${s}.png`), await page.screenshot({ type: 'png' }));
     }
     await page.close();
     continue;
   }
-  const base = `${name}${clean ? '-clean' : ''}`;
+  const base = `${name}${shaped}${clean ? '-clean' : ''}`;
   const file = join(out, `${base}${set ? `-${set.split('=')[1]}` : ''}.mp4`);
   const cues = silent ? null : await page.evaluate(() => window.__sounds ?? null);
   const wav = file.replace(/\.mp4$/, '.wav');

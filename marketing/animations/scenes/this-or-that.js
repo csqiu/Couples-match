@@ -96,6 +96,7 @@
       length,
       cast: true,
       moments: { locked: 0.56, asked: 1.25, picked: 1.85, moved: REORDER },
+      frame: world.poolFrame,
       title: { n: 3, word: 'This or that', sub: 'It asks only the comparisons that matter most.' },
       token(K, lt, st) {
         const which = opts.indexOf(K);

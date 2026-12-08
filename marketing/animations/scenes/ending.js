@@ -27,6 +27,7 @@
     return {
       length,
       moments: { logo: 0.9, address: 2.0 },
+      frame: [740, 1340],
       title: null,
       token(K, lt, st) {
         // The top pair becomes the logo's mark, the rest fade.

@@ -18,6 +18,7 @@
     return {
       length,
       moments: { total: 1.03 + span + 0.75 },
+      frame: [580, 1720],
       title: { n: 2, word: 'Pair up', sub: 'Every program with every program.' },
       token(K, lt, st) {
         st.form = p(lt, born(K), 0.55, E.out);

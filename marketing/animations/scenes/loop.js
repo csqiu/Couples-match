@@ -39,6 +39,7 @@
       length,
       cast: true,
       moments: { caught: 1.2, fixed: 2.0 },
+      frame: world.poolFrame,
       title: { n: 4, word: 'Untangle', sub: 'Answers that go in a circle get caught.' },
       token(K, lt, st) {
         const li = loopOf().indexOf(K);

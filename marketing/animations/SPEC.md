@@ -74,9 +74,10 @@ cues. Scenes draw from scratch for any time `t`, as the clips do today.
 
 A script with no matching scene gets a `card` until a scene is written for it.
 
-**Shapes.** Scenes place things on a layout object, not at fixed pixels. The layout gives
-a safe area and a scale for each shape. Tall is built first; square and wide follow scene
-by scene, and a scene that does not support a shape yet fails with a clear message.
+**Shapes.** Scenes are drawn once, for tall. Square and wide move a camera over that
+drawing and put the title above or beside it; each scene names the band of the tall layout
+it uses. (The first plan was a layout object per shape; the camera needs no change to the
+scenes and keeps tall exactly as it was.)
 
 **Look and sound.** Colours, fonts and the mark stay in `lib.js`, `lib.css` and
 `palettes.js`. Sounds stay in `sound.mjs`: synthesized, pentatonic, peak near −9 dB.
@@ -119,4 +120,4 @@ Nobody listens or watches inside the tool. The person reviewing the clip is the 
    compare frames with the hand-built one.
 2. `refit`: transcribe, align, time, voice, mix, package.
 3. `draft` from text, with teleprompter cues. Built.
-4. Square and wide layouts.
+4. Square and wide layouts. Built, as a camera over the tall layout (see the README).

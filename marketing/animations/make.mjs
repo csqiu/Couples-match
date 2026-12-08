@@ -1,6 +1,8 @@
 // Fits a storyboard to a voice recording and makes the finished clip.
 //   node marketing/animations/make.mjs draft boards/name.json [--voice scratch.m4a] [--wpm 215]
 //   node marketing/animations/make.mjs refit boards/name.json --voice recording.m4a [--fps 60]
+// --shape tall, square, wide, a list (tall,wide) or all picks the screen shapes; the default
+// is the storyboard's "shapes", or tall. The sound is the same for every shape.
 // draft without a recording guesses when each word would be said and makes the pictures and
 // sound effects only, plus cues.txt for the teleprompter. With a recording, and for refit:
 // It transcribes the recording, lines the words up with the storyboard's script, retimes
@@ -24,11 +26,13 @@ const flag = (name) => {
 const voiceFile = flag('--voice');
 const fpsFlag = flag('--fps');
 const wpm = Number(flag('--wpm') ?? 215);
+const shapeFlag = flag('--shape');
 const [command, boardFile] = args;
 const fps = fpsFlag ?? (command === 'draft' ? '30' : '60');
 if (!['draft', 'refit'].includes(command) || !boardFile || (command === 'refit' && !voiceFile)) {
   console.error(`Usage: node make.mjs draft boards/name.json [--voice scratch.m4a] [--wpm 215] [--fps 30]
-       node make.mjs refit boards/name.json --voice recording.m4a [--fps 60]`);
+       node make.mjs refit boards/name.json --voice recording.m4a [--fps 60]
+       Add --shape tall,square,wide (or all) for other screen shapes.`);
   process.exit(1);
 }
 
@@ -51,6 +55,16 @@ const measure = (file) => {
 
 const board = JSON.parse(readFileSync(resolve(boardFile), 'utf8'));
 const name = board.name;
+const ALL_SHAPES = ['tall', 'square', 'wide'];
+const asked = shapeFlag ? shapeFlag.split(',') : (board.shapes ?? ['tall']);
+const shapes = asked.includes('all') ? ALL_SHAPES : asked;
+const odd = shapes.find((s) => !ALL_SHAPES.includes(s));
+if (odd) {
+  console.error(`There is no shape called "${odd}". Use tall, square, wide or all.`);
+  process.exit(1);
+}
+/** What a shape adds to a file name: nothing for tall. */
+const tail = (shape) => (shape === 'tall' ? '' : `-${shape}`);
 const out = join(here, 'out', name);
 const work = join(out, 'work');
 mkdirSync(work, { recursive: true });
@@ -90,8 +104,12 @@ if (voiceFile) {
 console.log('Rendering…');
 const render = (...extra) =>
   run('node', [join(here, 'render.mjs'), name, '--board', fittedFile, '--out', work, '--fps', fps, ...extra], true);
-render('--wav');
-render('--clean', '--silent');
+// The sound effects are the same for every shape, so they are made once.
+shapes.forEach((shape, i) => {
+  render('--shape', shape, i ? '--silent' : '--wav');
+  render('--shape', shape, '--clean', '--silent');
+});
+const effects = join(work, `${name}${tail(shapes[0])}.wav`);
 const timeline = JSON.parse(readFileSync(join(work, `${name}.timeline.json`), 'utf8'));
 say('');
 say('Scenes (speed is against the scene’s natural pace)');
@@ -105,14 +123,16 @@ timeline.forEach((S, i) => {
 
 // A draft without a recording stops here: pictures and sound effects only.
 if (!voiceFile) {
-  for (const variant of ['', '-clean']) {
-    // prettier-ignore
-    ffmpeg('-i', join(work, `${name}${variant}.mp4`), '-i', join(work, `${name}.wav`), '-map', '0:v', '-map', '1:a',
-      '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', join(out, `${name}-draft${variant}.mp4`));
-  }
+  for (const shape of shapes)
+    for (const variant of ['', '-clean']) {
+      // prettier-ignore
+      ffmpeg('-i', join(work, `${name}${tail(shape)}${variant}.mp4`), '-i', effects, '-map', '0:v', '-map', '1:a',
+        '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart',
+        join(out, `${name}-draft${tail(shape)}${variant}.mp4`));
+    }
   writeFileSync(join(out, 'report.txt'), `${report.join('\n')}\n`);
   console.log(
-    `\nDraft: ${out}\nRecord the voice against ${name}-draft.mp4 (cues.txt has the teleprompter text), then run refit.`,
+    `\nDraft: ${out}\nRecord the voice against ${name}-draft${tail(shapes[0])}.mp4 (cues.txt has the teleprompter text), then run refit.`,
   );
   process.exit(0);
 }
@@ -146,7 +166,6 @@ ffmpeg('-i', resolve(voiceFile), '-filter_complex',
 
 // 5. Mix: the effects sit under the voice and dip a little further while it speaks.
 const mix = { voice: 0, effects: -9, ...board.mix };
-const effects = join(work, `${name}.wav`);
 const mixed = join(work, 'mix.wav');
 // prettier-ignore
 ffmpeg('-i', voice, '-i', effects, '-filter_complex',
@@ -162,24 +181,30 @@ say(`  Voice ${v.lufs} LUFS, peak ${v.peak} dB. Mix ${m.lufs} LUFS, peak ${m.pea
 say(`  In the mix the voice is at ${mix.voice} dB and the effects at ${mix.effects} dB.`);
 
 // 6. Package.
-for (const variant of ['', '-clean'])
-  // prettier-ignore
-  ffmpeg('-i', join(work, `${name}${variant}.mp4`), '-i', mixed, '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
-    '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', join(out, `${name}${variant}.mp4`));
+for (const shape of shapes)
+  for (const variant of ['', '-clean'])
+    // prettier-ignore
+    ffmpeg('-i', join(work, `${name}${tail(shape)}${variant}.mp4`), '-i', mixed, '-map', '0:v', '-map', '1:a',
+      '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart',
+      join(out, `${name}${tail(shape)}${variant}.mp4`));
 const folder = join(out, `${name} for Resolve`);
 rmSync(folder, { recursive: true, force: true });
 mkdirSync(join(folder, 'media'), { recursive: true });
-for (const [variant, file] of [
-  ['', 'picture-captions.mp4'],
-  ['-clean', 'picture-no-captions.mp4'],
-])
-  ffmpeg('-i', join(work, `${name}${variant}.mp4`), '-an', '-c:v', 'copy', join(folder, 'media', file));
+for (const shape of shapes)
+  for (const [variant, file] of [
+    ['', 'picture-captions'],
+    ['-clean', 'picture-no-captions'],
+  ])
+    // prettier-ignore
+    ffmpeg('-i', join(work, `${name}${tail(shape)}${variant}.mp4`), '-an', '-c:v', 'copy',
+      join(folder, 'media', `${file}${tail(shape)}.mp4`));
 copyFileSync(voice, join(folder, 'media', 'voice-processed.wav'));
 copyFileSync(original, join(folder, 'media', 'voice-original.wav'));
 copyFileSync(effects, join(folder, 'media', 'sound-effects.wav'));
 copyFileSync(mixed, join(folder, 'media', 'final-mix.wav'));
-const made = resolveFolder({ name, duration, fps: Number(fps), mix, timeline });
-writeFileSync(join(folder, `${name}.fcpxml`), made.fcpxml);
+// One timeline for each shape; they share the sound files.
+const made = resolveFolder({ name, duration, fps: Number(fps), mix, timeline, shapes });
+made.timelines.forEach((T) => writeFileSync(join(folder, T.file), T.fcpxml));
 writeFileSync(join(folder, 'READ ME.txt'), made.readme);
 const zip = join(out, `${name}-resolve.zip`);
 rmSync(zip, { force: true });

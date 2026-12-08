@@ -108,8 +108,21 @@ can travel from the grid to the list to the logo. `board.js` explains what a sce
 has to provide. `3g-steps-voiced` was first built by hand on top of `3e-steps-full.js`;
 the storyboard version matches it frame for frame.
 
-Not built yet: the logo-through-the-looks and tower scenes, and square and wide shapes
-(see `SPEC.md`).
+Not built yet: the logo-through-the-looks and tower scenes (see `SPEC.md`).
+
+### Shapes
+
+A storyboard plays in three shapes: tall (1080 × 1920), square (1080 × 1080) and wide
+(1920 × 1080). Add `--shape square`, `--shape tall,wide` or `--shape all` to `render.mjs`
+or `make.mjs`, or put `"shapes": ["tall", "wide"]` in the storyboard. Files for square and
+wide get the shape in their name (`name-wide.mp4`). To preview one in a browser, add
+`&shape=wide` to the `board.html` address.
+
+Scenes are drawn once, for tall. Square and wide move a camera over that drawing: each
+scene says which band of the tall layout it uses (`frame`), and the title sits above the
+picture (square) or to its left (wide). When wide, the waiting pairs sit under the title
+instead of under the scene. The sizes and positions are in `SHAPES` at the top of
+`board.js`. The sound is the same for every shape.
 
 ## Draft a clip from the script alone
 

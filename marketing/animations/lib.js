@@ -120,8 +120,10 @@
     const capture = q.has('capture');
     if (q.get('captions') === '0') stage.classList.add('nocap');
     const fit = () => {
-      const s = capture ? 1 : Math.min(innerWidth / 1080, innerHeight / 1920);
-      stage.style.transform = `translate(${(innerWidth - 1080 * s) / 2}px,${(innerHeight - 1920 * s) / 2}px) scale(${s})`;
+      const W = stage.offsetWidth;
+      const H = stage.offsetHeight;
+      const s = capture ? 1 : Math.min(innerWidth / W, innerHeight / H);
+      stage.style.transform = `translate(${(innerWidth - W * s) / 2}px,${(innerHeight - H * s) / 2}px) scale(${s})`;
     };
     fit();
     addEventListener('resize', fit);
