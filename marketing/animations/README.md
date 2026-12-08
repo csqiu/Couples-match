@@ -17,6 +17,7 @@ page that draws itself from the app's real colors, fonts and logo, so it stays o
 | `3a-steps-phone` | The steps as screens in a phone | 15 s |
 | `3b-steps-morph` | The steps as one continuous shot; the top pair becomes the logo | 15 s |
 | `3c-steps-poster` | The steps as dark, poster-style cuts | 15 s |
+| `3e-steps-full` | The long version: 12 programs each, shows that only the comparisons that matter get asked, the finished list, then the logo with a large web address | 30 s |
 | `3d-steps-list` | 3b, but the pairs line up as the finished list before the logo | 18 s |
 
 ## Preview
