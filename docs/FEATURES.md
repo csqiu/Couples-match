@@ -53,11 +53,11 @@ Each partner drags their programs into order and into Tiers A, B and C.
 ### 4. This or that: `/app/compare`
 "This or that" questions that teach the engine your trade-offs, plus "Make a specific
 comparison" (the old Explore page, which now redirects here).
-- **UI:** `app/app/compare/compare-view.tsx`, `app/app/compare/specific.tsx`, `app/app/compare/program-plate.tsx`, `app/app/compare/actions.ts`, `app/app/explore/page.tsx` (redirect)
+- **UI:** `app/app/compare/compare-view.tsx`, `app/app/compare/question-block.tsx`, `app/app/compare/specific.tsx`, `app/app/compare/program-plate.tsx`, `app/app/compare/actions.ts`, `app/app/explore/page.tsx` (redirect)
 - **Logic:** `lib/analysis.ts`, `lib/explore.ts`, `lib/specific.ts`, `lib/pair-view.ts`, `lib/use-analysis.ts` → `lib/engine.worker.ts`
 - **Data:** `comparisons`
 - **Tests:** `lib/analysis.test.ts`, `lib/explore.test.ts`, `lib/specific.test.ts`, `lib/pair-view.test.ts`
-- **Decisions:** #20–24, #65–68, #71, #112, #118, #122–124, #134, #157–158
+- **Decisions:** #20–24, #65–68, #71, #112, #118, #122–124, #134, #157–158, #165
 
 ### 5. Conflicts: `/app/conflicts`
 Answers that go in a circle or break a rule, explained in plain language, with ways to resolve them.
@@ -180,13 +180,13 @@ Worker (`apps/web/src/lib/engine.worker.ts`, #65). Try it with `pnpm engine:cli`
 | `scoring.ts`, `features.ts` | Soft layer: pair scores from the model parameters | #6–7, #16 |
 | `learning.ts`, `posterior.ts`, `rng.ts` | Learning trade-offs from answers (Bayesian, seeded) | #17–18, #22, #26 |
 | `answers.ts` | Which answers count | #8–9, #118 |
-| `questions.ts` | Which "this or that" question to ask next, and when to stop | #20–21, #23–24, #112 |
+| `questions.ts` | Which "this or that" question to ask next, and when to stop | #20–21, #23–24, #112, #165 |
 | `conflicts.ts`, `text.ts` | Finding circles and rule breaks; plain-language explanations | #9–10, #15 |
 | `rank.ts` | Producing the list and explaining each position | #10, #19 |
 | `tidy.ts`, `equivalence.ts` | Readable list order that matches the same way; rows that can't matter | #117, #120 |
 | `rules.ts`, `fees.ts`, `defaults.ts` | NRMP numbers (limits, fees) and every tunable default | #1, #14, #76 |
 
-**Tests:** `packages/engine/test/` (`engine.test.ts`, `learning.test.ts`, `list-shape.test.ts`, `equivalence.test.ts`, `answers-and-spacing.test.ts`). Benchmarks: `packages/engine/src/bench/`.
+**Tests:** `packages/engine/test/` (`engine.test.ts`, `learning.test.ts`, `list-shape.test.ts`, `equivalence.test.ts`, `answers-and-spacing.test.ts`, `question-choice.test.ts`). Benchmarks in `packages/engine/src/bench/`: `packages/engine/src/bench/run.ts` (learning), `packages/engine/src/bench/window.ts` (question choice, window and stopping), `packages/engine/src/bench/scale.ts` (speed), `packages/engine/src/bench/fuzz.ts` (the engine's promises).
 
 ## Program data
 

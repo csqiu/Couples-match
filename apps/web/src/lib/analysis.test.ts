@@ -26,6 +26,37 @@ describe('analyze', () => {
     expect(r.confidence).toBeLessThanOrEqual(1);
   });
 
+  it('says so when nothing is left to ask: no question, and the list is done', () => {
+    // One program each: the rules order every row.
+    const r = analyze(
+      couple({ aList: [['seed-mgh-internal-medicine', 'A']], bList: [['seed-bch-pediatrics', 'A']] }),
+      opts(),
+    );
+    expect(r.hasBothLists).toBe(true);
+    expect(r.question).toBeNull();
+    expect(r.confidence).toBe(1);
+    expect(r.done).toBe(true);
+    expect(r.answered).toBe(0);
+  });
+
+  it('opens with easy comparisons: the first questions never set the partners at odds', () => {
+    const data = couple({ settings: { tierAPriority: 'case_by_case' } });
+    for (let i = 0; i < 4; i++) {
+      const q = analyze(data, opts()).question!;
+      expect(q.atOdds).toBe(false);
+      data.comparisons.push({
+        id: `e${i}`,
+        pair_left: q.left.id,
+        pair_right: q.right.id,
+        winner: 'left',
+        answered_by: A,
+        both_agreed: true,
+        locked: false,
+        seq: i + 1,
+      });
+    }
+  });
+
   it('never asks who gets Tier A priority: clashing tier rules are left to this or that', () => {
     const r = analyze(couple(), opts());
     expect(r.conflicts).toHaveLength(0);

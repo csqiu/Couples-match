@@ -3,11 +3,11 @@
  */
 import { stronglyConnected } from './conflicts';
 import {
+  ASK_MIN_UNCERTAINTY,
   CALIBRATION_QUESTIONS,
   IMPACT_FOCUS_TOP,
   IMPACT_TAIL_WEIGHT,
   CALIBRATION_SEARCH_DEPTHS,
-  MAX_QUESTIONS,
   MOOT_CONFIDENCE,
   QUESTION_WINDOW,
   STOP_ADJACENT_FRACTION,
@@ -22,7 +22,7 @@ import { isHub, type Graph } from './graph';
 import { linearMoments, orderConfidence, posteriorMoments, predictiveApprox, type PosteriorMoments } from './posterior';
 import type { RankedList } from './rank';
 import { effectiveComparisons } from './conflicts';
-import type { Band, Comparison, Pair, PairId, Pin, Posterior } from './types';
+import { type Band, type Comparison, type Pair, type PairId, type Pin, type Posterior } from './types';
 
 // ---------------------------------------------------------------------------
 // Reachability in the hard graph
@@ -94,6 +94,8 @@ export interface Question {
   tradeoff: boolean;
   /** One pair gives one partner Tier A, the other pair the other partner: left to the couple. */
   clash: boolean;
+  /** The two pairs share a program, or one of them is Together (isEasyComparison). */
+  easy: boolean;
   value: number;
   kind: 'calibration' | 'active';
 }
@@ -101,10 +103,23 @@ export interface Question {
 export interface QuestionOptions {
   /** Answers so far (to skip questions already asked and to decide on calibration). */
   comparisons?: Comparison[];
+  /** How many list positions apart two pairs may be. Default: QUESTION_WINDOW. */
   window?: number;
   /** Questions (questionKey) the couple chose to come back to later: not asked for now. */
   skip?: Iterable<string>;
+  /**
+   * Which comparisons to ask (DECISIONS.md #165). Default 'first'.
+   * - 'first': the ones that are easy to picture (isEasyComparison) while any is useful,
+   *   then every open question, so rows only a harder comparison can settle still get asked.
+   * - 'only': just the easy ones.
+   * - 'off': every open question, as before #165 (for benchmarks).
+   * Unless 'off', a question that puts the partners at odds is swapped for the simpler
+   * question from its box that settles it, when there is one (boxShortcut).
+   */
+  easy?: EasyMode;
 }
+
+export type EasyMode = 'first' | 'only' | 'off';
 
 const BAND_ORDER: Record<Band, number> = { together: 0, commutable: 1, drivable: 2, apart: 3, no_match: 4 };
 
@@ -117,6 +132,21 @@ export function questionKey(a: PairId, b: PairId): string {
 export function isTierClash(x: Pair, y: Pair): boolean {
   const onlyA = (p: Pair, k: 0 | 1) => p.tier[k] === 'A' && p.tier[1 - k] !== 'A';
   return (onlyA(x, 0) && onlyA(y, 1)) || (onlyA(x, 1) && onlyA(y, 0));
+}
+
+/** Each partner gets a better program in a different pair: one gains where the other gives way. */
+export function isAtOdds(x: Pair, y: Pair): boolean {
+  return Math.sign(x.rank[0] - y.rank[0]) * Math.sign(x.rank[1] - y.rank[1]) < 0;
+}
+
+/**
+ * A comparison that is easy to picture: the two pairs share a program (one partner's
+ * outcome is the same in both), or one of the pairs is Together and the partners aren't
+ * at odds (isAtOdds).
+ */
+export function isEasyComparison(x: Pair, y: Pair): boolean {
+  if (x.programs[0] === y.programs[0] || x.programs[1] === y.programs[1]) return true;
+  return (x.band === 'together' || y.band === 'together') && !isAtOdds(x, y);
 }
 
 /** One pair is closer together while the other gives at least one partner a better program. */
@@ -138,9 +168,16 @@ interface Ctx {
   asked: Set<string>;
   /** Scratch space for feature differences. */
   diff: Float64Array;
+  easy: EasyMode;
 }
 
-function makeCtx(list: RankedList, posterior: Posterior, comparisons: Comparison[], skip: Iterable<string> = []): Ctx {
+function makeCtx(
+  list: RankedList,
+  posterior: Posterior,
+  comparisons: Comparison[],
+  skip: Iterable<string> = [],
+  easy: EasyMode = 'first',
+): Ctx {
   const g = list.graph;
   const position = new Int32Array(g.n);
   list.order.forEach((id, i) => (position[g.index.get(id)!] = i));
@@ -157,6 +194,7 @@ function makeCtx(list: RankedList, posterior: Posterior, comparisons: Comparison
     impactPrefix,
     asked: new Set([...comparisons.map((c) => questionKey(c.left, c.right)), ...skip]),
     diff: new Float64Array(posterior.layout?.dim ?? THETA_DIM),
+    easy,
   };
 }
 
@@ -184,6 +222,7 @@ function evaluate(ctx: Ctx, u: number, v: number, kind: Question['kind']): Quest
     impact,
     tradeoff,
     clash,
+    easy: isEasyComparison(ctx.g.pairs[u], ctx.g.pairs[v]),
     value: uncertainty * impact * (tradeoff ? TRADEOFF_BOOST : 1) * (clash ? TIER_CLASH_BOOST : 1),
     kind,
   };
@@ -237,6 +276,57 @@ function openQuestions(list: RankedList, ctx: Ctx, window: number): Array<[numbe
   return out;
 }
 
+/**
+ * For a question that puts the partners at odds, the simpler question that settles it.
+ * S is the pair from their box that gives each partner their better program. When a rule
+ * already puts S above one of the two, comparing S with the other one decides both: if S
+ * loses, the other pair is above both; if S wins, S is above both and their order is moot.
+ * The two pairs asked about share a program. Null when there is no such shortcut, or it
+ * can't be asked (already answered, or moot itself).
+ */
+function boxShortcut(ctx: Ctx, u: number, v: number): [number, number] | null {
+  const x = ctx.g.pairs[u];
+  const y = ctx.g.pairs[v];
+  if (!isAtOdds(x, y)) return null;
+  const id = x.rank[0] < y.rank[0] ? `${x.programs[0]}|${y.programs[1]}` : `${y.programs[0]}|${x.programs[1]}`;
+  const s = ctx.g.index.get(id);
+  if (s === undefined) return null;
+  const aboveU = mustRankAbove(ctx.closure, s, u);
+  const aboveV = mustRankAbove(ctx.closure, s, v);
+  if (aboveU === aboveV) return null;
+  const other = aboveU ? v : u;
+  if (hardOrdered(ctx.closure, s, other)) return null;
+  if (ctx.asked.has(questionKey(ctx.g.pairs[s].id, ctx.g.pairs[other].id))) return null;
+  if (moot(ctx, s, other)) return null;
+  return [s, other];
+}
+
+/** The open questions for this couple: openQuestions, with the `easy` option applied. */
+function candidatePairs(list: RankedList, ctx: Ctx, window: number): Array<[number, number]> {
+  const open = openQuestions(list, ctx, window);
+  if (ctx.easy === 'off') return open;
+  const seen = new Set<string>();
+  const out: Array<[number, number]> = [];
+  for (const [u, v] of open) {
+    const [a, b] = boxShortcut(ctx, u, v) ?? [u, v];
+    const key = questionKey(ctx.g.pairs[a].id, ctx.g.pairs[b].id);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    if (ctx.easy === 'only' && !isEasyComparison(ctx.g.pairs[a], ctx.g.pairs[b])) continue;
+    out.push([a, b]);
+  }
+  return out;
+}
+
+const useful = (q: Question) => q.uncertainty > ASK_MIN_UNCERTAINTY;
+
+/** With easy: 'first', the easy questions while any of them is useful; otherwise every question. */
+function easyFirst(ctx: Ctx, qs: Question[]): Question[] {
+  if (ctx.easy !== 'first') return qs;
+  const easy = qs.filter((q) => q.easy);
+  return easy.some(useful) ? easy : qs;
+}
+
 const byValue = (a: Question, b: Question) =>
   b.value - a.value || a.left.localeCompare(b.left) || a.right.localeCompare(b.right);
 
@@ -247,7 +337,7 @@ const byValue = (a: Question, b: Question) =>
  * question that trades one partner's program against the other's at the same distance.
  */
 export function calibrationQuestions(list: RankedList, posterior: Posterior, opts: QuestionOptions = {}): Question[] {
-  const ctx = makeCtx(list, posterior, opts.comparisons ?? [], opts.skip);
+  const ctx = makeCtx(list, posterior, opts.comparisons ?? [], opts.skip, opts.easy);
   const g = ctx.g;
   const templates: Array<[Band, Band] | 'partners'> = [
     ['apart', 'together'],
@@ -259,7 +349,9 @@ export function calibrationQuestions(list: RankedList, posterior: Posterior, opt
   ];
   // Calibrate near the top of the list, where it matters: search the top 30 positions
   // first and widen only if a template finds nothing there.
-  const all = openQuestions(list, ctx, Math.max(opts.window ?? QUESTION_WINDOW, 40));
+  const all = candidatePairs(list, ctx, Math.max(opts.window ?? QUESTION_WINDOW, 40)).filter(
+    ([u, v]) => ctx.easy === 'off' || isEasyComparison(g.pairs[u], g.pairs[v]),
+  );
   const pools = CALIBRATION_SEARCH_DEPTHS.map((depth) =>
     all.filter(([u, v]) => ctx.position[u] < depth && ctx.position[v] < depth),
   );
@@ -309,7 +401,9 @@ export function calibrationQuestions(list: RankedList, posterior: Posterior, opt
 
 /**
  * The k most useful next questions. While fewer than CALIBRATION_QUESTIONS
- * answers count, unanswered calibration questions come first.
+ * answers count, unanswered calibration questions come first. Returns none when
+ * nothing useful is left: every pair in the window is ordered by a rule or an answer,
+ * moot, already asked, or near-certain (ASK_MIN_UNCERTAINTY).
  */
 export function nextQuestions(list: RankedList, posterior: Posterior, k = 1, opts: QuestionOptions = {}): Question[] {
   const comparisons = opts.comparisons ?? [];
@@ -325,11 +419,15 @@ export function nextQuestions(list: RankedList, posterior: Posterior, k = 1, opt
   }
   if (out.length >= k) return out;
 
-  const ctx = makeCtx(list, posterior, comparisons, opts.skip);
-  const candidates = openQuestions(list, ctx, opts.window ?? QUESTION_WINDOW)
-    .map(([u, v]) => evaluate(ctx, u, v, 'active'))
-    .filter((q) => !seen.has(questionKey(q.left, q.right)))
-    .sort(byValue);
+  const ctx = makeCtx(list, posterior, comparisons, opts.skip, opts.easy);
+  const candidates = easyFirst(
+    ctx,
+    candidatePairs(list, ctx, opts.window ?? QUESTION_WINDOW)
+      .map(([u, v]) => evaluate(ctx, u, v, 'active'))
+      .filter((q) => !seen.has(questionKey(q.left, q.right))),
+  ).sort(byValue);
+  // Nothing useful left: the model is near-certain of every question still open.
+  if (!candidates.some(useful)) return out;
   for (const q of candidates) {
     if (out.length >= k) break;
     out.push(q);
@@ -339,26 +437,42 @@ export function nextQuestions(list: RankedList, posterior: Posterior, k = 1, opt
 
 /** Every open question (unordered by the hard graph, within the window, not yet asked). Used for baselines. */
 export function allOpenQuestions(list: RankedList, posterior: Posterior, opts: QuestionOptions = {}): Question[] {
-  const ctx = makeCtx(list, posterior, opts.comparisons ?? [], opts.skip);
-  return openQuestions(list, ctx, opts.window ?? QUESTION_WINDOW).map(([u, v]) => evaluate(ctx, u, v, 'active'));
+  const ctx = makeCtx(list, posterior, opts.comparisons ?? [], opts.skip, opts.easy);
+  return easyFirst(
+    ctx,
+    candidatePairs(list, ctx, opts.window ?? QUESTION_WINDOW).map(([u, v]) => evaluate(ctx, u, v, 'active')),
+  );
 }
 
 // ---------------------------------------------------------------------------
 // Stopping
 
 export interface LearningStatus {
-  /** Fraction of adjacent rows in the top of the list whose order the model is ≥ 90% sure of. Shown as "list confidence". */
+  /**
+   * Fraction of neighbouring rows in the top of the list whose order is settled: by a hard
+   * rule, by an answer, because it can't matter (moot), or because the model is
+   * ≥ STOP_ORDER_CONFIDENCE sure of it. Shown as "list confidence".
+   */
   confidence: number;
   answered: number;
-  /** True when it is reasonable to stop suggesting questions (the couple may continue). */
+  /**
+   * True when the list is settled enough to stop (confidence ≥ STOP_ADJACENT_FRACTION).
+   * It never comes from the number of answers, and the couple may keep answering.
+   */
   done: boolean;
 }
 
-export function learningStatus(list: RankedList, posterior: Posterior, comparisons: Comparison[] = []): LearningStatus {
+export function learningStatus(
+  list: RankedList,
+  posterior: Posterior,
+  comparisons: Comparison[] = [],
+  /** How many rows from the top to look at. */
+  stopTop = STOP_TOP,
+): LearningStatus {
   const g = list.graph;
   const closure = hardClosure(g);
   const m = posteriorMoments(posterior);
-  const top = Math.min(STOP_TOP, list.order.length);
+  const top = Math.min(stopTop, list.order.length);
   const diff = new Float64Array(posterior.layout?.dim ?? THETA_DIM);
   const orderSure = (u: number, v: number) => {
     const fu = pairFeatures(g.pairs[u], g.settings, posterior.layout);
@@ -371,6 +485,10 @@ export function learningStatus(list: RankedList, posterior: Posterior, compariso
   const adjacentSure = (c: number, x: number) =>
     (list.position.get(g.pairs[c].id) ?? Infinity) < (list.position.get(g.pairs[x].id) ?? Infinity) &&
     orderSure(c, x) >= MOOT_CONFIDENCE;
+  // An answered question is settled even when no rule orders it (Too Close to Call, or an
+  // answer set aside in Conflicts): it won't be asked again, so it must not hold "done" back.
+  const counted = effectiveComparisons(comparisons).counted;
+  const answeredKeys = new Set(counted.map((c) => questionKey(c.left, c.right)));
   let sure = 0;
   let total = 0;
   for (let i = 0; i + 1 < top; i++) {
@@ -379,6 +497,7 @@ export function learningStatus(list: RankedList, posterior: Posterior, compariso
     total++;
     if (
       mustRankAbove(closure, u, v) ||
+      answeredKeys.has(questionKey(list.order[i], list.order[i + 1])) ||
       isMootComparison(g, u, v, (c, x) => mustRankAbove(closure, c, x) || adjacentSure(c, x))
     ) {
       sure++;
@@ -387,8 +506,7 @@ export function learningStatus(list: RankedList, posterior: Posterior, compariso
     if (orderSure(u, v) >= STOP_ORDER_CONFIDENCE) sure++;
   }
   const confidence = total ? sure / total : 1;
-  const answered = effectiveComparisons(comparisons).counted.length;
-  return { confidence, answered, done: confidence >= STOP_ADJACENT_FRACTION || answered >= MAX_QUESTIONS };
+  return { confidence, answered: counted.length, done: confidence >= STOP_ADJACENT_FRACTION };
 }
 
 /** The pin to save when the couple answers with "I'm certain" on. */

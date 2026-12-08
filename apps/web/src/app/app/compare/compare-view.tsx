@@ -1,18 +1,18 @@
 'use client';
 import type { ComparisonRow, CoupleData, StoredSettings } from '@pairwise/db';
 import { questionKey } from '@pairwise/engine';
-import { ArrowLeft, Check, ChevronDown, Clock, Crosshair, Flag, Undo2 } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Crosshair, Flag, Undo2 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState, useTransition } from 'react';
 import { EngineError } from '@/components/engine-error';
-import { PairChip, PairLarge } from '@/components/pair';
+import { PairChip } from '@/components/pair';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { useToast } from '@/components/ui/toast';
 import type { FlaggedView, QuestionView } from '@/lib/analysis';
-import { cn } from '@/lib/cn';
 import { useAnalysis } from '@/lib/use-analysis';
 import { answer, deferQuestion, setQuestionFlag, undoAnswer } from './actions';
+import { QuestionBlock } from './question-block';
 import { SpecificComparison } from './specific';
 
 type LocalAnswer = {
@@ -227,7 +227,7 @@ export function CompareView({
           {result.done ? (
             <>
               {' '}
-              Your list is in good shape — you can stop here or continue on to{' '}
+              Your list is in good shape. You can stop here{q ? ' or keep answering' : ''}. Next:{' '}
               <Link href="/app/conflicts" className="font-medium text-accent underline-offset-2 hover:underline">
                 resolve conflicts{result.conflicts.length ? ` (${result.conflicts.length})` : ''}
               </Link>
@@ -284,11 +284,14 @@ export function CompareView({
       ) : (
         <Empty
           title="No more questions for now"
-          body="Your answers and the rules already order your list. Check for conflicts, then review the final list."
+          body="Nothing useful is left to ask. Your rules and answers settle your list, and the app is confident about the rest. You can still compare any two pairs yourself."
         >
           <Link href="/app/conflicts" className={buttonVariants()}>
             Check Conflicts
           </Link>
+          <Button variant="secondary" onClick={toggleSpecific}>
+            Make a Specific Comparison
+          </Button>
         </Empty>
       )}
 
@@ -335,87 +338,6 @@ function HowToAnswer({ defaultOpen }: { defaultOpen: boolean }) {
         </li>
       </ul>
     </details>
-  );
-}
-
-function QuestionBlock({
-  q,
-  names,
-  hideTierOf,
-  partnerName,
-  busy,
-  onChoose,
-  onLater,
-  undo,
-}: {
-  q: QuestionView;
-  names: [string, string];
-  hideTierOf: 0 | 1 | null;
-  partnerName: string;
-  busy: boolean;
-  onChoose: (winner: 'left' | 'right' | 'tie', flag: boolean) => void;
-  onLater: (flag: boolean) => void;
-  undo: React.ReactNode;
-}) {
-  // Keyed by question, so the box starts as the question's current flag.
-  const [flag, setFlag] = useState(q.flagged);
-  return (
-    <section aria-label="Question" className={cn('flex flex-col gap-4 transition-opacity', busy && 'opacity-60')}>
-      {q.kind === 'partner' ? (
-        <p className="rounded-2xl border border-glass-border bg-accent-soft/80 px-4 py-3 text-sm text-accent">
-          {partnerName} answered this one — what’s your take? (You’ll see if you differ.)
-        </p>
-      ) : null}
-      {q.kind === 'later' ? (
-        <p className="rounded-2xl border border-glass-border bg-glass-strong px-4 py-3 text-sm">
-          You saved this one for later. Ready to answer it?
-        </p>
-      ) : null}
-      <div className="grid gap-4 md:grid-cols-[1fr_auto_1fr] md:items-stretch">
-        <PairLarge
-          pair={q.left}
-          names={names}
-          hideTierOf={hideTierOf}
-          action={<ChoiceButton disabled={busy} onChoose={() => onChoose('left', flag)} />}
-        />
-        <div className="flex items-center justify-center">
-          <span className="glass glass-strong flex h-[52px] w-[52px] items-center justify-center rounded-full font-display text-base font-semibold text-muted">
-            or
-          </span>
-        </div>
-        <PairLarge
-          pair={q.right}
-          names={names}
-          hideTierOf={hideTierOf}
-          action={<ChoiceButton disabled={busy} onChoose={() => onChoose('right', flag)} />}
-        />
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            className="h-4 w-4 accent-[var(--action)]"
-            checked={flag}
-            onChange={(e) => setFlag(e.target.checked)}
-            data-testid="flag"
-          />
-          <Flag className="h-4 w-4 text-warn" aria-hidden /> Flag to discuss together
-        </label>
-        <div className="flex flex-wrap gap-2">
-          {undo}
-          <Button variant="secondary" disabled={busy} onClick={() => onLater(flag)}>
-            <Clock className="h-4 w-4" aria-hidden /> Come Back to This Later
-          </Button>
-          <Button variant="secondary" disabled={busy} onClick={() => onChoose('tie', flag)}>
-            Too Close to Call
-          </Button>
-        </div>
-      </div>
-      <p className="text-xs text-muted">
-        Every answer holds in your list. If one ever clashes with a rule or another answer, we’ll show you both and you
-        choose.
-      </p>
-    </section>
   );
 }
 
@@ -471,14 +393,6 @@ function FlaggedList({
         ))}
       </ul>
     </section>
-  );
-}
-
-function ChoiceButton({ disabled, onChoose }: { disabled: boolean; onChoose: () => void }) {
-  return (
-    <Button className="w-full" disabled={disabled} onClick={onChoose}>
-      <Check className="h-4 w-4" aria-hidden /> Choose This Pair
-    </Button>
   );
 }
 

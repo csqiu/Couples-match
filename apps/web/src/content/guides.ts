@@ -186,6 +186,7 @@ The page shows these tips until you've answered five questions, then folds them 
 - **Too close to call:** you'd be equally happy with either.
 - **Come back to this later:** the question is saved for later and asked again when the others run out. You can also flag it to talk through together.
 - **List confidence** rises as you answer. Stop whenever your list looks right; when there's nothing useful left to ask, you'll see **No more questions for now**.
+- **Harder questions come last.** Most questions keep one of your programs the same, or ask whether being together is worth it for both of you. Now and then each of you does better in a different pair. Those are marked **A harder one**: talk them through, and use **Too close to call** if you can't settle it.
 
 ### Make a specific comparison
 
