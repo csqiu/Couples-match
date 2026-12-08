@@ -1,6 +1,7 @@
 // Shared helpers for the animation pages. Each page calls PW.run({ duration, render }):
 // render(t) draws the frame at t seconds from scratch, so the same page plays live in a
-// browser and renders frame by frame to video (render.mjs).
+// browser and renders frame by frame to video (render.mjs). A page can also set
+// window.__sounds, a list of sound cues that render.mjs turns into the sound track (sound.mjs).
 (() => {
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const lerp = (a, b, p) => a + (b - a) * p;
@@ -142,5 +143,8 @@
       });
   }
 
-  window.PW = { clamp, lerp, E, p, win, rng, FONTS, PALETTE_NAMES, look, h, svg, put, logo, run };
+  /** Pitch in Hz of step i of a C major pentatonic scale that starts at middle C. */
+  const penta = (i) => 261.63 * Math.pow(2, (Math.floor(i / 5) * 12 + [0, 2, 4, 7, 9][((i % 5) + 5) % 5]) / 12);
+
+  window.PW = { penta, clamp, lerp, E, p, win, rng, FONTS, PALETTE_NAMES, look, h, svg, put, logo, run };
 })();

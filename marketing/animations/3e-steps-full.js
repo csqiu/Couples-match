@@ -3,7 +3,7 @@
 // list order while only the comparisons that matter are asked, three answers get caught
 // in a loop, the pairs line up as the finished list, and the top pair becomes the logo.
 (() => {
-  const { h, svg, look, logo, put, p, E, clamp, lerp, rng, win } = PW;
+  const { h, svg, look, logo, put, p, E, clamp, lerp, rng, win, penta } = PW;
   const stage = document.getElementById('stage');
   look(stage, 'tech', 'sageplum');
   stage.classList.add('wash');
@@ -358,6 +358,67 @@
   );
   stage.append(bigWrap, tag, url);
   let markX = 0;
+
+  // Sound cues, worked out from the same timings as the pictures.
+  const sounds = [];
+  const cue = (t, s, f, v, more = {}) => sounds.push({ t, s, f, v, ...more });
+  // Rank: a pop per pill, a pick-up and a put-down for each drag.
+  pills.forEach((list) =>
+    list.forEach((P) =>
+      cue(0.1 + P.start * 0.04 + P.side * 0.1, 'pop', penta(3 + P.start) * (P.side ? 0.75 : 1), 0.2, {
+        pan: P.side ? 0.4 : -0.4,
+      }),
+    ),
+  );
+  cue(0.85, 'whoosh', 600, 0.16, { f2: 1500, dur: 0.6 });
+  DRAGS.forEach((list, side) =>
+    list.forEach((d) => {
+      cue(d.at, 'tick', 1500, 0.22, { pan: side ? 0.4 : -0.4 });
+      cue(d.at + DRAG * 0.95, 'wood', 420, 0.3, { pan: side ? 0.4 : -0.4 });
+    }),
+  );
+  // Pair up: the lists swing into a grid, then a rising pop for each diagonal of pairs.
+  cue(T.pair - 0.05, 'whoosh', 400, 0.3, { f2: 1700, dur: 0.9 });
+  for (let d = 0; d <= 2 * (N - 1); d++)
+    cue(T.pair + 1.0 + d * 0.11 + 0.4, 'pop', penta(d), 0.14 + 0.012 * Math.min(d + 1, 2 * N - 1 - d));
+  cue(T.pair + 1.0 + 2 * (N - 1) * 0.11 + 0.75, 'note', penta(12), 0.4, { tau: 0.6 });
+  // This or that: the count ticks up, the rings search and lock on, a chime for each
+  // answer, and a riffle as the pairs reorder.
+  cue(T.ask - 0.05, 'whoosh', 1500, 0.3, { f2: 350, dur: 0.8 });
+  for (let k = 0; k < 14; k++) cue(T.ask + 0.6 + 0.9 * (1 - Math.pow(1 - k / 14, 2)), 'tick', 900 + k * 70, 0.2);
+  cue(T.ask + 1.5, 'note', penta(9), 0.36, { tau: 0.5 });
+  cue(T.ask + 1.6, 'pop', 440, 0.22);
+  QA.forEach((q, qi) => {
+    for (let hop = 0; hop < 7; hop++)
+      cue(q.at + hop * 0.075, 'tick', 1700 + ((hop * 5) % 4) * 180, 0.13, { pan: hop % 2 ? 0.3 : -0.3 });
+    cue(q.at + 0.56, 'note', penta(10), 0.3, { tau: 0.12 });
+    cue(q.at + 0.66, 'note', penta(12), 0.3, { tau: 0.18 });
+    cue(q.at + 0.7, 'whoosh', 500, 0.2, { f2: 1600, dur: 0.5 });
+    cue(q.at + 1.85, 'note', penta(7 + qi), 0.5, { tau: 0.7 });
+    cue(q.at + 1.9, 'note', penta(9 + qi), 0.4, { tau: 0.7 });
+    cue(q.at + 2.4, 'whoosh', 1600, 0.18, { f2: 500, dur: 0.5 });
+    for (let k = 0; k < 22; k++)
+      cue(REORDER[qi] + 0.05 + k * 0.03 + (k % 3) * 0.006, 'wood', 500 + ((k * 91) % 500), 0.09 + (k % 4) * 0.015, {
+        pan: ((k * 7) % 11) / 5.5 - 1,
+      });
+  });
+  // Untangle: three notes that do not resolve, then two that do.
+  cue(T.loop + 0.1, 'whoosh', 500, 0.2, { f2: 1500, dur: 0.6 });
+  [261.63, 329.63, 369.99].forEach((f, i) => cue(T.loop + 0.7 + i * 0.25, 'note', f, 0.38, { tau: 0.5 }));
+  cue(T.loop + 2.0, 'note', 392.0, 0.42, { tau: 0.6 });
+  cue(T.loop + 2.12, 'note', 523.25, 0.46, { tau: 0.9 });
+  cue(T.loop + 2.15, 'whoosh', 700, 0.14, { f2: 1400, dur: 0.6 });
+  cue(T.loop + 3.1, 'whoosh', 1500, 0.16, { f2: 500, dur: 0.5 });
+  // Your list: a run up the scale, one note per row.
+  cue(T.list + 0.1, 'whoosh', 400, 0.22, { f2: 1500, dur: 0.8 });
+  for (let i = 0; i < SHOWN; i++) cue(T.list + 0.5 + i * 0.07, 'note', penta(5 + i), 0.3, { tau: 0.25 });
+  cue(T.list + 1.15, 'pop', 400, 0.16);
+  // Ending: the top pair becomes the logo.
+  cue(T.end, 'whoosh', 1500, 0.22, { f2: 400, dur: 0.9 });
+  [0, 2, 3, 5].forEach((step, k) => cue(T.end + 0.9 + k * 0.045, 'note', penta(step), 0.5, { tau: 1.0 }));
+  cue(T.end + 0.9, 'thud', 65, 0.3);
+  cue(T.end + 1.45, 'pop', 520, 0.3);
+  window.__sounds = sounds;
 
   PW.run({
     duration: 30,

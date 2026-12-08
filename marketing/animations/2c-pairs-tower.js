@@ -2,7 +2,7 @@
 // a sliver. Someone starts moving rows around, the stack sways, and it comes down.
 // window.OPT.n sets the list length (2d-pairs-tower-12.html uses 12, so 144 pairs).
 (() => {
-  const { h, look, put, p, E, clamp, lerp, rng, win } = PW;
+  const { h, look, put, p, E, clamp, lerp, rng, win, penta } = PW;
   const stage = document.getElementById('stage');
   look(stage, 'tech', 'sageplum');
   stage.classList.add('wash');
@@ -125,6 +125,54 @@
     for (let x = best.x0; x <= best.x1; x++) heights[x] = rest;
     Bar.pile = { x: best.cx, y: 1890 - rest, w, rot: (rand() - 0.5) * 50 };
   });
+
+  // Sound: pops as the lists grow, ticks that speed up as the stack doubles, a slide and a
+  // knock for each row moved, then a clatter as it all lands.
+  const sounds = [];
+  for (let side = 0; side < 2; side++)
+    for (let i = 0; i < N; i++)
+      sounds.push({
+        t: 0.2 + 1.5 * Math.pow(i / N, 0.6) + side * 0.05,
+        s: 'pop',
+        f: penta(2 + i) * (side ? 0.75 : 1),
+        v: 0.26,
+        pan: side ? 0.4 : -0.4,
+      });
+  sounds.push({ t: 1.95, s: 'whoosh', f: 500, f2: 1800, dur: 0.75, v: 0.3 });
+  let lastTick = 0;
+  for (let k = 1; k <= TOTAL; k++) {
+    const t = 2.3 + (2.4 * Math.log(k)) / Math.log(TOTAL);
+    if (t - lastTick < 0.035) continue;
+    lastTick = t;
+    sounds.push({ t, s: 'tick', f: 700 + 1100 * (Math.log(k) / Math.log(TOTAL)), v: 0.2 });
+  }
+  sounds.push({ t: 4.75, s: 'note', f: penta(12), v: 0.3, tau: 0.4 });
+  moves.forEach((M) => {
+    sounds.push({
+      t: M.at,
+      s: 'whoosh',
+      f: 1400,
+      f2: 2800,
+      dur: Math.min(0.22, M.dur * 0.5),
+      v: 0.13,
+      pan: M.dir * 0.5,
+    });
+    sounds.push({ t: M.at + M.dur * 0.92, s: 'wood', f: 320 + ((M.bar * 37) % 200), v: 0.2, pan: M.dir * 0.2 });
+  });
+  sounds.push({ t: FALL - 0.05, s: 'whoosh', f: 900, f2: 180, dur: 1.1, v: 0.4 });
+  bars.forEach((Bar) => {
+    const up = (Bar.i + 0.5) / TOTAL;
+    sounds.push({
+      t: FALL + up * 0.55 + 0.62,
+      s: 'wood',
+      f: 260 + ((Bar.i * 53) % 420),
+      v: 0.1 + ((Bar.i * 7) % 5) * 0.025,
+      pan: (Bar.pile.x - 540) / 600,
+    });
+  });
+  sounds.push({ t: FALL + 0.62, s: 'thud', f: 60, v: 0.5 });
+  sounds.push({ t: FALL + 1.05, s: 'thud', f: 52, v: 0.32 });
+  window.__sounds = sounds;
 
   const count = h('div.display', {
     style: 'position:absolute;left:0;right:0;top:330px;text-align:center;font-size:86px;font-weight:700',

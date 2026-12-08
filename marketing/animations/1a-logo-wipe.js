@@ -4,7 +4,7 @@
 // one size and one left edge so it does not jump as the fonts change. OPT.names = false
 // hides the look names, and OPT.bigUrl shows the web address as a large pill (1e-logo-plain.html).
 (() => {
-  const { h, look, logo, p, E, lerp, rng, FONTS, PALETTE_NAMES } = PW;
+  const { h, look, logo, p, E, lerp, rng, penta, FONTS, PALETTE_NAMES } = PW;
   const stage = document.getElementById('stage');
   const SIZE = 130;
   const OPT = window.OPT || {};
@@ -87,6 +87,23 @@
     clock += 0.1 + 0.4 * Math.pow(Math.abs(2 * u - 1), 2.2);
   }
   const LAND = at[n];
+
+  // Sound: a soft note for each look, climbing in a zigzag, then a chord as it lands.
+  const sounds = [];
+  for (let i = 1; i < n; i++)
+    sounds.push({
+      t: at[i],
+      s: 'note',
+      f: penta(3 + Math.floor(i / 2) + (i % 2) * 2),
+      v: 0.34,
+      tau: 0.16,
+      pan: i % 2 ? -0.25 : 0.25,
+    });
+  [0, 2, 3, 5].forEach((step, k) => sounds.push({ t: LAND + k * 0.045, s: 'note', f: penta(step), v: 0.5, tau: 0.9 }));
+  sounds.push({ t: LAND, s: 'thud', f: 65, v: 0.3 });
+  sounds.push({ t: LAND + 1.2, s: 'pop', f: 330, v: 0.3 });
+  sounds.push({ t: LAND + 1.55, s: 'pop', f: 520, v: 0.3 });
+  window.__sounds = sounds;
 
   // Hard cuts: one scale and one left edge for every font. The default look is centered
   // and the widest font still fits.

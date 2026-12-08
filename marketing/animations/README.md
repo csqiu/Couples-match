@@ -37,6 +37,18 @@ node marketing/animations/render.mjs 2b-pairs-tangle --clean   # no captions
 
 The MP4s land in `marketing/animations/out/` (not committed).
 
+## Sound
+
+`1a`, `1d`, `1e`, `2c`, `2d` and `3e` have quiet sound effects: soft notes, pops, ticks and
+whooshes timed to what happens on screen. Nothing is recorded; `sound.mjs` synthesizes
+every sound, so there are no audio files and nothing to license. Each of those scripts
+lists its cues in `window.__sounds`, worked out from the same timings as the pictures.
+
+```bash
+node marketing/animations/render.mjs 3e-steps-full --sound-only   # new sound, same pictures
+node marketing/animations/render.mjs 3e-steps-full --silent       # no sound
+```
+
 ## Change one
 
 - Each page has a `.js` file with the same name. It calls `PW.run({ duration, render })`;
