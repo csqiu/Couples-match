@@ -19,6 +19,7 @@ page that draws itself from the app's real colors, fonts and logo, so it stays o
 | `3c-steps-poster` | The steps as dark, poster-style cuts | 15 s |
 | `3e-steps-full` | The long version: 12 programs each, shows that only the comparisons that matter get asked, the finished list, then the logo with a large web address | 30 s |
 | `3f-steps-minute` | 3e at half speed | 60 s |
+| `3g-steps-voiced` | 3e with each scene stretched or squeezed to follow a recorded voice-over | 49 s |
 | `3d-steps-list` | 3b, but the pairs line up as the finished list before the logo | 18 s |
 
 ## Preview
@@ -48,6 +49,12 @@ lists its cues in `window.__sounds`, worked out from the same timings as the pic
 The tower's collapse has five sounds: `clatter` (the default), `beads`, `paper`, `cascade`
 and `drop`. `2d-pairs-tower-12` uses `drop`. Try another with `--set fall=beads`, or
 `?fall=beads` on the page.
+
+`3g-steps-voiced` sets `window.OPT.warp`: a list of `[time in this clip, time in 3e]` pairs
+that says when each moment of 3e should happen. The pictures follow a smooth curve through
+those points, and each sound effect moves to its new time without being sped up or slowed
+down. Render it with `--wav` to keep the sound effects as a separate file for mixing with a
+voice track. The voice recording itself is not in this repo.
 
 ```bash
 node marketing/animations/render.mjs 3e-steps-full --sound-only   # new sound, same pictures

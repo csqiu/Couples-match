@@ -146,5 +146,58 @@
   /** Pitch in Hz of step i of a C major pentatonic scale that starts at middle C. */
   const penta = (i) => 261.63 * Math.pow(2, (Math.floor(i / 5) * 12 + [0, 2, 4, 7, 9][((i % 5) + 5) % 5]) / 12);
 
-  window.PW = { penta, clamp, lerp, E, p, win, rng, FONTS, PALETTE_NAMES, look, h, svg, put, logo, run };
+  // Retiming. anchors is a list of [time in the finished clip, time in the original clip],
+  // both rising. Returns { src(t), out(t) } to convert either way. The curve between anchors
+  // is a monotone cubic, so the speed changes smoothly and time never runs backwards.
+  const warp = (anchors) => {
+    const x = anchors.map((a) => a[0]);
+    const y = anchors.map((a) => a[1]);
+    const n = x.length;
+    const d = [];
+    for (let i = 0; i < n - 1; i++) d.push((y[i + 1] - y[i]) / (x[i + 1] - x[i]));
+    const m = [d[0]];
+    for (let i = 1; i < n - 1; i++) m.push(d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2);
+    m.push(d[n - 2]);
+    for (let i = 0; i < n - 1; i++) {
+      if (d[i] === 0) m[i] = m[i + 1] = 0;
+      else {
+        const a = m[i] / d[i];
+        const b = m[i + 1] / d[i];
+        const r = Math.hypot(a, b);
+        if (r > 3) {
+          m[i] = (3 * a * d[i]) / r;
+          m[i + 1] = (3 * b * d[i]) / r;
+        }
+      }
+    }
+    const src = (t) => {
+      if (t <= x[0]) return y[0];
+      if (t >= x[n - 1]) return y[n - 1];
+      let i = 0;
+      while (t > x[i + 1]) i++;
+      const w = x[i + 1] - x[i];
+      const u = (t - x[i]) / w;
+      const u2 = u * u;
+      const u3 = u2 * u;
+      return (
+        (2 * u3 - 3 * u2 + 1) * y[i] +
+        (u3 - 2 * u2 + u) * w * m[i] +
+        (-2 * u3 + 3 * u2) * y[i + 1] +
+        (u3 - u2) * w * m[i + 1]
+      );
+    };
+    const out = (s) => {
+      let lo = x[0];
+      let hi = x[n - 1];
+      for (let k = 0; k < 40; k++) {
+        const mid = (lo + hi) / 2;
+        if (src(mid) < s) lo = mid;
+        else hi = mid;
+      }
+      return (lo + hi) / 2;
+    };
+    return { src, out, duration: x[n - 1] };
+  };
+
+  window.PW = { penta, clamp, lerp, E, p, win, rng, warp, FONTS, PALETTE_NAMES, look, h, svg, put, logo, run };
 })();

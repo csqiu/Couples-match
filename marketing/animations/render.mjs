@@ -1,8 +1,9 @@
 // Renders animation pages to 1080x1920 MP4s, frame by frame.
 //   node marketing/animations/render.mjs [name ...] [--fps 30] [--clean] [--still 2.5]
-//                                        [--silent] [--sound-only] [--set fall=beads]
+//                                        [--silent] [--sound-only] [--wav] [--set fall=beads]
 // --clean renders without captions (name-clean.mp4). --still writes one PNG at that time.
-// Pages that list sound cues get a sound track; --silent leaves it off. --sound-only keeps
+// Pages that list sound cues get a sound track; --silent leaves it off and --wav also
+// keeps the sound track as name.wav. --sound-only keeps
 // the pictures of an MP4 that is already rendered and only replaces its sound. --set passes
 // an option to the page (as ?key=value) and adds the value to the file name; with
 // --sound-only it starts from the plain MP4 if that variant is not rendered yet.
@@ -29,6 +30,7 @@ const set = flag('--set');
 const clean = args.includes('--clean');
 const silent = args.includes('--silent');
 const soundOnly = args.includes('--sound-only');
+const keepWav = args.includes('--wav');
 const names = args.filter((a) => !a.startsWith('--'));
 const pages = names.length
   ? names
@@ -93,7 +95,7 @@ for (const name of pages) {
   }
   ff.stdin.end();
   await ff.done;
-  if (cues) rmSync(wav, { force: true });
+  if (cues && !keepWav) rmSync(wav, { force: true });
   await page.close();
   console.log(`${name}: ${frames} frames -> ${file}`);
 }
