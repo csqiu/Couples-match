@@ -109,12 +109,19 @@ node marketing/animations/render.mjs example-short
 | `dial` | A slider from "a little" to "a lot" moves the pair apart or together | `ask`, `stops` | `little`, `lot`, `between` |
 | `kept` | Two solo lists become the sides of a grid with a pair in every cell | `count`, `after` | `merge`, `all` |
 | `build` | A messy pile of list lines straightens into a numbered list as three steps light up | `rows`, `worry`, `steps` | `help`, `rank`, `questions`, `list` |
+| `couple` | Two partners side by side, each with a specialty and a short list; then their top pair forms | `names`, `specialties`, `label`, `top` | `first`, `second`, `top`, `both` |
+| `question` | Two lines of the list with a "?" between them, which turns into "=" | `notes`, `answer` | `stuck`, `ask`, `first`, `second`, `matter` |
+| `box` | A 2 × 2 grid of the two partners' programs: if two opposite pairs are possible, so is the corner, and it is higher on the list | `says`, `after` | `grid`, `pairs`, `rows`, `cols`, `corner`, `above`, `match` |
+| `swap` | Two lines trade places back and forth while the match under them stays the same | `label`, `same` | `swap`, `same` |
+| `hundred` | A 10 × 10 grid of pairs; some get tied two by two with an "=" | `side`, `says`, `after` | `grid`, `many`, `cant` |
+| `skip` | A this-or-that question is stamped "Skipped"; the two lines get a tag | `ask`, `stamp`, `tag`, `after` | `ask`, `skip`, `mark`, `calm` |
 
 The pairs are one shared cast (`scenes/world.js`) that every scene moves in turn, so a pair
-can travel from the grid to the list to the logo. The last seven scenes in the table
+can travel from the grid to the list to the logo. The scenes from `stages` down
 draw their own circles with the helpers in `scenes/kit.js` and do not use the cast; a title
-without a step number (`"title": { "word": …, "sub": … }`) is fine. `board.js` explains what a scene file
-has to provide. `3g-steps-voiced` was first built by hand on top of `3e-steps-full.js`;
+without a step number (`"title": { "word": …, "sub": … }`) is fine. The last six are for `boards/order-doesnt-matter.json`, which sets `"count": 2` and its own
+`"programs"`; they take the three list lines of that example from the two partners' first two
+programs (`kit.trio`). `board.js` explains what a scene file has to provide. `3g-steps-voiced` was first built by hand on top of `3e-steps-full.js`;
 the storyboard version matches it frame for frame.
 
 Not built yet: the logo-through-the-looks and tower scenes (see `SPEC.md`).

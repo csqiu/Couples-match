@@ -41,9 +41,9 @@
   const milesText = (mi) =>
     `${(mi < 100 ? Math.round(mi) : mi < 1000 ? Math.round(mi / 10) * 10 : Math.round(mi / 50) * 50).toLocaleString('en-US')} mi`;
 
-  /** board.count sets how many programs each partner has (3 to 12); board.programs replaces the names. */
+  /** board.count sets how many programs each partner has (2 to 12); board.programs replaces the names. */
   PW.world = (board, stage, shape = {}) => {
-    const N = Math.max(3, Math.min(12, board.count || 12));
+    const N = Math.max(2, Math.min(12, board.count || 12));
     const PROGRAMS = (board.programs || DEFAULT_PROGRAMS).map((list) => list.slice(0, N));
     const miles = (r, c) => {
       const [, la1, lo1] = PROGRAMS[0][r];
