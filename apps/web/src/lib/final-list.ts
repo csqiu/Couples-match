@@ -14,6 +14,7 @@ import {
   type WhyPart,
 } from './pair-view';
 import { buildEngineInput, type CoupleData, type StoredSettings } from '@pairwise/db';
+import { shownOrder } from './list-order';
 import { betterSource, type ListTies, type TieSource } from './list-ties';
 import {
   BAND_LABEL,
@@ -21,12 +22,8 @@ import {
   describeLink,
   explainOrder,
   extraRankFeeUsd,
-  hardClosure,
-  mustRankAbove,
   normalizeList,
   pairLabel,
-  tidyOrder,
-  tidyRowOf,
   witnessAbove,
   inversionReport,
   lengthFeeUsd,
@@ -74,6 +71,11 @@ export interface ListRow {
   whyParts: WhyPart[];
   /** A No Match row held at the end of the list (moves only once unlocked). */
   locked: boolean;
+  /**
+   * How many rows this one can pass going up, and going down, without changing where the
+   * couple matches (DECISIONS.md #167).
+   */
+  free: [number, number];
   /** The pair in the shared display shape (short names, tiers, ranks, codes). */
   pair: PairView;
   /** Added by hand from "Not on your list" (can be taken off again). */
@@ -396,17 +398,8 @@ export function computeFinalList(data: CoupleData, opts: ListOptions): FinalList
   // the reading key; anything a rule, an answer or a drag orders stays as it is.
   const order: ListOrder = stored.listOrder ?? DEFAULT_LIST_ORDER;
   const isLocked = (p: Pair) => noMatchLocked && p.band === 'no_match';
-  const closure = hardClosure(list.graph);
-  const idx = list.graph.index;
-  const tidy =
-    order === 'engine'
-      ? null
-      : tidyOrder(
-          engineOrder.map((p) => tidyRowOf(p, isLocked(p))),
-          order,
-          (h, l) => mustRankAbove(closure, idx.get(h)!, idx.get(l)!),
-        );
-  const ordered = tidy ? tidy.map((r) => byId.get(r.id)!) : engineOrder;
+  const shown = shownOrder(list, engineOrder, order, isLocked);
+  const { tidy, pairs: ordered } = shown;
   const tidyPos = new Map(ordered.map((p, i) => [p.id, i]));
   const enginePos = new Map(engineOrder.map((p, i) => [p.id, i]));
   const keyWords =
@@ -429,7 +422,11 @@ export function computeFinalList(data: CoupleData, opts: ListOptions): FinalList
           text: (why = 'No Match rows stay at the end of the list, in this order. Unlock them to move them.'),
         },
       ];
-    else if (tidy && enginePos.get(prev.id)! > enginePos.get(pair.id)!) {
+    else if (shown.arranged(prev.id, pair.id)) {
+      why =
+        'You moved it here. These two rows can go in either order without changing where you match, so the move is not a rule.';
+      whyParts = [{ kind: 'text', text: why }];
+    } else if (tidy && enginePos.get(prev.id)! > enginePos.get(pair.id)!) {
       const w = witnessAbove(tidy, tidyPos, i - 1);
       why = `These two rows can go in either order without changing where you match${
         w
@@ -464,6 +461,7 @@ export function computeFinalList(data: CoupleData, opts: ListOptions): FinalList
       why,
       whyParts,
       locked,
+      free: shown.free.get(pair.id) ?? [0, 0],
       added: added.has(pair.id),
       pair: view(pair),
     };
@@ -608,7 +606,7 @@ function tiesOf(g: Graph, shown: Set<string>): ListTies {
 }
 
 export type MoveResult =
-  { ok: true; pin: Pin } | { ok: false; blocking: Array<Link & { text: string }>; parts: WhyPart[] };
+  { ok: true; pin: Pin; replaces: number } | { ok: false; blocking: Array<Link & { text: string }>; parts: WhyPart[] };
 
 /**
  * `higher` should sit directly above `lower`: a pin to save, or why it isn't allowed.

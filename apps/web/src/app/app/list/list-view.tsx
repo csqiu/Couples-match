@@ -35,7 +35,7 @@ import {
   setNoMatchUnlocked,
 } from './actions';
 import { BatchPanel } from './batch-panel';
-import { Brackets, HoldsText } from './brackets';
+import { Brackets, FreeText, HoldsText } from './brackets';
 import { allReachable, simulate, SimulatorPanel, type Scenario } from './simulator';
 import { AvailablePanel } from './available-panel';
 import { BandCounts, ColumnHeader, ListEnd, Row } from './list-rows';
@@ -131,8 +131,22 @@ export function ListView({
     [result, n, names],
   );
 
-  const { listBox, ids, drag, setDrag, setPicked, focus, holds, rankOf, labelOf, crossing, onDragStart, onDragOver } =
-    useBrackets(rows, result);
+  const {
+    listBox,
+    ids,
+    drag,
+    setDrag,
+    setPicked,
+    focus,
+    holds,
+    rankOf,
+    labelOf,
+    crossing,
+    freeIds,
+    dragFree,
+    onDragStart,
+    onDragOver,
+  } = useBrackets(rows, result);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
@@ -145,6 +159,7 @@ export function ListView({
     moved: 'higher' | 'lower',
     quiet = false,
     before?: string[],
+    note = 'Moved. Saved as your ordering.',
   ): Promise<string | null> {
     const res = await addDragPin(higher, lower, moved);
     if (res.error || !res.id) {
@@ -165,7 +180,7 @@ export function ListView({
     setShown((cur) => (cur ? { ...cur, settle: true } : cur));
     if (quiet) return id;
     toast({
-      message: 'Moved. Saved as your ordering.',
+      message: note,
       action: {
         label: 'Undo',
         onClick: async () => {
@@ -254,7 +269,15 @@ export function ListView({
     const before = rows.map((r) => r.pairId);
     showOrder(arrayMove(before, from, to));
     const check = await call({ kind: 'move', data: merged, moving: higher, target: lower, names, moved });
-    if (check.ok) await savePin(higher, lower, moved, false, before);
+    // Within the rows it can pass freely, the move changes nothing about the match.
+    const [freeUp, freeDown] = rows[from].free;
+    const isFree = up ? from - to <= freeUp : to - from <= freeDown;
+    const note = isFree
+      ? 'Moved. This doesn’t change where you match.'
+      : check.ok && check.replaces
+        ? 'Moved. This replaces an earlier move of yours.'
+        : undefined;
+    if (check.ok) await savePin(higher, lower, moved, false, before, note);
     else await keepClashing(higher, lower, moved, check, undefined, before);
   }
 
@@ -337,7 +360,9 @@ export function ListView({
                 <p className="sr-only" aria-live="polite">
                   {crossing
                     ? `Crossing rank ${rankOf(crossing.id)}, ${labelOf(crossing.id)}. Dropping here clashes with something you set.`
-                    : ''}
+                    : dragFree
+                      ? 'Dropping here doesn’t change where you match.'
+                      : ''}
                 </p>
                 <ol className="flex flex-col gap-1" data-testid="final-list">
                   {rows.map((r) => (
@@ -363,9 +388,14 @@ export function ListView({
                         onRemove={r.added ? () => void includePair(r.pairId, false) : undefined}
                         onPicked={(on) => setPicked((cur) => (on ? r.pairId : cur === r.pairId ? null : cur))}
                         focused={r.pairId === focus && !drag}
+                        free={freeIds.has(r.pairId)}
+                        dragNote={r.pairId === drag?.id && dragFree ? 'Same match either way' : null}
                         holds={
                           r.pairId === focus && !drag ? (
-                            <HoldsText holds={holds} rankOf={rankOf} labelOf={labelOf} names={names} />
+                            <>
+                              <HoldsText holds={holds} rankOf={rankOf} labelOf={labelOf} names={names} />
+                              <FreeText free={r.free} />
+                            </>
                           ) : null
                         }
                       />

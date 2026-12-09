@@ -21,7 +21,9 @@ the bullet here in the same PR. If it replaces an older entry, add a row to
     counted answer against it turns it off for that partner (#166);
   - No Match pairs go last, in a fixed order, unless the couple turns that off (#12, #114);
   - **every counted answer is a rule** (#118). There is no "strong preference" answer (#124);
-  - manual drags are pins, replayed where they were dropped (#113, #136).
+  - manual drags are pins, replayed where they were dropped (#113, #136). A drag between
+    two pairs whose order can't change the match is not a rule, and a newer drag replaces
+    older drags it goes against (#172).
 - **Tiers outrank ranks** within a partner's list (#2). There is **no Tier C rule**: it
   was tried and removed (#125, #126). When the partners' Tier A rules point opposite
   ways, neither applies; the score and answers decide, and those questions are asked
@@ -64,7 +66,9 @@ the bullet here in the same PR. If it replaces an older entry, add a row to
   engine on the server (#77, #131). Restore saves the current state first (#78).
 - **This or that** includes "Make a specific comparison", which replaced Explore (#134).
   It tells couples how to answer (#157). Questions can be deferred or flagged (#123).
-- **Final list:** dragging against a rule keeps the move and opens a conflict (#136).
+- **Final list:** dragging against an answer or a built-in rule keeps the move and opens
+  a conflict (#136). Rows that can trade places without changing the match are marked,
+  and a drag among them says so and is never a conflict (#172).
   "Try an outcome" simulates the match (#121). Export is CSV and a printable PDF page (#80).
 - **Private tiers** are hidden in the UI only; both partners' rows are readable (#42, #62).
   Every page that shows tiers hides them, the final list included (#168).
@@ -119,6 +123,7 @@ Entries whose main point no longer holds. Read the newer entry instead.
 |---|---|---|
 | #5, #69 (part) | Tier A collisions ask the couple which partner gets priority | No priority question; clashes go to score and answers (#125, #126) |
 | #5, #12 (part) | The hard Tier A rule always holds | It is probed, and one answer against it turns it off for that partner (#166) |
+| #113, #136 (part) | Every drag is a rule; a drag against any rule is a conflict | A drag that can't change the match is not a rule; a newer drag replaces older drags (#172) |
 | #8 | Pins come only from the `pins` input | Every counted answer is also a rule (#118) |
 | #22, #23 (part) | Any open pair within 20 rows can be asked; one calibration question trades partner against partner | Easy comparisons first, with the box shortcut (#165) |
 | #29 | 57 hand-entered seed programs | Geocoded (#83), then merged into NRMP tracks (#100–#106) |

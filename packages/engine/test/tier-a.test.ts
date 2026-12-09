@@ -32,7 +32,7 @@ describe('Tier A rule: tested, not assumed (DECISIONS.md #166)', () => {
   const byId = new Map(pairs.map((p) => [p.id, p]));
 
   it('starts hard and untested for both partners', () => {
-    expect(ENGINE_VERSION).toBe('0.5.0');
+    expect(ENGINE_VERSION).toBe('0.6.0');
     expect(run(input, []).graph.tierA).toEqual(['untested', 'untested']);
     expect(run({ ...input, settings: { ...input.settings, tierARule: ['off', 'strong'] } }, []).graph.tierA).toEqual([
       'off',

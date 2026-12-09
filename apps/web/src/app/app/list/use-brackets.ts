@@ -33,6 +33,15 @@ export function useBrackets(rows: ListRow[], result: FinalList | null) {
     const byId = new Map(rows.map((r) => [r.pairId, `${r.sides[0].short} + ${r.sides[1].short}`]));
     return (id: string) => byId.get(id) ?? '';
   }, [rows]);
+  // The rows the focused row can pass without changing where the couple matches, and
+  // whether the row being dragged is still among them (DECISIONS.md #167).
+  const freeIds = useMemo(() => {
+    const at = focus ? ids.indexOf(focus) : -1;
+    if (at < 0) return new Set<string>();
+    const [up, down] = rows[at].free;
+    return new Set(ids.slice(at - up, at + down + 1).filter((id) => id !== focus));
+  }, [rows, ids, focus]);
+  const dragFree = !!drag && drag.over !== drag.id && freeIds.has(drag.over);
   const crossing = drag ? (['above', 'below'] as const).map((k) => holds[k]).find((h) => h?.crossed) : undefined;
   function onDragStart(e: DragStartEvent) {
     const id = String(e.active.id);
@@ -43,5 +52,20 @@ export function useBrackets(rows: ListRow[], result: FinalList | null) {
     if (over && over !== 'list-end') setDrag((d) => (d && d.over !== over ? { ...d, over } : d));
   }
 
-  return { listBox, ids, drag, setDrag, setPicked, focus, holds, rankOf, labelOf, crossing, onDragStart, onDragOver };
+  return {
+    listBox,
+    ids,
+    drag,
+    setDrag,
+    setPicked,
+    focus,
+    holds,
+    rankOf,
+    labelOf,
+    crossing,
+    freeIds,
+    dragFree,
+    onDragStart,
+    onDragOver,
+  };
 }

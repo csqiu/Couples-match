@@ -214,7 +214,7 @@ This step lists anything you've said that doesn't fit together, in plain languag
 This is your couple's rank list, in order, ready to enter in R3.
 
 - **Why is a row here?** Tap the info button on any row to see what puts it there: a rule, one of your answers, a row you dragged, or the score.
-- **Drag a row** to move it. If the move goes against something you set, Pairwise says what, and you can override it. A move that clashes is kept where you put it, and the clash goes to the Conflicts step.
+- **Drag a row** to move it. If the move goes against something you set, Pairwise says what, and you can override it. A move that clashes is kept where you put it, and the clash goes to the Conflicts step. Some rows can trade places without changing where you match: a small swap mark sits between them, and dashed outlines show how far a row can go while you drag it. A move like that is never a conflict. If you move a row against an earlier move of yours, the newer move wins.
 - **Not on your list** is a side panel of pairs that didn't make the list. Search it, then drag a pair in or add it. A pair you added can be taken off again.
 - **List length** sets how many rows to include.
 - **Show the list in** a different order: your order, your partner's, both ranks together, or the engine's own order. Many rows can trade places without changing where you match, and this uses that freedom to make the list easier to read. You match exactly the same way, and rows set by a rule, an answer or a drag never move.

@@ -393,6 +393,7 @@ describe('Explanations and manual moves', () => {
     expect(allowed).toEqual({
       ok: true,
       pin: { higher: 'a2|b1', lower: 'a1|b2', source: 'manual_drag', moved: 'higher' },
+      replaces: 0,
     });
   });
 

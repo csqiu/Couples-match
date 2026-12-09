@@ -99,3 +99,32 @@ export function tidyOrder(
   }
   return order;
 }
+
+/**
+ * How far row `i` can be moved up and down without changing where the couple matches:
+ * [rows it can pass going up, rows it can pass going down]. It can pass a row when no rule
+ * orders the two and a row of their box is above both by rule (`ordered`), so it stays
+ * above both wherever they go. It stops at the first row it can't pass. This is the same
+ * test the engine uses to treat a drag as an arrangement and not a rule (drags.ts).
+ */
+export function freeSpan(
+  rows: readonly TidyRow[],
+  i: number,
+  ordered: (higher: PairId, lower: PairId) => boolean = () => false,
+): [number, number] {
+  const me = rows[i];
+  if (!me || me.locked) return [0, 0];
+  const onList = new Set(rows.map((r) => r.id));
+  const passes = (j: number) => {
+    const other = rows[j];
+    if (other.locked || ordered(other.id, me.id) || ordered(me.id, other.id)) return false;
+    return mootWitnesses(me.programs, other.programs).some(
+      (w) => onList.has(w) && ordered(w, me.id) && ordered(w, other.id),
+    );
+  };
+  let up = 0;
+  while (i - up - 1 >= 0 && passes(i - up - 1)) up++;
+  let down = 0;
+  while (i + down + 1 < rows.length && passes(i + down + 1)) down++;
+  return [up, down];
+}

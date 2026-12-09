@@ -72,9 +72,9 @@ The ordered list of pairs: drag to reorder, batch edit, "why is this here?", fee
 "Try an outcome", CSV export and the pre-certification checklist.
 - **UI:** `app/app/list/list-view.tsx` (the page: drag and drop, moves, clashes), `app/app/list/list-rows.tsx` (rows, column header, band counts), `app/app/list/list-toolbar.tsx`, `app/app/list/side-cards.tsx` (list settings, fees, checklist, trades), `app/app/list/available-panel.tsx`, `app/app/list/notices.tsx` (held programs, rule clash, over-limit badge), `app/app/list/save-version-button.tsx`, `app/app/list/batch-panel.tsx`, `app/app/list/brackets.tsx`, `app/app/list/simulator.tsx`, `app/app/list/actions.ts`
 - **State hooks:** `app/app/list/use-local-list.ts` (unsaved settings and moves shown at once), `app/app/list/use-brackets.ts`, `app/app/list/use-batch-edit.ts`
-- **Logic:** `lib/final-list.ts`, `lib/list-ties.ts`, `lib/batch-filter.ts`, `lib/csv-export.ts`, `lib/server-list.ts`, `lib/private-tiers.ts` (whose tiers to hide; also used by This or that and Conflicts); engine `packages/engine/src/tidy.ts`, `packages/engine/src/equivalence.ts`, `packages/engine/src/fees.ts`
+- **Logic:** `lib/final-list.ts`, `lib/list-order.ts` (the shown order; how far a row can move freely), `lib/list-ties.ts`, `lib/batch-filter.ts`, `lib/csv-export.ts`, `lib/server-list.ts`, `lib/private-tiers.ts` (whose tiers to hide; also used by This or that and Conflicts); engine `packages/engine/src/tidy.ts`, `packages/engine/src/equivalence.ts`, `packages/engine/src/drags.ts`, `packages/engine/src/fees.ts`
 - **Data:** `list_versions`, `pins`
-- **Tests:** `lib/final-list.test.ts`, `lib/list-ties.test.ts`, `lib/batch-filter.test.ts`, `lib/private-tiers.test.ts`, `app/app/list/simulator.test.ts`, `packages/engine/test/list-shape.test.ts`, `packages/engine/test/equivalence.test.ts`
+- **Tests:** `lib/final-list.test.ts`, `lib/list-order.test.ts`, `lib/list-ties.test.ts`, `lib/batch-filter.test.ts`, `lib/private-tiers.test.ts`, `app/app/list/simulator.test.ts`, `packages/engine/test/list-shape.test.ts`, `packages/engine/test/equivalence.test.ts`, `packages/engine/test/drags.test.ts`
 - **Decisions:** #72–76, #80–81, #113–114, #117, #120–121, #136, #168
 
 ## Around the flow
@@ -185,9 +185,10 @@ Worker (`apps/web/src/lib/engine.worker.ts`, #65). Try it with `pnpm engine:cli`
 | `conflicts.ts`, `text.ts` | Finding circles and rule breaks; plain-language explanations | #9–10, #15 |
 | `rank.ts` | Producing the list and explaining each position | #10, #19 |
 | `tidy.ts`, `equivalence.ts` | Readable list order that matches the same way; rows that can't matter | #117, #120 |
+| `drags.ts` | Which drags are rules: not those that can't change the match; a newer drag replaces older ones | #172 |
 | `rules.ts`, `fees.ts`, `defaults.ts` | NRMP numbers (limits, fees) and every tunable default | #1, #14, #76 |
 
-**Tests:** `packages/engine/test/` (`engine.test.ts`, `learning.test.ts`, `list-shape.test.ts`, `equivalence.test.ts`, `answers-and-spacing.test.ts`, `question-choice.test.ts`, `tier-a.test.ts`). Benchmarks in `packages/engine/src/bench/`: `packages/engine/src/bench/run.ts` (learning), `packages/engine/src/bench/window.ts` (question choice, window and stopping), `packages/engine/src/bench/tier-a.ts` (Tier A probes), `packages/engine/src/bench/scale.ts` (speed), `packages/engine/src/bench/fuzz.ts` (the engine's promises).
+**Tests:** `packages/engine/test/` (`engine.test.ts`, `learning.test.ts`, `list-shape.test.ts`, `equivalence.test.ts`, `answers-and-spacing.test.ts`, `question-choice.test.ts`, `tier-a.test.ts`, `drags.test.ts`). Benchmarks in `packages/engine/src/bench/`: `packages/engine/src/bench/run.ts` (learning), `packages/engine/src/bench/window.ts` (question choice, window and stopping), `packages/engine/src/bench/tier-a.ts` (Tier A probes), `packages/engine/src/bench/scale.ts` (speed), `packages/engine/src/bench/fuzz.ts` (the engine's promises).
 
 ## Program data
 
