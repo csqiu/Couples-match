@@ -28,6 +28,15 @@ export function SiteFooter() {
           <Link className="underline underline-offset-2" href="/terms">
             Terms
           </Link>
+          <a
+            className="underline underline-offset-2"
+            href={BRAND.instagramUrl}
+            target="_blank"
+            rel="noreferrer"
+            data-testid="footer-instagram"
+          >
+            Instagram {BRAND.instagramHandle}
+          </a>
         </p>
         <CoffeeButton className="shrink-0 self-start sm:self-auto" />
       </div>

@@ -6,4 +6,7 @@ export const BRAND = {
   supportEmail: 'support@getpairwise.app',
   /** A plain link, not Buy Me a Coffee's widget script: the CSP allows no third-party scripts. */
   donateUrl: 'https://buymeacoffee.com/cecilqiu',
+  /** Instagram: the handle as shown, and its page. A plain link, like the donation one. */
+  instagramHandle: '@getpairwise',
+  instagramUrl: 'https://www.instagram.com/getpairwise/',
 } as const;
