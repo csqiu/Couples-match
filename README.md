@@ -63,7 +63,9 @@ The engine has two layers.
   warning.
 - **Things you told it.** Every "this or that" answer, rows you dragged into place, and
   decisions you made while resolving a conflict. If answers go in a circle, the Conflicts
-  step shows you the loop and you choose which one gives way.
+  step shows you the loop and you choose which one gives way. A dragged row only counts as
+  a rule when its place can change where you match, and a newer drag replaces an older
+  one it goes against.
 
 **2. A score for everything else.** Each program is worth something to each of you,
 based on its tier and where it sits in the tier. Being apart costs some points.
@@ -227,6 +229,7 @@ Inside `packages/engine/src`:
 | `tier-a.ts`, `tier-a-probes.ts` | Checks each partner's Tier A rule with a few questions; turns it off if an answer goes against it |
 | `conflicts.ts` | Finds circles, Tier A collisions, surprising answers and partner disagreements |
 | `rank.ts` | Produces the list, explains it, and checks manual drags |
+| `drags.ts` | Decides which drags are rules. A drag that can't change where you match isn't one |
 | `fees.ts` | NRMP fee estimate |
 | `learning.ts` | Learns your trade-offs from your answers |
 | `questions.ts` | Picks the next question; works out list confidence and when to stop |

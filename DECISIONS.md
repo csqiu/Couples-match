@@ -1629,3 +1629,48 @@ linked to the entries below. Later entries often change earlier ones; entries ma
        the rule in force (`effectiveTierARule`).
      - **Prettier** ignores Playwright's output folders, so `pnpm check` passes after a
        local e2e run.
+
+## Drags on the final list (December 2026)
+
+172. **A drag that can't change the match is not a rule, and a newer drag replaces older
+     ones** (`packages/engine/src/drags.ts`, `apps/web/src/lib/list-order.ts`). Changes
+     #113 and #136: a drag is still replayed where it was dropped, but it is no longer
+     always a rule.
+     - **Why.** Every drag became a rule (#8, #113), and rules chain: "X above Y" plus
+       "Y above Z" forces X above Z. A real list with 7 answers had five drags. Four of
+       them moved a row past rows whose order could never change the match, and three of
+       the five formed a circle with each other, so the couple had a conflict made only of
+       their own drags.
+     - **Arrangements.** When no rule orders the two pairs of a drag and a pair of their
+       box (#117) is above both by rule, the drag is an arrangement (`graph.arranged`): the
+       row is replayed where it was dropped and the readable order (#120) keeps it there,
+       but no rule is added, so it can't clash with anything. Arrangements never clash with
+       each other; the last one shows. If rules change so that the order starts to matter,
+       the same drag counts as a rule again. Nothing extra is stored: it is worked out from
+       the pins on every run, like the Tier A rule's status (#166).
+     - **A newer drag replaces older drags.** When a drag goes against a chain of rules,
+       the oldest link in the chain that exists only because of a drag is dropped
+       (`graph.supersededPins`), and again until no chain is left or a chain has no such
+       link. The couple moved this row last, so that is what they meant. Take the newer
+       drag away (Undo) and the older ones count again. A drag against an answer or a
+       built-in rule is still kept and still a conflict (#136). `proposeMove` allows the
+       move and says how many drags it replaces; the page says "This replaces an earlier
+       move of yours."
+     - **Showing it.** Each row carries how many rows it can pass going up and down with
+       the same match in every outcome (`freeSpan`, the same rule-based test). On the
+       final list:
+       - a small swap mark sits between two neighbours that can trade places;
+       - opening a row, or dragging it, puts a dashed outline on the rows it can pass, and
+         the row's details say how far it can move;
+       - while a dragged row is over one of those rows it carries "Same match either way";
+       - dropping it there says "Moved. This doesn't change where you match."
+     - **Checked** by brute force in `apps/web/src/lib/list-order.test.ts`: dragging any
+       row to either end of its free range gives the same match for every combination of
+       programs each partner could get into, adds no rule and no conflict. On the list
+       above, the conflict is gone and one of the five drags is still a rule.
+     - **Not done.** The test for an arrangement asks for a pair that is above both *by
+       rule*. The readable order also swaps rows when that pair is above both only by
+       score, so some rows shown as "either order" in a row's "why" carry no swap mark; a
+       drag across those is still a rule. Old drags without `moved_pair` are rules as
+       before.
+     - `ENGINE_VERSION` is 0.6.0: the same pins can now give a different list.

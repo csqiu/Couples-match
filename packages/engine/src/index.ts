@@ -20,6 +20,7 @@ export * from './tier-a-probes';
 export * from './equivalence';
 export * from './answers';
 export * from './tidy';
+export * from './drags';
 
 import { buildCandidates } from './candidates';
 import { findConflicts, type Conflict } from './conflicts';

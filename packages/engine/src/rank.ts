@@ -4,6 +4,7 @@
 import { isNoMatchPair } from './candidates';
 import { NRMP_RULES } from './rules';
 import { stronglyConnected } from './conflicts';
+import { dragsInTheWay } from './drags';
 import { edgeReasons, isHub, pathToLinks, shortestPath, type Graph } from './graph';
 import { NO_MATCH, type Link, type Pair, type PairId, type PartnerIndex, type Pin, type ScoreSummary } from './types';
 
@@ -142,6 +143,7 @@ export function rankPairs(g: Graph, scores: Map<PairId, ScoreSummary>, opts: Ran
     // Keys that reproduce the current order exactly; the drag then changes only what it must.
     order.forEach((u, pos) => (key[u] = -pos));
     const d = g.drags[k];
+    if (d.off) continue; // replaced by a later drag
     if (d.moved === 'higher') {
       const top = key[d.lower] + 0.5;
       if (key[d.higher] < top) {
@@ -257,7 +259,8 @@ export function explainOrder(list: RankedList, x: PairId, y: PairId, depth = 0):
   return [scoreReason];
 }
 
-export type MoveCheck = { ok: true; pin: Pin } | { ok: false; blocking: Link[] };
+/** `replaces`: how many earlier drags this move goes against and takes the place of. */
+export type MoveCheck = { ok: true; pin: Pin; replaces: number } | { ok: false; blocking: Link[] };
 
 /**
  * The couple wants `moving` above `target`. Allowed → a manual_drag pin to save.
@@ -276,9 +279,10 @@ export function proposeMove(
   const im = g.index.get(moving);
   const it = g.index.get(target);
   if (im === undefined || it === undefined) throw new Error('Unknown pair');
-  const path = shortestPath(g, it, im);
-  if (path) return { ok: false, blocking: pathToLinks(g, path) };
-  return { ok: true, pin: { higher: moving, lower: target, source: 'manual_drag', moved } };
+  // Earlier drags give way to this one (drags.ts); an answer or a built-in rule doesn't.
+  const older = dragsInTheWay(g, im, it);
+  if (!older) return { ok: false, blocking: pathToLinks(g, shortestPath(g, it, im)!) };
+  return { ok: true, pin: { higher: moving, lower: target, source: 'manual_drag', moved }, replaces: older.length };
 }
 
 export interface Inversion {

@@ -85,6 +85,7 @@ describe('final list', () => {
         source: 'manual_drag',
         moved: 'higher',
       },
+      replaces: 0,
     });
   });
 

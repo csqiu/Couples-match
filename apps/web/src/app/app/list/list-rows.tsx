@@ -24,6 +24,8 @@ export function Row({
   onPicked,
   holds,
   focused,
+  free,
+  dragNote,
 }: {
   row: ListRow;
   names: [string, string];
@@ -39,6 +41,10 @@ export function Row({
   holds?: ReactNode;
   /** Its brackets are showing. */
   focused?: boolean;
+  /** The focused or dragged row can pass this one without changing where the couple matches. */
+  free?: boolean;
+  /** Shown on the row while it is dragged ("Same match either way"). */
+  dragNote?: string | null;
 }) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: row.pairId,
@@ -55,19 +61,40 @@ export function Row({
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={cn(
         // Compact rows (bug log #45): a little less on phones, where the names stack.
-        'rounded-[14px] border px-1.5 py-1 sm:px-2 sm:py-0.5',
+        'relative rounded-[14px] border px-1.5 py-1 sm:px-2 sm:py-0.5',
         BAND_ROW[row.band],
         overLimit && 'opacity-45 grayscale',
         reach === 'out' && 'opacity-35 grayscale',
         reach === 'match' && 'ring-2 ring-action ring-offset-2 ring-offset-bg',
         focused && 'bg-surface ring-2 ring-action/55',
+        // The focused row can trade places with this one and the match stays the same.
+        free && 'outline-1 outline-offset-1 outline-action/60 outline-dashed',
         isDragging && 'relative z-10 border-action bg-surface opacity-90 shadow-glass',
       )}
       data-band={row.band}
       data-pair-id={row.pairId}
       data-over-limit={overLimit || undefined}
       data-reach={reach}
+      data-free={free || undefined}
     >
+      {row.free[0] > 0 && !isDragging ? (
+        <span
+          className="absolute -top-[9px] left-1 z-[1] flex h-4 w-4 items-center justify-center rounded-full bg-surface text-muted"
+          title="This row and the one above can go in either order. It doesn’t change where you match."
+          data-testid="free-swap"
+        >
+          <ArrowDownUp className="h-3 w-3" aria-hidden />
+          <span className="sr-only">Can swap with the row above without changing where you match.</span>
+        </span>
+      ) : null}
+      {isDragging && dragNote ? (
+        <span
+          className="absolute -top-2.5 right-3 z-[2] rounded-full bg-action px-2 py-0.5 text-[11px] font-semibold text-white shadow-glass"
+          data-testid="drag-note"
+        >
+          {dragNote}
+        </span>
+      ) : null}
       {reach === 'match' ? <p className="mb-1 ml-[4.25rem] text-xs font-semibold text-accent">You match here</p> : null}
       <div className="grid grid-cols-[2.25rem_1.5rem_minmax(0,1fr)_auto] items-center gap-x-2 sm:grid-cols-[2.5rem_1.5rem_minmax(0,1fr)_11.5rem] sm:gap-x-3">
         <span className="text-right font-mono text-[15px] font-semibold tabular-nums text-plum-deep">

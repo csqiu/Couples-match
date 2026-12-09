@@ -5,6 +5,7 @@
 import { effectiveComparisons } from './answers';
 import { isNoMatchPair, pairId } from './candidates';
 import { DOMINANCE_BAND_RANK } from './geo';
+import { addDrag } from './drags';
 import { effectiveTierARule, tierAEvidence, tierARuleStatus, tierATest, type TierARuleStatus } from './tier-a';
 import {
   NO_MATCH,
@@ -47,7 +48,14 @@ export interface Graph {
    * Manual drags that say which pair was moved, in the order they were made. rank.ts
    * replays them one by one so each pair lands where it was dropped.
    */
-  drags: Array<{ higher: number; lower: number; moved: 'higher' | 'lower' }>;
+  drags: Array<{ higher: number; lower: number; moved: 'higher' | 'lower'; pin: number; off?: boolean }>;
+  /**
+   * Drags between two pairs whose order can't change the match (drags.ts). They are
+   * replayed, and the readable order keeps them, but they are not rules.
+   */
+  arranged: Array<{ higher: number; lower: number }>;
+  /** Drags replaced by a later drag that went against them (indices into input.pins). */
+  supersededPins: number[];
   /** Edges that exist only because of drags: edge key → index of the first drag that adds it. */
   dragStage: Map<number, number>;
   /** Lazily computed strongly connected components (see conflicts.ts). */
@@ -80,6 +88,8 @@ function createGraph(pairs: Pair[], settings: CoupleSettings): Graph {
     ],
     ignoredPins: [],
     drags: [],
+    arranged: [],
+    supersededPins: [],
     dragStage: new Map(),
   };
 }
@@ -353,20 +363,17 @@ export function buildConstraintGraph(pairs: Pair[], input: EngineInput): Graph {
       g.ignoredPins.push(i);
       return;
     }
-    const edge = x * g.size + y;
-    const existed = g.reasons.has(edge);
+    if (pin.source === 'manual_drag' && pin.moved) {
+      addDrag(g, x, y, pin, i);
+      return;
+    }
     addEdge(g, x, y, {
       kind: 'pin',
       source: pin.source,
       ...(pin.id ? { pinId: pin.id } : {}),
       ...(pin.comparisonId ? { comparisonId: pin.comparisonId } : {}),
     });
-    if (pin.source === 'manual_drag' && pin.moved) {
-      if (!existed) g.dragStage.set(edge, g.drags.length);
-      g.drags.push({ higher: x, lower: y, moved: pin.moved });
-    } else {
-      g.dragStage.delete(edge);
-    }
+    g.dragStage.delete(x * g.size + y);
   });
 
   return g;

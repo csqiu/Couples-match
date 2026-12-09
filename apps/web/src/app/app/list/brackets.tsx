@@ -235,3 +235,16 @@ export function HoldsText({
     </div>
   );
 }
+
+/** In a row's details: how far it can move without changing where the couple matches. */
+export function FreeText({ free: [up, down] }: { free: [number, number] }) {
+  if (!up && !down) return null;
+  const rows = (n: number) => `${n} ${n === 1 ? 'row' : 'rows'}`;
+  const range = up && down ? `up ${rows(up)} or down ${rows(down)}` : up ? `up ${rows(up)}` : `down ${rows(down)}`;
+  return (
+    <p className="text-xs text-muted" data-testid="free-text">
+      You can move it {range} (the dashed rows) and you would match the same way. A move like that is not saved as a
+      rule.
+    </p>
+  );
+}
