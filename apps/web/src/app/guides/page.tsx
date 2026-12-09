@@ -12,19 +12,6 @@ export const metadata: Metadata = {
 export default function GuidesIndex() {
   return (
     <main id="main" tabIndex={-1} className="mx-auto max-w-3xl py-10 outline-none sm:py-14">
-      <a
-        href={BRAND.instagramUrl}
-        target="_blank"
-        rel="noreferrer"
-        className="group glass mb-8 flex items-center justify-between gap-3 px-5 py-3 text-sm transition-colors duration-150 hover:bg-glass-strong"
-        data-testid="guides-instagram"
-      >
-        <span>
-          Want more tips and explanations? Follow us on Instagram,{' '}
-          <span className="font-semibold">{BRAND.instagramHandle}</span>.
-        </span>
-        <ArrowRight className="h-4 w-4 shrink-0 text-muted group-hover:text-text" aria-hidden />
-      </a>
       <h1 className="page-title">Guides</h1>
       <p className="mt-3 max-w-2xl text-muted">
         How the Couples Match reads your list, why couples lists are hard to get right, and how to use Pairwise to build
@@ -46,6 +33,19 @@ export default function GuidesIndex() {
           </li>
         ))}
       </ul>
+      <a
+        href={BRAND.instagramUrl}
+        target="_blank"
+        rel="noreferrer"
+        className="group glass mt-8 flex items-center justify-between gap-3 px-5 py-3 text-sm transition-colors duration-150 hover:bg-glass-strong"
+        data-testid="guides-instagram"
+      >
+        <span>
+          Want more tips and explanations? Follow us on Instagram,{' '}
+          <span className="font-semibold">{BRAND.instagramHandle}</span>.
+        </span>
+        <ArrowRight className="h-4 w-4 shrink-0 text-muted group-hover:text-text" aria-hidden />
+      </a>
     </main>
   );
 }
