@@ -1,6 +1,5 @@
 {
   "name": "why-couples-match",
-  "shapes": ["tall", "square", "wide"],
   "count": 12,
   "script": "Thinking about couples matching, but not sure it's for you? Whether you're married, engaged, or dating a year, it's worth considering. A lot of people think that couples matching means making sure you end up in the same city. It's actually a lot more flexible than that. In the couples match, each line in your rank list is a pair: one program for you and one for your partner. The match gives you the highest pair on your list that works out for both of you. Understanding the algorithm, you can set up your preferences to depend on theirs. If your partner could end up in Boston, you want Boston. If they could end up in Chicago, you want Chicago. And if you would rather go to your dream program no matter where your partner matches, you can do that too. How much you prioritize being together is up to you. A little, a lot, or somewhere in between. You can also list every outcome you would have ranked on your own, so matching as a couple doesn't have to leave you worse off than applying as individuals. The hard part is putting your list together accurately. That's what Pairwise is for. You each rank your programs, answer this or that questions, and it builds a list that's true to what you both want. Check it out for free at getpairwise.app.",
   "hold": 3,

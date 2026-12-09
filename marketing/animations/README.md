@@ -123,7 +123,8 @@ Not built yet: the logo-through-the-looks and tower scenes (see `SPEC.md`).
 
 A storyboard plays in three shapes: tall (1080 × 1920), square (1080 × 1080) and wide
 (1920 × 1080). Add `--shape square`, `--shape tall,wide` or `--shape all` to `render.mjs`
-or `make.mjs`, or put `"shapes": ["tall", "wide"]` in the storyboard. Files for square and
+or `make.mjs`, or put `"shapes": ["tall", "wide"]` in the storyboard. Each shape is a full render, so make
+one shape at a time: ask which one is wanted first. Files for square and
 wide get the shape in their name (`name-wide.mp4`). To preview one in a browser, add
 `&shape=wide` to the `board.html` address.
 
