@@ -11,7 +11,7 @@
       ["Penn", 39.95, -75.19]
     ]
   ],
-  "script": "Here's something about the couples match that surprises almost everyone. Meet a couple. One is applying in internal medicine: Stanford first, NYU second. The other is applying in pediatrics: NYU first, Penn second. Their top choice as a couple is easy. Both at NYU, together. Further down the list, they get stuck. Which goes higher: Stanford and NYU, across the country from each other but each at their number one? Or NYU and Penn, a train ride apart? They could argue about this for an hour. Here's the thing: it doesn't matter. Think about when that choice would come up. Both pairs would have to be possible. So Stanford and NYU medicine would both take the first partner, and NYU pediatrics and Penn would both take the second. But then NYU and NYU is possible too. And that's already at the top of their list. They'd match there, every time. So whichever order they pick for those two rows, the result is the same. A couple with ten programs each has a hundred pairs to rank. A lot of those orders work like this one. They feel like big decisions, and they can't change where you match. Pairwise works out which comparisons matter, and only asks you those. The rest it marks, so you know you can stop worrying about them. Spend your time on the choices that count.",
+  "script": "This is the first in a multi-part series where I dive into some of the nuances of the couples match. This one might surprise most people. Meet a couple. One is applying into internal medicine: Stanford first, NYU second. The other is applying in pediatrics: NYU first, Penn second. Their top choice as a couple is easy. Both at NYU, together. Further down the list, they get stuck. Which goes higher: Stanford and NYU, across the country from each other but still at their number one? Or NYU and Penn, a train ride apart? They could argue about this for an hour. Here's the thing: it doesn't matter. Think about when that choice would come up. Both pairs would have to be possible. So Stanford and NYU medicine would both take the first partner, and NYU pediatrics and Penn would both take the second. But then NYU and NYU is possible too. And that's already at the top of their list. They'd match there, every time. So whichever order they pick for those two rows, the result is the same. A couple with ten programs each has a hundred pairs to rank. A lot of those orders work like this one. They feel like big decisions, but they can't change where you match. Pairwise works out which comparisons matter, and only asks you those. The rest it marks, so you know you can stop worrying about them. Spend your time on the choices that count. It's free to use at getpairwise.app.",
   "hold": 3,
   "mix": {
     "voice": -4,
@@ -19,9 +19,9 @@
   },
   "scenes": [
     {
-      "scene": "card",
-      "from": "Here's something",
-      "text": ["The couples match", "has a surprise."]
+      "scene": "opener",
+      "from": "This is the first",
+      "text": "Sometimes, order doesn't matter"
     },
     {
       "scene": "couple",
@@ -75,7 +75,7 @@
       "from": "A couple with ten",
       "pins": {
         "many": "A lot of those orders",
-        "cant": "and they can't change"
+        "cant": "but they can't change"
       }
     },
     {
@@ -90,7 +90,9 @@
     {
       "scene": "ending",
       "from": "Spend your time",
-      "tagline": "Spend time where it counts."
+      "pins": {
+        "address": "It's free to use"
+      }
     }
   ]
 }

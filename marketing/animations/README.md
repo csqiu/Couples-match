@@ -115,11 +115,12 @@ node marketing/animations/render.mjs example-short
 | `swap` | Two lines trade places back and forth while the match under them stays the same | `label`, `same` | `swap`, `same` |
 | `hundred` | A 10 × 10 grid of pairs; some get tied two by two with an "=" | `side`, `says`, `after` | `grid`, `many`, `cant` |
 | `skip` | A this-or-that question is stamped "Skipped"; the two lines get a tag | `ask`, `stamp`, `tag`, `after` | `ask`, `skip`, `mark`, `calm` |
+| `opener` | The title card of a clip in a series: a small logo, then the title | `text`, `small`, `length` | `title` |
 
 The pairs are one shared cast (`scenes/world.js`) that every scene moves in turn, so a pair
 can travel from the grid to the list to the logo. The scenes from `stages` down
 draw their own circles with the helpers in `scenes/kit.js` and do not use the cast; a title
-without a step number (`"title": { "word": …, "sub": … }`) is fine. The last six are for `boards/order-doesnt-matter.json`, which sets `"count": 2` and its own
+without a step number (`"title": { "word": …, "sub": … }`) is fine. The six before `opener` are for `boards/order-doesnt-matter.json`, which sets `"count": 2` and its own
 `"programs"`; they take the three list lines of that example from the two partners' first two
 programs (`kit.trio`). `board.js` explains what a scene file has to provide. `3g-steps-voiced` was first built by hand on top of `3e-steps-full.js`;
 the storyboard version matches it frame for frame.
