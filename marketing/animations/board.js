@@ -97,11 +97,14 @@
           style: `left:0;width:${shape.title.w}px;display:flex;justify-content:center;align-items:center;gap:28px;white-space:nowrap`,
         },
         [
-          h('span.mono', {
-            text: T.n,
-            style:
-              'width:92px;height:92px;border-radius:50%;background:var(--action);color:var(--action-fg);font-size:50px;font-weight:600;display:flex;align-items:center;justify-content:center',
-          }),
+          // A title can go without a step number.
+          T.n == null
+            ? null
+            : h('span.mono', {
+                text: T.n,
+                style:
+                  'width:92px;height:92px;border-radius:50%;background:var(--action);color:var(--action-fg);font-size:50px;font-weight:600;display:flex;align-items:center;justify-content:center',
+              }),
           h('span.display', { text: T.word, style: 'font-size:112px;font-weight:700' }),
         ],
       );

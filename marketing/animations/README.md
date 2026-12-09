@@ -102,9 +102,18 @@ node marketing/animations/render.mjs example-short
 | `list` | The top pairs become the finished list | `rows` | `rows` |
 | `ending` | The top pair becomes the logo; tagline and address | `tagline`, `address` | `logo`, `address` |
 | `card` | Plain words, for a sentence with no picture yet | `text`, `small`, `length` | `shown` |
+| `stages` | A pair for each stage of a relationship; closer couples overlap more | `stages`, `close` | `rows`, `look` |
+| `myth` | A pair shut in a "same city" ring; the ring breaks and they sit at any distance | `before`, `after` | `flex` |
+| `lines` | A rank list where each line is a pair; the match reads down to the first that works | `pairs`, `match`, `found` | `pairs`, `scan`, `match` |
+| `follow` | Your partner lands in a city and you follow, twice; then you keep a dream program | `places`, `dream`, `rules` | `first`, `second`, `dream` |
+| `dial` | A slider from "a little" to "a lot" moves the pair apart or together | `ask`, `stops` | `little`, `lot`, `between` |
+| `kept` | Two solo lists become the sides of a grid with a pair in every cell | `count`, `after` | `merge`, `all` |
+| `build` | A messy pile of list lines straightens into a numbered list as three steps light up | `rows`, `worry`, `steps` | `help`, `rank`, `questions`, `list` |
 
 The pairs are one shared cast (`scenes/world.js`) that every scene moves in turn, so a pair
-can travel from the grid to the list to the logo. `board.js` explains what a scene file
+can travel from the grid to the list to the logo. The last seven scenes in the table
+draw their own circles with the helpers in `scenes/kit.js` and do not use the cast; a title
+without a step number (`"title": { "word": …, "sub": … }`) is fine. `board.js` explains what a scene file
 has to provide. `3g-steps-voiced` was first built by hand on top of `3e-steps-full.js`;
 the storyboard version matches it frame for frame.
 
