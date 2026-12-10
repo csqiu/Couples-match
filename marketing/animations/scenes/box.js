@@ -2,7 +2,9 @@
 // second partner's. The two pairs in question light up; if both are possible, each
 // partner can get either program, so the corner pair is possible too, and it is already
 // higher on the list.
-// Parameters: says (the four lines under the grid, in order), after (the closing line).
+// Parameters: says (the four lines under the grid, in order), after (the closing line),
+// corner ([row, column] of the pair that is higher on the list, default [1, 0]; the two
+// pairs in question are the ones next to it), ticks (false leaves the headers unticked).
 (() => {
   const { h, put, p, E, lerp, clamp, win, penta, kit } = PW;
   const CX = [390, 710];
@@ -20,7 +22,10 @@
     const ABOVE = 12.9;
     const MATCH = 15.4;
     const P = world.PROGRAMS.map((list) => list.map((x) => x[0]));
-    const names = kit.trio(world);
+    const [cr, cc] = params.corner ?? [1, 0];
+    const ticks = params.ticks ?? true;
+    const pairAt = (r, c) => [P[0][r], P[1][c]];
+    const names = { top: pairAt(cr, cc), a: pairAt(1 - cr, cc), b: pairAt(cr, 1 - cc) };
     const says = params.says ?? [
       'Say both pairs are possible.',
       `Partner 1 can get ${P[0][0]} or ${P[0][1]}.`,
@@ -63,7 +68,14 @@
           }),
         );
         stage.append(el);
-        cells.push({ r, c, el, pair: kit.pair(stage, 72), asked: r === c, corner: r === 1 && c === 0 });
+        cells.push({
+          r,
+          c,
+          el,
+          pair: kit.pair(stage, 72),
+          asked: (r === cr) !== (c === cc),
+          corner: r === cr && c === cc,
+        });
       }
     const lines = says.map((text) => kit.line(stage, text, 'font-size:46px'));
     const list = [
@@ -91,10 +103,10 @@
           list2.forEach(({ el, mark }, i) => {
             const u = p(lt, GRID + i * 0.12 + side * 0.2, 0.45, E.outBack);
             const T = (side ? COLS : ROWS) + 0.2 + i * 0.5;
-            const bump = 1 + 0.08 * Math.sin(clamp((lt - T) / 0.4) * Math.PI);
+            const bump = 1 + (ticks ? 0.08 : 0) * Math.sin(clamp((lt - T) / 0.4) * Math.PI);
             if (side) put(el, CX[i], 606, clamp(u * 2) * out, lerp(0.7, 1, u) * bump);
             else put(el, 80, CY[i] + 68, clamp(u * 2) * out, lerp(0.7, 1, u) * bump);
-            mark.style.transform = `scale(${p(lt, T, 0.3, E.outBack).toFixed(3)})`;
+            mark.style.transform = `scale(${(ticks ? p(lt, T, 0.3, E.outBack) : 0).toFixed(3)})`;
           }),
         );
         cells.forEach((K) => {
@@ -136,7 +148,7 @@
         for (let d = 0; d < 3; d++) cue(GRID + 0.6 + d * 0.12, 'pop', penta(3 + d), 0.18);
         cue(PAIRS, 'wood', 420, 0.28);
         cue(PAIRS + 0.5, 'wood', 470, 0.28);
-        [ROWS, COLS].forEach((T, side) =>
+        (ticks ? [ROWS, COLS] : []).forEach((T, side) =>
           [0, 1].forEach((i) => cue(T + 0.2 + i * 0.5, 'tick', 1100 + i * 200, 0.22, { pan: side ? 0.3 : -0.3 })),
         );
         cue(CORNER, 'note', penta(6), 0.42, { tau: 0.7 });

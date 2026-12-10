@@ -1,0 +1,108 @@
+{
+  "name": "same-list",
+  "count": 3,
+  "programs": [
+    [
+      ["Stanford", 37.43, -122.17],
+      ["NYU", 40.74, -73.97],
+      ["Penn", 39.95, -75.19]
+    ],
+    [
+      ["NYU", 40.74, -73.97],
+      ["Penn", 39.95, -75.19],
+      ["Stanford", 37.43, -122.17]
+    ]
+  ],
+  "script": "This is part two of a series on the nuances of the couples match. Last time, I showed that the order of two rows on your list sometimes can't change your match. Let's take that further. Same couple, with three programs each this time. That's nine pairs. One of them builds the list like this: my first choice with each of yours, in your order. Then my second choice with each of yours. Then my third. The other builds it the opposite way: your first choice with each of mine, then your second, then your third. The two lists look nothing alike. After the first row, almost every pair is in a different place. You'd think they have to pick one. They don't. Run the match on either list and they land on the same pair, every time. Here's why. Wherever the two lists disagree, it's about two pairs where one is better for me and the other is better for you. And both lists already have a row above those two, with my better program and your better program together. If both pairs are possible, that row is possible too, and you'd match there instead. So as far as the match is concerned, these are the same list. Pairwise knows which differences are real. It shows your list in an order that's easy to read, and tells you which rows could go either way. Give it a try at getpairwise.app.",
+  "hold": 3,
+  "mix": {
+    "voice": -4,
+    "effects": -9
+  },
+  "scenes": [
+    {
+      "scene": "opener",
+      "from": "This is part two",
+      "text": "Different lists, same match"
+    },
+    {
+      "scene": "couple",
+      "from": "Let's take that further",
+      "brief": true,
+      "specialties": ["Internal medicine", "Pediatrics"],
+      "note": "3 × 3 = 9 pairs",
+      "title": {
+        "word": "Same couple",
+        "sub": "Three programs each this time."
+      },
+      "pins": {
+        "first": "Same couple",
+        "note": "That's nine pairs"
+      }
+    },
+    {
+      "scene": "two-ways",
+      "from": "One of them builds",
+      "pins": {
+        "a1": "my first choice with each of yours",
+        "a2": "Then my second choice",
+        "a3": "Then my third",
+        "b1": "your first choice with each of mine",
+        "b2": "then your second",
+        "b3": "then your third"
+      }
+    },
+    {
+      "scene": "side-by-side",
+      "from": "The two lists look",
+      "pins": {
+        "lines": "After the first row",
+        "pick": "You'd think"
+      }
+    },
+    {
+      "scene": "run",
+      "from": "They don't",
+      "pins": {
+        "run": "Run the match"
+      }
+    },
+    {
+      "scene": "box",
+      "from": "Here's why",
+      "corner": [0, 0],
+      "ticks": false,
+      "title": {
+        "word": "Here's why",
+        "sub": "Take two pairs the lists disagree on."
+      },
+      "says": [
+        "The lists disagree on these two.",
+        "One is better for Partner 1.",
+        "The other is better for Partner 2.",
+        "Stanford + NYU is above both."
+      ],
+      "after": "They'd match there instead.",
+      "pins": {
+        "pairs": "it's about two pairs",
+        "rows": "one is better for me",
+        "cols": "and the other is better",
+        "corner": "And both lists already",
+        "above": "with my better program",
+        "match": "and you'd match there"
+      }
+    },
+    {
+      "scene": "tidy",
+      "from": "So as far as",
+      "pins": {
+        "pairwise": "Pairwise knows",
+        "tags": "and tells you which rows"
+      }
+    },
+    {
+      "scene": "ending",
+      "from": "Give it a try"
+    }
+  ]
+}

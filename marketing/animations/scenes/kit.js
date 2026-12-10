@@ -47,10 +47,11 @@
     },
     /**
      * One line of a couple's list: a card with a number, a pill for each partner and a
-     * badge on the right (hidden until a scene scales it up). k scales the whole line.
+     * badge on the right (hidden until a scene scales it up). k scales the whole line; w and
+     * font set its width and the pills' text size.
      * Returns { el, badge, pills, w, h, slots }; slots are where the two pills sit inside el.
      */
-    row(stage, names, { k = 1, num = '', w = 940 * k } = {}) {
+    row(stage, names, { k = 1, num = '', w = 940 * k, font = 36 * k } = {}) {
       const H = 148 * k;
       const pw = (w - 258 * k) / 2;
       const slots = [0, 1].map((side) => ({ x: 118 * k + side * (pw + 50 * k), y: 32 * k, w: pw, h: 84 * k }));
@@ -61,7 +62,7 @@
       const pills = slots.map((at, side) =>
         h(`div.pill.row${side + 1}.c${side + 1}`, {
           text: names[side],
-          style: `position:absolute;left:${at.x}px;top:${at.y}px;width:${at.w}px;height:${at.h}px;box-sizing:border-box;justify-content:center;font-size:${36 * k}px`,
+          style: `position:absolute;left:${at.x}px;top:${at.y}px;width:${at.w}px;height:${at.h}px;box-sizing:border-box;justify-content:center;font-size:${font}px`,
         }),
       );
       const el = h(
@@ -84,6 +85,22 @@
       );
       stage.append(el);
       return { el, badge, pills, w, h: H, slots };
+    },
+    /** A straight bar from point a to point b. show(o, u) draws the first u of it at opacity o. */
+    bar(stage, a, b, style = '') {
+      const len = Math.hypot(b.x - a.x, b.y - a.y);
+      const angle = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+      const el = h('div.abs', {
+        style: `width:${len.toFixed(1)}px;height:5px;margin-top:-2.5px;border-radius:3px;background:var(--action);transform-origin:0 50%;${style}`,
+      });
+      stage.append(el);
+      return {
+        el,
+        show(o, u = 1) {
+          put(el, a.x, a.y, o, 1, angle);
+          el.style.clipPath = `inset(0 ${((1 - u) * 100).toFixed(1)}% 0 0)`;
+        },
+      };
     },
     /** The three lines of the "order doesn't matter" example: the top pair and the two in question. */
     trio(world) {
