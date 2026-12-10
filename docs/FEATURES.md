@@ -181,14 +181,15 @@ Worker (`apps/web/src/lib/engine.worker.ts`, #65). Try it with `pnpm engine:cli`
 | `scoring.ts`, `features.ts` | Soft layer: pair scores from the model parameters | #6–7, #16 |
 | `learning.ts`, `posterior.ts`, `rng.ts` | Learning trade-offs from answers (Bayesian, seeded) | #17–18, #22, #26 |
 | `answers.ts` | Which answers count | #8–9, #118 |
-| `questions.ts` | Which "this or that" question to ask next, and when to stop | #20–21, #23–24, #112, #165 |
+| `questions.ts` | Which "this or that" question to ask next | #20–21, #23–24, #112, #165 |
+| `stopping.ts` | List confidence and when to stop | #165, #173 |
 | `conflicts.ts`, `text.ts` | Finding circles and rule breaks; plain-language explanations | #9–10, #15 |
 | `rank.ts` | Producing the list and explaining each position | #10, #19 |
 | `tidy.ts`, `equivalence.ts` | Readable list order that matches the same way; rows that can't matter | #117, #120 |
 | `drags.ts` | Which drags are rules: not those that can't change the match; a newer drag replaces older ones | #172 |
 | `rules.ts`, `fees.ts`, `defaults.ts` | NRMP numbers (limits, fees) and every tunable default | #1, #14, #76 |
 
-**Tests:** `packages/engine/test/` (`engine.test.ts`, `learning.test.ts`, `list-shape.test.ts`, `equivalence.test.ts`, `answers-and-spacing.test.ts`, `question-choice.test.ts`, `tier-a.test.ts`, `drags.test.ts`). Benchmarks in `packages/engine/src/bench/`: `packages/engine/src/bench/run.ts` (learning), `packages/engine/src/bench/window.ts` (question choice, window and stopping), `packages/engine/src/bench/tier-a.ts` (Tier A probes), `packages/engine/src/bench/scale.ts` (speed), `packages/engine/src/bench/fuzz.ts` (the engine's promises).
+**Tests:** `packages/engine/test/` (`engine.test.ts`, `learning.test.ts`, `list-shape.test.ts`, `equivalence.test.ts`, `answers-and-spacing.test.ts`, `question-choice.test.ts`, `tier-a.test.ts`, `drags.test.ts`). Benchmarks in `packages/engine/src/bench/`: `packages/engine/src/bench/run.ts` (learning), `packages/engine/src/bench/window.ts` (question choice and window), `packages/engine/src/bench/stopping.ts` (stopping rules compared), `packages/engine/src/bench/tier-a.ts` (Tier A probes), `packages/engine/src/bench/scale.ts` (speed), `packages/engine/src/bench/fuzz.ts` (the engine's promises).
 
 ## Program data
 

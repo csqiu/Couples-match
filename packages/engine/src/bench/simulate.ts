@@ -16,8 +16,9 @@ import { buildConstraintGraph } from '../graph';
 import type { TierARuleStatus } from '../tier-a';
 import { hardClosure, mustRankAbove } from '../closure';
 import { LATENT_DIM, fitModel, latentDim, latentToParams, priorPosterior } from '../learning';
-import { allOpenQuestions, learningStatus, nextQuestions, type EasyMode } from '../questions';
-import { rankPairs } from '../rank';
+import { allOpenQuestions, nextQuestions, type EasyMode } from '../questions';
+import { learningStatus } from '../stopping';
+import { rankPairs, type RankedList } from '../rank';
 import { createRng } from '../rng';
 import { scorePairs } from '../scoring';
 import type {
@@ -27,6 +28,7 @@ import type {
   ModelLayout,
   ModelParams,
   PairId,
+  Posterior,
   ProgramInfo,
   RankEntry,
   Tier,
@@ -166,6 +168,8 @@ export interface SimulationOptions {
   tierAProbes?: boolean;
   /** Question window in list positions. Default: the engine's own (QUESTION_WINDOW). */
   window?: number;
+  /** Called before each question (and once after the last answer) with the engine's state. */
+  observe?: (state: { q: number; list: RankedList; posterior: Posterior; comparisons: Comparison[] }) => void;
 }
 
 export interface SimulationResult {
@@ -179,8 +183,8 @@ export interface SimulationResult {
   answered: number;
   /** Answers given when the engine first said "done" (null: not within `questions`). */
   doneAt: number | null;
-  /** Same, with the stopping rule looking at the whole list (up to LIST_ROWS rows). */
-  doneAtWholeList: number | null;
+  /** Relevant τ over the top `topK` at that moment: how right the list was when "done" fired. */
+  relevantAtDone: number | null;
   /** τ and relevant τ over the true top LIST_ROWS rows. */
   listTauByQuestion: number[];
   listRelevantByQuestion: number[];
@@ -219,7 +223,6 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
   const tauByQuestion: number[] = [];
   const relevant: number[] = [];
   let doneAt: number | null = null;
-  let doneAtWholeList: number | null = null;
   let poolSize = 0;
   let hardAnswers = 0;
   const listTau: number[] = [];
@@ -253,7 +256,7 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
     listTau.push(kendallTau(trueOrder, list.position, LIST_ROWS));
     listRelevant.push(kendallTauRelevant(trueOrder, list.position, LIST_ROWS));
     if (doneAt === null && learningStatus(list, posterior, comparisons).done) doneAt = q;
-    if (doneAtWholeList === null && learningStatus(list, posterior, comparisons, LIST_ROWS).done) doneAtWholeList = q;
+    opts.observe?.({ q, list, posterior, comparisons });
     tierA = answered.tierA;
     if (q === 0) poolSize = allOpenQuestions(list, posterior, { window, easy }).length;
     if (q === questions) break;
@@ -285,7 +288,7 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
     relevantByQuestion: relevant,
     answered: comparisons.length,
     doneAt,
-    doneAtWholeList,
+    relevantAtDone: doneAt === null ? null : relevant[doneAt],
     listTauByQuestion: listTau,
     listRelevantByQuestion: listRelevant,
     poolSize,

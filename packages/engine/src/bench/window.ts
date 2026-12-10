@@ -1,7 +1,8 @@
 /**
  * Question-choice benchmark (DECISIONS.md #165): how the learner does with easy
  * comparisons first or every comparison, with a fixed or a scaled question window, at
- * several list sizes, and how many answers "done" takes.
+ * several list sizes, how many answers "done" takes and how right the list is at that moment
+ * ("done: rel tau"). Stopping rules are compared in src/bench/stopping.ts.
  *
  *   pnpm --filter @pairwise/engine exec tsx src/bench/window.ts
  *     [--programs 15,25,40] [--windows 20,30,scaled] [--questions 80] [--couples 12]
@@ -54,13 +55,12 @@ console.log(
     'done: couples',
     'done: median answers',
     'done: max',
+    'done: rel tau',
+    'done: rel tau min',
     'pick ms',
     'list rel tau',
     'list rel min',
     'random list rel',
-    'done (whole list): couples',
-    'median',
-    'max',
     'pool at start',
     'ran out of questions',
     'hard answers (mean)',
@@ -79,7 +79,7 @@ for (const n of sizes) {
       random.push(simulateCouple(input, truth, { strategy: 'random', questions, window, noise, easy }));
     }
     const done = active.map((a) => a.doneAt).filter((d): d is number => d !== null);
-    const doneAll = active.map((a) => a.doneAtWholeList).filter((d): d is number => d !== null);
+    const doneTau = active.map((a) => a.relevantAtDone).filter((d): d is number => d !== null);
     for (const q of CHECKPOINTS) {
       const at = (xs: number[]) => xs[Math.min(q, xs.length - 1)];
       const tau = active.map((a) => at(a.tauByQuestion));
@@ -101,13 +101,12 @@ for (const n of sizes) {
           `${done.length}/${couples}`,
           done.length ? median(done) : '-',
           done.length ? Math.max(...done) : '-',
+          doneTau.length ? f(mean(doneTau)) : '-',
+          doneTau.length ? f(Math.min(...doneTau)) : '-',
           mean(active.map((a) => a.pickMs)).toFixed(1),
           f(mean(active.map((a) => at(a.listRelevantByQuestion)))),
           f(Math.min(...active.map((a) => at(a.listRelevantByQuestion)))),
           f(mean(random.map((r) => at(r.listRelevantByQuestion)))),
-          `${doneAll.length}/${couples}`,
-          doneAll.length ? median(doneAll) : '-',
-          doneAll.length ? Math.max(...doneAll) : '-',
           Math.round(mean(active.map((a) => a.poolSize))),
           `${active.filter((a) => a.answered < questions).length}/${couples}`,
           mean(active.map((a) => a.hardAnswers)).toFixed(1),

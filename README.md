@@ -86,11 +86,11 @@ engine also knows how *sure* it is. It uses that to:
   when one pair is together and neither of you has to give way for the other. A question
   that sets you against each other is swapped for a simpler one that settles it whenever
   there is one. The few that are left come last, and the page marks them.
-- **Know when to stop.** "List confidence" is the share of neighbouring rows in your top
-  100 that are settled: by a rule, by one of your answers, or because the engine is at
-  least 95% sure of their order. It suggests stopping at 90%. There is no fixed number of
-  questions: you can keep going or stop early, and when nothing useful is left to ask it
-  says so.
+- **Know when to stop.** "List confidence" is how much of your top 100 the engine expects
+  to be in the right order. It only counts orderings that could change where you match.
+  Ones fixed by a rule or by one of your answers count as right. It suggests stopping at
+  98.5%. There is no fixed number of questions: you can keep going or stop early, and when
+  nothing useful is left to ask it says so.
 - **Flag answers that no longer fit.** If the engine is now more than 85% sure you'd
   answer a question the other way, it asks "Still true?" It never deletes an answer.
 
@@ -232,7 +232,8 @@ Inside `packages/engine/src`:
 | `drags.ts` | Decides which drags are rules. A drag that can't change where you match isn't one |
 | `fees.ts` | NRMP fee estimate |
 | `learning.ts` | Learns your trade-offs from your answers |
-| `questions.ts` | Picks the next question; works out list confidence and when to stop |
+| `questions.ts` | Picks the next question |
+| `stopping.ts` | Works out list confidence and when to stop |
 | `text.ts` | Turns reasons into plain English |
 | `bench/` | Simulated couples, used to measure how well the learning works |
 
