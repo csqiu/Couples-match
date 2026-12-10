@@ -31,7 +31,7 @@ export const GUIDES: Guide[] = [
   {
     slug: 'about-us',
     title: 'About Us',
-    description: 'Who we are, why we built Pairwise, and why it’s free in beta.',
+    description: 'Who we are and why we built Pairwise.',
     date: '2026-11-26',
     body: `I'm Cecil. In 2019, I talked my then-girlfriend, Arianna, into couples matching with me. As a former math major, I worked out how to build our list so that, at best, we would match closer together, and at worst, neither of us would match lower on our lists than if we had matched separately. We matched at two of our favorite programs within driving distance (Johns Hopkins plastic surgery and Penn dermatology), and today we're married with a kid. Our full story is in [Give Med School Love a Chance](${LOVE}).
 
