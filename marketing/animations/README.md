@@ -104,7 +104,7 @@ node marketing/animations/render.mjs example-short
 | `card` | Plain words, for a sentence with no picture yet | `text`, `small`, `length` | `shown` |
 | `stages` | A pair for each stage of a relationship; closer couples overlap more | `stages`, `close` | `rows`, `look` |
 | `myth` | A pair shut in a "same city" ring; the ring breaks and they sit at any distance | `before`, `after` | `flex` |
-| `lines` | A rank list where each line is a pair; the match reads down to the first that works | `pairs`, `match`, `found` | `pairs`, `scan`, `match` |
+| `lines` | A rank list where each line is a pair; the match reads down to the first that works | `pairs`, `match` (`false`: no line works and both drop off), `found`, `alone` | `pairs`, `scan`, `match`, `alone` |
 | `follow` | Your partner lands in a city and you follow, twice; then you keep a dream program | `places`, `dream`, `rules` | `first`, `second`, `dream` |
 | `dial` | A slider from "a little" to "a lot" moves the pair apart or together | `ask`, `stops` | `little`, `lot`, `between` |
 | `kept` | Two solo lists become the sides of a grid with a pair in every cell | `count`, `after` | `merge`, `all` |
@@ -124,11 +124,15 @@ node marketing/animations/render.mjs example-short
 | `tradeoff` | Two pairs side by side the ranks cannot order, each with a "?" | `rounds`, `cant`, `you` | `first`, `second`, `cant`, `you` |
 | `ripple-list` | The picked pair locks above the other with a "Rule" mark, three dials settle, many rows move | `rows`, `picked`, `other`, `after`, `dials`, `tag`, `says` | `rule`, `dials`, `move` |
 | `warmup` | The theme warm-up: fonts and colour schemes get ranked, a this-or-that, 16 looks fall into order, the top one fills the screen | `fonts`, `palettes`, `says` | `fonts`, `colours`, `ask`, `looks`, `top` |
+| `net` | A couple's list, then a dashed "safety net" block under it: each program with No Match | `pairs`, `tag`, `order`, `ensure` | `main`, `mine`, `theirs`, `order`, `ensure` |
+| `half` | One row with a program pill and a grey "No Match" pill, and the No Match code | `program`, `code`, `says`, `small` | `row`, `code` |
+| `caught` | The match reads down the list with its net and stops at one row; in the net one circle lands, the other waits | `pairs`, `stop`, `says`, `after`, `sub` | `scan`, `stop`, `after` |
+| `auto` | Pairwise adds the No Match block, a switch keeps it at the end, a checklist ticks off | `pairs`, `tag`, `switch`, `checks` | `add`, `switch`, `checks` |
 
 The pairs are one shared cast (`scenes/world.js`) that every scene moves in turn, so a pair
 can travel from the grid to the list to the logo. The scenes from `stages` down
 draw their own circles with the helpers in `scenes/kit.js` and do not use the cast; a title
-without a step number (`"title": { "word": …, "sub": … }`) is fine. The last four are for `boards/this-or-that.json`; `settled` moves the shared cast, the other three hide it. The four after `opener` are for `boards/same-list.json` (`"count": 3`; `couple` takes `brief` and `note` there, and `box` takes `corner` and `ticks`). The six before `opener` are for `boards/order-doesnt-matter.json`, which sets `"count": 2` and its own
+without a step number (`"title": { "word": …, "sub": … }`) is fine. The last four are for `boards/no-match-rows.json`. The four before them are for `boards/this-or-that.json`; `settled` moves the shared cast, the other three hide it. The four after `opener` are for `boards/same-list.json` (`"count": 3`; `couple` takes `brief` and `note` there, and `box` takes `corner` and `ticks`). The six before `opener` are for `boards/order-doesnt-matter.json`, which sets `"count": 2` and its own
 `"programs"`; they take the three list lines of that example from the two partners' first two
 programs (`kit.trio`). `board.js` explains what a scene file has to provide. `3g-steps-voiced` was first built by hand on top of `3e-steps-full.js`;
 the storyboard version matches it frame for frame.
