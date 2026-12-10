@@ -37,11 +37,12 @@ the bullet here in the same PR. If it replaces an older entry, add a row to
   odds. A question that sets the partners at odds is swapped for the shared-program
   question that settles it when there is one; the rest come last (#165). Questions whose
   answer can't change the match ("moot") are never asked (#112, #117).
-- **Stopping:** "done" means 90% of neighbouring rows in the top 100 are settled: by a
-  rule, an answer, being moot, or the model being 95% sure. There is no cap on answers,
+- **Stopping:** "list confidence" is how much of the order that matters the model expects
+  to be right, over every two rows in the top 100. Moot orderings are left out; ones fixed
+  by a rule or an answer count as right. "Done" is at 98.5%. There is no cap on answers,
   and couples can keep answering after "done". When the model is near-certain of every
-  question left, none is offered (#165). On long lists "done" can fire too early: a known
-  gap (#165).
+  question left, none is offered (#165, #173). On long lists "done" comes late or not at
+  all, because the list gets right more slowly (#173).
 - **Conflicts:** circles and rule breaks are shown, never block the list (#10), and are
   resolved with rule exceptions (#69, #118). Disagreements between partners don't count
   until settled (#9, #68). An answer set aside in a circle isn't asked about again (#170).
@@ -125,6 +126,7 @@ Entries whose main point no longer holds. Read the newer entry instead.
 | #5, #12 (part) | The hard Tier A rule always holds | It is probed, and one answer against it turns it off for that partner (#166) |
 | #113, #136 (part) | Every drag is a rule; a drag against any rule is a conflict | A drag that can't change the match is not a rule; a newer drag replaces older drags (#172) |
 | #8 | Pins come only from the `pins` input | Every counted answer is also a rule (#118) |
+| #165 (part) | "Done" when 90% of neighbouring rows in the top 100 are settled | "Done" when the model expects the top 100 to be 98.5% in order (#173) |
 | #22, #23 (part) | Any open pair within 20 rows can be asked; one calibration question trades partner against partner | Easy comparisons first, with the box shortcut (#165) |
 | #29 | 57 hand-entered seed programs | Geocoded (#83), then merged into NRMP tracks (#100–#106) |
 | #38, #49 | No Supabase project; two pieces untested | Hosted project, both pieces checked (#50) |

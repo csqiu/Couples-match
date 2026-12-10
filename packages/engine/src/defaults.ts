@@ -81,14 +81,14 @@ export const TIER_CLASH_BOOST = 1.5;
 export const IMPACT_FOCUS_TOP = 100;
 export const IMPACT_TAIL_WEIGHT = 0.25;
 /**
- * Stopping (DECISIONS.md #165): "done" when at least STOP_ADJACENT_FRACTION of neighbouring
- * rows in the top STOP_TOP are settled. A row is settled by a hard rule, an answer, being
- * moot, or the model being STOP_ORDER_CONFIDENCE sure of its order. There is no cap on
- * the number of answers.
+ * Stopping (DECISIONS.md #173): "done" when the model expects the order of the top STOP_TOP
+ * rows to be this right: its own estimate of relevant Kendall τ, over every two rows there
+ * (learningStatus in stopping.ts). There is no cap on the number of answers.
  */
-export const STOP_ORDER_CONFIDENCE = 0.95;
-export const STOP_ADJACENT_FRACTION = 0.9;
+export const STOP_EXPECTED_TAU = 0.985;
 export const STOP_TOP = 100;
+/** The model is "sure" of an order at this confidence: such a question is no longer asked. */
+export const STOP_ORDER_CONFIDENCE = 0.95;
 /**
  * When the model is at least STOP_ORDER_CONFIDENCE sure of every question left, there is
  * nothing useful to ask and no question is offered. In terms of a question's
