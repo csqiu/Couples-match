@@ -1758,3 +1758,13 @@ linked to the entries below. Later entries often change earlier ones; entries ma
        `src/bench/window.ts` prints "done: rel tau" and no longer has the "done (whole
        list)" columns. Speed (`src/bench/scale.ts`): the status takes 2–8 ms up to 40
        programs each and 23 ms at 60.
+
+174. **"Free" becomes "free in beta for the first 50 couples".** The landing page, the
+     thank-you card, the About page and the Terms no longer say Pairwise is simply free.
+     - **Why.** A paid unlock is planned (idea so far: a few programs each for free, one
+       payment per couple for the rest). Copy that promises "free" would be a broken
+       promise then.
+     - **Copy only.** Nothing counts couples or charges anyone yet. The first 50 couples
+       are to be kept free when a paywall ships.
+     - The Terms no longer call Pairwise a "free" tool, say paid features may come later,
+       and carry a new effective date. Tips still buy nothing.

@@ -97,7 +97,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
               <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-muted">
                 <li className="inline-flex items-center gap-[7px]">
                   <Heart className="h-[15px] w-[15px] text-text/75" aria-hidden />
-                  Free to use
+                  Free in beta for the first 50 couples
                 </li>
                 <li className="inline-flex items-center gap-[7px]">
                   <Lock className="h-[15px] w-[15px] text-text/75" aria-hidden />
