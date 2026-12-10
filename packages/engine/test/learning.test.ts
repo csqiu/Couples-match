@@ -11,6 +11,8 @@ import {
   hardClosure,
   hardOrdered,
   QUESTION_WINDOW,
+  STOP_EXPECTED_TAU,
+  STOP_TOP,
   allOpenQuestions,
   latentToParams,
   learningStatus,
@@ -20,6 +22,7 @@ import {
   rankPairs,
   runEngine,
   scorePairs,
+  stoppingStats,
   T,
   type Comparison,
   type EngineInput,
@@ -208,7 +211,7 @@ describe('Stopping', () => {
     const list = rankPairs(graph, scorePairs(pairs, prior, input.settings));
     const status = learningStatus(list, prior, []);
     expect(status.confidence).toBeGreaterThanOrEqual(0);
-    expect(status.confidence).toBeLessThan(0.9);
+    expect(status.confidence).toBeLessThan(STOP_EXPECTED_TAU);
     expect(status.done).toBe(false);
     // 200 answers about pairs that aren't on the list teach nothing: still not done.
     const many = Array.from({ length: 200 }, (_, i) => ({
@@ -223,26 +226,77 @@ describe('Stopping', () => {
     expect(after.done).toBe(false);
   });
 
-  it('neighbouring rows settled by an answer count as settled, even a tie the model stays unsure of', () => {
+  it('rows settled by an answer count as right, even a tie the model stays unsure of', () => {
     const input = simulatedInput(8);
     const { pairs, graph, prior } = setup(input);
     const list = rankPairs(graph, scorePairs(pairs, prior, input.settings));
     const before = learningStatus(list, prior, []);
-    // Answer "Too Close to Call" on every neighbouring pair in the top 100 that no rule orders.
+    // Answer "Too Close to Call" on every two rows in the top 100 that no rule orders.
     const closure = hardClosure(graph);
+    const top = list.order.slice(0, 100);
     const ties: Comparison[] = [];
-    for (let i = 0; i + 1 < Math.min(100, list.order.length); i++) {
-      const [u, v] = [graph.index.get(list.order[i])!, graph.index.get(list.order[i + 1])!];
-      if (!hardOrdered(closure, u, v)) {
-        ties.push({ id: `t${i}`, left: list.order[i], right: list.order[i + 1], winner: 'tie' });
+    const neighbours: Comparison[] = [];
+    top.forEach((left, i) => {
+      for (let j = i + 1; j < top.length; j++) {
+        if (hardOrdered(closure, graph.index.get(left)!, graph.index.get(top[j])!)) continue;
+        const tie = { id: `t${i}-${j}`, left, right: top[j], winner: 'tie' as const };
+        ties.push(tie);
+        if (j === i + 1) neighbours.push(tie);
       }
-    }
-    expect(ties.length).toBeGreaterThan(0);
+    });
+    expect(neighbours.length).toBeGreaterThan(0);
     // Same list and same model: only the answers differ. Near-ties can't keep "done" false.
+    const some = learningStatus(list, prior, neighbours);
+    expect(some.confidence).toBeGreaterThan(before.confidence);
     const after = learningStatus(list, prior, ties);
-    expect(after.confidence).toBeGreaterThan(before.confidence);
     expect(after.confidence).toBe(1);
     expect(after.done).toBe(true);
+  });
+
+  it('confidence is how right the model expects the list to be', () => {
+    const input = simulatedInput(8);
+    const { pairs, graph } = setup(input);
+    // A model with no uncertainty, and the list it gives: every order is as expected.
+    const sure = { particles: [hiddenParams(8)], weights: [1] };
+    const own = rankPairs(graph, scorePairs(pairs, sure, input.settings));
+    expect(learningStatus(own, sure, [])).toMatchObject({ confidence: 1, done: true });
+    // The same model looking at another model's list: it expects some rows to be wrong.
+    const other = rankPairs(graph, scorePairs(pairs, { particles: [hiddenParams(9)], weights: [1] }, input.settings));
+    expect(other.order).not.toEqual(own.order);
+    const status = learningStatus(other, sure, []);
+    expect(status.confidence).toBeLessThan(1);
+    expect(status.done).toBe(false);
+  });
+
+  it('looks at every two rows in the top 100, and each is ruled, answered, moot or open', () => {
+    const input = simulatedInput(8);
+    const { pairs, graph, prior } = setup(input);
+    const list = rankPairs(graph, scorePairs(pairs, prior, input.settings));
+    const n = Math.min(STOP_TOP, list.order.length);
+    for (const [window, expected] of [
+      [1, n - 1],
+      [n, (n * (n - 1)) / 2],
+    ]) {
+      const s = stoppingStats(list, prior, [], STOP_TOP, window);
+      expect(s.pairs).toBe(expected);
+      expect(s.ruled + s.answered + s.moot + s.open).toBe(s.pairs);
+      expect(s.openSure).toBeLessThanOrEqual(s.open);
+      expect(s.useful).toBeLessThanOrEqual(s.open);
+    }
+    expect(learningStatus(list, prior, []).confidence).toBe(stoppingStats(list, prior, [], STOP_TOP, n).expectedTau);
+  });
+
+  it('a long list is not "done" before any answer, though most neighbouring rows are settled', () => {
+    // The gap #165 left open: at 40 programs each, rules and moot orderings settle most
+    // neighbouring rows from the start, while rows further apart are still unknown.
+    const input = simulatedInput(7, 40);
+    const { pairs, graph, prior } = setup(input);
+    const list = rankPairs(graph, scorePairs(pairs, prior, input.settings), { length: 10_000 });
+    const near = stoppingStats(list, prior, [], STOP_TOP, 1);
+    expect((near.ruled + near.moot + near.openSure) / near.pairs).toBeGreaterThan(0.8);
+    const status = learningStatus(list, prior, []);
+    expect(status.confidence).toBeLessThan(0.95);
+    expect(status.done).toBe(false);
   });
 
   it('with nothing left to ask, there is no question and the list is done', () => {

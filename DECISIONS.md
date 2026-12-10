@@ -1483,6 +1483,7 @@ linked to the entries below. Later entries often change earlier ones; entries ma
        15, 0.980 / 0.984 / 0.986 at 25 and 0.966 / 0.974 / 0.981 at 40: behind 20 rows
        almost everywhere. The shortcut already reaches the trade-offs outside the window.
        `QUESTION_WINDOW` stays 20; the bench keeps `--windows scaled`.
+     - *The "done" rule in the next bullet and the known gap below are replaced by #173.*
      - **No cap on answers.** "Done" used to fire after 40 answers whatever the list looked
        like (`MAX_QUESTIONS`, removed). It now comes only from list confidence: at least
        90% of neighbouring rows in the top 100 settled. A row is settled by a rule, by a
@@ -1674,3 +1675,86 @@ linked to the entries below. Later entries often change earlier ones; entries ma
        drag across those is still a rule. Old drags without `moved_pair` are rules as
        before.
      - `ENGINE_VERSION` is 0.6.0: the same pins can now give a different list.
+
+## Stopping (December 2026)
+
+173. **"Done" when the model expects the top 100 to be 98.5% in order**
+     (`packages/engine/src/stopping.ts`, `packages/engine/src/defaults.ts`). Replaces the
+     "done" rule of #165 and closes its known gap. Benchmark:
+     `packages/engine/src/bench/stopping.ts`, 24 simulated couples per size, up to 120
+     answers, 1 in 10 answers wrong.
+     - **Why the old rule failed.** It counted neighbouring rows in the top 100 that were
+       settled, and asked for 90%. Before any answer, 15–17% of neighbouring rows are ordered
+       by a rule and 55–67% are moot (55% at 15 programs each, 67% at 25, 64% at 40). So
+       72–82% counted as settled with nothing learned, and a few lucky rows took a long
+       list over 90%. The rows the model had to order itself were the small remainder, and
+       rows further apart were not looked at. This confirms the guess in #165.
+     - **The new measure** is the model's own estimate of relevant τ (#125) over every two
+       rows in the top 100, not just neighbours. An ordering that can't change the match
+       (moot) is left out. One fixed by a rule or a counted answer is right (also Too Close
+       to Call, or an answer set aside in Conflicts, as before). Any other is worth
+       2 × p − 1, where p is how sure the model is of the order the list has. "List
+       confidence" is the average, and "done" is at 0.985 (`STOP_EXPECTED_TAU`).
+     - **It tracks how right the list is.** Real relevant τ, by the model's estimate, over
+       every answer of every couple:
+
+       | Model's estimate | 15 programs each | 25 | 40 |
+       |---|---|---|---|
+       | 0.90–0.91 | 0.884 | 0.927 | 0.882 |
+       | 0.93–0.94 | 0.933 | 0.949 | 0.928 |
+       | 0.95–0.96 | 0.953 | 0.954 | 0.936 |
+       | 0.97–0.98 | 0.963 | 0.964 | 0.966 |
+       | 0.98–0.985 | 0.972 | 0.971 | 0.976 |
+       | 0.985–0.99 | 0.977 | 0.973 | 0.984 |
+       | 0.99 and up | 0.983 | 0.983 | 0.989 |
+
+       The estimate runs about 0.01 high near the top, probably because it can't see the
+       wrong answers (1 in 10) that the list has taken as rules. That is why the bar is
+       0.985 and not 0.97.
+     - **Rules compared.** Couples "done" within 120 answers; median answers to get there;
+       relevant τ at that moment (lowest couple in brackets):
+
+       | Rule | 15 programs each | 25 | 40 |
+       |---|---|---|---|
+       | Neighbours settled ≥ 90% (#165) | 21 of 24; 55; 0.981 (0.933) | 19; 33; 0.964 (0.832) | 6; 4; 0.908 (0.680) |
+       | Same, leaving out rule-ordered and moot rows, ≥ 80% | 9; 104; 0.984 (0.966) | 2; 107; 0.990 (0.988) | 0 |
+       | Same, rows up to 20 apart, ≥ 80% | 19; 82; 0.980 (0.933) | 9; 81; 0.983 (0.957) | 0 |
+       | At most 50 useful questions left | 23; 61; 0.981 (0.930) | 20; 55; 0.978 (0.947) | 1; 48; 0.992 |
+       | At most 25 useful questions left | 18; 79; 0.981 (0.932) | 11; 66; 0.984 (0.953) | 1; 68; 0.991 |
+       | Expected τ, rows up to 20 apart, ≥ 0.95 | 24; 35; 0.975 (0.918) | 23; 46; 0.973 (0.932) | 10; 76; 0.981 (0.966) |
+       | Expected τ, top 100, ≥ 0.97 | 24; 17; 0.964 (0.915) | 24; 27; 0.961 (0.891) | 22; 56; 0.948 (0.649) |
+       | Expected τ, top 100, ≥ 0.98 | 24; 24; 0.969 (0.919) | 24; 39; 0.971 (0.932) | 17; 79; 0.966 (0.919) |
+       | **Expected τ, top 100, ≥ 0.985 (now)** | 24; 35; 0.977 (0.922) | 23; 48; 0.976 (0.940) | 10; 76; 0.981 (0.966) |
+       | Expected τ, top 100, ≥ 0.99 | 24; 50; 0.981 (0.928) | 20; 60; 0.978 (0.947) | 7; 113; 0.986 (0.972) |
+
+       On the 12 couples per size the bar was not chosen on (seeds 13–24): 12 of 12 at 15
+       programs (0.978, lowest 0.963), 12 of 12 at 25 (0.974, lowest 0.947), 4 of 12 at 40
+       (0.978, lowest 0.966).
+     - **Why not the others.** Leaving rule-ordered and moot rows out of the count fixes
+       the early "done" but almost never fires on long lists: a list always has near-equal
+       rows the model stays unsure of, and they cost nothing. Counting useful questions
+       has the same fault. Expected τ doesn't: a near-equal pair is worth about 0 either
+       way, not a failure. Expected τ over rows up to 20 apart at 0.95 does as well as the
+       top 100 at 0.985; we took the top 100 because it is the number the benchmarks
+       measure. A bar of 0.99 gains 0.004 at 15 programs for 15 more answers.
+     - **Long lists: "done" is rarer because the list is less right.** At 40 programs each
+       mean relevant τ is 0.940 after 40 answers, 0.963 after 80 and 0.970 after 120, and
+       13 of 24 couples are at 0.97 or better after 120. "Done" fires for 10 couples, at
+       0.981 on average and never below 0.966. The 14 it doesn't fire for end at 0.960. That is the
+       learner being slow on long lists, not the stopping rule; it needs its own work.
+       "Done" is not final on long lists: after it first fires at 40 programs, it holds
+       at 64% of later answers (98% at 15 programs, 92% at 25), because relevant τ itself
+       moves as answers come in.
+     - **Not tried:** asking that "done" hold for several answers in a row. The status is
+       worked out from the current list alone, and the page shows it as it is.
+     - **Kept.** No cap on answers and no minimum: "done" comes only from the list.
+       Couples can keep answering after it. "Nothing left to ask" (`ASK_MIN_UNCERTAINTY`)
+       is unchanged, and with nothing open the list is done.
+     - **On the page** "List confidence" is now this number, so it starts higher (about
+       86–91%) and "done" is at 98.5%. The words on the page are unchanged.
+     - **Files and bench.** `learningStatus` moved from `questions.ts` to `stopping.ts`,
+       with `stoppingStats` (the counts behind every rule above). `STOP_ADJACENT_FRACTION`
+       is gone. `simulateCouple` reports `relevantAtDone` and takes an `observe` hook;
+       `src/bench/window.ts` prints "done: rel tau" and no longer has the "done (whole
+       list)" columns. Speed (`src/bench/scale.ts`): the status takes 2–8 ms up to 40
+       programs each and 23 ms at 60.

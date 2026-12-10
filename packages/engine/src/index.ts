@@ -15,6 +15,7 @@ export * from './posterior';
 export * from './learning';
 export * from './closure';
 export * from './questions';
+export * from './stopping';
 export * from './tier-a';
 export * from './tier-a-probes';
 export * from './equivalence';
