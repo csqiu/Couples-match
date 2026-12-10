@@ -5,7 +5,8 @@
  *   pnpm --filter @pairwise/engine exec tsx src/bench/scale.ts
  */
 import { runEngine, type Comparison } from '../index';
-import { nextQuestions, learningStatus } from '../questions';
+import { nextQuestions } from '../questions';
+import { learningStatus } from '../stopping';
 import { simulatedInput } from './simulate';
 
 const time = <T>(f: () => T): [T, number] => {

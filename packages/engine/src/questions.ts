@@ -1,5 +1,5 @@
 /**
- * Choosing the next comparison (Section 5.6) and knowing when to stop.
+ * Choosing the next comparison (Section 5.6). Knowing when to stop is in stopping.ts.
  */
 import { hardClosure, hardOrdered, mustRankAbove, type Closure } from './closure';
 import {
@@ -10,9 +10,6 @@ import {
   CALIBRATION_SEARCH_DEPTHS,
   MOOT_CONFIDENCE,
   QUESTION_WINDOW,
-  STOP_ADJACENT_FRACTION,
-  STOP_ORDER_CONFIDENCE,
-  STOP_TOP,
   TIER_CLASH_BOOST,
   TRADEOFF_BOOST,
 } from './defaults';
@@ -412,71 +409,6 @@ export function allOpenQuestions(list: RankedList, posterior: Posterior, opts: Q
     ctx,
     candidatePairs(list, ctx, opts.window ?? QUESTION_WINDOW).map(([u, v]) => evaluate(ctx, u, v, 'active')),
   );
-}
-
-// ---------------------------------------------------------------------------
-// Stopping
-
-export interface LearningStatus {
-  /**
-   * Fraction of neighbouring rows in the top of the list whose order is settled: by a hard
-   * rule, by an answer, because it can't matter (moot), or because the model is
-   * ≥ STOP_ORDER_CONFIDENCE sure of it. Shown as "list confidence".
-   */
-  confidence: number;
-  answered: number;
-  /**
-   * True when the list is settled enough to stop (confidence ≥ STOP_ADJACENT_FRACTION).
-   * It never comes from the number of answers, and the couple may keep answering.
-   */
-  done: boolean;
-}
-
-export function learningStatus(
-  list: RankedList,
-  posterior: Posterior,
-  comparisons: Comparison[] = [],
-  /** How many rows from the top to look at. */
-  stopTop = STOP_TOP,
-): LearningStatus {
-  const g = list.graph;
-  const closure = hardClosure(g);
-  const m = posteriorMoments(posterior);
-  const top = Math.min(stopTop, list.order.length);
-  const diff = new Float64Array(posterior.layout?.dim ?? THETA_DIM);
-  const orderSure = (u: number, v: number) => {
-    const fu = pairFeatures(g.pairs[u], g.settings, posterior.layout);
-    const fv = pairFeatures(g.pairs[v], g.settings, posterior.layout);
-    for (let d = 0; d < diff.length; d++) diff[d] = fu.phi[d] - fv.phi[d];
-    const { mean, variance } = linearMoments(m, diff, fu.bonus - fv.bonus);
-    return orderConfidence(mean, variance);
-  };
-  // A swapped pair counts as above x when it is earlier in the list and the model is sure of it.
-  const adjacentSure = (c: number, x: number) =>
-    (list.position.get(g.pairs[c].id) ?? Infinity) < (list.position.get(g.pairs[x].id) ?? Infinity) &&
-    orderSure(c, x) >= MOOT_CONFIDENCE;
-  // An answered question is settled even when no rule orders it (Too Close to Call, or an
-  // answer set aside in Conflicts): it won't be asked again, so it must not hold "done" back.
-  const counted = effectiveComparisons(comparisons).counted;
-  const answeredKeys = new Set(counted.map((c) => questionKey(c.left, c.right)));
-  let sure = 0;
-  let total = 0;
-  for (let i = 0; i + 1 < top; i++) {
-    const u = g.index.get(list.order[i])!;
-    const v = g.index.get(list.order[i + 1])!;
-    total++;
-    if (
-      mustRankAbove(closure, u, v) ||
-      answeredKeys.has(questionKey(list.order[i], list.order[i + 1])) ||
-      isMootComparison(g, u, v, (c, x) => mustRankAbove(closure, c, x) || adjacentSure(c, x))
-    ) {
-      sure++;
-      continue;
-    }
-    if (orderSure(u, v) >= STOP_ORDER_CONFIDENCE) sure++;
-  }
-  const confidence = total ? sure / total : 1;
-  return { confidence, answered: counted.length, done: confidence >= STOP_ADJACENT_FRACTION };
 }
 
 /** The pin to save when the couple answers with "I'm certain" on. */
