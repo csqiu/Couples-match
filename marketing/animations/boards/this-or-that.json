@@ -1,0 +1,112 @@
+{
+  "name": "this-or-that",
+  "count": 10,
+  "script": "A hundred pairs is a lot to put in order. Here's how Pairwise does it with a few dozen questions. It starts with what you've already decided. You each rank your own programs. That alone settles a lot. If one pair is better for me, better for you, and no farther apart, it goes higher. Nobody has to ask. What's left are the real trade-offs. My number one and your number four, or my number three and your number two? Together at a program we both like less, or apart at the ones we love? Your rank lists can't answer those. Only you two can. So Pairwise shows you two pairs and asks: this or that? Each answer does two things. It becomes a rule: that pair stays above the other one. And it teaches Pairwise how you weigh your ranks, your partner's ranks, and the distance between you. So one answer moves many rows, not just two. Your ranks, plus your answers, add up to one order for the whole list. Want to try it before you enter a single program? Do the warm-up on our home page. You rank four fonts, your partner ranks four colour schemes, and you answer a few this or that questions. Two minutes later you get all sixteen looks in order, and the app wears your favourite. The warm up is free to use at getpairwise.app.",
+  "hold": 3,
+  "mix": {
+    "voice": -4,
+    "effects": -9
+  },
+  "scenes": [
+    {
+      "scene": "opener",
+      "from": "A hundred pairs",
+      "text": "How this or that builds your list",
+      "length": 4
+    },
+    {
+      "scene": "lists",
+      "from": "Here's how Pairwise",
+      "title": {
+        "n": null,
+        "word": "Start here",
+        "sub": "Each of you ranks your own programs."
+      },
+      "pins": {
+        "tidy": "It starts with"
+      }
+    },
+    {
+      "scene": "grid",
+      "from": "You each rank",
+      "title": {
+        "n": null,
+        "word": "100 pairs",
+        "sub": "Every program with every program."
+      }
+    },
+    {
+      "scene": "settled",
+      "from": "If one pair is better",
+      "pins": {
+        "fall": "Nobody has to ask"
+      }
+    },
+    {
+      "scene": "tradeoff",
+      "from": "What's left",
+      "pins": {
+        "first": "My number one",
+        "second": "Together at a program",
+        "cant": "Your rank lists can't",
+        "you": "Only you two can"
+      }
+    },
+    {
+      "scene": "this-or-that",
+      "from": "So Pairwise shows",
+      "options": [
+        [0, 3],
+        [2, 1]
+      ],
+      "pick": 1,
+      "title": {
+        "n": null,
+        "word": "This or that?",
+        "sub": "Two pairs. You pick one."
+      },
+      "pins": {
+        "picked": "this or that"
+      }
+    },
+    {
+      "scene": "ripple-list",
+      "from": "Each answer does",
+      "pins": {
+        "rule": "It becomes a rule",
+        "dials": "And it teaches",
+        "move": "So one answer"
+      }
+    },
+    {
+      "scene": "list",
+      "from": "Your ranks, plus",
+      "title": {
+        "n": null,
+        "word": "One order",
+        "sub": "Your ranks plus your answers."
+      }
+    },
+    {
+      "scene": "warmup",
+      "from": "Want to try it",
+      "pins": {
+        "fonts": "You rank four fonts",
+        "colours": "your partner ranks",
+        "ask": "and you answer",
+        "looks": "Two minutes later",
+        "top": "and the app wears"
+      }
+    },
+    {
+      "scene": "ending",
+      "from": "The warm up is free",
+      "pins": {
+        "address": {
+          "on": "The warm up is free",
+          "offset": 1.2
+        }
+      }
+    }
+  ]
+}

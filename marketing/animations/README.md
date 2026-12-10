@@ -120,11 +120,15 @@ node marketing/animations/render.mjs example-short
 | `side-by-side` | Lists A and B next to each other, a line from each pair to its place on the other list | `ask` | `lines`, `pick` |
 | `run` | The match is run on both lists for made-up outcomes; the same pair is marked on both | `outcomes`, `same`, `sub` | `run`, `last` |
 | `tidy` | The two lists become one readable list, with an "Either order" tag on rows that could swap | `tag`, `says` | `merge`, `pairwise`, `tags` |
+| `settled` | On the grid, arrows run from a pair to pairs worse for both partners; then the pairs drop into the pool | `sources`, `says`, `small` | `first`, `fall` |
+| `tradeoff` | Two pairs side by side the ranks cannot order, each with a "?" | `rounds`, `cant`, `you` | `first`, `second`, `cant`, `you` |
+| `ripple-list` | The picked pair locks above the other with a "Rule" mark, three dials settle, many rows move | `rows`, `picked`, `other`, `after`, `dials`, `tag`, `says` | `rule`, `dials`, `move` |
+| `warmup` | The theme warm-up: fonts and colour schemes get ranked, a this-or-that, 16 looks fall into order, the top one fills the screen | `fonts`, `palettes`, `says` | `fonts`, `colours`, `ask`, `looks`, `top` |
 
 The pairs are one shared cast (`scenes/world.js`) that every scene moves in turn, so a pair
 can travel from the grid to the list to the logo. The scenes from `stages` down
 draw their own circles with the helpers in `scenes/kit.js` and do not use the cast; a title
-without a step number (`"title": { "word": …, "sub": … }`) is fine. The four after `opener` are for `boards/same-list.json` (`"count": 3`; `couple` takes `brief` and `note` there, and `box` takes `corner` and `ticks`). The six before `opener` are for `boards/order-doesnt-matter.json`, which sets `"count": 2` and its own
+without a step number (`"title": { "word": …, "sub": … }`) is fine. The last four are for `boards/this-or-that.json`; `settled` moves the shared cast, the other three hide it. The four after `opener` are for `boards/same-list.json` (`"count": 3`; `couple` takes `brief` and `note` there, and `box` takes `corner` and `ticks`). The six before `opener` are for `boards/order-doesnt-matter.json`, which sets `"count": 2` and its own
 `"programs"`; they take the three list lines of that example from the two partners' first two
 programs (`kit.trio`). `board.js` explains what a scene file has to provide. `3g-steps-voiced` was first built by hand on top of `3e-steps-full.js`;
 the storyboard version matches it frame for frame.
