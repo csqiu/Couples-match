@@ -31,7 +31,7 @@ export const GUIDES: Guide[] = [
   {
     slug: 'about-us',
     title: 'About Us',
-    description: 'Who we are, why we built Pairwise, and why it’s free.',
+    description: 'Who we are, why we built Pairwise, and why it’s free in beta.',
     date: '2026-11-26',
     body: `I'm Cecil. In 2019, I talked my then-girlfriend, Arianna, into couples matching with me. As a former math major, I worked out how to build our list so that, at best, we would match closer together, and at worst, neither of us would match lower on our lists than if we had matched separately. We matched at two of our favorite programs within driving distance (Johns Hopkins plastic surgery and Penn dermatology), and today we're married with a kid. Our full story is in [Give Med School Love a Chance](${LOVE}).
 
@@ -39,7 +39,7 @@ Building that list by hand took many weeks, an Excel simulator and at least a do
 
 This is the first Match cycle with Pairwise, so expect some bumpy starts. If you run into any bugs or have suggestions, please shoot me an email at [support@getpairwise.app](mailto:support@getpairwise.app).
 
-**Pairwise is free**, and I hope to keep it that way. Your personal information and rank lists will always be kept private. It has been a labor of love and geeky joy to create this tool. If it helps you, we'd be grateful for a donation. It goes toward our daughter's birthday fund. ◡̈
+**Pairwise is free in beta testing for the first 50 couples.** Your personal information and rank lists will always be kept private. It has been a labor of love and geeky joy to create this tool. If it helps you, we'd be grateful for a donation. It goes toward our daughter's birthday fund. ◡̈
 
 [☕ Buy us a coffee](${DONATE})
 `,

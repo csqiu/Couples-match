@@ -1674,3 +1674,13 @@ linked to the entries below. Later entries often change earlier ones; entries ma
        drag across those is still a rule. Old drags without `moved_pair` are rules as
        before.
      - `ENGINE_VERSION` is 0.6.0: the same pins can now give a different list.
+
+173. **"Free" becomes "free in beta for the first 50 couples".** The landing page, the
+     thank-you card, the About page and the Terms no longer say Pairwise is simply free.
+     - **Why.** A paid unlock is planned (idea so far: a few programs each for free, one
+       payment per couple for the rest). Copy that promises "free" would be a broken
+       promise then.
+     - **Copy only.** Nothing counts couples or charges anyone yet. The first 50 couples
+       are to be kept free when a paywall ships.
+     - The Terms no longer call Pairwise a "free" tool, say paid features may come later,
+       and carry a new effective date. Tips still buy nothing.

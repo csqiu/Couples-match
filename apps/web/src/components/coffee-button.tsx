@@ -50,7 +50,7 @@ export function FloatingCoffee({ onClose, docked = false }: { onClose: () => voi
       <div className="min-w-0 leading-tight">
         <p className="font-display text-[15px] font-bold tracking-[-0.02em]">{BRAND.name}</p>
         <p className="whitespace-nowrap text-xs text-muted">
-          <span className="hidden sm:inline">Free to use. </span>Did it help?
+          <span className="hidden sm:inline">Free in beta. </span>Did it help?
         </p>
       </div>
       <CoffeeButton variant="primary" className="shrink-0" />
