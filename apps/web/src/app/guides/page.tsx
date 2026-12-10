@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { BRAND } from '@/brand';
 import { GUIDES } from '@/content/guides';
 
 export const metadata: Metadata = {
@@ -32,6 +33,19 @@ export default function GuidesIndex() {
           </li>
         ))}
       </ul>
+      <a
+        href={BRAND.instagramUrl}
+        target="_blank"
+        rel="noreferrer"
+        className="group glass mt-8 flex items-center justify-between gap-3 px-5 py-3 text-sm transition-colors duration-150 hover:bg-glass-strong"
+        data-testid="guides-instagram"
+      >
+        <span>
+          Want more tips and explanations? Follow us on Instagram,{' '}
+          <span className="font-semibold">{BRAND.instagramHandle}</span>.
+        </span>
+        <ArrowRight className="h-4 w-4 shrink-0 text-muted group-hover:text-text" aria-hidden />
+      </a>
     </main>
   );
 }
