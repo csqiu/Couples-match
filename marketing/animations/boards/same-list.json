@@ -3,38 +3,14 @@
   "count": 3,
   "programs": [
     [
-      [
-        "Stanford",
-        37.43,
-        -122.17
-      ],
-      [
-        "NYU",
-        40.74,
-        -73.97
-      ],
-      [
-        "Penn",
-        39.95,
-        -75.19
-      ]
+      ["Stanford", 37.43, -122.17],
+      ["NYU", 40.74, -73.97],
+      ["Penn", 39.95, -75.19]
     ],
     [
-      [
-        "NYU",
-        40.74,
-        -73.97
-      ],
-      [
-        "Penn",
-        39.95,
-        -75.19
-      ],
-      [
-        "Stanford",
-        37.43,
-        -122.17
-      ]
+      ["NYU", 40.74, -73.97],
+      ["Penn", 39.95, -75.19],
+      ["Stanford", 37.43, -122.17]
     ]
   ],
   "script": "This is part two of a series on the couples match. Last time, I showed that the order of two rows on your list sometimes doesn't change your match. Let's take that further. Same couple, with three programs each this time. That's nine pairs. One way to build the list is like this: my first choice with each of yours, in your order. Then my second choice with each of yours, and then my third. Another way is the opposite: your first choice with each of mine, then your second, then your third. The two lists look nothing alike. After the first row, almost every pair is in a different place. You'd think they'd have to pick one. But they don't. Run the match on either list and they land on the same pair, every time. Here's why. Wherever the two lists disagree, it's about two pairs where one is better for me and the other is better for you. And both lists already have a row above those two, with my better program and your better program together. If both pairs are possible, that row is possible too, and you'd match there instead. So as far as the match is concerned, these lists are the exact same. If you use Pairwise, you don't have to worry about whether you should build the list one way or the other. It builds the list for you based on how the algorithm sees it. Give it a try at getpairwise.app.",
@@ -53,10 +29,7 @@
       "scene": "couple",
       "from": "Let's take that further",
       "brief": true,
-      "specialties": [
-        "Internal medicine",
-        "Pediatrics"
-      ],
+      "specialties": ["Internal medicine", "Pediatrics"],
       "note": "3 × 3 = 9 pairs",
       "title": {
         "word": "Same couple",
@@ -97,10 +70,7 @@
     {
       "scene": "box",
       "from": "Here's why",
-      "corner": [
-        0,
-        0
-      ],
+      "corner": [0, 0],
       "ticks": false,
       "title": {
         "word": "Here's why",
