@@ -131,13 +131,16 @@ node marketing/animations/render.mjs example-short
 | `half` | One row with a program pill and a grey "No Match" pill, and the No Match code | `program`, `code`, `says`, `small` | `row`, `code` |
 | `caught` | The match reads down the list with its net and stops at one row; in the net one circle lands, the other waits | `pairs`, `stop`, `says`, `after`, `sub` | `scan`, `stop`, `after` |
 | `auto` | Pairwise adds the No Match block, a switch keeps it at the end, a checklist ticks off | `pairs`, `tag`, `switch`, `checks` | `add`, `switch`, `checks` |
-| `unroll` | The grid fills a row at a time, as the list is written; a strip of No Match rows; arrows for each partner's own order. Stands in for `grid` | `total`, `plus`, `solo`, `down`, `across` | `rows`, `total`, `nomatch`, `solo` |
-| `nudge` | The top of that list; one row where the programs are close moves up and is marked as the couple's choice | `top`, `moved`, `to`, `tag`, `says` | `move`, `alone`, `unless`, `choice`, `point` |
+| `expand` | Two ranked lists, then the couple's list written out a block at a time; it scrolls, then shrinks to thin bars with a No Match block | `block`, `total`, `net` | `write`, `more`, `total`, `nomatch` |
+| `same` | Each partner's own list with their solo result ringed; the match reads down the couple's list to the same two programs | `solo`, `says`, `own`, `list` | `scan`, `hit` |
+| `choice` | One row with close programs moves up; two cards, locks on the rows that stayed, then the logo | `top`, `moved`, `to`, `cards`, `tag`, `says`, `point` | `move`, `alone`, `unless`, `chose`, `point` |
+| `full` | The finished list: top rows with distances, the No Match rows, the row count | `pairs`, `count`, `says` | `count` |
+| `result` | A Match Day card with the matched pair, then a closing note and a "next video" pill | `pair`, `head`, `good`, `note`, `next` | `open`, `good`, `caveats` |
 
 The pairs are one shared cast (`scenes/world.js`) that every scene moves in turn, so a pair
 can travel from the grid to the list to the logo. The scenes from `stages` down
 draw their own circles with the helpers in `scenes/kit.js` and do not use the cast; a title
-without a step number (`"title": { "word": …, "sub": … }`) is fine. The last two are for `boards/no-worse-off.json`; `unroll` moves the shared cast and `nudge` hides it. The four before them are for `boards/no-match-rows.json`. The four before those are for `boards/this-or-that.json`; `settled` moves the shared cast, the other three hide it. The four after `opener` are for `boards/same-list.json` (`"count": 3`; `couple` takes `brief` and `note` there, and `box` takes `corner` and `ticks`). The six before `opener` are for `boards/order-doesnt-matter.json`, which sets `"count": 2` and its own
+without a step number (`"title": { "word": …, "sub": … }`) is fine. The last five are for `boards/no-worse-off.json` and do not use the cast. The four before them are for `boards/no-match-rows.json`. The four before those are for `boards/this-or-that.json`; `settled` moves the shared cast, the other three hide it. The four after `opener` are for `boards/same-list.json` (`"count": 3`; `couple` takes `brief` and `note` there, and `box` takes `corner` and `ticks`). The six before `opener` are for `boards/order-doesnt-matter.json`, which sets `"count": 2` and its own
 `"programs"`; they take the three list lines of that example from the two partners' first two
 programs (`kit.trio`). `board.js` explains what a scene file has to provide. `3g-steps-voiced` was first built by hand on top of `3e-steps-full.js`;
 the storyboard version matches it frame for frame.
