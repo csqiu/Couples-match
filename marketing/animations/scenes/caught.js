@@ -11,10 +11,10 @@
     const STOP = Math.min(params.stop ?? L.first + 3, L.rows.length - 1);
     const inNet = STOP >= L.first;
     const SCAN = 0.7;
-    const STEP = Math.min(0.32, 2.6 / Math.max(STOP, 1));
+    const STEP = Math.min(0.16, 1.6 / Math.max(STOP, 1));
     const HIT = SCAN + STOP * STEP + 0.2;
-    const AFTER = HIT + 3.4;
-    const length = params.after === null || !inNet ? HIT + 3.2 : AFTER + 3.2;
+    const AFTER = HIT + 2.2;
+    const length = params.after === null || !inNet ? HIT + 2.6 : AFTER + 2.4;
     const R = L.rows[STOP];
     const pointer = h('div.abs', {
       style:

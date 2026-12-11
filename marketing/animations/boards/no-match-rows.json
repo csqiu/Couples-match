@@ -13,7 +13,7 @@
       ["Stanford", 37.43, -122.17]
     ]
   ],
-  "script": "This is part three of a series on the couples match. Here's a mistake that can cost a partner a match they could have had. In the couples match, every row on your list is a pair. The match goes down your list and stops at the first row where both programs have room for you. But what if you don't match into any of your programs? Then the match gets to the bottom and you both go unmatched. Even if your partner would have matched on their own. It sounds like a terrible situation, but I've seen it happen, especially when one or both applicants are applying to competitive specialties. There's a fix, and a lot of couples forget about it. It's the No Match code, nine nines. So after all the rows where you match, you add the combinations of your programs with No Match for your partner, then their programs with No Match for you. It doesn't matter whose No Matches go first, as long as the programs are listed in order of your preference. This ensures that if you could have matched as an individual, you will. It's not a happy outcome. One of you has a position, and the other goes into SOAP or applies again next year. But for most couples, that beats both of you starting over. In Pairwise, we add these rows in automatically for you. In fact, we have a full checklist to make sure you avoid the most common errors that people make in the couples match. Check it out and get started today at getpairwise.app.",
+  "script": "Here's a mistake that can cost you your match. In the couples match, every row on your list is a pair. The match goes down your list and stops at the first row where both programs have room for you. But what if you don't match in any of your programs? Then the match gets to the bottom and you both go unmatched. Even if your partner would have matched on their own. It sounds like a terrible situation, but I've seen it happen, especially when one or both of you are applying to competitive specialties. There's a fix, and a lot of couples forget about it. It's the No Match code, 999, 999, 999. So after all the rows where you match, you add the combinations of your programs with No Match for your partner, and then their programs with No Match for you. It doesn't matter whose No Matches go first, as long as the programs are listed in order of your preference. This ensures that if you could have matched as an individual, you will. It's not a happy outcome. One of you has a position, and the other goes into SOAP or applies again next year. But for most couples, it beats both of you starting over. In Pairwise, we add these rows in automatically for you. In fact, we have a full checklist to make sure you avoid the most common errors that people make in the couples match. Check it out and get started today at getpairwise.app.",
   "hold": 3,
   "mix": {
     "voice": -4,
@@ -22,8 +22,9 @@
   "scenes": [
     {
       "scene": "opener",
-      "from": "This is part three",
-      "text": "Keep No Match on your list"
+      "from": "Here's a mistake",
+      "text": "Keep No Match on your list",
+      "length": 2.6
     },
     {
       "scene": "lines",
