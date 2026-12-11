@@ -1,0 +1,79 @@
+{
+  "name": "no-worse-off",
+  "count": 10,
+  "script": "A lot of couples worry that matching together will hurt their chances. Here's why it doesn't have to. Say you each have ten programs. Now expand them this way: Partner A's programs paired with each of partner B's programs in order. That's a hundred pairs, plus the rows where one of you goes unmatched. It turns out that this list works the same as applying independently. From here, we only reorder rows when it gives you and your partner a better chance at being together. In this way, you match as well as you could have as an individual, unless it was to be closer to your partner. You don't sacrifice your match outcome for your partner unless it was a sacrifice you wanted to make. And that's the point of couples matching with Pairwise. Pairwise will build the full list for you, every combination, based on the preferences that you feed it. So on match day, you'll have no regrets knowing that your outcome was as good as it could have been. There are a few caveats based on the way that the match is designed, and that's the next video. Get your list started today at getpairwise.app.",
+  "hold": 3,
+  "mix": {
+    "voice": -4,
+    "effects": -9
+  },
+  "scenes": [
+    {
+      "scene": "opener",
+      "from": "A lot of couples",
+      "text": "Couples matching is no worse than single matching",
+      "small": "Most of the time.",
+      "length": 3.4
+    },
+    {
+      "scene": "lists",
+      "from": "Here's why",
+      "title": {
+        "n": null,
+        "word": "Ten each",
+        "sub": "Each of you ranks your own programs."
+      },
+      "pins": {
+        "tidy": "Say you each have"
+      }
+    },
+    {
+      "scene": "unroll",
+      "from": "Now expand them",
+      "pins": {
+        "rows": "Partner A's programs",
+        "total": "That's a hundred pairs",
+        "nomatch": "plus the rows",
+        "solo": "It turns out"
+      }
+    },
+    {
+      "scene": "nudge",
+      "from": "From here, we only",
+      "pins": {
+        "move": "when it gives you",
+        "alone": "In this way",
+        "unless": "unless it was to be closer",
+        "choice": "You don't sacrifice",
+        "point": "And that's the point"
+      }
+    },
+    {
+      "scene": "list",
+      "from": "Pairwise will build",
+      "title": {
+        "n": null,
+        "word": "The full list",
+        "sub": "Every combination, in order."
+      }
+    },
+    {
+      "scene": "card",
+      "from": "So on match day",
+      "text": ["No regrets on Match Day."],
+      "small": "Your outcome is as good as it could have been.",
+      "length": 4.4
+    },
+    {
+      "scene": "card",
+      "from": "There are a few caveats",
+      "text": ["A few caveats."],
+      "small": "That is the next video.",
+      "length": 3.6
+    },
+    {
+      "scene": "ending",
+      "from": "Get your list started"
+    }
+  ]
+}
