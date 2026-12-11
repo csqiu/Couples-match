@@ -60,7 +60,7 @@
     {
       "scene": "card",
       "from": "So on match day",
-      "text": ["No regrets on Match Day."],
+      "text": ["No regrets", "on Match Day."],
       "small": "Your outcome is as good as it could have been.",
       "length": 4.4
     },
