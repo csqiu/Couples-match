@@ -58,9 +58,9 @@ const name = board.name;
 const ALL_SHAPES = ['tall', 'square', 'wide'];
 const asked = shapeFlag ? shapeFlag.split(',') : (board.shapes ?? ['tall']);
 const shapes = asked.includes('all') ? ALL_SHAPES : asked;
-const odd = shapes.find((s) => !ALL_SHAPES.includes(s));
+const odd = shapes.find((s) => ![...ALL_SHAPES, 'reel'].includes(s));
 if (odd) {
-  console.error(`There is no shape called "${odd}". Use tall, square, wide or all.`);
+  console.error(`There is no shape called "${odd}". Use tall, reel, square, wide or all.`);
   process.exit(1);
 }
 /** What a shape adds to a file name: nothing for tall. */

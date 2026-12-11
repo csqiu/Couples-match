@@ -27,6 +27,17 @@
   // The title moves out of the drawing: above it when square, to the left when wide.
   const SHAPES = {
     tall: { W: 1080, H: 1920, title: { x: 0, w: 1080, y: 150, scale: 1, capX: 70, capW: 940, capY: 330, capSize: 46 } },
+    // Tall, for Instagram and other apps that crop a 9:16 video: the whole drawing is
+    // shrunk into the middle 4:5 of the frame and away from the sides, so a feed preview
+    // (which cuts the top and bottom) and a tall phone (which cuts the sides) lose nothing.
+    reel: {
+      W: 1080,
+      H: 1920,
+      title: { x: 0, w: 1080, y: 276, scale: 0.86, capX: 136, capW: 808, capY: 440, capSize: 40 },
+      titled: [0, 0, 1080, 1920],
+      plain: [0, 0, 1080, 1920],
+      fixed: { s: 0.86, tx: 75.6, ty: 156 },
+    },
     square: {
       W: 1080,
       H: 1080,
@@ -56,7 +67,7 @@
     frame.classList.add('wash');
     const shapeName = new URLSearchParams(location.search).get('shape') || board.shape || 'tall';
     const shape = SHAPES[shapeName];
-    if (!shape) throw new Error(`There is no shape called "${shapeName}". Use tall, square or wide.`);
+    if (!shape) throw new Error(`There is no shape called "${shapeName}". Use tall, reel, square or wide.`);
     frame.style.width = `${shape.W}px`;
     frame.style.height = `${shape.H}px`;
     // Scenes draw on `stage`. When tall that is the frame itself; otherwise it is a
@@ -143,7 +154,8 @@
 
     // The camera, for square and wide: where each scene's band sits in the frame.
     const views = scenes.map((S) => {
-      const titled = !(S.params.title === null || !(S.title || S.params.title));
+      if (shape.fixed) return shape.fixed;
+      const titled = !(S.params.title === null || !(S.params.title || S.title));
       const [x, y, w, hgt] = titled ? shape.titled || [] : shape.plain || [];
       const [a, b] = S.frame || [430, 1890];
       const s = Math.min(hgt / (b - a), w / 1080, shape.max);

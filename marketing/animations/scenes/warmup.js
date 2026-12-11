@@ -127,7 +127,10 @@
     // The top look as the whole app.
     const full = h(
       'div.abs',
-      { style: 'left:0;top:0;width:1080px;height:1920px;background:var(--bg);color:var(--text);z-index:10' },
+      {
+        style:
+          'left:0;top:0;width:1080px;height:1920px;background:var(--bg);color:var(--text);z-index:10;box-shadow:0 0 0 400px var(--bg)',
+      },
       [
         h(
           'div',

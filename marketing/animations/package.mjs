@@ -10,7 +10,7 @@ const marks = (timeline) =>
     .filter((S, i) => i === 0 || !S.title || S.title !== timeline[i - 1].title)
     .map((S) => [S.at, S.title || S.scene]);
 
-const SIZES = { tall: [1080, 1920], square: [1080, 1080], wide: [1920, 1080] };
+const SIZES = { tall: [1080, 1920], reel: [1080, 1920], square: [1080, 1080], wide: [1920, 1080] };
 
 /** Returns { timelines: [{ file, fcpxml }], readme }: one timeline for each shape. */
 export function resolveFolder({ name, duration, fps, mix, timeline, shapes = ['tall'] }) {

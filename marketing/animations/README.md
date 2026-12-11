@@ -84,6 +84,9 @@ node marketing/animations/render.mjs example-short
 }
 ```
 
+- `--shape reel` is tall (1080 x 1920) with the whole drawing shrunk into the middle 4:5 of the
+  frame and away from the sides, for apps such as Instagram that crop a 9:16 video in previews
+  and on tall phones. Files are named `name-reel.mp4`.
 - `count` is how many programs each partner has (3 to 12).
 - `at` is the second the scene should start. `pins` name a moment inside the scene and the
   second it should happen. Leave both out and the scenes play at their natural pace.
