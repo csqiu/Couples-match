@@ -1,0 +1,70 @@
+{
+  "name": "three-catches",
+  "count": 4,
+  "script": "In the last video, I said that couples matching isn't any worse than single matching. That's true in almost every case, but there are three catches. One: the list has a limit. The NRMP caps a rank list at 300 rows. Remember that you have to include the combinations where one of you doesn't match. Once you break 300, you have to leave rows out, so which rows you drop starts to matter. Two: applying to the same program. If you're in the same specialty and you both rank the same program, you need two open spots there, not just one. A program that would take either of you might not have room for both of you, and you can end up competing with each other for the same position. Three: knock-on effects. A couple moves as a unit. When you two take a pair of spots, you can push two other people out. They bump others, and now and again that comes back around to you. So a couple's result can differ a little bit from what two separate applicants would get. Number two and three are mostly theoretical. As for number one, well, if you're fortunate to have over 300 combinations between the two of you, then I'd say you're in pretty good shape. There is a fourth way in which couples matching might be worse, and that's if you and your partner end up breaking up. Unfortunately, I can't help you there, but for those of you who want to give med school love a chance, you can get started today at getpairwise.app.",
+  "hold": 3,
+  "mix": {
+    "voice": -4,
+    "effects": -9
+  },
+  "scenes": [
+    {
+      "scene": "opener",
+      "from": "In the last video",
+      "text": "Three catches",
+      "small": "When couples matching can be worse",
+      "length": 6.7
+    },
+    {
+      "scene": "limit",
+      "from": "One: the list has a limit",
+      "pins": {
+        "cap": "The NRMP caps",
+        "table": "Remember that you have",
+        "over": "Once you break"
+      }
+    },
+    {
+      "scene": "seats",
+      "from": "Two: applying to the same",
+      "pins": {
+        "need": "you need two open spots",
+        "either": "A program that would take",
+        "both": "might not have room",
+        "compete": "and you can end up competing"
+      }
+    },
+    {
+      "scene": "knock",
+      "from": "Three: knock-on effects",
+      "pins": {
+        "unit": "A couple moves as a unit",
+        "push": "When you two take",
+        "bump": "They bump others",
+        "back": "that comes back around",
+        "differ": "So a couple's result"
+      }
+    },
+    {
+      "scene": "verdict",
+      "from": "Number two and three",
+      "pins": {
+        "one": "As for number one",
+        "good": "then I'd say"
+      }
+    },
+    {
+      "scene": "apart",
+      "from": "There is a fourth way",
+      "pins": {
+        "break": "end up breaking up",
+        "sorry": "Unfortunately",
+        "back": "but for those of you"
+      }
+    },
+    {
+      "scene": "ending",
+      "from": "you can get started"
+    }
+  ]
+}

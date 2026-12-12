@@ -136,11 +136,16 @@ node marketing/animations/render.mjs example-short
 | `choice` | One row with close programs moves up; two cards, locks on the rows that stayed, then the logo | `top`, `moved`, `to`, `cards`, `tag`, `says`, `point` | `move`, `alone`, `unless`, `chose`, `point` |
 | `full` | The finished list: top rows with distances, the No Match rows, the row count | `pairs`, `count`, `says` | `count` |
 | `result` | A Match Day card with the matched pair, then a closing note and a "next video" pill | `pair`, `head`, `good`, `note`, `next` | `open`, `good`, `caveats` |
+| `limit` | A big "300", then a table of the rows a couple needs by programs each; cells over the limit turn red | `limit`, `sizes`, `most`, `over`, `small` | `cap`, `table`, `over` |
+| `seats` | Both partners at one program: two open spots fit both; with one spot, either fits but not both | `program`, `says` | `need`, `either`, `both`, `compete` |
+| `knock` | Four programs in a ring; the couple takes two spots and the people there push on around the ring | `says` | `unit`, `push`, `bump`, `back`, `differ` |
+| `verdict` | Numbered rows; some get a tag and step back, one is picked out | `rows`, `tag`, `tagged`, `pick`, `says`, `small` | `theory`, `one`, `good` |
+| `apart` | The logo's two circles drift apart, then come back together | `says` | `break`, `sorry`, `back` |
 
 The pairs are one shared cast (`scenes/world.js`) that every scene moves in turn, so a pair
 can travel from the grid to the list to the logo. The scenes from `stages` down
 draw their own circles with the helpers in `scenes/kit.js` and do not use the cast; a title
-without a step number (`"title": { "word": …, "sub": … }`) is fine. The last five are for `boards/no-worse-off.json` and do not use the cast. The four before them are for `boards/no-match-rows.json`. The four before those are for `boards/this-or-that.json`; `settled` moves the shared cast, the other three hide it. The four after `opener` are for `boards/same-list.json` (`"count": 3`; `couple` takes `brief` and `note` there, and `box` takes `corner` and `ticks`). The six before `opener` are for `boards/order-doesnt-matter.json`, which sets `"count": 2` and its own
+without a step number (`"title": { "word": …, "sub": … }`) is fine. The last five are for `boards/three-catches.json` and the five before them for `boards/no-worse-off.json`; none of the ten uses the cast. The four before them are for `boards/no-match-rows.json`. The four before those are for `boards/this-or-that.json`; `settled` moves the shared cast, the other three hide it. The four after `opener` are for `boards/same-list.json` (`"count": 3`; `couple` takes `brief` and `note` there, and `box` takes `corner` and `ticks`). The six before `opener` are for `boards/order-doesnt-matter.json`, which sets `"count": 2` and its own
 `"programs"`; they take the three list lines of that example from the two partners' first two
 programs (`kit.trio`). `board.js` explains what a scene file has to provide. `3g-steps-voiced` was first built by hand on top of `3e-steps-full.js`;
 the storyboard version matches it frame for frame.
