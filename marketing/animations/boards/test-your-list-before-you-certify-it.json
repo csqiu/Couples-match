@@ -1,0 +1,78 @@
+{
+  "name": "test-your-list-before-you-certify-it",
+  "count": 5,
+  "script": "You've built your rank list. Now it's time to test it. Here's the simplest test there is. Pretend it's Match Day, and make up a result. Say I could have gotten into my top three programs, and you could have gotten into your second and fifth. Now read down the list. Cross out every row with a program one of us can't get. The first row left standing is where you match. Look at it. Is that what you'd want, given those options? If yes, good. If your stomach drops, your list is wrong somewhere, and it's better to find out now. Then try another one. A bad year for me. A bad year for you. A bad year for both of us. A year where we both do great, in cities far apart. Each one tests a different part of the list. When I couples-matched, I built an Excel model to do this for our list. In Pairwise, it's called Try an outcome. You tick the programs each of you could have gotten into. It dims every row that's out of reach and circles the one you'd match on. It also shows where each of you would have matched on your own, so you can see exactly what you traded to be together. Honestly, this is how you should be spending most of your time before certifying your list, because it's the best way to double check your list and build confidence that this is what you want. See for yourself at getpairwise.app.",
+  "hold": 3,
+  "mix": {
+    "voice": -4,
+    "effects": -9
+  },
+  "scenes": [
+    {
+      "scene": "opener",
+      "from": "You've built your rank list",
+      "text": "Test your list before you certify it",
+      "length": 3.4
+    },
+    {
+      "scene": "outcome",
+      "from": "Here's the simplest test",
+      "pins": {
+        "mine": "Say I could have gotten",
+        "yours": "and you could have gotten",
+        "read": "Now read down",
+        "match": "The first row left standing",
+        "ask": "Is that what you'd want",
+        "fix": "If your stomach drops"
+      }
+    },
+    {
+      "scene": "tries",
+      "from": "Then try another one",
+      "pins": {
+        "first": "A bad year for me",
+        "second": "A bad year for you",
+        "third": "A bad year for both",
+        "fourth": "A year where we both",
+        "says": "Each one tests"
+      }
+    },
+    {
+      "scene": "card",
+      "from": "When I couples-matched",
+      "text": ["My own match:", "I built a spreadsheet."],
+      "length": 3.2
+    },
+    {
+      "scene": "outcome",
+      "from": "In Pairwise, it's called",
+      "cross": false,
+      "alone": true,
+      "title": {
+        "n": null,
+        "word": "Try an outcome",
+        "sub": "On your final list in Pairwise."
+      },
+      "says": ["You match here.", "On your own: UCSF and JHU.", "See what you traded to be together."],
+      "pins": {
+        "mine": "You tick the programs",
+        "yours": "each of you could have",
+        "read": "It dims every row",
+        "match": "circles the one",
+        "ask": "It also shows where",
+        "fix": "so you can see exactly"
+      }
+    },
+    {
+      "scene": "card",
+      "from": "Honestly, this is how",
+      "text": ["Test it before", "you certify."],
+      "small": "The best double-check of your list.",
+      "length": 7
+    },
+    {
+      "scene": "ending",
+      "from": "See for yourself"
+    }
+  ]
+}
