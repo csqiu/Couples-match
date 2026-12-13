@@ -102,8 +102,8 @@ node marketing/animations/render.mjs example-short
 | `number` | The pairs drop into a pool and a big number counts up | `value`, `above`, `below`, `note` | `start`, `counted` |
 | `this-or-that` | Two pairs come up as cards, one is picked, the pool reorders | `options`, `pick` | `locked`, `asked`, `picked`, `moved` |
 | `loop` | Three pairs chase in a circle, then line up | `question`, `fixed` | `caught`, `fixed` |
-| `list` | The top pairs become the finished list | `rows` | `rows` |
-| `ending` | The top pair becomes the logo; tagline and address | `tagline`, `address` | `logo`, `address` |
+| `list` | The top pairs become the finished list; with `magic`, sparkles float across it under two captions | `rows`, `magic` | `rows`, `magic`, `math` |
+| `ending` | The top pair becomes the logo; tagline and address. `look` dresses it in a warm-up font and colour scheme | `tagline`, `address`, `look` | `logo`, `address` |
 | `card` | Plain words, for a sentence with no picture yet | `text`, `small`, `length` | `shown` |
 | `stages` | A pair for each stage of a relationship; closer couples overlap more | `stages`, `close` | `rows`, `look` |
 | `myth` | A pair shut in a "same city" ring; the ring breaks and they sit at any distance | `before`, `after` | `flex` |
@@ -141,6 +141,7 @@ node marketing/animations/render.mjs example-short
 | `knock` | Four programs in a ring; the couple takes two spots and the people there push on around the ring | `says` | `unit`, `push`, `bump`, `back`, `differ` |
 | `verdict` | Numbered rows; some get a tag and step back, one is picked out | `rows`, `tag`, `tagged`, `pick`, `says`, `small` | `theory`, `one`, `good` |
 | `apart` | The logo's two circles drift apart, then come back together | `says` | `break`, `sorry`, `back` |
+| `higher` | Two pairs side by side; a tick for each way the first is at least as good, then it goes above with no question | `pairs`, `checks`, `says` | `me`, `you`, `near`, `higher` |
 | `outcome` | A made-up Match Day result: ticks on what each partner could get, rows out of reach crossed out or dimmed, the first row left ringed | `can`, `rows`, `cross`, `alone`, `says` | `mine`, `yours`, `read`, `match`, `ask`, `fix` |
 | `tries` | Four more made-up results, one card each, with the row they match on | `tries`, `says` | `first`, `second`, `third`, `fourth`, `says` |
 

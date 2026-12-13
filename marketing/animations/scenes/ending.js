@@ -1,8 +1,9 @@
 // Scene "ending": everything clears, the top pair becomes the logo's mark, and the name,
 // tagline and web address come in.
-// Parameters: tagline, address.
+// Parameters: tagline, address, look ([font id, colour scheme id] from the warm-up: the
+// whole ending wears that look instead of the default).
 (() => {
-  const { h, logo, p, E, lerp, penta } = PW;
+  const { h, logo, p, E, lerp, penta, look } = PW;
 
   PW.scene('ending', (world, params, { stage }) => {
     const length = 4.4;
@@ -21,7 +22,18 @@
           'padding:26px 56px;font-size:56px;font-weight:600;background:var(--action);color:var(--action-fg);box-shadow:var(--shadow-button)',
       }),
     );
-    stage.append(wrap, tag, url);
+    // With a look, the ending sits on its own full-screen sheet in that look's colours.
+    const sheet = params.look
+      ? h('div.abs', {
+          style:
+            'left:0;top:0;width:1080px;height:1920px;background:var(--bg);color:var(--text);z-index:10;box-shadow:0 0 0 400px var(--bg)',
+        })
+      : null;
+    if (sheet) {
+      look(sheet, params.look[0], params.look[1]);
+      sheet.append(wrap, tag, url);
+      stage.append(sheet);
+    } else stage.append(wrap, tag, url);
     let markX = 0;
 
     return {
@@ -44,6 +56,7 @@
         if (!markX) markX = 540 - big.offsetWidth / 2 + 130 * 0.75;
       },
       render(lt) {
+        if (sheet) sheet.style.opacity = p(lt, 0, 0.25).toFixed(3);
         const wordIn = p(lt, 0.75, 0.5, E.out);
         wrap.style.opacity = p(lt, 0.9, 0.15).toFixed(3);
         big.word.style.opacity = wordIn.toFixed(3);

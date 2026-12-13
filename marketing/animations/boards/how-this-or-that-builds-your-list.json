@@ -1,7 +1,7 @@
 {
   "name": "how-this-or-that-builds-your-list",
   "count": 12,
-  "script": "A couple hundred pairs is a lot to put in order. Here's how Pairwise does it with a few dozen questions. It starts with each of you ranking your own programs. That alone settles a lot. If one pair is better for me, better for you, and no farther apart, it goes higher. What's left are the real trade-offs. Would you give up a higher ranked program to be closer to your partner? Would you rather be together at programs you both like less, or apart at the ones you love? Those are the critical choices that you and your partner have to work through. Pairwise lays them out in front of you and asks: this or that? Each answer does two things. First, it becomes a rule: your preferred pair stays above the other one in all iterations of the list. Second, it teaches Pairwise how you weigh your ranks, your partner's ranks, and the distance between you. After a few dozen comparisons, Pairwise builds a list in what otherwise would have taken you hours and hours of manual sorting. It feels like magic, but it's just math. You can see how it works by Pairwising your Pairwise theme. You rank four fonts, your partner ranks four colour schemes, and you answer a few this or that questions. Two minutes later you get all sixteen looks in order, and the app wears your favourite. Honestly, it's one of my favorite features in Pairwise. As always, it's free to try at getpairwise.app.",
+  "script": "A couple hundred pairs is a lot to put in order. Here's how Pairwise does it with a few dozen questions. It starts with each of you ranking your own programs. That alone settles a lot. If one pair is better for me, better for you, and no farther apart, it goes higher. What's left are the real trade-offs. Would you give up a higher ranked program to be closer to your partner? Would you rather be together at programs you both like less, or apart at the ones you love? Those are the critical choices that you and your partner have to work through. Pairwise lays them out in front of you and asks: this or that? Each answer does two things. First, it becomes a rule: your preferred pair stays above the other one in all iterations of the list. Second, it teaches Pairwise how you weigh your ranks, your partner's ranks, and the distance between you. After a few dozen comparisons, Pairwise builds a list in what otherwise would have taken you hours and hours of manual sorting. It feels like magic, but it's just math. You can see how it works by Pairwising your Pairwise theme. You rank four fonts, your partner ranks four color schemes, and you answer a few this or that questions. Two minutes later you get all sixteen looks in order, and the app wears your favorite. Honestly, it's one of my favorite features in Pairwise. As always, it's free to try at getpairwise.app.",
   "hold": 3,
   "mix": {
     "voice": -4,
@@ -12,36 +12,25 @@
       "scene": "opener",
       "from": "A couple hundred pairs",
       "text": "How this-or-that builds your list",
-      "length": 3.8
+      "length": 4.9
     },
     {
       "scene": "lists",
-      "from": "Here's how Pairwise",
+      "from": "It starts with each",
       "title": {
         "n": null,
-        "word": "Start here",
-        "sub": "Each of you ranks your own programs."
+        "word": "Step 1",
+        "sub": "Rank your own programs."
       }
     },
     {
-      "scene": "grid",
-      "from": "your own programs",
-      "title": {
-        "n": null,
-        "word": "144 pairs",
-        "sub": "Every program with every program."
-      }
-    },
-    {
-      "scene": "settled",
+      "scene": "higher",
       "from": "If one pair is better",
-      "sources": [
-        [1, 2],
-        [4, 1]
-      ],
-      "small": "Better for both, and no farther apart.",
       "pins": {
-        "fall": "it goes higher"
+        "me": "better for me",
+        "you": "better for you",
+        "near": "and no farther apart",
+        "higher": "it goes higher"
       }
     },
     {
@@ -116,21 +105,21 @@
     {
       "scene": "list",
       "from": "After a few dozen comparisons",
+      "magic": ["Feels like magic.", "It's just math."],
       "title": {
         "n": null,
         "word": "Your list",
         "sub": "A few dozen answers, not hours of sorting."
+      },
+      "pins": {
+        "magic": "It feels like magic",
+        "math": "but it's just math"
       }
-    },
-    {
-      "scene": "card",
-      "from": "It feels like magic",
-      "text": ["Feels like magic.", "It's just math."],
-      "length": 2.4
     },
     {
       "scene": "warmup",
       "from": "You can see how it works",
+      "says": "The app wears your favorite.",
       "pins": {
         "fonts": "You rank four fonts",
         "colours": "your partner ranks four",
@@ -141,7 +130,8 @@
     },
     {
       "scene": "ending",
-      "from": "As always"
+      "from": "As always",
+      "look": ["bookish", "sunset"]
     }
   ]
 }
