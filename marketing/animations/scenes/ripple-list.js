@@ -91,7 +91,9 @@
         nums.forEach((el, i) => put(el, X, Y(i), inn * out));
         const top = slotAt(picked, lt);
         const u = p(lt, RULE + 0.55, 0.4, E.outBack);
-        put(bracket, X + W + 10, Y(top) + 15, (u > 0 ? 1 : 0) * Math.min(1, u * 2) * out);
+        // The bracket joins the two rows while they are neighbours; the tag stays with the rule.
+        const apart = after[other] === after[picked] + 1 ? 0 : p(lt, MOVE, 0.3);
+        put(bracket, X + W + 10, Y(top) + 15, (u > 0 ? 1 : 0) * Math.min(1, u * 2) * (1 - apart) * out);
         put(tag, X + W + 36, Y(top) + 98 / 2 + H / 2 - 28, (u > 0 ? 1 : 0) * Math.min(1, u * 2) * out, lerp(0.6, 1, u));
         dials.forEach((D, i) => {
           const y = 1340 + i * 78;

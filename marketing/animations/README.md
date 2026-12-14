@@ -88,6 +88,7 @@ node marketing/animations/render.mjs example-short
   frame and away from the sides, for apps such as Instagram that crop a 9:16 video in previews
   and on tall phones. Files are named `name-reel.mp4`.
 - `count` is how many programs each partner has (3 to 12).
+- `distance` (optional) makes every 100 miles between a pair cost that many ranks per answer, so the lists favour nearby pairs; without it each distance band has a fixed cost.
 - `at` is the second the scene should start. `pins` name a moment inside the scene and the
   second it should happen. Leave both out and the scenes play at their natural pace.
 - Between those times the pictures follow a smooth curve. Sound effects move to their new

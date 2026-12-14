@@ -84,7 +84,7 @@
         const rank = world.finalRank()[K.k];
         const toList = p(lt, 0.15 + Math.min(rank, SHOWN) * 0.05, 0.75, E.inOut);
         // With no grid scene before this one there is nowhere to fly in from: just appear.
-        if (!world.grid) st.o *= rank < SHOWN ? toList : 0;
+        if (!world.grid && lt > -0.3) st.o *= rank < SHOWN ? toList : 0;
         if (rank < SHOWN) {
           st.x = lerp(st.x, 272, toList);
           st.y = lerp(st.y, ROW(rank) + 63, toList);

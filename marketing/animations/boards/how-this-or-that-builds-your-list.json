@@ -1,6 +1,7 @@
 {
   "name": "how-this-or-that-builds-your-list",
   "count": 12,
+  "distance": 1.2,
   "script": "A couple hundred pairs is a lot to put in order. Here's how Pairwise does it with a few dozen questions. It starts with each of you ranking your own programs. That alone settles a lot. If one pair is better for me, better for you, and no farther apart, it goes higher. What's left are the real trade-offs. Would you give up a higher ranked program to be closer to your partner? Would you rather be together at programs you both like less, or apart at the ones you love? Those are the critical choices that you and your partner have to work through. Pairwise lays them out in front of you and asks: this or that? Each answer does two things. First, it becomes a rule: your preferred pair stays above the other one in all iterations of the list. Second, it teaches Pairwise how you weigh your ranks, your partner's ranks, and the distance between you. After a few dozen comparisons, Pairwise builds a list in what otherwise would have taken you hours and hours of manual sorting. It feels like magic, but it's just math. You can see how it works by Pairwising your Pairwise theme. You rank four fonts, your partner ranks four color schemes, and you answer a few this or that questions. Two minutes later you get all sixteen looks in order, and the app wears your favorite. Honestly, it's one of my favorite features in Pairwise. As always, it's free to try at getpairwise.app.",
   "hold": 3,
   "mix": {
@@ -81,8 +82,8 @@
       "scene": "this-or-that",
       "from": "Pairwise lays them out",
       "options": [
-        [0, 3],
-        [2, 1]
+        [0, 0],
+        [2, 0]
       ],
       "pick": 1,
       "title": {
@@ -100,7 +101,20 @@
       "pins": {
         "rule": "First, it becomes",
         "dials": "Second, it teaches"
-      }
+      },
+      "rows": [
+        [1, 1],
+        [0, 0],
+        [1, 4],
+        [2, 0],
+        [9, 4],
+        [2, 1],
+        [7, 2],
+        [9, 6]
+      ],
+      "picked": 3,
+      "other": 1,
+      "after": [0, 7, 2, 1, 3, 4, 5, 6]
     },
     {
       "scene": "list",

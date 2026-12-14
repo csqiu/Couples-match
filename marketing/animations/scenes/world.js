@@ -83,7 +83,12 @@
     const rankFor = (w) => {
       const at = [];
       tokens
-        .map((K) => ({ k: K.k, score: K.r + K.c + w * PENALTY[K.band] }))
+        // A storyboard can set "distance": then every 100 miles costs that many ranks per
+        // answer, instead of a fixed cost for each distance band.
+        .map((K) => ({
+          k: K.k,
+          score: K.r + K.c + (board.distance ? ((w / 1.5) * board.distance * K.mi) / 100 : w * PENALTY[K.band]),
+        }))
         .sort((x, y) => x.score - y.score || x.k - y.k)
         .forEach((x, slot) => (at[x.k] = slot));
       return at;
