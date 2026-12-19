@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { BRAND } from '@/brand';
 import { PairReorder } from '@/components/landing/pair-reorder';
+import { Reels } from '@/components/landing/reels';
 import { ShuffleStack } from '@/components/landing/shuffle-stack';
 import { ThemeTryout } from '@/components/landing/theme-tryout';
 import { Logo } from '@/components/logo';
@@ -175,6 +176,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
                 </li>
               ))}
             </ol>
+          </article>
+        </section>
+
+        <section aria-labelledby="videos-title" className={band}>
+          <article className={`${panel} glass glass-strong mx-auto max-w-[1040px]`}>
+            <h2 id="videos-title" className={`${h2} mb-8 text-center`}>
+              Follow us
+            </h2>
+            <Reels />
           </article>
         </section>
 

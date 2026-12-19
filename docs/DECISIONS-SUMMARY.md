@@ -62,7 +62,7 @@ the bullet here in the same PR. If it replaces an older entry, add a row to
   Hand-written shadcn-style UI (#54). Branding in `apps/web/src/brand.ts` (#55).
 - **Flow:** Setup and Programs once, then a dashboard of lists; inside a list: Rank,
   This or that, Conflicts, Final list (#130). On phones the list bar and the steps are
-  one row (#175).
+  one row (#176).
 - **Lists and versions:** one open list per couple, shared by both partners; other lists
   are parked as JSON drafts (#132). Versions are numbered X.Y and frozen; saving runs the
   engine on the server (#77, #131). Restore saves the current state first (#78).
@@ -80,7 +80,8 @@ the bullet here in the same PR. If it replaces an older entry, add a row to
   (#140). The default is Sage & Plum (#127). Landing page: #142.
 - **Accessibility:** axe on every page in light and dark mode; colour is never the only
   signal (#75, #93, #96).
-- **Security headers:** strict CSP, no third-party scripts (#98).
+- **Security headers:** strict CSP, no third-party scripts (#98). One exception: the landing
+  page may frame Instagram's video player, loaded only when a visitor presses play (#175).
 
 ## Accounts, sign-in and invites
 

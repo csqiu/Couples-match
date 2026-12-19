@@ -34,7 +34,7 @@ Resolve conflicts has the same stacked cards, plus reorder rows with 22 px arrow
 
 Today: a list bar that wraps to two or three lines, then a step rail that scrolls sideways.
 
-On phones these become one 54 px row (built, DECISIONS #175):
+On phones these become one 54 px row (built, DECISIONS #176):
 
 - Left: a back arrow to the dashboard (44 px, labelled "Back to dashboard" for screen
   readers) and "List 1". The list name and the "last saved" chip are not shown on phones.
