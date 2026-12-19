@@ -1788,3 +1788,19 @@ linked to the entries below. Later entries often change earlier ones; entries ma
        expire, and the CSP allows no outside images. A new reel needs its cover saved there.
      - The cards are a fixed 340 × 640 because, without Instagram's script, the frame can't
        report its own height.
+
+176. **On phones, the list bar and the step rail are one row.** Inside a list, a phone
+     now shows a back arrow, "List N" and the four steps as numbered circles in a single
+     54 px row. Only the current step shows its name.
+     - **Why.** The two bars took about 150 px (the list bar wrapped to two or three
+       lines, and the rail scrolled sideways with "Final list" cut off). On This or that
+       this pushed the question off the first screen. It is step 1 of
+       `docs/phone-compare-conflicts-spec.md`.
+     - **Left out on phones:** the list name, the "last saved" chip and the Versions
+       link. The dashboard shows all three, and the final list links to Versions.
+     - **Sizes.** The back arrow and the current step are 44 px tall and wide. The other
+       steps are 44 px tall and 36 px wide: four at 44 px, plus "List N", do not fit in
+       358 px next to the current step's name.
+     - **640 px and up** is unchanged. Both versions are in the page; the one not shown is
+       `display: none`, so screen readers and tests see one.
+     - `apps/web/src/components/progress-rail.tsx` (`PhoneListBar`).
