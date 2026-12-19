@@ -181,12 +181,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
 
         <section aria-labelledby="videos-title" className={band}>
           <article className={`${panel} glass glass-strong mx-auto max-w-[1040px]`}>
-            <h2 id="videos-title" className={`${h2} text-center`}>
-              Watch how it works
+            <h2 id="videos-title" className={`${h2} mb-8 text-center`}>
+              Follow us
             </h2>
-            <p className="mx-auto mt-4 mb-9 max-w-[52ch] text-center text-[17px] text-muted">
-              Two short videos: a walk through Pairwise, and the couple who built it.
-            </p>
             <Reels />
           </article>
         </section>

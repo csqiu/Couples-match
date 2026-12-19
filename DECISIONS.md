@@ -1770,8 +1770,8 @@ linked to the entries below. Later entries often change earlier ones; entries ma
        and carry a new effective date. Tips still buy nothing.
 
 175. **Instagram videos on the landing page; the CSP allows Instagram frames there only**
-     (`components/landing/reels.tsx`, `next.config.ts`). A "Watch how it works" panel shows
-     two of our reels, "How Pairwise Works" and "Meet the Creators". This loosens #98.
+     (`components/landing/reels.tsx`, `next.config.ts`). A "Follow us" panel shows, in a row
+     that scrolls sideways, two of our reels, "How Pairwise Works" and "Meet the Creators". This loosens #98.
      - **What is allowed.** `frame-src https://www.instagram.com`, on `/` only. Every other
        page keeps the old policy, so no frame can load where rank lists are. Still no
        third-party scripts: the frame is Instagram's `/reel/<code>/embed/` page, not its
@@ -1783,5 +1783,8 @@ linked to the entries below. Later entries often change earlier ones; entries ma
      - **Not chosen.** Hosting the video files ourselves (no change to #98, no Meta at all,
        but needs the original files and loses the link to the post); Instagram's script
        embed (tracking on every visit, and it needs their script).
+     - **Covers** are copies of each reel's cover image, kept in
+       `components/landing/reel-covers/`. Instagram's own image addresses are signed and
+       expire, and the CSP allows no outside images. A new reel needs its cover saved there.
      - The cards are a fixed 340 × 640 because, without Instagram's script, the frame can't
        report its own height.

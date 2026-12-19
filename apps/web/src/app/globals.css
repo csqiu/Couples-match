@@ -1598,14 +1598,6 @@ body:has(.landing-swirl) .site-footer {
   color: color-mix(in srgb, var(--partner-2) 65%, #fff);
 }
 
-/* Video cards: an always-dark poster in the two partner colours until play is pressed. */
-.lp-reel {
-  background:
-    radial-gradient(120% 70% at 0% 0%, color-mix(in srgb, var(--partner-1) 55%, transparent), transparent 70%),
-    radial-gradient(120% 70% at 100% 100%, color-mix(in srgb, var(--partner-2) 55%, transparent), transparent 70%),
-    #20241e;
-}
-
 /* Engine panel: always dark, steps on one track that fills as the panel scrolls into view. */
 .lp-engine {
   background: color-mix(in srgb, #20241e 90%, var(--partner-2));
