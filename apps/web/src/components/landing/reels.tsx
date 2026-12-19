@@ -26,7 +26,7 @@ export function Reels() {
   return (
     <ul className="mx-auto flex w-fit max-w-full snap-x snap-mandatory gap-5 overflow-x-auto pb-3 sm:gap-8">
       {REELS.map(({ code, title, cover }) => (
-        <li key={code} className="flex w-[min(340px,78vw)] shrink-0 snap-center flex-col gap-3">
+        <li key={code} className="w-[min(340px,78vw)] shrink-0 snap-center">
           <div className="relative bg-[#20241e] h-[640px] overflow-hidden rounded-3xl border border-border">
             {playing.has(code) ? (
               <iframe
@@ -54,14 +54,6 @@ export function Reels() {
               </button>
             )}
           </div>
-          <a
-            href={`https://www.instagram.com/reel/${code}/`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="self-center text-[13px] text-muted underline underline-offset-2 hover:text-text"
-          >
-            Watch “{title}” on Instagram
-          </a>
         </li>
       ))}
     </ul>
