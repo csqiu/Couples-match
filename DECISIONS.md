@@ -1768,3 +1768,23 @@ linked to the entries below. Later entries often change earlier ones; entries ma
        are to be kept free when a paywall ships.
      - The Terms no longer call Pairwise a "free" tool, say paid features may come later,
        and carry a new effective date. Tips still buy nothing.
+
+175. **Instagram videos on the landing page; the CSP allows Instagram frames there only**
+     (`components/landing/reels.tsx`, `next.config.ts`). A "Follow us" panel shows, in a row
+     that scrolls sideways, two of our reels, "How Pairwise Works" and "Meet the Creators". This loosens #98.
+     - **What is allowed.** `frame-src https://www.instagram.com`, on `/` only. Every other
+       page keeps the old policy, so no frame can load where rank lists are. Still no
+       third-party scripts: the frame is Instagram's `/reel/<code>/embed/` page, not its
+       `embed.js` snippet.
+     - **Press play first.** Each video is a card with a play button; the frame is added
+       only on that click. So a visitor who just reads the page sends nothing to Meta, the
+       page stays fast, and the privacy policy's "no cross-site tracking cookies" stays
+       true for them. The policy has a new line saying what happens on play.
+     - **Not chosen.** Hosting the video files ourselves (no change to #98, no Meta at all,
+       but needs the original files and loses the link to the post); Instagram's script
+       embed (tracking on every visit, and it needs their script).
+     - **Covers** are copies of each reel's cover image, kept in
+       `components/landing/reel-covers/`. Instagram's own image addresses are signed and
+       expire, and the CSP allows no outside images. A new reel needs its cover saved there.
+     - The cards are a fixed 340 × 640 because, without Instagram's script, the frame can't
+       report its own height.

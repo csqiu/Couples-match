@@ -9,19 +9,29 @@ const dev = process.env.NODE_ENV !== 'production';
  * reached from the page. No third-party scripts or analytics (spec: rank lists
  * are sensitive). Next's hydration needs inline scripts; dev mode also needs eval.
  */
-const csp = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ''}`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://tiles.openfreemap.org",
-  "font-src 'self' data:",
-  `connect-src 'self' ${supabase} ${supabaseWs} https://tiles.openfreemap.org`,
-  "worker-src 'self' blob:",
-  "frame-ancestors 'none'",
-  "form-action 'self'",
-  "base-uri 'self'",
-  "object-src 'none'",
-].join('; ');
+const policy = (extra: string[] = []) =>
+  [
+    "default-src 'self'",
+    `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ''}`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https://tiles.openfreemap.org",
+    "font-src 'self' data:",
+    `connect-src 'self' ${supabase} ${supabaseWs} https://tiles.openfreemap.org`,
+    "worker-src 'self' blob:",
+    "frame-ancestors 'none'",
+    "form-action 'self'",
+    "base-uri 'self'",
+    "object-src 'none'",
+    ...extra,
+  ].join('; ');
+
+const csp = policy();
+/**
+ * The landing page alone may also show Instagram's video player in a frame, and only
+ * after the visitor presses play (components/landing/reels.tsx, DECISIONS.md #175).
+ * Still no third-party scripts in our own page, and no frames anywhere else.
+ */
+const landingCsp = policy(['frame-src https://www.instagram.com']);
 
 const config: NextConfig = {
   // The engine, data and db packages are TypeScript sources in this monorepo.
@@ -51,6 +61,8 @@ const config: NextConfig = {
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), interest-cohort=()' },
         ],
       },
+      // Comes last: for the same header on the same path, Next uses the last match.
+      { source: '/', headers: [{ key: 'Content-Security-Policy', value: landingCsp }] },
     ];
   },
 };

@@ -79,7 +79,8 @@ the bullet here in the same PR. If it replaces an older entry, add a row to
   (#140). The default is Sage & Plum (#127). Landing page: #142.
 - **Accessibility:** axe on every page in light and dark mode; colour is never the only
   signal (#75, #93, #96).
-- **Security headers:** strict CSP, no third-party scripts (#98).
+- **Security headers:** strict CSP, no third-party scripts (#98). One exception: the landing
+  page may frame Instagram's video player, loaded only when a visitor presses play (#175).
 
 ## Accounts, sign-in and invites
 
