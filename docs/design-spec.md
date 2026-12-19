@@ -299,6 +299,8 @@ A single glass pill: `glass rounded-full p-1.5 flex gap-1`, horizontally scrolla
 - upcoming: circle `bg-text/6 text-muted`
 - disabled / coming soon: 50% opacity (as today)
 
+Below 640 px, inside a list, the list bar and the rail are one row (`PhoneListBar`): back arrow, "List N", four step circles, with a name on the current step only (DECISIONS #175).
+
 ### Header (`app/app/layout.tsx`, landing, login, invite)
 - **Logo:** the wordmark "Pairwise" in display 20px/700, tracking -0.02em, preceded by the **two-circle mark**: two 20px circles overlapping (30×20 box), left `--partner-1`, right `--partner-2`, `mix-blend-mode: multiply` (`screen` in dark). Pure CSS; no image.
 - **Presence (`components/live.tsx`):** glass pill, 36px tall: partner avatar (24px), "Jordan is here", and a 8px `--band-together` dot with a 3px 18% halo.

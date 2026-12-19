@@ -34,12 +34,13 @@ Resolve conflicts has the same stacked cards, plus reorder rows with 22 px arrow
 
 Today: a list bar that wraps to two or three lines, then a step rail that scrolls sideways.
 
-On phones these become one 52 px row:
+On phones these become one 54 px row (built, DECISIONS #175):
 
 - Left: a back arrow to the dashboard (44 px, labelled "Back to dashboard" for screen
   readers) and "List 1". The list name and the "last saved" chip are not shown on phones.
 - Right: the four steps as numbered circles. Only the current step shows its name. A done
-  step shows a check. Each circle is a 44 px tap target.
+  step shows a check. Each step is 44 px tall; the ones without a name are 36 px wide, so
+  the row fits a 360 px phone.
 - "Versions" leaves this row on phones. It is already on the Final list toolbar and the
   dashboard.
 

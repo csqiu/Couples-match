@@ -61,7 +61,8 @@ the bullet here in the same PR. If it replaces an older entry, add a row to
 - Next.js 16 App Router: server components read, server actions write (#53).
   Hand-written shadcn-style UI (#54). Branding in `apps/web/src/brand.ts` (#55).
 - **Flow:** Setup and Programs once, then a dashboard of lists; inside a list: Rank,
-  This or that, Conflicts, Final list (#130).
+  This or that, Conflicts, Final list (#130). On phones the list bar and the steps are
+  one row (#175).
 - **Lists and versions:** one open list per couple, shared by both partners; other lists
   are parked as JSON drafts (#132). Versions are numbered X.Y and frozen; saving runs the
   engine on the server (#77, #131). Restore saves the current state first (#78).
