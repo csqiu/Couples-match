@@ -354,6 +354,7 @@ never as coloured squares in a pair.
 | Large | `PairLarge` | This or that, Conflicts (Which would you rather?, Decide this one together), Explore's slots | Optional mini-map; per partner: avatar, eyebrow "Name · #rank · Tier X", short name (display 18px), full name, city; dashed connector with the band chip; optional tag ("Ari picked this") and action |
 | Medium | `PairMedium` in `PairDetails` | Opens from a final-list row on hover (mouse), focus or tap | Rank of N, band chip, per partner a coloured bar with eyebrow, short and full name, city, NRMP code; "Why here" line |
 | Small | `PairNames`, `PairTile` | Final-list rows, Not on your list, Explore picker, conflict statements | Two short names in partner text colours (columns on desktop, stacked on phones); tile adds rank and band chip |
+| Compact | `PairCompact` (`components/pair-compact.tsx`) | Phones: This or that and Conflicts (from step 3 of `docs/phone-compare-conflicts-spec.md`) | Per partner: small avatar, short name (display 17px), "Name · City", "#rank · tier" at the right; band chip between. About 140px tall. The whole card can be the button. With "Show maps and full names" on: the mini-map and full names too |
 | Inline | `ProgramChip`, `PairChip` | Sentences: What you're trading, flagged questions, Explore's explanations | A program as a chip on its partner's soft fill; a pair as two joined chips |
 
 Explanations built by the engine use short names (`shortNamed` in `lib/pair-view.ts`). Print and CSV keep

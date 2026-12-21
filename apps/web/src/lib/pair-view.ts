@@ -42,6 +42,11 @@ export interface PairView {
   bandLabel: string;
 }
 
+/** What a screen reader hears for a card you tap to pick: "Choose this pair: MGH IM and BWH Peds". */
+export function pairChoiceLabel(pair: PairView): string {
+  return `Choose this pair: ${pair.sides.map((s) => s?.short ?? 'No Match').join(' and ')}`;
+}
+
 /** Builds the display view of a pair (names, places, tiers, ranks, codes, distance). */
 export function pairViewer(input: EngineInput): (pair: Pair) => PairView {
   const entries = ([0, 1] as const).map((k) => new Map(normalizeList(input.lists[k]).map((e) => [e.programId, e])));

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { analyze } from './analysis';
 import { computeFinalList } from './final-list';
-import { linkSource } from './pair-view';
+import { linkSource, pairChoiceLabel } from './pair-view';
 import { A, couple, names } from './test-fixtures';
 
 describe('pair views', () => {
@@ -14,6 +14,16 @@ describe('pair views', () => {
     expect(row.pair.sides[1]?.rank).toBeGreaterThan(0);
     const nm = list.rows.find((r) => r.band === 'no_match')!;
     expect(nm.pair.sides.filter((s) => s === null)).toHaveLength(1);
+  });
+
+  it('a card you tap to pick says both programs, and No Match for an empty side', () => {
+    const list = computeFinalList(couple(), { names, matchType: 'main' });
+    const both = list.rows.find((r) => r.pair.sides[0] && r.pair.sides[1])!;
+    expect(pairChoiceLabel(both.pair)).toBe(
+      `Choose this pair: ${both.pair.sides[0]!.short} and ${both.pair.sides[1]!.short}`,
+    );
+    const nm = list.rows.find((r) => r.pair.sides[0] && !r.pair.sides[1])!;
+    expect(pairChoiceLabel(nm.pair)).toBe(`Choose this pair: ${nm.pair.sides[0]!.short} and No Match`);
   });
 
   it('“What you’re trading” names programs as sides, not sentences', () => {

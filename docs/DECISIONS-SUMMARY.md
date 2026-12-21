@@ -75,7 +75,8 @@ the bullet here in the same PR. If it replaces an older entry, add a row to
 - **Private tiers** are hidden in the UI only; both partners' rows are readable (#42, #62).
   Every page that shows tiers hides them, the final list included (#168).
 - **One way to show a pair**, in four sizes (#128). Short names are derived, and each
-  person can set their own (#115, #129).
+  person can set their own (#115, #129). A fifth, phone-size card is the button itself
+  and leaves out the map and full names unless asked (#177).
 - **Looks:** 16 font and colour combinations, picked in the warm-up, saved on the device
   (#140). The default is Sage & Plum (#127). Landing page: #142.
 - **Accessibility:** axe on every page in light and dark mode; colour is never the only

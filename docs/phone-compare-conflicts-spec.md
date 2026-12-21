@@ -49,8 +49,8 @@ This row is used by Rank, This or that, Conflicts and Final list, and by Map and
 
 ## Part 2: compact pair card
 
-A new phone-size variant of the pair card (the existing sizes live in
-`apps/web/src/components/pair.tsx`).
+A new phone-size variant of the pair card: `PairCompact` in
+`apps/web/src/components/pair-compact.tsx` (built, DECISIONS #177; not on a page until step 3).
 
 What it shows, top to bottom, about 140 px tall:
 

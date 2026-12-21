@@ -1804,3 +1804,20 @@ linked to the entries below. Later entries often change earlier ones; entries ma
      - **640 px and up** is unchanged. Both versions are in the page; the one not shown is
        `display: none`, so screen readers and tests see one.
      - `apps/web/src/components/progress-rail.tsx` (`PhoneListBar`).
+
+177. **A phone-size pair card that is the button.** `PairCompact` shows a pair in about
+     140 px: per partner the short name, "Name · City" and "#rank · tier", with the
+     distance chip between. Step 2 of `docs/phone-compare-conflicts-spec.md`; no page uses
+     it yet.
+     - **Why.** Two large cards are about 920 px on a phone, so answering a question means
+       scrolling. Two compact cards are 280 px.
+     - **Left off the card:** the map and the full program name. "Show maps and full
+       names" puts both back on both cards and is remembered on the device
+       (`lib/use-pair-details.ts`, the same pattern as the saved look, #164).
+     - **The whole card is the button.** A real `<button>` covers the card and is named
+       "Choose this pair: X and Y". The card's content sits under it, not inside it, since
+       a button can't hold a map. That is also why the details switch is its own control
+       and not a tap on the distance chip.
+     - **Tiers** follow the private-tiers rule (#168): a hidden tier is not shown.
+     - `apps/web/src/components/pair-compact.tsx`.
+
