@@ -356,7 +356,7 @@ export function ListView({
             <ColumnHeader names={names} />
             <SortableContext items={ids} strategy={verticalListSortingStrategy}>
               <div ref={listBox} className="relative pl-5 sm:pl-6">
-                <Brackets container={listBox} focus={focus} holds={holds} rankOf={rankOf} names={names} />
+                <Brackets container={listBox} focus={focus} holds={holds} rankOf={rankOf} />
                 <p className="sr-only" aria-live="polite">
                   {crossing
                     ? `Crossing rank ${rankOf(crossing.id)}, ${labelOf(crossing.id)}. Dropping here clashes with something you set.`
@@ -393,7 +393,7 @@ export function ListView({
                         holds={
                           r.pairId === focus && !drag ? (
                             <>
-                              <HoldsText holds={holds} rankOf={rankOf} labelOf={labelOf} names={names} />
+                              <HoldsText holds={holds} rankOf={rankOf} labelOf={labelOf} />
                               <FreeText free={r.free} />
                             </>
                           ) : null

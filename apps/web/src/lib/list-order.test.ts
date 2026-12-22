@@ -4,7 +4,7 @@ import { checkMove, computeFinalList, type FinalList } from './final-list';
 import { couple, names } from './test-fixtures';
 
 const opts = { names, matchType: 'main' as const };
-const settings = { tierAPriority: 'partner1' };
+const settings = {};
 
 /** Where the couple matches for every combination of programs each could get into. */
 function outcomes(l: FinalList): Array<string | null> {

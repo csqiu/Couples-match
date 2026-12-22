@@ -176,8 +176,7 @@ Worker (`apps/web/src/lib/engine.worker.ts`, #65). Try it with `pnpm engine:cli`
 |---|---|---|
 | `types.ts`, `index.ts` | Input/output types; `runEngine(input)` entry point | #25 |
 | `candidates.ts`, `geo.ts` | Every possible pair and the distance between its programs | #3, #13, #44 |
-| `graph.ts`, `closure.ts` | Hard layer: dominance, Tier A and No Match rules as a graph; what the rules already order | #2, #4–5, #11–12 |
-| `tier-a.ts`, `tier-a-probes.ts` | Where each partner's Tier A rule stands (untested, confirmed, dropped) and the probe questions that test it | #166 |
+| `graph.ts`, `closure.ts` | Hard layer: dominance and No Match rules as a graph; what the rules already order | #2, #4, #11–12, #176 |
 | `scoring.ts`, `features.ts` | Soft layer: pair scores from the model parameters | #6–7, #16 |
 | `learning.ts`, `posterior.ts`, `rng.ts` | Learning trade-offs from answers (Bayesian, seeded) | #17–18, #22, #26 |
 | `answers.ts` | Which answers count | #8–9, #118 |
@@ -189,7 +188,7 @@ Worker (`apps/web/src/lib/engine.worker.ts`, #65). Try it with `pnpm engine:cli`
 | `drags.ts` | Which drags are rules: not those that can't change the match; a newer drag replaces older ones | #172 |
 | `rules.ts`, `fees.ts`, `defaults.ts` | NRMP numbers (limits, fees) and every tunable default | #1, #14, #76 |
 
-**Tests:** `packages/engine/test/` (`engine.test.ts`, `learning.test.ts`, `list-shape.test.ts`, `equivalence.test.ts`, `answers-and-spacing.test.ts`, `question-choice.test.ts`, `tier-a.test.ts`, `drags.test.ts`). Benchmarks in `packages/engine/src/bench/`: `packages/engine/src/bench/run.ts` (learning), `packages/engine/src/bench/window.ts` (question choice and window), `packages/engine/src/bench/stopping.ts` (stopping rules compared), `packages/engine/src/bench/tier-a.ts` (Tier A probes), `packages/engine/src/bench/distance.ts` (with and without distance), `packages/engine/src/bench/scale.ts` (speed), `packages/engine/src/bench/fuzz.ts` (the engine's promises).
+**Tests:** `packages/engine/test/` (`engine.test.ts`, `learning.test.ts`, `list-shape.test.ts`, `equivalence.test.ts`, `answers-and-spacing.test.ts`, `question-choice.test.ts`, `drags.test.ts`). Benchmarks in `packages/engine/src/bench/`: `packages/engine/src/bench/run.ts` (learning), `packages/engine/src/bench/window.ts` (question choice and window), `packages/engine/src/bench/stopping.ts` (stopping rules compared), `packages/engine/src/bench/distance.ts` (with and without distance), `packages/engine/src/bench/scale.ts` (speed), `packages/engine/src/bench/fuzz.ts` (the engine's promises).
 
 ## Program data
 

@@ -18,7 +18,6 @@ import {
   type Conflict,
   type EdgeReason,
   type Link,
-  type TierARuleStatus,
 } from '@pairwise/engine';
 
 import { linkSource, pairViewer, shortNamed, type LinkSource, type PairView, type ProgramSide } from './pair-view';
@@ -40,13 +39,8 @@ export interface LinkView extends Link {
 export interface QuestionView {
   left: PairView;
   right: PairView;
-  /**
-   * 'later': one the couple chose to come back to, asked once the others run out.
-   * 'probe': a check on one partner's Tier A rule (DECISIONS.md #166).
-   */
-  kind: 'calibration' | 'active' | 'probe' | 'partner' | 'later';
-  /** For a probe: whose Tier A rule it checks (0 = partner 1). */
-  probePartner?: 0 | 1;
+  /** 'later': one the couple chose to come back to, asked once the others run out. */
+  kind: 'calibration' | 'active' | 'partner' | 'later';
   /** Flagged to discuss together. */
   flagged: boolean;
   /** Set when the partner already answered this one (separate answering). */
@@ -83,9 +77,9 @@ export interface SetAsideView {
   lower: string;
   higherPair: PairView | null;
   lowerPair: PairView | null;
-  /** What it was: "Your answer", "Tier A rule", … */
+  /** What it was: "Your answer", "Rule", … */
   source: LinkSource;
-  /** The rule or answer, as the subject of a sentence: "Sam’s Tier A rule", "Your answer". */
+  /** The rule or answer, as the subject of a sentence: "The No Match rule", "Your answer". */
   rule: string;
   /** When it was overridden, and by whom. */
   at: string | null;
@@ -101,8 +95,6 @@ export interface Analysis {
   confidence: number;
   answered: number;
   done: boolean;
-  /** Where each partner's Tier A rule stands, given the answers (DECISIONS.md #166). */
-  tierA: [TierARuleStatus, TierARuleStatus];
   conflicts: ConflictView[];
   /** Links dropped earlier, which can be brought back (bug log #33). */
   setAside: SetAsideView[];
@@ -117,7 +109,7 @@ export interface AnalyzeOptions {
 export function analyze(data: CoupleData, opts: AnalyzeOptions): Analysis {
   const input = buildEngineInput(data);
   const hasBothLists = input.lists[0].some((e) => e.acceptable) && input.lists[1].some((e) => e.acceptable);
-  const { pairs, conflicts, list, posterior, graph } = runEngine(input);
+  const { pairs, conflicts, list, posterior } = runEngine(input);
   const byId = new Map(pairs.map((p) => [p.id, p]));
   const view = pairViewer(input);
   const viewById = (id: string) => {
@@ -211,7 +203,6 @@ export function analyze(data: CoupleData, opts: AnalyzeOptions): Analysis {
           left: l,
           right: r,
           kind: q.kind,
-          probePartner: q.probePartner,
           flagged: flaggedKeys.has(questionKey(l.id, r.id)),
           atOdds: atOdds(l.id, r.id),
         }
@@ -226,7 +217,6 @@ export function analyze(data: CoupleData, opts: AnalyzeOptions): Analysis {
     confidence: status.confidence,
     answered: effectiveComparisons(input.comparisons).counted.length,
     done: status.done,
-    tierA: graph.tierA,
     conflicts: conflicts.map((c) => conflictView(c)),
     setAside: setAsideViews(),
   };
@@ -249,8 +239,8 @@ export function analyze(data: CoupleData, opts: AnalyzeOptions): Analysis {
           lower: e.lower,
           higherPair: viewById(e.higher) ?? null,
           lowerPair: viewById(e.lower) ?? null,
-          source: linkSource({ reasons }, opts.names),
-          rule: ruleName(reasons, opts.names),
+          source: linkSource({ reasons }),
+          rule: ruleName(reasons),
           at: meta?.created_at ?? null,
           by: meta?.created_by ? (meta.created_by === opts.me ? 'me' : 'partner') : null,
         },
@@ -271,7 +261,7 @@ export function analyze(data: CoupleData, opts: AnalyzeOptions): Analysis {
             toPair: viewById(l.to) ?? null,
             fromRank: rankOf(l.from),
             toRank: rankOf(l.to),
-            source: linkSource(l, opts.names),
+            source: linkSource(l),
           })),
         };
       case 'surprising_answer':
@@ -307,17 +297,14 @@ export function analyze(data: CoupleData, opts: AnalyzeOptions): Analysis {
 }
 
 /**
- * A link's main reason as the subject of a sentence: "Sam’s Tier A rule", "Your answer". When
- * several hold, the one the couple set is named (an answer or move, then a Tier A rule), not
- * the automatic one.
+ * A link's main reason as the subject of a sentence: "The No Match rule", "Your answer".
+ * When several hold, the one the couple set is named (an answer or move), not the automatic one.
  */
-function ruleName(reasons: EdgeReason[], names: [string, string]): string {
-  const order = ['answer', 'pin', 'tier_a', 'no_match_bottom', 'dominance'];
+function ruleName(reasons: EdgeReason[]): string {
+  const order = ['answer', 'pin', 'no_match_bottom', 'dominance'];
   const main = [...reasons].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind))[0];
   const one = (r: EdgeReason) => {
     switch (r.kind) {
-      case 'tier_a':
-        return `${names[r.partner]}’s Tier A rule`;
       case 'answer':
         return 'Your answer';
       case 'dominance':

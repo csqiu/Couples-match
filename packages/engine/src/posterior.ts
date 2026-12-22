@@ -1,5 +1,5 @@
 /**
- * Posterior summaries. Because S = θ·φ + bonus, a pair's score mean is mean(θ)·φ
+ * Posterior summaries. Because S = θ·φ, a pair's score mean is mean(θ)·φ
  * and its variance is φᵀ Σ φ, so these never need to loop over particles per pair.
  */
 import { BT_BETA } from './defaults';
@@ -46,21 +46,17 @@ export function posteriorMoments(posterior: Posterior): PosteriorMoments {
 }
 
 /** Mean and variance of θ·x under the posterior. */
-export function linearMoments(
-  m: PosteriorMoments,
-  x: ArrayLike<number>,
-  offset = 0,
-): { mean: number; variance: number } {
-  return { mean: dot(m.mean, x) + offset, variance: Math.max(0, quadForm(m.cov, x)) };
+export function linearMoments(m: PosteriorMoments, x: ArrayLike<number>): { mean: number; variance: number } {
+  return { mean: dot(m.mean, x), variance: Math.max(0, quadForm(m.cov, x)) };
 }
 
 /** Exact posterior-predictive P(answer favours the side with feature difference x), averaging σ(β·d) over particles. */
-export function predictiveExact(m: PosteriorMoments, x: ArrayLike<number>, offset = 0, beta = BT_BETA): number {
+export function predictiveExact(m: PosteriorMoments, x: ArrayLike<number>, beta = BT_BETA): number {
   let p = 0;
   for (let i = 0; i < m.thetas.length; i++) {
     const w = m.weights[i];
     if (w === 0) continue;
-    p += w / (1 + Math.exp(-beta * (dot(m.thetas[i], x) + offset)));
+    p += w / (1 + Math.exp(-beta * dot(m.thetas[i], x)));
   }
   return p;
 }

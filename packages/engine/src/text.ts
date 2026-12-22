@@ -1,7 +1,7 @@
 /**
  * Plain-language rendering of reasons and conflicts, e.g.
  * "You said A over B (comparison #7). B is over C because both of you prefer it
- * at the same distance (automatic). C is over A because of Partner 1's Tier A rule (rule)."
+ * at the same distance (automatic). C is over A because you dragged it there."
  */
 import { splitPairId } from './candidates';
 import { BAND_LABEL } from './geo';
@@ -14,10 +14,6 @@ export interface TextContext {
   partnerNames?: [string, string];
 }
 
-function names(ctx: TextContext): [string, string] {
-  return ctx.partnerNames ?? ['Partner 1', 'Partner 2'];
-}
-
 export function programLabel(ctx: TextContext, id: string): string {
   return id === NO_MATCH ? 'No Match' : (ctx.programs[id]?.name ?? id);
 }
@@ -27,13 +23,10 @@ export function pairLabel(ctx: TextContext, id: PairId): string {
   return `${programLabel(ctx, a)} + ${programLabel(ctx, b)}`;
 }
 
-export function describeReason(ctx: TextContext, r: EdgeReason): string {
-  const [n1, n2] = names(ctx);
+export function describeReason(r: EdgeReason): string {
   switch (r.kind) {
     case 'dominance':
       return 'both of you like it at least as much and it is no farther apart (automatic)';
-    case 'tier_a':
-      return `of ${r.partner === 0 ? n1 : n2}'s Tier A rule (rule)`;
     case 'no_match_bottom':
       return 'pairs where you both match go above No Match pairs (rule)';
     case 'answer':
@@ -53,7 +46,7 @@ export function describeLink(ctx: TextContext, link: Link): string {
   if (pin && pin.kind === 'pin' && pin.source === 'comparison') {
     return `You said ${a} over ${b}${pin.comparisonId ? ` (comparison ${pin.comparisonId})` : ''}.`;
   }
-  return `${a} is over ${b} because ${link.reasons.map((r) => describeReason(ctx, r)).join('; and ')}.`;
+  return `${a} is over ${b} because ${link.reasons.map((r) => describeReason(r)).join('; and ')}.`;
 }
 
 export function describeConflict(ctx: TextContext, c: Conflict): string {

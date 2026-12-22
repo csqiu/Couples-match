@@ -158,8 +158,8 @@ export function simulateDistance(
   const blindPairs = pairs.map(hideDistance);
   const byId = new Map(pairs.map((p) => [p.id, p]));
 
-  // The couple: their rank lists, minus what distance costs them. Their list keeps the Tier A
-  // and No Match rules, but not "better for both", which some of these couples don't follow.
+  // The couple: their rank lists, minus what distance costs them. Their list keeps the No
+  // Match rule, but not "better for both", which some of these couples don't follow.
   const theta = paramsToTheta({ ...truth, pen: { commutable: 0, drivable: 0, apart: 0 } });
   const cost = distanceCost(world, input, truth);
   const worth = new Map(pairs.map((p) => [p.id, dot(theta, pairFeatures(p, settings).phi) - cost(p)]));

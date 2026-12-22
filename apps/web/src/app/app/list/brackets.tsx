@@ -32,14 +32,12 @@ export function Brackets({
   focus,
   holds,
   rankOf,
-  names,
 }: {
   container: RefObject<HTMLElement | null>;
   focus: string | null;
   holds: Holds;
   /** Where a row is shown right now (1-based), dragged order included. */
   rankOf: (id: string) => number;
-  names: [string, string];
 }) {
   // The brackets last measured, and the row they were measured for. Only that row's show, so
   // a row losing focus (or a new row taking it) hides old brackets without a reset.
@@ -95,7 +93,7 @@ export function Brackets({
         <Bracket
           key={l.side}
           line={l}
-          label={tieLabel(l.hold.source, names)}
+          label={tieLabel(l.hold.source)}
           rank={rankOf(l.hold.id)}
           rows={Math.abs(rankOf(l.hold.id) - rankOf(focus))}
           container={container}
@@ -189,12 +187,10 @@ export function HoldsText({
   holds,
   rankOf,
   labelOf,
-  names,
 }: {
   holds: Holds;
   rankOf: (id: string) => number;
   labelOf: (id: string) => string;
-  names: [string, string];
 }) {
   const items = (['above', 'below'] as const).flatMap((side) => {
     const h = holds[side];
@@ -224,10 +220,8 @@ export function HoldsText({
               {side === 'above' ? 'Above' : 'Below'}: #{rankOf(h.id)} {labelOf(h.id)}
             </span>
             <span className="block text-muted">
-              {tieLabel(h.source, names)}
-              {h.crossed
-                ? ' — this row is on the wrong side of it.'
-                : ` — ${tieDetail(h.source, names, side === 'above')}`}
+              {tieLabel(h.source)}
+              {h.crossed ? ' — this row is on the wrong side of it.' : ` — ${tieDetail(h.source, side === 'above')}`}
             </span>
           </span>
         </div>
