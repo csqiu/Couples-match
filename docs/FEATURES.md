@@ -189,7 +189,7 @@ Worker (`apps/web/src/lib/engine.worker.ts`, #65). Try it with `pnpm engine:cli`
 | `drags.ts` | Which drags are rules: not those that can't change the match; a newer drag replaces older ones | #172 |
 | `rules.ts`, `fees.ts`, `defaults.ts` | NRMP numbers (limits, fees) and every tunable default | #1, #14, #76 |
 
-**Tests:** `packages/engine/test/` (`engine.test.ts`, `learning.test.ts`, `list-shape.test.ts`, `equivalence.test.ts`, `answers-and-spacing.test.ts`, `question-choice.test.ts`, `tier-a.test.ts`, `drags.test.ts`). Benchmarks in `packages/engine/src/bench/`: `packages/engine/src/bench/run.ts` (learning), `packages/engine/src/bench/window.ts` (question choice and window), `packages/engine/src/bench/stopping.ts` (stopping rules compared), `packages/engine/src/bench/tier-a.ts` (Tier A probes), `packages/engine/src/bench/scale.ts` (speed), `packages/engine/src/bench/fuzz.ts` (the engine's promises).
+**Tests:** `packages/engine/test/` (`engine.test.ts`, `learning.test.ts`, `list-shape.test.ts`, `equivalence.test.ts`, `answers-and-spacing.test.ts`, `question-choice.test.ts`, `tier-a.test.ts`, `drags.test.ts`). Benchmarks in `packages/engine/src/bench/`: `packages/engine/src/bench/run.ts` (learning), `packages/engine/src/bench/window.ts` (question choice and window), `packages/engine/src/bench/stopping.ts` (stopping rules compared), `packages/engine/src/bench/tier-a.ts` (Tier A probes), `packages/engine/src/bench/distance.ts` (with and without distance), `packages/engine/src/bench/scale.ts` (speed), `packages/engine/src/bench/fuzz.ts` (the engine's promises).
 
 ## Program data
 
