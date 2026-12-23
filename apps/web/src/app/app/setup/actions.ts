@@ -6,6 +6,7 @@ import { APP_URL, DEV_LOGIN_ENABLED, SUPABASE_URL } from '@/lib/env';
 import { requireContext } from '@/lib/context';
 import { ATTESTATION_MISSING, attestationFromForm, attestationStatements } from '@/lib/attestation';
 import { matchYearOptions } from '@/lib/match-year';
+import { distanceAnswers } from '@/lib/distance-answer';
 import { updateCoupleSettings } from '@/lib/couple-settings';
 import { createClient } from '@/lib/supabase/server';
 
@@ -24,6 +25,7 @@ const ERRORS: Record<string, string> = {
   resend_too_soon: 'You just sent one. You can send another 2 minutes after the last.',
   email_failed: 'We couldn’t send the email. Check the address and try again.',
   attestation_required: ATTESTATION_MISSING,
+  invalid_level: 'Pick the answer that fits you best.',
 };
 const friendly = (msg: string) => ERRORS[Object.keys(ERRORS).find((k) => msg.includes(k)) ?? ''] ?? msg;
 
@@ -132,6 +134,23 @@ export async function revokeInvite(inviteId: string) {
   const supabase = await createClient();
   await supabase.rpc('revoke_invite', { p_invite: inviteId });
   revalidatePath('/app', 'layout');
+}
+
+/** My own answer to "How much does being together matter to you?" (DECISIONS #177). */
+export async function answerDistance(_: FormState, form: FormData): Promise<FormState> {
+  const ctx = await requireContext();
+  if (!ctx.couple) return { error: 'No couple yet.' };
+  const mine = distanceAnswers(ctx.couple, ctx.role).mine;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('answer_distance', {
+    p_couple: ctx.couple.id,
+    p_level: Number(form.get('level')),
+  });
+  if (error) return { error: friendly(error.message) };
+  revalidatePath('/app', 'layout');
+  return {
+    ok: mine === null ? 'Saved.' : 'Saved. Your list may reorder. Your This or that answers are kept.',
+  };
 }
 
 export async function saveSettings(_: FormState, form: FormData): Promise<FormState> {

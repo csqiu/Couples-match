@@ -28,11 +28,11 @@ Paths in the web app are relative to `apps/web/src/`. Every app page also uses
 
 ### 1. Setup: `/app/setup`
 Who you are, your specialty, and inviting your partner. Done once, before the dashboard.
-- **UI:** `app/app/setup/page.tsx`, `app/app/setup/forms.tsx`, `app/app/setup/actions.ts`
-- **Logic:** `lib/steps.ts`, `lib/couple-settings.ts`, `lib/match-year.ts`, `lib/attestation.ts`, `lib/email-tip.ts`
-- **Data:** `couples`, `profiles`, `specialties`; RPCs `create_invite`, `revoke_invite`, `record_attestation`. Sends the invite email through the `send-invite` edge function.
-- **Tests:** `lib/attestation.test.ts`, `packages/db/test/attestation.test.ts`, e2e `couple-flow.spec.ts`
-- **Decisions:** #39–40, #56, #58, #130, #148
+- **UI:** `app/app/setup/page.tsx`, `app/app/setup/forms.tsx`, `app/app/setup/distance-question.tsx` ("Being together": required, also shown by `/app/compare` until answered), `app/app/setup/actions.ts`
+- **Logic:** `lib/steps.ts`, `lib/couple-settings.ts`, `lib/distance-answer.ts` (the five answers, and hiding your partner's), `lib/match-year.ts`, `lib/attestation.ts`, `lib/email-tip.ts`
+- **Data:** `couples`, `profiles`, `specialties`; RPCs `create_invite`, `revoke_invite`, `record_attestation`, `answer_distance`. Sends the invite email through the `send-invite` edge function.
+- **Tests:** `lib/attestation.test.ts`, `lib/distance-answer.test.ts`, `packages/db/test/distance-answers.test.ts`, `packages/db/test/attestation.test.ts`, e2e `couple-flow.spec.ts`
+- **Decisions:** #39–40, #56, #58, #130, #148, #177
 
 ### 2. My programs: `/app/programs`
 Search the NRMP directory, add programs, set your own short names, restore a saved list.
@@ -188,7 +188,7 @@ Worker (`apps/web/src/lib/engine.worker.ts`, #65). Try it with `pnpm engine:cli`
 | `drags.ts` | Which drags are rules: not those that can't change the match; a newer drag replaces older ones | #172 |
 | `rules.ts`, `fees.ts`, `defaults.ts` | NRMP numbers (limits, fees) and every tunable default | #1, #14, #76 |
 
-**Tests:** `packages/engine/test/` (`engine.test.ts`, `learning.test.ts`, `list-shape.test.ts`, `equivalence.test.ts`, `answers-and-spacing.test.ts`, `question-choice.test.ts`, `drags.test.ts`). Benchmarks in `packages/engine/src/bench/`: `packages/engine/src/bench/run.ts` (learning), `packages/engine/src/bench/window.ts` (question choice and window), `packages/engine/src/bench/stopping.ts` (stopping rules compared), `packages/engine/src/bench/distance.ts` (with and without distance), `packages/engine/src/bench/scale.ts` (speed), `packages/engine/src/bench/fuzz.ts` (the engine's promises).
+**Tests:** `packages/engine/test/` (`engine.test.ts`, `learning.test.ts`, `list-shape.test.ts`, `equivalence.test.ts`, `answers-and-spacing.test.ts`, `question-choice.test.ts`, `drags.test.ts`, `distance-level.test.ts`). Benchmarks in `packages/engine/src/bench/`: `packages/engine/src/bench/run.ts` (learning), `packages/engine/src/bench/window.ts` (question choice and window), `packages/engine/src/bench/stopping.ts` (stopping rules compared), `packages/engine/src/bench/distance.ts` (with and without distance, and starting levels), `packages/engine/src/bench/scale.ts` (speed), `packages/engine/src/bench/fuzz.ts` (the engine's promises).
 
 ## Program data
 

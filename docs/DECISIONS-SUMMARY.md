@@ -27,6 +27,11 @@ the bullet here in the same PR. If it replaces an older entry, add a row to
 - **Learning:** 12 parameters, particle filter with resample-move, seeded so a saved
   version reproduces exactly (#16–#19, #25). Per-program values were built and left off
   (#119). "Scenarios" were tried and dropped (#158).
+- **Starting level on distance:** each partner answers "How much does being together
+  matter to you?" (1 to 5) privately, and must before This or that. The lower answer sets
+  the distance penalties the model starts from. Two or more levels apart, it starts looser
+  and the first 5 questions are all about distance. It is never a rule, and until both
+  have answered the start is level 2 (#177).
 - **Questions:** 5 calibration questions first (#22), then the most uncertain ones
   near the top, among pairs up to 20 rows apart (#20, #23). **Easy comparisons come
   first:** the two pairs share a program, or one is Together and the partners aren't at
@@ -68,7 +73,8 @@ the bullet here in the same PR. If it replaces an older entry, add a row to
   and a drag among them says so and is never a conflict (#172).
   "Try an outcome" simulates the match (#121). Export is CSV and a printable PDF page (#80).
 - **Private tiers** are hidden in the UI only; both partners' rows are readable (#42, #62).
-  Every page that shows tiers hides them, the final list included (#168).
+  Every page that shows tiers hides them, the final list included (#168). A partner's answer
+  on distance is hidden the same way until both have answered (#177).
 - **One way to show a pair**, in four sizes (#128). Short names are derived, and each
   person can set their own (#115, #129).
 - **Looks:** 16 font and colour combinations, picked in the warm-up, saved on the device

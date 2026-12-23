@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
-import { requireCouple } from '@/lib/context';
+import { displayName, requireCouple } from '@/lib/context';
 import { loadCoupleBundle } from '@/lib/couple-data';
+import { distanceAnswers } from '@/lib/distance-answer';
+import { DistanceQuestion } from '../setup/distance-question';
 import { CompareView } from './compare-view';
 
 export const metadata: Metadata = { title: 'This or that' };
@@ -12,6 +14,21 @@ export default async function ComparePage({
 }) {
   const { mode, a, b } = await searchParams;
   const ctx = await requireCouple();
+  const distance = distanceAnswers(ctx.couple, ctx.role);
+  // Required before any question (DECISIONS #177). Only your own answer holds you up.
+  if (distance.mine === null) {
+    return (
+      <div className="flex flex-col gap-4">
+        <div>
+          <h1 className="page-title">This or that</h1>
+          <p className="mt-1 max-w-2xl text-sm text-muted">
+            One quick question first, so your list starts closer to you.
+          </p>
+        </div>
+        <DistanceQuestion answers={distance} partnerName={ctx.partner ? displayName(ctx.partner) : null} />
+      </div>
+    );
+  }
   const bundle = await loadCoupleBundle(ctx);
   return (
     <CompareView

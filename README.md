@@ -64,8 +64,9 @@ The engine has two layers.
 based on its tier and where it sits in the tier. Tiers are a starting point, not a rule:
 a close pair can go above a Tier A pair that is far apart, and your answers decide.
 Being apart costs some points. "Commutable" costs a little, "drivable" more, and "apart" most. Apart is a flat cost:
-800 miles and 2,500 miles count the same. Your "this or that" answers tune those numbers
-to you.
+800 miles and 2,500 miles count the same. How much each costs at first depends on what you
+each said at setup about how much being together matters. Your "this or that" answers then
+tune those numbers to you.
 
 **How it learns from your answers.** The engine doesn't keep one guess about how much
 distance matters to you. It keeps about 2,000 plausible guesses. Every answer makes the
@@ -76,6 +77,9 @@ engine also knows how *sure* it is. It uses that to:
   move the most rows. Questions that trade distance against program quality get a boost,
   because they teach it the most. The first 5 questions are standard "calibration"
   questions near the top of your list.
+- **Listen when you two disagree.** If your answers at setup were far apart, the engine
+  starts from the one that gives up less to be together, holds that guess loosely, and
+  asks about distance first.
 - **Ask easy questions first.** A question is easy when both pairs share a program, or
   when one pair is together and neither of you has to give way for the other. A question
   that sets you against each other is swapped for a simpler one that settles it whenever

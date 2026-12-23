@@ -1825,3 +1825,62 @@ linked to the entries below. Later entries often change earlier ones; entries ma
        ignored, so nothing needs migrating. Open lists reorder the next time they are
        worked out; saved versions keep their rows. The activity feed still has labels for
        old changes to those settings. `ENGINE_VERSION` is 0.7.0.
+
+177. **Each partner says how much being together matters, and the model starts there**
+     (`DISTANCE_LEVEL_PEN` in `defaults.ts`, `learning.ts`, `distanceStart` in
+     `engine-input.ts`, `distance-question.tsx`). One question with five answers, from "My
+     program comes first" (1) to "Being together comes before everything" (5).
+     - **Why.** Every couple started from the same distance penalties. Most early errors
+       came from that guess being wrong for the couple.
+     - **What it does.** It sets the prior centers of the three distance penalties, nothing
+       else. It is not a rule: answers move it. Level 2 is the old default, so a couple who
+       hasn't both answered gets exactly the list 0.7.0 gave them. `ENGINE_VERSION` is 0.9.0.
+     - **Level 5 counts only Together pairs as together** (30 miles unless the couple changed
+       it). A commutable pair starts below every Together pair.
+     - **Results.** 24 simulated couples, 25 programs each, 1 in 10 answers wrong. How
+       often the list matches a couple somewhere other than their true list would, after
+       0 / 10 / 40 answers:
+
+       | Their true level | Started at 2 (before) | Started at their level |
+       |---|---|---|
+       | 1 | 72% / 41% / 22% | 21% / 11% / 4% |
+       | 3 | 19% / 13% / 8% | 15% / 12% / 7% |
+       | 4 | 21% / 14% / 8% | 13% / 10% / 6% |
+       | 5 | 26% / 13% / 9% | 9% / 8% / 6% |
+
+       Level 1 gains by far the most. At 15 programs the gains for levels 4 and 5 are bigger
+       (35% to 13% and 40% to 8% before any answers).
+       Run it with `src/bench/distance.ts --engines learned --worlds none --levels 1,2`.
+     - **Partners who differ** start at the lower answer. When a couple misjudged
+       themselves, starting too high cost more than starting too low from level 2 up.
+     - **Two or more levels apart** (`distanceUnsure`): the prior on the penalties is wider
+       (log-sd 1.4, not 0.8) and all 5 calibration questions are about distance. 12 couples
+       with 15 programs who started at the lower level, how often the list matches them
+       somewhere else, after 10 / 40 answers:
+
+       | Started at → truly | Usual start | Looser start (now) |
+       |---|---|---|
+       | 1 → 2 | 26% / 11% | 16% / 6% |
+       | 1 → 3 | 38% / 14% | 22% / 6% |
+       | 2 → 2 | 10% / 4% | 13% / 4% |
+       | 2 → 3 | 12% / 4% | 12% / 6% |
+       | 2 → 4 | 14% / 4% | 12% / 5% |
+       | 3 → 4 | 11% / 5% | 9% / 4% |
+
+       The gain is almost all at level 1. **Tried:** 10 distance questions first instead of 5
+       (no gain after 10 answers, worse after 40), and a log-sd of 2.0 (better from level 1,
+       worse from level 2: 14% / 10%).
+     - **Required, but only your own answer holds you up.** "Next" on Setup waits for it, and
+       This or that shows the question first. The final list and versions never wait. The risk
+       is people clicking anything to get past; nothing is preselected.
+     - **No relationship labels.** "Married" doesn't say what a couple would give up.
+     - **Stored as two columns on `couples`**, not in `settings`: either partner may write
+       settings. Only `answer_distance()` writes them, and only the caller's side. Hiding an
+       answer until both are in is done by the app; the row is readable by both, like private
+       tiers (#42). `loadCoupleBundle` doesn't send a lone answer to the browser.
+     - **Restoring a version** doesn't bring back an old starting level: `settingsFrom`
+       always works it out from the two columns.
+     - **Apply the migration before the app deploys.** Without it nobody can save an answer,
+       and This or that waits for one.
+     - **Not tested on real couples.** The simulations assume people pick the level that fits
+       them.

@@ -21,7 +21,7 @@ Pairwise (getpairwise.app) is operated by Cecil Qiu ("Pairwise," "we," "us"). Th
 
 - **Account details:** your email address.
 - **Match details:** your Match year, specialty, and partner invitation.
-- **Planning data:** the programs you add, your rankings and tiers, your answers to "this or that" questions, conflict resolutions, manual edits to the shared list, saved versions, and notes.
+- **Planning data:** the programs you add, your rankings and tiers, your answer about how much being together matters to you, your answers to "this or that" questions, conflict resolutions, manual edits to the shared list, saved versions, and notes.
 - **Programs you submit:** details of any program you add that isn't in our directory.
 - **Messages and feedback:** anything you send us, such as support requests or survey answers.
 - **Tips:** if you send a tip, our payment provider (Buy Me a Coffee, Stripe) handles your payment details. We receive only your name, email, amount, and date, and never your full card number.
