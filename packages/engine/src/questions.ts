@@ -279,6 +279,8 @@ const byValue = (a: Question, b: Question) =>
  * for each (farther band, closer band) template, the open question where the
  * farther pair is better for someone and the model is least sure. Plus one
  * question that trades one partner's program against the other's at the same distance.
+ * When the partners described themselves very differently (distanceUnsure), all of
+ * them are about distance.
  */
 export function calibrationQuestions(list: RankedList, posterior: Posterior, opts: QuestionOptions = {}): Question[] {
   const ctx = makeCtx(list, posterior, opts.comparisons ?? [], opts.skip, opts.easy);
@@ -288,7 +290,7 @@ export function calibrationQuestions(list: RankedList, posterior: Posterior, opt
     ['drivable', 'together'],
     ['commutable', 'together'],
     ['apart', 'commutable'],
-    'partners',
+    ...(g.settings.distanceUnsure ? [] : ['partners' as const]),
     ['apart', 'drivable'],
   ];
   // Calibrate near the top of the list, where it matters: search the top 30 positions

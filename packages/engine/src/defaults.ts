@@ -1,11 +1,11 @@
 /**
  * Every distance, tier and model default lives here (spec: "one defaults.ts").
  */
-import type { CoupleSettings, DistanceBands, ModelParams } from './types';
+import type { CoupleSettings, DistanceBands, DistanceLevel, ModelParams } from './types';
 import { NRMP_RULES } from './rules';
 
 /** Bumped whenever a change could reorder a saved list. Stored with each version. */
-export const ENGINE_VERSION = '0.7.0';
+export const ENGINE_VERSION = '0.9.0';
 
 export const DEFAULT_DISTANCE_BANDS: DistanceBands = {
   togetherMi: 30,
@@ -27,6 +27,21 @@ export const DEFAULT_PARAMS: ModelParams = {
   vNM: -0.8,
 };
 
+/**
+ * What distance costs before any answers, by how the couple describe themselves
+ * (DECISIONS.md #177). Level 2 is the model default, and what a couple gets until both
+ * partners have answered. At level 5 any pair that isn't Together starts below every pair
+ * that is. These are only prior centers: answers can still move them anywhere.
+ */
+export const DEFAULT_DISTANCE_LEVEL: DistanceLevel = 2;
+export const DISTANCE_LEVEL_PEN: Record<DistanceLevel, ModelParams['pen']> = {
+  1: { commutable: 0.015, drivable: 0.045, apart: 0.09 },
+  2: DEFAULT_PARAMS.pen,
+  3: { commutable: 0.2, drivable: 0.6, apart: 1.2 },
+  4: { commutable: 0.4, drivable: 1.2, apart: 2.4 },
+  5: { commutable: 3.2, drivable: 3.6, apart: 4.2 },
+};
+
 /** Bradley–Terry sharpness: P(left) = sigmoid(BT_BETA * (S_left - S_right)). */
 export const BT_BETA = 6;
 
@@ -46,6 +61,8 @@ export const PRIOR_LOG_SD = {
   cLevel: 0.3,
   gap: 0.7,
   pen: 0.8,
+  /** `pen` when the partners described themselves very differently (distanceUnsure), so answers move it faster. */
+  penUnsure: 1.4,
   nm: 0.4,
   /**
    * Log-sd of each gap between neighbouring programs within a tier. The gaps are
@@ -103,6 +120,8 @@ export const DEFAULT_SETTINGS: CoupleSettings = {
   balance: 1.0,
   listLength: NRMP_RULES.maxRanksPerPartner,
   answerMode: 'together',
+  distanceLevel: DEFAULT_DISTANCE_LEVEL,
+  distanceUnsure: false,
 };
 
 /** Warn when trimming this many pairs or fewer would drop the list into a cheaper fee tier. */

@@ -5,6 +5,8 @@
  *   pnpm --filter @pairwise/engine exec tsx src/bench/distance.ts
  *     [--programs 15] [--couples 24] [--from 1] [--questions 80] [--noise 0.1]
  *     [--engines learned,fixed,...] [--worlds model,none,...] [--check]
+ *     [--levels 2,3:unsure,...]   what the couple said about themselves (DECISIONS.md #177);
+ *                                 ":unsure" = the partners' own answers were far apart
  *
  * Prints one JSON line per (couple kind, engine, seed). --check compares the `learned` engine
  * on `model` couples with simulateCouple, which it must reproduce exactly.
@@ -14,7 +16,7 @@
  */
 import { buildCandidates } from '../candidates';
 import { hardClosure, mustRankAbove } from '../closure';
-import { PRIOR_LOG_SD } from '../defaults';
+import { DEFAULT_DISTANCE_LEVEL, PRIOR_LOG_SD } from '../defaults';
 import { dot, pairFeatures, paramsToTheta } from '../features';
 import { buildConstraintGraph, type Graph } from '../graph';
 import { fitModel, priorPosterior } from '../learning';
@@ -26,6 +28,7 @@ import { learningStatus } from '../stopping';
 import {
   NO_MATCH,
   type Comparison,
+  type DistanceLevel,
   type EngineInput,
   type ModelParams,
   type Pair,
@@ -37,12 +40,14 @@ import { hiddenParams, kendallTauRelevant, simulateCouple, simulatedInput } from
 /**
  * model  — distance costs what the engine's model says, by band.
  * strong — the same, twice as much.
+ * strongest — the same, four times as much.
+ * together — any pair that is Together beats any pair that isn't.
  * none   — distance doesn't matter to them at all.
  * miles  — cost grows smoothly with miles; no bands.
  * messy  — how much being together is worth depends on the city, and every pair has its own
  *          appeal that neither rank lists nor distance explain.
  */
-export const WORLDS = ['model', 'strong', 'none', 'miles', 'messy'] as const;
+export const WORLDS = ['model', 'strong', 'none', 'miles', 'messy', 'strongest', 'together'] as const;
 export type World = (typeof WORLDS)[number];
 
 /**
@@ -97,6 +102,10 @@ function distanceCost(world: World, input: EngineInput, truth: ModelParams): (p:
         return band(p);
       case 'strong':
         return 2 * band(p);
+      case 'strongest':
+        return 4 * band(p);
+      case 'together':
+        return 2 * band(p) + (p.band === 'together' ? 0 : 50);
       case 'none':
         return 0;
       case 'miles':
@@ -150,9 +159,12 @@ export function simulateDistance(
   perPartner: number,
   questions: number,
   noise: number,
+  level: DistanceLevel = DEFAULT_DISTANCE_LEVEL,
+  unsure = false,
 ) {
   const input = simulatedInput(seed, perPartner);
-  const { settings } = input;
+  const settings = { ...input.settings, distanceLevel: level, distanceUnsure: unsure };
+  input.settings = settings;
   const truth = hiddenParams(seed);
   const pairs = buildCandidates(input);
   const blindPairs = pairs.map(hideDistance);
@@ -190,7 +202,7 @@ export function simulateDistance(
     return engine === 'blind-no-rule' ? withoutDominance(g) : g;
   };
   const fit = (withDistance: boolean) => {
-    const post = fitModel(priorPosterior(seed), comparisons, {
+    const post = fitModel(priorPosterior(seed, undefined, undefined, settings), comparisons, {
       pairs: withDistance ? pairs : blindPairs,
       settings,
       seed,
@@ -235,6 +247,8 @@ export function simulateDistance(
   return {
     world,
     engine,
+    level,
+    unsure,
     perPartner,
     seed,
     noise,
@@ -275,8 +289,20 @@ for (let seed = from; seed < from + couples; seed++) {
   }
   for (const world of opt('worlds', WORLDS.join(',')).split(',') as World[]) {
     for (const engine of opt('engines', ENGINES.join(',')).split(',') as Engine[]) {
-      const { relevantByQuestion: _, ...row } = simulateDistance(world, engine, seed, perPartner, questions, noise);
-      console.log(JSON.stringify(row));
+      for (const said of opt('levels', String(DEFAULT_DISTANCE_LEVEL)).split(',')) {
+        const [level, unsure] = said.split(':');
+        const { relevantByQuestion: _, ...row } = simulateDistance(
+          world,
+          engine,
+          seed,
+          perPartner,
+          questions,
+          noise,
+          Number(level) as DistanceLevel,
+          unsure === 'unsure',
+        );
+        console.log(JSON.stringify(row));
+      }
     }
   }
 }

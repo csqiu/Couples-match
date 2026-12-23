@@ -56,6 +56,12 @@ export interface DistanceBands {
 
 export type AnswerMode = 'together' | 'separately';
 
+/** 1 = my program comes first … 5 = being together before everything (DECISIONS.md #177). */
+export type DistanceLevel = 1 | 2 | 3 | 4 | 5;
+
+/** What the couple said about distance: where the model starts. */
+export type DistanceStart = Pick<CoupleSettings, 'distanceLevel' | 'distanceUnsure'>;
+
 export interface CoupleSettings {
   matchType: MatchType;
   distanceBands: DistanceBands;
@@ -65,6 +71,10 @@ export interface CoupleSettings {
   /** Requested list length; always clamped to the NRMP cap. */
   listLength: number;
   answerMode: AnswerMode;
+  /** How much being together matters, as the couple put it (1..5). Sets the starting distance costs. */
+  distanceLevel: DistanceLevel;
+  /** The partners' own answers were far apart: hold the starting level loosely, and ask about distance first. */
+  distanceUnsure: boolean;
 }
 
 export type PinSource = 'comparison' | 'manual_drag' | 'conflict_resolution';
@@ -179,6 +189,8 @@ export interface Posterior {
   layout?: ModelLayout;
   /** Each particle's position in the latent space (see learning.ts); enables Metropolis moves. */
   latents?: number[][];
+  /** Where the prior's distance penalties are centered, and how loosely; absent = the defaults. */
+  distance?: DistanceStart;
 }
 
 export interface ScoreSummary {
