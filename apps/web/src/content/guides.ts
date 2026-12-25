@@ -122,6 +122,16 @@ Setup is done once for each applicant.
 - **About you.** Your name (shown to your partner), your match (the Main Residency Match or a fellowship match), your match year and your specialty. You and your partner must be in the same match cycle. If you are dual-applying to two specialties, just pick either one (this does not restrict the programs you can add to your list).
 - **Invite your partner.** Send an invite to their email. They must sign in with the exact address you used. Sending a new invite or link cancels the previous one. You can start choosing programs while you wait for them.
 
+### Being together
+
+Each of you answers one question on your own: **How much does being together matter to you?** The five answers run from "My program comes first" to "Being together comes before everything". You need to answer it before you go on.
+
+- **It's a starting point.** It sets how much Pairwise assumes distance matters before you've answered any "this or that" questions. Those answers can still move it either way.
+- **Answer for yourself.** You see your partner's answer once you've both answered. Until then, Pairwise uses its usual starting point.
+- **You don't have to agree.** If your answers differ, your list starts from the one that gives up less to be together. If they're far apart, Pairwise holds that starting point more loosely, so your "this or that" answers move it faster.
+- **"Together" is a distance,** set below. Out of the box it means the same metro area or within 30 miles. A longer commute doesn't count.
+- **Change it any time** from **Edit setup**. Your list may reorder; your "this or that" answers are kept.
+
 ### Couple settings
 
 These are shared by both of you, and you can change them any time from **Edit setup** on the dashboard.
@@ -256,7 +266,6 @@ Try the outcomes that worry you: one of you doesn't get your top choices, you on
 Pairwise builds every possible pair of your programs and puts them in order. A few rules always hold:
 
 - **Common sense:** a pair that's at least as good for both of you, and no farther apart, goes higher.
-- **Tier A:** a pair that gives you a Tier A program, while your partner matches somewhere, goes above pairs that don't. "This or that" checks this with a question or two. If you pick the other pair, the rule is turned off for that partner.
 - **No Match goes last:** every pair where you both match goes above every pair where one of you doesn't.
 - **What you told it:** your "this or that" answers, and any row you drag, stay put.
 

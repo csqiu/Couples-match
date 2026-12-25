@@ -15,22 +15,23 @@ the bullet here in the same PR. If it replaces an older entry, add a row to
   orders everything else (#16).
 - **Hard rules:**
   - common sense ("dominance"): at least as good for both and no farther apart goes higher (#4, #11);
-  - Tier A rule: a pair giving you Tier A (partner matched) goes above every pair that
-    doesn't (#5, #12). "Strong" mode is a +4.0 score bonus instead of a rule (#6, #125).
-    The rule is tested: each partner gets up to 2 probe questions across it, and one
-    counted answer against it turns it off for that partner (#166);
   - No Match pairs go last, in a fixed order, unless the couple turns that off (#12, #114);
   - **every counted answer is a rule** (#118). There is no "strong preference" answer (#124);
   - manual drags are pins, replayed where they were dropped (#113, #136). A drag between
     two pairs whose order can't change the match is not a rule, and a newer drag replaces
     older drags it goes against (#172).
-- **Tiers outrank ranks** within a partner's list (#2). There is **no Tier C rule**: it
-  was tried and removed (#125, #126). When the partners' Tier A rules point opposite
-  ways, neither applies; the score and answers decide, and those questions are asked
-  early (#126).
+- **Tiers outrank ranks** within a partner's list (#2). There are **no tier rules
+  between pairs**: tiers set the starting score and answers move it. A Tier A rule and a
+  Tier C rule were both tried and removed (#126, #176). Questions where each partner has
+  Tier A in a different pair are still asked early (#126).
 - **Learning:** 12 parameters, particle filter with resample-move, seeded so a saved
   version reproduces exactly (#16–#19, #25). Per-program values were built and left off
   (#119). "Scenarios" were tried and dropped (#158).
+- **Starting level on distance:** each partner answers "How much does being together
+  matter to you?" (1 to 5) privately, and must before This or that. The lower answer sets
+  the distance penalties the model starts from. Two or more levels apart, it starts looser
+  and the first 5 questions are all about distance. It is never a rule, and until both
+  have answered the start is level 2 (#177).
 - **Questions:** 5 calibration questions first (#22), then the most uncertain ones
   near the top, among pairs up to 20 rows apart (#20, #23). **Easy comparisons come
   first:** the two pairs share a program, or one is Together and the partners aren't at
@@ -72,7 +73,8 @@ the bullet here in the same PR. If it replaces an older entry, add a row to
   and a drag among them says so and is never a conflict (#172).
   "Try an outcome" simulates the match (#121). Export is CSV and a printable PDF page (#80).
 - **Private tiers** are hidden in the UI only; both partners' rows are readable (#42, #62).
-  Every page that shows tiers hides them, the final list included (#168).
+  Every page that shows tiers hides them, the final list included (#168). A partner's answer
+  on distance is hidden the same way until both have answered (#177).
 - **One way to show a pair**, in four sizes (#128). Short names are derived, and each
   person can set their own (#115, #129).
 - **Looks:** 16 font and colour combinations, picked in the warm-up, saved on the device
@@ -123,8 +125,8 @@ Entries whose main point no longer holds. Read the newer entry instead.
 
 | Entry | What it said | Now |
 |---|---|---|
-| #5, #69 (part) | Tier A collisions ask the couple which partner gets priority | No priority question; clashes go to score and answers (#125, #126) |
-| #5, #12 (part) | The hard Tier A rule always holds | It is probed, and one answer against it turns it off for that partner (#166) |
+| #5, #6, #12 (part), #69 (part) | A Tier A rule (hard or "strong"), and a question about whose Tier A comes first | No Tier A rule; the score and answers decide (#176) |
+| #166 | The Tier A rule is probed, and one answer against it turns it off | Rule and probes removed (#176) |
 | #113, #136 (part) | Every drag is a rule; a drag against any rule is a conflict | A drag that can't change the match is not a rule; a newer drag replaces older drags (#172) |
 | #8 | Pins come only from the `pins` input | Every counted answer is also a rule (#118) |
 | #165 (part) | "Done" when 90% of neighbouring rows in the top 100 are settled | "Done" when the model expects the top 100 to be 98.5% in order (#173) |

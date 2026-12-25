@@ -7,7 +7,7 @@ import { couple, names } from './test-fixtures';
 const opts = { names, matchType: 'main' as const };
 
 describe('final list', () => {
-  const data = couple({ settings: { tierAPriority: 'partner1' } });
+  const data = couple();
   const list = computeFinalList(data, opts);
 
   it('orders every pair, explains each row, and keeps No Match at the bottom', () => {
@@ -105,22 +105,19 @@ describe('final list', () => {
     ]);
     expect(list.rows.slice(-nm.length)).toEqual(nm);
     expect(list.rows.some((r) => r.sides[0].id === 'NO_MATCH' && r.sides[1].id === 'NO_MATCH')).toBe(false);
-    const unlocked = computeFinalList(couple({ settings: { tierAPriority: 'partner1', noMatchUnlocked: true } }), opts);
+    const unlocked = computeFinalList(couple({ settings: { noMatchUnlocked: true } }), opts);
     expect(unlocked.noMatchLocked).toBe(false);
     expect(unlocked.rows.some((r) => r.locked)).toBe(false);
   });
 
   it('a shorter length cuts both-match pairs; they show in "Not on your list" and can be added back', () => {
-    const short = computeFinalList(couple({ settings: { tierAPriority: 'partner1', listLength: 12 } }), opts);
+    const short = computeFinalList(couple({ settings: { listLength: 12 } }), opts);
     expect(short.target).toBe(12);
     expect(short.rows).toHaveLength(12); // 4 both-match pairs + 8 No Match rows
     expect(short.rows.filter((r) => r.band !== 'no_match')).toHaveLength(4);
     expect(short.available).toHaveLength(16 - 4);
     const pick = short.available[3].pairId;
-    const withPick = computeFinalList(
-      couple({ settings: { tierAPriority: 'partner1', listLength: 12, includedPairs: [pick] } }),
-      opts,
-    );
+    const withPick = computeFinalList(couple({ settings: { listLength: 12, includedPairs: [pick] } }), opts);
     expect(withPick.rows).toHaveLength(13);
     expect(withPick.rows.find((r) => r.pairId === pick)?.added).toBe(true);
     expect(withPick.available.some((p) => p.pairId === pick)).toBe(false);
@@ -151,11 +148,11 @@ describe('final list', () => {
 
   it('shows a tidier order that matches exactly the same way as the engine order', () => {
     const pairs = (l: typeof list) => l.rows.map((r) => [r.sides[0].id, r.sides[1].id] as [ProgramRef, ProgramRef]);
-    const engine = computeFinalList(couple({ settings: { tierAPriority: 'partner1', listOrder: 'engine' } }), opts);
+    const engine = computeFinalList(couple({ settings: { listOrder: 'engine' } }), opts);
     expect(engine.order).toBe('engine');
     expect(engine.tidied).toBe(0);
     for (const order of ['partner1', 'partner2', 'balanced'] as const) {
-      const tidy = computeFinalList(couple({ settings: { tierAPriority: 'partner1', listOrder: order } }), opts);
+      const tidy = computeFinalList(couple({ settings: { listOrder: order } }), opts);
       expect(tidy.order).toBe(order);
       // Every combination of reachable programs gives the same match.
       const p1 = tidy.programs[0].map((p) => p.id);

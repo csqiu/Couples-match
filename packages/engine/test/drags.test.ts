@@ -20,7 +20,7 @@ const drag = (higher: string, lower: string, moved: 'higher' | 'lower' = 'higher
 
 /** Two programs each, all in one city: a1|b1 is better for both than every other pair. */
 function oneCity(): EngineInput {
-  const input = emptyInput({ tierARule: ['off', 'off'] });
+  const input = emptyInput();
   for (const id of ['a1', 'a2', 'b1', 'b2']) input.programs[id] = program(id, METROS[2]);
   input.lists = [
     list([
@@ -37,7 +37,7 @@ function oneCity(): EngineInput {
 
 /** a1 and b1 are far apart; a2 and b2 share a city. Apart at the top programs, or together? */
 function apartOrTogether(): EngineInput {
-  const input = emptyInput({ tierARule: ['off', 'off'] });
+  const input = emptyInput();
   input.programs.a1 = program('a1', METROS[0]);
   input.programs.b1 = program('b1', METROS[1]);
   input.programs.a2 = program('a2', METROS[2]);

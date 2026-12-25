@@ -54,30 +54,27 @@ export interface DistanceBands {
   drivableMi: number;
 }
 
-/**
- * hard   — Tier A pairs are edges in the constraint graph (can never be out-ranked by score).
- * strong — Tier A pairs get a large score bonus instead of an edge.
- * off    — no Tier A rule.
- */
-export type TierARuleMode = 'hard' | 'strong' | 'off';
-
-/** Who wins when only one partner can get a Tier A program. null = not asked yet. */
-export type TierAPriority = 'partner1' | 'partner2' | 'case_by_case' | null;
-
 export type AnswerMode = 'together' | 'separately';
+
+/** 1 = my program comes first … 5 = being together before everything (DECISIONS.md #177). */
+export type DistanceLevel = 1 | 2 | 3 | 4 | 5;
+
+/** What the couple said about distance: where the model starts. */
+export type DistanceStart = Pick<CoupleSettings, 'distanceLevel' | 'distanceUnsure'>;
 
 export interface CoupleSettings {
   matchType: MatchType;
   distanceBands: DistanceBands;
-  tierARule: [TierARuleMode, TierARuleMode];
-  /** No longer used: when tier rules clash, the score and answers decide (DECISIONS.md #125). */
-  tierAPriority?: TierAPriority;
   noMatchAtBottom: boolean;
   /** w in the spec, 0..2. 1 = equal weight. Shown to users only as a balance slider. */
   balance: number;
   /** Requested list length; always clamped to the NRMP cap. */
   listLength: number;
   answerMode: AnswerMode;
+  /** How much being together matters, as the couple put it (1..5). Sets the starting distance costs. */
+  distanceLevel: DistanceLevel;
+  /** The partners' own answers were far apart: hold the starting level loosely, and ask about distance first. */
+  distanceUnsure: boolean;
 }
 
 export type PinSource = 'comparison' | 'manual_drag' | 'conflict_resolution';
@@ -192,6 +189,8 @@ export interface Posterior {
   layout?: ModelLayout;
   /** Each particle's position in the latent space (see learning.ts); enables Metropolis moves. */
   latents?: number[][];
+  /** Where the prior's distance penalties are centered, and how loosely; absent = the defaults. */
+  distance?: DistanceStart;
 }
 
 export interface ScoreSummary {
@@ -201,7 +200,6 @@ export interface ScoreSummary {
 
 export type EdgeReason =
   | { kind: 'dominance' }
-  | { kind: 'tier_a'; partner: PartnerIndex }
   | { kind: 'no_match_bottom' }
   | { kind: 'pin'; source: PinSource; pinId?: string; comparisonId?: string }
   /** The couple answered this comparison. Every answer that counts holds in the list. */

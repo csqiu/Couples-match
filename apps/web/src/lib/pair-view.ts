@@ -80,7 +80,7 @@ export interface LinkSource {
   detail: string;
 }
 
-export function linkSource(link: Pick<Link, 'reasons'>, names: [string, string]): LinkSource {
+export function linkSource(link: Pick<Link, 'reasons'>): LinkSource {
   const parts = link.reasons.map((r): LinkSource => {
     switch (r.kind) {
       case 'answer':
@@ -91,8 +91,6 @@ export function linkSource(link: Pick<Link, 'reasons'>, names: [string, string])
         return { label: 'Your choice', detail: 'Decided when resolving an earlier conflict.' };
       case 'dominance':
         return { label: 'Rule', detail: 'Both of you like it at least as much, and it’s no farther apart.' };
-      case 'tier_a':
-        return { label: 'Tier A rule', detail: `${names[r.partner]}’s Tier A programs come first.` };
       case 'no_match_bottom':
         return { label: 'Rule', detail: 'Pairs where you both match go above No Match.' };
     }
@@ -134,12 +132,10 @@ export type WhyPart =
   | { kind: 'mixed'; bits: Array<string | PairView> };
 
 /** The "because …" phrase for one reason, in plain words. */
-export function reasonPhrase(r: EdgeReason, names: [string, string]): string {
+export function reasonPhrase(r: EdgeReason): string {
   switch (r.kind) {
     case 'dominance':
       return 'you both like it at least as much, and it’s no farther apart';
-    case 'tier_a':
-      return `of ${names[r.partner]}’s Tier A rule`;
     case 'no_match_bottom':
       return 'pairs where you both match go above No Match';
     case 'answer':
@@ -154,38 +150,30 @@ export function reasonPhrase(r: EdgeReason, names: [string, string]): string {
 type ViewOf = (pairId: string) => PairView | null | undefined;
 
 /** Each "above" link as a part. A link whose pairs can't be shown becomes nothing. */
-export function whyFromLinks(
-  links: Array<Pick<Link, 'from' | 'to' | 'reasons'>>,
-  view: ViewOf,
-  names: [string, string],
-): WhyPart[] {
+export function whyFromLinks(links: Array<Pick<Link, 'from' | 'to' | 'reasons'>>, view: ViewOf): WhyPart[] {
   return links.flatMap((l): WhyPart[] => {
     const higher = view(l.from);
     const lower = view(l.to);
     if (!higher || !lower) return [];
-    // "because of Sam’s Tier A rule, and because you both like it…": the "of …" reasons first,
-    // so each one reads after "because".
-    const phrases = [...new Set(l.reasons.map((r) => reasonPhrase(r, names)))].sort(
-      (a, b) => Number(!a.startsWith('of ')) - Number(!b.startsWith('of ')),
-    );
+    const phrases = [...new Set(l.reasons.map(reasonPhrase))];
     const because = phrases.map((p, i) => (i ? `because ${p}` : p)).join(', and ');
     return [{ kind: 'link', higher, lower, because }];
   });
 }
 
 /** The engine's explanation of an order (explainOrder) as parts. */
-export function whyFromReasons(reasons: Reason[], view: ViewOf, names: [string, string]): WhyPart[] {
+export function whyFromReasons(reasons: Reason[], view: ViewOf): WhyPart[] {
   return reasons.flatMap((r): WhyPart[] => {
     switch (r.kind) {
       case 'constraint':
-        return whyFromLinks(r.links, view, names);
+        return whyFromLinks(r.links, view);
       case 'score': {
         const higher = view(r.higher);
         const lower = view(r.lower);
         return higher && lower ? [{ kind: 'score', higher, lower }] : [];
       }
       case 'blocked_by':
-        return [...whyFromLinks(r.links, view, names), ...whyFromReasons(r.then, view, names)];
+        return [...whyFromLinks(r.links, view), ...whyFromReasons(r.then, view)];
     }
   });
 }

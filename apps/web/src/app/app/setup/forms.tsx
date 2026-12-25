@@ -8,7 +8,7 @@ import { attestationStatements } from '@/lib/attestation';
 import { invitePartner, revokeInvite, saveProfile, saveSettings, startCouple, type FormState } from './actions';
 import { EMAIL_TIP_PARTNER } from '@/lib/email-tip';
 
-function Status({ state }: { state: FormState }) {
+export function Status({ state }: { state: FormState }) {
   if (state.error)
     return (
       <p className="text-sm text-danger" role="alert">
@@ -334,20 +334,22 @@ export function SettingsForm({
   );
 }
 
-function Radio({
+export function Radio({
   name,
   value,
   checked,
   onChange,
   title,
   body,
+  required,
 }: {
   name: string;
   value: string;
   checked: boolean;
   onChange: (e: { target: { value: string } }) => void;
   title: string;
-  body: string;
+  body?: string;
+  required?: boolean;
 }) {
   return (
     <label className="relative flex min-h-11 cursor-pointer items-start gap-3 rounded-2xl border border-border bg-glass-row p-3.5 pl-11 transition-colors duration-150 has-[:checked]:border-action has-[:checked]:bg-action-soft/80">
@@ -357,11 +359,12 @@ function Radio({
         value={value}
         checked={checked}
         onChange={onChange}
+        required={required}
         className="absolute top-4 left-4 h-[18px] w-[18px] appearance-none rounded-full border-[1.5px] border-border bg-surface checked:border-action checked:shadow-[inset_0_0_0_5px_var(--action)]"
       />
       <span>
         <span className="block text-sm font-medium">{title}</span>
-        <span className="block text-xs text-muted">{body}</span>
+        {body ? <span className="block text-xs text-muted">{body}</span> : null}
       </span>
     </label>
   );

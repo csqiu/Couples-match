@@ -12,7 +12,8 @@
  *     tier A > tier B > tier C (with no overlap within a tier's spread),
  *     0 ≤ pen(commutable) ≤ pen(drivable) ≤ pen(apart),
  *     v_NM below every Tier C value.
- *   z = 0 maps exactly to DEFAULT_PARAMS, so the prior is centered on the defaults.
+ *   z = 0 maps exactly to DEFAULT_PARAMS, so the prior is centered on the defaults
+ *   (with the distance penalties of the couple's own level, DISTANCE_LEVEL_PEN).
  * - With a layout (see features.ts), each program also has a latent that sets the
  *   gap before it within its tier. Gaps are positive and rescaled to fill the tier's
  *   span, so a partner's own order and the tiers always hold; only the spacing is
@@ -22,8 +23,10 @@
 import { effectiveComparisons } from './conflicts';
 import {
   BT_BETA,
+  DEFAULT_DISTANCE_LEVEL,
   DEFAULT_PARAMS,
   DEFAULT_SETTINGS,
+  DISTANCE_LEVEL_PEN,
   MH_STEP_SD,
   MH_STEPS,
   PARTICLE_COUNT,
@@ -32,7 +35,17 @@ import {
 import { THETA_DIM, pairFeatures, paramsToTheta, thetaToParams } from './features';
 export { posteriorMoments, type PosteriorMoments } from './posterior';
 import { createRng, type Rng } from './rng';
-import type { Comparison, CoupleSettings, ModelLayout, ModelParams, Pair, PairId, Posterior } from './types';
+import type {
+  Comparison,
+  CoupleSettings,
+  DistanceLevel,
+  DistanceStart,
+  ModelLayout,
+  ModelParams,
+  Pair,
+  PairId,
+  Posterior,
+} from './types';
 
 export const LATENT_DIM = 12;
 
@@ -43,11 +56,20 @@ function centers(d: ModelParams = DEFAULT_PARAMS) {
     C: [d.base[0].C, d.base[1].C],
     gapBC: [d.base[0].B - d.base[0].C - d.s[0], d.base[1].B - d.base[1].C - d.s[1]],
     gapAB: [d.base[0].A - d.base[0].B - d.s[0], d.base[1].A - d.base[1].B - d.s[1]],
-    pen: [d.pen.commutable, d.pen.drivable - d.pen.commutable, d.pen.apart - d.pen.drivable],
     nmGap: Math.min(d.base[0].C, d.base[1].C) - d.vNM,
   };
 }
 const C0 = centers();
+
+/** Prior centers of the three penalty steps (commutable, then the increase to drivable, then to apart). */
+const penSteps = (p: ModelParams['pen']) => [p.commutable, p.drivable - p.commutable, p.apart - p.drivable];
+const PEN0 = {
+  1: penSteps(DISTANCE_LEVEL_PEN[1]),
+  2: penSteps(DISTANCE_LEVEL_PEN[2]),
+  3: penSteps(DISTANCE_LEVEL_PEN[3]),
+  4: penSteps(DISTANCE_LEVEL_PEN[4]),
+  5: penSteps(DISTANCE_LEVEL_PEN[5]),
+} satisfies Record<DistanceLevel, number[]>;
 
 /** Latent dimension for a layout: the 12 shared parameters plus one per program. */
 export function latentDim(layout?: ModelLayout): number {
@@ -59,6 +81,7 @@ export function latentToTheta(
   z: ArrayLike<number>,
   layout?: ModelLayout,
   out = new Float64Array(layout?.dim ?? THETA_DIM),
+  start?: DistanceStart,
 ): Float64Array {
   const sd = PRIOR_LOG_SD;
   let minC = Infinity;
@@ -74,9 +97,11 @@ export function latentToTheta(
     out[o + 3] = s;
     minC = Math.min(minC, c);
   }
-  const pc = C0.pen[0] * Math.exp(sd.pen * z[8]);
-  const pd = pc + C0.pen[1] * Math.exp(sd.pen * z[9]);
-  const pa = pd + C0.pen[2] * Math.exp(sd.pen * z[10]);
+  const pen0 = PEN0[start?.distanceLevel ?? DEFAULT_DISTANCE_LEVEL];
+  const sdPen = start?.distanceUnsure ? sd.penUnsure : sd.pen;
+  const pc = pen0[0] * Math.exp(sdPen * z[8]);
+  const pd = pc + pen0[1] * Math.exp(sdPen * z[9]);
+  const pa = pd + pen0[2] * Math.exp(sdPen * z[10]);
   out[8] = pc;
   out[9] = pd;
   out[10] = pa;
@@ -105,16 +130,24 @@ export function latentToTheta(
   return out;
 }
 
-export function latentToParams(z: ArrayLike<number>, layout?: ModelLayout): ModelParams {
-  return thetaToParams(latentToTheta(z, layout), layout);
+export function latentToParams(z: ArrayLike<number>, layout?: ModelLayout, start?: DistanceStart): ModelParams {
+  return thetaToParams(latentToTheta(z, layout, undefined, start), layout);
 }
 
 /**
  * Prior sample: `count` particles with equal weights. Deterministic given the seed.
  * With a layout, the spacing latents come from a separate stream, so the shared
- * parameters are the same draws as without one.
+ * parameters are the same draws as without one. `start` says where the distance penalties
+ * are centered, and how loosely (normally the couple's settings).
  */
-export function priorPosterior(seed = 1, count = PARTICLE_COUNT, layout?: ModelLayout): Posterior {
+export function priorPosterior(
+  seed = 1,
+  count = PARTICLE_COUNT,
+  layout?: ModelLayout,
+  start?: DistanceStart,
+): Posterior {
+  // Only the two fields, so a posterior doesn't carry all of the couple's settings.
+  const distance = start && { distanceLevel: start.distanceLevel, distanceUnsure: start.distanceUnsure };
   const rng = createRng(seed);
   const extra = createRng(seed ^ 0x2c1b3c6d);
   const dim = latentDim(layout);
@@ -124,9 +157,15 @@ export function priorPosterior(seed = 1, count = PARTICLE_COUNT, layout?: ModelL
     const z = Array.from({ length: LATENT_DIM }, () => rng.normal());
     for (let d = LATENT_DIM; d < dim; d++) z.push(extra.normal());
     latents.push(z);
-    particles.push(latentToParams(z, layout));
+    particles.push(latentToParams(z, layout, start));
   }
-  return { particles, weights: new Array(count).fill(1 / count), latents, ...(layout ? { layout } : {}) };
+  return {
+    particles,
+    weights: new Array(count).fill(1 / count),
+    latents,
+    ...(layout ? { layout } : {}),
+    ...(distance ? { distance } : {}),
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -138,7 +177,6 @@ export interface Observation {
   dphi: Float64Array;
   /** Indices where dphi is non-zero (it is sparse once programs have offsets). */
   nz: Int32Array;
-  dbonus: number;
   tie: boolean;
 }
 
@@ -189,7 +227,6 @@ export function toObservations(comparisons: Comparison[], ctx: FitContext): Obse
       comparisonId: c.id,
       dphi,
       nz: Int32Array.from(nz),
-      dbonus: fw.bonus - fl.bonus,
       tie: c.winner === 'tie',
     });
   }
@@ -202,7 +239,7 @@ function logSigmoid(x: number): number {
 
 /** Log-likelihood of one observation. A tie is most likely when the scores are equal. */
 export function obsLogLik(theta: ArrayLike<number>, o: Observation, beta = BT_BETA): number {
-  let d = o.dbonus;
+  let d = 0;
   for (let j = 0; j < o.nz.length; j++) d += theta[o.nz[j]] * o.dphi[o.nz[j]];
   const x = beta * d;
   return o.tie ? Math.log(4) + logSigmoid(x) + logSigmoid(-x) : logSigmoid(x);
@@ -237,7 +274,7 @@ export interface FitStats {
 
 /**
  * Fits the posterior to the couple's answers, starting from `prior` (normally
- * `priorPosterior(input.seed)`). Pure and deterministic given the seed.
+ * `priorPosterior(input.seed, …, input.settings)`). Pure and deterministic given the seed.
  */
 export function fitModel(
   prior: Posterior,
@@ -246,6 +283,7 @@ export function fitModel(
   stats?: Partial<FitStats>,
 ): Posterior {
   const layout = prior.layout;
+  const start = prior.distance;
   const obs = toObservations(comparisons, { ...ctx, layout });
   if (!obs.length) return prior;
   const rng = createRng((ctx.seed ?? 1) * 2654435761 + obs.length);
@@ -253,7 +291,7 @@ export function fitModel(
 
   let latents: Float64Array[] | null = prior.latents ? prior.latents.map((z) => Float64Array.from(z)) : null;
   let thetas: Float64Array[] = latents
-    ? latents.map((z) => latentToTheta(z, layout))
+    ? latents.map((z) => latentToTheta(z, layout, undefined, start))
     : prior.particles.map((p) => paramsToTheta(p, layout));
   const total = prior.weights.reduce((a, b) => a + b, 0) || 1;
   const logw = Float64Array.from(prior.weights, (w) => Math.log(w / total));
@@ -300,7 +338,7 @@ export function fitModel(
       let cur = logPosterior(z, thetas[i], obs, t);
       for (let s = 0; s < MH_STEPS; s++) {
         for (let d = 0; d < dim; d++) prop[d] = z[d] + step * rng.normal();
-        latentToTheta(prop, layout, propTheta);
+        latentToTheta(prop, layout, propTheta, start);
         const next = logPosterior(prop, propTheta, obs, t);
         proposed++;
         if (Math.log(rng.next()) < next - cur) {
@@ -324,5 +362,6 @@ export function fitModel(
     weights: Array.from(w),
     ...(latents ? { latents: latents.map((z) => Array.from(z)) } : {}),
     ...(layout ? { layout } : {}),
+    ...(start ? { distance: start } : {}),
   };
 }

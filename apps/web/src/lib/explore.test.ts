@@ -5,7 +5,7 @@ import { A, couple, names } from './test-fixtures';
 const opts = { me: A, names };
 
 describe('comparison explorer', () => {
-  const data = couple({ settings: { tierAPriority: 'partner1', listOrder: 'engine' } });
+  const data = couple({ settings: { listOrder: 'engine' } });
 
   it('lists every pair, on-list ones first by rank', () => {
     const r = explore(data, opts);

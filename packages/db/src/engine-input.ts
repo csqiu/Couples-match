@@ -4,11 +4,13 @@
  * locally. The same function builds a version's inputs_snapshot.
  */
 import {
+  DEFAULT_DISTANCE_LEVEL,
   ENGINE_VERSION,
   NO_MATCH,
   withDefaults,
   type Comparison,
   type CoupleSettings,
+  type DistanceLevel,
   type EngineInput,
   type MatchType,
   type ProgramInfo,
@@ -63,7 +65,8 @@ export const APP_ONLY_SETTINGS = [
 ] as const;
 
 export interface CoupleData {
-  couple: Pick<CoupleRow, 'id' | 'partner_a' | 'partner_b' | 'match_type' | 'settings'>;
+  couple: Pick<CoupleRow, 'id' | 'partner_a' | 'partner_b' | 'match_type' | 'settings'> &
+    Partial<Pick<CoupleRow, 'distance_answer_a' | 'distance_answer_b'>>;
   programs: Array<
     Pick<
       ProgramRow,
@@ -103,7 +106,30 @@ export function coupleSeed(coupleId: string): number {
   return h >>> 0;
 }
 
-export function settingsFrom(couple: Pick<CoupleRow, 'match_type' | 'settings'>): CoupleSettings {
+/** Partners this many levels apart (or more) see distance very differently. */
+export const DISTANCE_LEVELS_FAR_APART = 2;
+
+/**
+ * Where the engine starts, from both partners' answers to "How much does being together
+ * matter to you?" (DECISIONS #177). They start at the lower answer: starting too high did
+ * more harm in simulations than starting too low. Far apart, the engine also asks more
+ * distance questions first. Until both have answered, the usual default.
+ */
+export function distanceStart(
+  a: number | null | undefined,
+  b: number | null | undefined,
+): Pick<CoupleSettings, 'distanceLevel' | 'distanceUnsure'> {
+  if (!a || !b) return { distanceLevel: DEFAULT_DISTANCE_LEVEL, distanceUnsure: false };
+  return {
+    distanceLevel: Math.min(a, b) as DistanceLevel,
+    distanceUnsure: Math.abs(a - b) >= DISTANCE_LEVELS_FAR_APART,
+  };
+}
+
+export function settingsFrom(
+  couple: Pick<CoupleRow, 'match_type' | 'settings'> &
+    Partial<Pick<CoupleRow, 'distance_answer_a' | 'distance_answer_b'>>,
+): CoupleSettings {
   const stored = (couple.settings ?? {}) as StoredSettings;
   const {
     privacy: _p,
@@ -116,7 +142,13 @@ export function settingsFrom(couple: Pick<CoupleRow, 'match_type' | 'settings'>)
     removedPairs: _r,
     ...engine
   } = stored;
-  return withDefaults({ ...engine, matchType: couple.match_type as MatchType });
+  return withDefaults({
+    ...engine,
+    matchType: couple.match_type as MatchType,
+    // Always from the partners' answers: restoring a version copies its settings back into
+    // the couple's, and that must not bring back an old starting level.
+    ...distanceStart(couple.distance_answer_a, couple.distance_answer_b),
+  });
 }
 
 export function buildEngineInput(data: CoupleData): EngineInput {

@@ -10,7 +10,6 @@ const ties: ListTies = {
     { higher: 'd', lower: 'e', source: 'auto' },
     { higher: 'e', lower: 'g', source: 'auto' },
   ],
-  groups: [{ source: 'tier0', tops: ['a', 'b'], bottoms: ['f', 'g'] }],
 };
 
 describe('relationship brackets', () => {
@@ -22,8 +21,6 @@ describe('relationship brackets', () => {
       above: { id: 'b', source: 'answer', crossed: false },
       below: { id: 'g', source: 'auto', crossed: false },
     });
-    // f sits below both Tier A pairs: the nearer one, b.
-    expect(holdsFor(index, order, 'f')).toEqual({ above: { id: 'b', source: 'tier0', crossed: false }, below: null });
     expect(holdsFor(index, order, 'c')).toEqual({ above: null, below: null });
   });
 
@@ -31,10 +28,10 @@ describe('relationship brackets', () => {
     // e dragged up between a and b: it has passed b (and d).
     const dragged = ['a', 'e', 'b', 'c', 'd', 'f', 'g'];
     expect(holdsFor(index, dragged, 'e').above).toEqual({ id: 'b', source: 'answer', crossed: true });
-    // b dragged below f: its Tier A rule over f is crossed.
-    expect(holdsFor(index, ['a', 'c', 'd', 'e', 'f', 'b', 'g'], 'b').below).toEqual({
-      id: 'f',
-      source: 'tier0',
+    // b dragged below e: the answer is crossed from the other side.
+    expect(holdsFor(index, ['a', 'c', 'd', 'e', 'b', 'f', 'g'], 'b').below).toEqual({
+      id: 'e',
+      source: 'answer',
       crossed: true,
     });
   });

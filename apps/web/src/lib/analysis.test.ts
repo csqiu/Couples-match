@@ -13,7 +13,7 @@ describe('analyze', () => {
   });
 
   it('opens with a calibration question about two real pairs', () => {
-    const r = analyze(couple({ settings: { tierAPriority: 'case_by_case' } }), opts());
+    const r = analyze(couple(), opts());
     expect(r.question?.kind).toBe('calibration');
     const { left, right } = r.question!;
     expect(left.id).not.toBe(right.id);
@@ -40,7 +40,7 @@ describe('analyze', () => {
   });
 
   it('opens with easy comparisons: the first questions never set the partners at odds', () => {
-    const data = couple({ settings: { tierAPriority: 'case_by_case' } });
+    const data = couple();
     for (let i = 0; i < 4; i++) {
       const q = analyze(data, opts()).question!;
       expect(q.atOdds).toBe(false);
@@ -57,44 +57,14 @@ describe('analyze', () => {
     }
   });
 
-  it('checks the Tier A rule after calibration, and one answer against it turns it off for that partner', () => {
-    const data = couple({ settings: { tierAPriority: 'case_by_case' } });
-    let seq = 0;
-    const answer = (q: { left: { id: string }; right: { id: string } }, winner: 'left' | 'right') =>
-      data.comparisons.push({
-        id: `t${seq}`,
-        pair_left: q.left.id,
-        pair_right: q.right.id,
-        winner,
-        answered_by: A,
-        both_agreed: true,
-        locked: false,
-        seq: ++seq,
-      });
-    let r = analyze(data, opts());
-    expect(r.tierA).toEqual(['untested', 'untested']);
-    // Answer until a probe comes up (it follows the calibration questions).
-    for (let i = 0; i < 8 && r.question?.kind !== 'probe'; i++) {
-      answer(r.question!, 'left');
-      r = analyze(data, opts());
-    }
-    expect(r.question?.kind).toBe('probe');
-    const k = r.question!.probePartner!;
-    // The left pair is the one the list has higher: the Tier A pair. Pick the other.
-    answer(r.question!, 'right');
-    r = analyze(data, opts());
-    expect(r.tierA[k]).toBe('dropped');
-    expect(r.conflicts).toHaveLength(0);
-  });
-
-  it('never asks who gets Tier A priority: clashing tier rules are left to this or that', () => {
+  it('never asks who gets Tier A priority: that is left to this or that', () => {
     const r = analyze(couple(), opts());
     expect(r.conflicts).toHaveLength(0);
     expect(r.question).not.toBeNull();
   });
 
   it('separate answering: I get my partner’s pending question, and different answers become a disagreement', () => {
-    const data = couple({ settings: { tierAPriority: 'case_by_case', answerMode: 'separately' } });
+    const data = couple({ settings: { answerMode: 'separately' } });
     const first = analyze(data, opts(A, 'separately')).question!;
     data.comparisons.push({
       id: 'x1',
@@ -169,7 +139,7 @@ describe('analyze', () => {
   });
 
   it('come back to this later: a deferred question waits until nothing else is left, then returns', () => {
-    const base = { tierAPriority: 'case_by_case' as const };
+    const base = {};
     const first = analyze(couple({ settings: base }), opts()).question!;
     const key = [first.left.id, first.right.id].sort().join('#');
     const later = analyze(couple({ settings: { ...base, deferredQuestions: [key] } }), opts());
@@ -179,7 +149,7 @@ describe('analyze', () => {
   });
 
   it('flagged questions are listed with where they stand, and the question shows its flag', () => {
-    const base = { tierAPriority: 'case_by_case' as const };
+    const base = {};
     const q = analyze(couple({ settings: base }), opts()).question!;
     const key = [q.left.id, q.right.id].sort().join('#');
     const r = analyze(couple({ settings: { ...base, flaggedQuestions: [key] } }), opts());
@@ -192,7 +162,7 @@ describe('analyze', () => {
     const data = couple();
     const first = analyze(data, opts());
     expect(first.setAside).toEqual([]);
-    // MGH IM is Alex's Tier A, so MGH + BCH is above JHH + BCH by the Tier A rule (or dominance).
+    // MGH IM is Alex's Tier A, so MGH + BCH is above JHH + BCH: better for one, the same for the other.
     const hi = 'seed-mgh-internal-medicine|seed-bch-pediatrics';
     const lo = 'seed-jhh-internal-medicine|seed-bch-pediatrics';
     data.exceptions = [
@@ -203,6 +173,6 @@ describe('analyze', () => {
     expect(aside).toHaveLength(1);
     expect(aside[0]).toMatchObject({ higher: hi, lower: lo });
     expect(aside[0].higherPair?.sides[0]?.short).toBe('MGH IM');
-    expect(aside[0].source.label).toMatch(/Rule|Tier A/);
+    expect(aside[0].source.label).toMatch(/Rule/);
   });
 });

@@ -133,6 +133,8 @@ export type Database = {
           active_list: string | null
           created_at: string
           dissolved_at: string | null
+          distance_answer_a: number | null
+          distance_answer_b: number | null
           id: string
           match_name: string
           match_type: Database["public"]["Enums"]["match_type"]
@@ -147,6 +149,8 @@ export type Database = {
           active_list?: string | null
           created_at?: string
           dissolved_at?: string | null
+          distance_answer_a?: number | null
+          distance_answer_b?: number | null
           id?: string
           match_name: string
           match_type: Database["public"]["Enums"]["match_type"]
@@ -161,6 +165,8 @@ export type Database = {
           active_list?: string | null
           created_at?: string
           dissolved_at?: string | null
+          distance_answer_a?: number | null
+          distance_answer_b?: number | null
           id?: string
           match_name?: string
           match_type?: Database["public"]["Enums"]["match_type"]
@@ -770,6 +776,10 @@ export type Database = {
       accept_invite_core: { Args: { p_invite: string; p_leave_current?: boolean }; Returns: string }
       accept_my_invite: { Args: { p_invite: string; p_leave_current?: boolean }; Returns: string }
       acting_user: { Args: never; Returns: string }
+      answer_distance: {
+        Args: { p_couple: string; p_level: number }
+        Returns: undefined
+      }
       create_invite: {
         Args: { p_couple: string; p_email: string }
         Returns: {

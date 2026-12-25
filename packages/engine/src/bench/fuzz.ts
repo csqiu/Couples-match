@@ -5,10 +5,8 @@
  *   pnpm --filter @pairwise/engine exec tsx src/bench/fuzz.ts [--runs 300]
  */
 import {
-  NO_MATCH,
   breakLink,
   dominates,
-  effectiveTierARule,
   findCycles,
   isNoMatchPair,
   proposeMove,
@@ -21,7 +19,6 @@ import {
   type ProgramInfo,
   type RankEntry,
   type Tier,
-  type TierARuleMode,
 } from '../index';
 import { createRng } from '../rng';
 
@@ -66,12 +63,10 @@ function randomInput(seed: number): EngineInput {
       lists[k].push({ programId: id, rank: i + 1, tier: t, acceptable: rng.next() > 0.05 });
     }
   }
-  const modes: TierARuleMode[] = ['hard', 'strong', 'off'];
   return {
     programs,
     lists,
     settings: withDefaults({
-      tierARule: [rng.next() < 0.7 ? 'hard' : rng.pick(modes), rng.next() < 0.7 ? 'hard' : rng.pick(modes)],
       noMatchAtBottom: rng.next() < 0.85,
       balance: rng.pick([1, 1, 0.6, 1.4, 0, 2]),
       listLength: rng.pick([300, 300, 20, 5]),
@@ -122,27 +117,6 @@ function checkList(seed: number, input: EngineInput, label: string) {
         else if (seenNM) {
           fail(seed, `${label}: matched pair ${id} below a No Match pair`);
           break;
-        }
-      }
-    }
-    // Tier A (hard): a pair giving k Tier A (other matched) above every pair not giving k Tier A,
-    // unless the other pair gives the other partner Tier A under a hard rule (a clash).
-    // An answer against a partner's rule turns it off (DECISIONS.md #166), so check the rules
-    // that still apply, not the ones the couple set.
-    const tierARule = effectiveTierARule(r.graph.tierA);
-    for (const k of [0, 1] as const) {
-      if (tierARule[k] !== 'hard') continue;
-      const o = 1 - k;
-      for (const x of pairs) {
-        if (x.tier[k] !== 'A' || x.programs[o] === NO_MATCH) continue;
-        for (const y of pairs) {
-          if (y.tier[k] === 'A') continue;
-          const clash = tierARule[o] === 'hard' && y.tier[o] === 'A' && y.programs[k] !== NO_MATCH && x.tier[o] !== 'A';
-          if (clash) continue;
-          if (pos.get(x.id)! > pos.get(y.id)!) {
-            fail(seed, `${label}: Tier A (partner ${k + 1}) broken: ${x.id} below ${y.id}`);
-            return r;
-          }
         }
       }
     }

@@ -449,7 +449,7 @@ export function computeFinalList(data: CoupleData, opts: ListOptions): FinalList
     } else {
       const reasons = explainOrder(list, prev.id, pair.id);
       why = describeExplanation(ctx, reasons);
-      whyParts = whyFromReasons(reasons, viewOf, opts.names);
+      whyParts = whyFromReasons(reasons, viewOf);
     }
     return {
       rank: i + 1,
@@ -568,8 +568,6 @@ function tieSource(r: EdgeReason): TieSource | null {
       return r.source === 'manual_drag' ? 'drag' : r.source === 'comparison' ? 'answer' : 'choice';
     case 'answer':
       return 'answer';
-    case 'tier_a':
-      return r.partner === 0 ? 'tier0' : 'tier1';
     case 'dominance':
       return 'auto';
     case 'no_match_bottom':
@@ -577,7 +575,7 @@ function tieSource(r: EdgeReason): TieSource | null {
   }
 }
 
-/** The constraint graph's direct ties between rows on the list (`shown`), hubs kept as groups. */
+/** The constraint graph's direct ties between rows on the list (`shown`). */
 function tiesOf(g: Graph, shown: Set<string>): ListTies {
   const links: ListTies['links'] = [];
   const id = (u: number) => g.pairs[u].id;
@@ -593,16 +591,7 @@ function tiesOf(g: Graph, shown: Set<string>): ListTies {
       if (best) links.push({ higher: id(u), lower: id(v), source: best });
     }
   }
-  const groups: ListTies['groups'] = [];
-  g.hubs.forEach((hub, i) => {
-    const s = tieSource(hub.reason);
-    if (!s) return;
-    const h = g.n + i;
-    const tops = g.in[h].map(id).filter((x) => shown.has(x));
-    const bottoms = g.out[h].map(id).filter((x) => shown.has(x));
-    if (tops.length && bottoms.length) groups.push({ source: s, tops, bottoms });
-  });
-  return { links, groups };
+  return { links };
 }
 
 export type MoveResult =
@@ -632,6 +621,6 @@ export function checkMove(
   return {
     ok: false,
     blocking: res.blocking.map((l) => ({ ...l, text: describeLink(ctx, l) })),
-    parts: whyFromLinks(res.blocking, viewOf, names),
+    parts: whyFromLinks(res.blocking, viewOf),
   };
 }

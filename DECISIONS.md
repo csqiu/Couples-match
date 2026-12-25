@@ -26,7 +26,7 @@ linked to the entries below. Later entries often change earlier ones; entries ma
    so for the dominance rule it sits at the "Together" level. For example,
    (MGH, Boston Children's) dominates (MGH, No Match), but (MGH, far-away program) does
    not. The separate No-Match-at-bottom rule is what pushes No Match pairs down.
-5. *(Replaced by #125–#126; see docs/DECISIONS-SUMMARY.md.)* **Tier A collisions.** The collision exists when both partners' Tier A rules are hard
+5. *(Replaced by #125–#126 and #176; see docs/DECISIONS-SUMMARY.md.)* **Tier A collisions.** The collision exists when both partners' Tier A rules are hard
    and both have Tier A programs and non-A programs. In that case the contested edges are
    dropped from the graph. Those edges are (P1 gets A, P2 doesn't) vs. (P2 gets A, P1
    doesn't).
@@ -34,7 +34,7 @@ linked to the entries below. Later entries often change earlier ones; entries ma
      dozens of cycles.
    - "Partner 1" or "Partner 2" restores that partner's edges.
    - "Case by case" leaves those orderings to scores and comparisons.
-6. **"Strong" Tier A mode** adds a score bonus of 3.0 (`TIER_A_STRONG_BONUS` in
+6. *(Removed by #176.)* **"Strong" Tier A mode** adds a score bonus of 3.0 (`TIER_A_STRONG_BONUS` in
    `defaults.ts`). Under the default model the widest gap between two matched pairs is
    2.4, so the bonus is larger than that gap. Once the model is fitted, the bonus can be
    outweighed, which is what makes "strong" softer than "hard".
@@ -54,7 +54,7 @@ linked to the entries below. Later entries often change earlier ones; entries ma
     transitively reduced, as the spec asks. So "A above C" can hold through more than
     one in-between pair. Breaking one link can reveal the next cycle, which the couple
     resolves the same way. In tests this takes at most two steps.
-12. **Hub nodes for complete rules.** "Every Tier A pair above every non-A pair" and
+12. *(Tier A part removed by #176.)* **Hub nodes for complete rules.** "Every Tier A pair above every non-A pair" and
     "every matched pair above every No Match pair" go through a hidden hub node
     (top → hub → bottom) instead of thousands of separate edges.
     - This cut a full rebuild of 323 pairs from ~33 ms to ~3–5 ms.
@@ -1515,7 +1515,7 @@ linked to the entries below. Later entries often change earlier ones; entries ma
        ms before this change). The calibration search looks 40 rows apart; that is where
        the time goes. `src/bench/fuzz.ts`: 300 couples, no broken promises.
 
-166. **The Tier A rule is tested with probe questions, and one answer against it turns it
+166. *(Replaced by #176.)* **The Tier A rule is tested with probe questions, and one answer against it turns it
      off** (`packages/engine/src/tier-a.ts`, `packages/engine/src/tier-a-probes.ts`,
      `packages/engine/src/graph.ts`). Changes #5 and #12: the rule is still on by default,
      but no longer taken on trust.
@@ -1788,3 +1788,99 @@ linked to the entries below. Later entries often change earlier ones; entries ma
        expire, and the CSP allows no outside images. A new reel needs its cover saved there.
      - The cards are a fixed 340 × 640 because, without Instagram's script, the frame can't
        report its own height.
+
+176. **The Tier A rule is removed, and its probe questions with it** (`graph.ts`,
+     `questions.ts`, `scoring.ts`). Replaces #5, #6 and #166. Tiers now only set the
+     starting score (A 1.4, B 1.0, C 0.3), and answers move it. The Tier C rule went the
+     same way in #126.
+     - **Why.** The rule put a far-apart Tier A pair above every closer pair without Tier
+       A until a probe turned it off. For couples who care about distance that was wrong
+       from the start, and it stayed wrong for anyone who stopped before the probes, which
+       came after 5 other questions. We also didn't like asking the probe questions.
+     - **Results.** 12 simulated couples, 15 programs each, 1 in 10 answers wrong. How
+       often the list matches a couple somewhere other than their true list would, after
+       10 / 40 answers. These couples don't hold the rule:
+
+       | How much distance matters to them | Rule, probed (before) | No rule (now) |
+       |---|---|---|
+       | Not at all | 26% / 10% | 33% / 18% |
+       | As much as the model assumes | 12% / 4% | 10% / 4% |
+       | Twice that | 18% / 6% | 12% / 4% |
+       | Four times that | 22% / 9% | 14% / 4% |
+
+       Couples who do hold the rule: 7% / 4% before and 10% / 4% now at the model's
+       distance cost, 13% / 3% and 13% / 6% at twice it.
+     - **What it costs.** Couples who don't care about distance do worse. "Done" comes
+       later: for couples drawn from the model, a median of about 60 answers, where couples
+       who held the rule reached it after about 40 (one of the 12 now doesn't reach it in
+       80).
+     - **Tried: a wider A–B gap in the starting score to make up for it** (A at 1.6 or
+       1.8). It helps couples who don't care about distance and hurts the rest. Kept 1.4.
+     - **Not chosen.** Asking the probes first, before the calibration questions: it got
+       much of the gain, but keeps the questions we didn't like.
+     - **Kept.** `isTierClash` questions (each partner has Tier A in a different pair) are
+       still boosted. Tier descriptions on the Rank page are unchanged: they say what a
+       tier means to the couple, as they did after #126.
+     - **Saved data.** An old `tierARule` or `tierAPriority` in a couple's settings is
+       ignored, so nothing needs migrating. Open lists reorder the next time they are
+       worked out; saved versions keep their rows. The activity feed still has labels for
+       old changes to those settings. `ENGINE_VERSION` is 0.7.0.
+
+177. **Each partner says how much being together matters, and the model starts there**
+     (`DISTANCE_LEVEL_PEN` in `defaults.ts`, `learning.ts`, `distanceStart` in
+     `engine-input.ts`, `distance-question.tsx`). One question with five answers, from "My
+     program comes first" (1) to "Being together comes before everything" (5).
+     - **Why.** Every couple started from the same distance penalties. Most early errors
+       came from that guess being wrong for the couple.
+     - **What it does.** It sets the prior centers of the three distance penalties, nothing
+       else. It is not a rule: answers move it. Level 2 is the old default, so a couple who
+       hasn't both answered gets exactly the list 0.7.0 gave them. `ENGINE_VERSION` is 0.9.0.
+     - **Level 5 counts only Together pairs as together** (30 miles unless the couple changed
+       it). A commutable pair starts below every Together pair.
+     - **Results.** 24 simulated couples, 25 programs each, 1 in 10 answers wrong. How
+       often the list matches a couple somewhere other than their true list would, after
+       0 / 10 / 40 answers:
+
+       | Their true level | Started at 2 (before) | Started at their level |
+       |---|---|---|
+       | 1 | 72% / 41% / 22% | 21% / 11% / 4% |
+       | 3 | 19% / 13% / 8% | 15% / 12% / 7% |
+       | 4 | 21% / 14% / 8% | 13% / 10% / 6% |
+       | 5 | 26% / 13% / 9% | 9% / 8% / 6% |
+
+       Level 1 gains by far the most. At 15 programs the gains for levels 4 and 5 are bigger
+       (35% to 13% and 40% to 8% before any answers).
+       Run it with `src/bench/distance.ts --engines learned --worlds none --levels 1,2`.
+     - **Partners who differ** start at the lower answer. When a couple misjudged
+       themselves, starting too high cost more than starting too low from level 2 up.
+     - **Two or more levels apart** (`distanceUnsure`): the prior on the penalties is wider
+       (log-sd 1.4, not 0.8) and all 5 calibration questions are about distance. 12 couples
+       with 15 programs who started at the lower level, how often the list matches them
+       somewhere else, after 10 / 40 answers:
+
+       | Started at → truly | Usual start | Looser start (now) |
+       |---|---|---|
+       | 1 → 2 | 26% / 11% | 16% / 6% |
+       | 1 → 3 | 38% / 14% | 22% / 6% |
+       | 2 → 2 | 10% / 4% | 13% / 4% |
+       | 2 → 3 | 12% / 4% | 12% / 6% |
+       | 2 → 4 | 14% / 4% | 12% / 5% |
+       | 3 → 4 | 11% / 5% | 9% / 4% |
+
+       The gain is almost all at level 1. **Tried:** 10 distance questions first instead of 5
+       (no gain after 10 answers, worse after 40), and a log-sd of 2.0 (better from level 1,
+       worse from level 2: 14% / 10%).
+     - **Required, but only your own answer holds you up.** "Next" on Setup waits for it, and
+       This or that shows the question first. The final list and versions never wait. The risk
+       is people clicking anything to get past; nothing is preselected.
+     - **No relationship labels.** "Married" doesn't say what a couple would give up.
+     - **Stored as two columns on `couples`**, not in `settings`: either partner may write
+       settings. Only `answer_distance()` writes them, and only the caller's side. Hiding an
+       answer until both are in is done by the app; the row is readable by both, like private
+       tiers (#42). `loadCoupleBundle` doesn't send a lone answer to the browser.
+     - **Restoring a version** doesn't bring back an old starting level: `settingsFrom`
+       always works it out from the two columns.
+     - **Apply the migration before the app deploys.** Without it nobody can save an answer,
+       and This or that waits for one.
+     - **Not tested on real couples.** The simulations assume people pick the level that fits
+       them.

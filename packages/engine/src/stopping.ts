@@ -93,7 +93,7 @@ export function stoppingStats(
     const fu = feat(u);
     const fv = feat(v);
     for (let d = 0; d < diff.length; d++) diff[d] = fu.phi[d] - fv.phi[d];
-    const { mean, variance } = linearMoments(m, diff, fu.bonus - fv.bonus);
+    const { mean, variance } = linearMoments(m, diff);
     return orderConfidence(mean, variance);
   };
   const pos = (u: number) => list.position.get(g.pairs[u].id) ?? Infinity;

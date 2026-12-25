@@ -134,7 +134,7 @@ describe('Moot comparisons (brute force over every scenario)', () => {
   });
 
   it("isMootComparison: same-program pairs don't count, half-No-Match pairs do", () => {
-    const input = emptyInput({ tierARule: ['off', 'off'], noMatchAtBottom: false });
+    const input = emptyInput({ noMatchAtBottom: false });
     for (const id of ['p', 'q', 's']) input.programs[id] = program(id, METROS[2]);
     input.lists = [
       list([
