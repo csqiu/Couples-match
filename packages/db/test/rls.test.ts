@@ -418,6 +418,7 @@ describe('Row level security', () => {
       expect(callable('auth')).toEqual([
         'accept_invite',
         'accept_my_invite',
+        'answer_distance',
         'beta_is_full',
         'create_invite',
         'decline_invite',

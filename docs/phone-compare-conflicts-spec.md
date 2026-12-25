@@ -34,7 +34,7 @@ Resolve conflicts has the same stacked cards, plus reorder rows with 22 px arrow
 
 Today: a list bar that wraps to two or three lines, then a step rail that scrolls sideways.
 
-On phones these become one 54 px row (built, DECISIONS #176):
+On phones these become one 54 px row (built, DECISIONS #178):
 
 - Left: a back arrow to the dashboard (44 px, labelled "Back to dashboard" for screen
   readers) and "List 1". The list name and the "last saved" chip are not shown on phones.
@@ -50,7 +50,7 @@ This row is used by Rank, This or that, Conflicts and Final list, and by Map and
 ## Part 2: compact pair card
 
 A new phone-size variant of the pair card: `PairCompact` in
-`apps/web/src/components/pair-compact.tsx` (built, DECISIONS #177; not on a page until step 3).
+`apps/web/src/components/pair-compact.tsx` (built, DECISIONS #179; not on a page until step 3).
 
 What it shows, top to bottom, about 140 px tall:
 
@@ -83,8 +83,8 @@ Top to bottom on a phone:
 4. List confidence as one thin line: label, bar, "62% · 14 answers". It does not change as
    you scroll. Tapping it shows the full sentence that is on the page today, including the
    "your list is in good shape" and "resolve conflicts" messages.
-5. Question notes, when there are any (partner answered this one, saved for later, Tier A
-   check, a harder one), as one short line each.
+5. Question notes, when there are any (partner answered this one, saved for later, a harder
+   one), as one short line each.
 6. Card, "or" divider, card.
 7. Answer row: "Too Close to Call" (full button, takes the spare width), "Later" (was "Come
    Back to This Later"), flag (icon toggle, labelled "Flag to discuss together"), undo

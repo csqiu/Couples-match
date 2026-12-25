@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { NO_MATCH, runEngine } from '@pairwise/engine';
-import { buildEngineInput, coupleSeed, settingsFrom, toEngineProgramId, type CoupleData } from '../src/index';
+import {
+  buildEngineInput,
+  coupleSeed,
+  distanceStart,
+  settingsFrom,
+  toEngineProgramId,
+  type CoupleData,
+} from '../src/index';
 import { activeCouple, tx } from './db';
 
 describe('Database rows → engine input', () => {
@@ -77,5 +84,24 @@ describe('helpers', () => {
     const s = settingsFrom({ match_type: 'sms_fellowship', settings: { privacy: 'private_tiers', listLength: 120 } });
     expect(s).toMatchObject({ matchType: 'sms_fellowship', listLength: 120 });
     expect('privacy' in s).toBe(false);
+  });
+
+  it('starts from the lower answer on distance, and only once both are in (DECISIONS #177)', () => {
+    const usual = { distanceLevel: 2, distanceUnsure: false };
+    expect(distanceStart(null, null)).toEqual(usual);
+    expect(distanceStart(5, null)).toEqual(usual);
+    expect(distanceStart(4, 4)).toEqual({ distanceLevel: 4, distanceUnsure: false });
+    expect(distanceStart(4, 3)).toEqual({ distanceLevel: 3, distanceUnsure: false });
+    expect(distanceStart(1, 5)).toEqual({ distanceLevel: 1, distanceUnsure: true });
+    expect(distanceStart(5, 3)).toEqual({ distanceLevel: 3, distanceUnsure: true });
+  });
+
+  it('ignores a starting level left in the settings by a restored version', () => {
+    const settings = { distanceLevel: 5, distanceUnsure: true };
+    expect(settingsFrom({ match_type: 'main', settings })).toMatchObject({ distanceLevel: 2, distanceUnsure: false });
+    expect(settingsFrom({ match_type: 'main', settings, distance_answer_a: 3, distance_answer_b: 3 })).toMatchObject({
+      distanceLevel: 3,
+      distanceUnsure: false,
+    });
   });
 });

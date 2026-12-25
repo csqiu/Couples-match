@@ -4,12 +4,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AvatarPair } from '@/components/avatar';
 import { Badge } from '@/components/ui/badge';
-import { buttonVariants } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardHeader } from '@/components/ui/card';
 import { displayName, requireContext } from '@/lib/context';
+import { distanceAnswers } from '@/lib/distance-answer';
 import { matchYearOptions } from '@/lib/match-year';
 import { createClient } from '@/lib/supabase/server';
 import { LeaveCouple } from '../account/account-forms';
+import { DistanceQuestion } from './distance-question';
 import { InviteForm, ProfileForm, SettingsForm, StartCoupleForm, type SpecialtyOption } from './forms';
 
 export const metadata: Metadata = { title: 'Setup' };
@@ -53,6 +55,7 @@ export default async function SetupPage({
         .order('dissolved_at', { ascending: false })
         .limit(1)
         .maybeSingle();
+  const distance = ctx.couple ? distanceAnswers(ctx.couple, ctx.role) : null;
   const matchLabel = ctx.specialty
     ? ctx.specialty.match_type === 'main'
       ? 'the Main Residency Match'
@@ -161,6 +164,10 @@ export default async function SetupPage({
         }
       </div>
 
+      {distance ? (
+        <DistanceQuestion answers={distance} partnerName={ctx.partner ? displayName(ctx.partner) : null} />
+      ) : null}
+
       {ctx.couple ? (
         <Card>
           <CardHeader title="Couple settings" description="Shared by both of you. You can change these any time." />
@@ -172,11 +179,22 @@ export default async function SetupPage({
         </Card>
       ) : null}
 
-      {ctx.couple ? (
-        <div className="flex justify-end">
-          <Link href="/app/programs" className={buttonVariants()}>
-            Next: Choose Programs
-          </Link>
+      {distance ? (
+        <div className="flex flex-wrap items-center justify-end gap-3">
+          {distance.mine === null ? (
+            <>
+              <p id="next-hint" className="text-sm text-muted">
+                Answer “Being together” first.
+              </p>
+              <Button disabled aria-describedby="next-hint">
+                Next: Choose Programs
+              </Button>
+            </>
+          ) : (
+            <Link href="/app/programs" className={buttonVariants()}>
+              Next: Choose Programs
+            </Link>
+          )}
         </div>
       ) : null}
     </div>

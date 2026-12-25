@@ -4,7 +4,7 @@ import { couple, names } from '@/lib/test-fixtures';
 import { allReachable, simulate } from './simulator';
 
 describe('outcome simulator', () => {
-  const list = computeFinalList(couple({ settings: { tierAPriority: 'partner1' } }), { names, matchType: 'main' });
+  const list = computeFinalList(couple(), { names, matchType: 'main' });
 
   it('everything reachable: you match on row 1', () => {
     const { index, reach } = simulate(list.rows, allReachable(list.programs));

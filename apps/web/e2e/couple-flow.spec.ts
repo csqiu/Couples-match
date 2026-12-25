@@ -59,6 +59,12 @@ test('two partners: setup, invite, accept, choose programs, rank and tier, compa
   await alex.getByRole('button', { name: 'Start our couple' }).click();
   await expect(alex.getByText('Waiting for partner')).toBeVisible();
 
+  // The question on distance is required before moving on (DECISIONS #177).
+  await expect(alex.getByRole('button', { name: 'Next: Choose Programs' })).toBeDisabled();
+  await alex.getByRole('radio', { name: /drop a few spots/ }).check();
+  await alex.getByRole('button', { name: 'Save my answer' }).click();
+  await expect(alex.getByRole('link', { name: 'Next: Choose Programs' })).toBeVisible();
+
   await alex.getByLabel('Your partner’s email').fill(SAM);
   await alex.getByRole('button', { name: 'Send invite' }).click();
   const link = alex.getByRole('textbox', { name: 'Invite link' });
@@ -94,6 +100,14 @@ test('two partners: setup, invite, accept, choose programs, rank and tier, compa
   await sam.getByLabel('Your specialty').selectOption('pediatrics');
   await sam.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(sam.getByText('Saved.')).toBeVisible();
+
+  // Sam sees that Alex answered, not what, until Sam has too.
+  const samDistance = sam.getByTestId('distance-question');
+  await expect(samDistance.getByText('Alex has answered. You’ll see it once you do too.')).toBeVisible();
+  await expect(sam.getByTestId('distance-both')).toHaveCount(0);
+  await sam.getByRole('radio', { name: /drop a few spots/ }).check();
+  await sam.getByRole('button', { name: 'Save my answer' }).click();
+  await expect(sam.getByTestId('distance-both')).toContainText('You agree');
 
   // Alex now sees the couple as linked.
   await alex.reload();

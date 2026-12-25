@@ -143,7 +143,6 @@ export function explore(data: CoupleData, opts: ExploreOptions): ExploreResult {
       whyFromLinks(
         x.links.filter((l) => !l.reasons.some(isPreview)),
         viewOf,
-        opts.names,
       ),
     );
     return {
@@ -163,14 +162,10 @@ export function explore(data: CoupleData, opts: ExploreOptions): ExploreResult {
       b: { ...view(pb), rank: rb },
       higher,
       why: describeExplanation(ctx, explainOrder(result.list, hi, lo)),
-      whyParts: whyFromReasons(
-        explainOrder(result.list, hi, lo),
-        (id) => {
-          const p = result.pairs.find((x) => x.id === id);
-          return p ? view(p) : null;
-        },
-        opts.names,
-      ),
+      whyParts: whyFromReasons(explainOrder(result.list, hi, lo), (id) => {
+        const p = result.pairs.find((x) => x.id === id);
+        return p ? view(p) : null;
+      }),
       fixed: shortestPath(g, g.index.get(hi)!, g.index.get(lo)!) !== null,
       moot,
       answer: c ? { winner: won === 'tie' ? 'tie' : won === pa.id ? 'a' : 'b', locked: !!c.locked } : null,

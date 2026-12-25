@@ -55,6 +55,7 @@ export async function loadCoupleBundle(
   const me = ctx.user.id;
   const mine = displayName(ctx.profile, 'You');
   const partner = displayName(ctx.partner, 'Your partner');
+  const bothAnswered = !!ctx.couple.distance_answer_a && !!ctx.couple.distance_answer_b;
   const settings = (ctx.couple.settings ?? {}) as StoredSettings;
   return {
     data: {
@@ -64,6 +65,9 @@ export async function loadCoupleBundle(
         partner_b: ctx.couple.partner_b,
         match_type: ctx.couple.match_type,
         settings: ctx.couple.settings,
+        // This goes to the browser, so one partner's answer stays out until both are in (#177).
+        distance_answer_a: bothAnswered ? ctx.couple.distance_answer_a : null,
+        distance_answer_b: bothAnswered ? ctx.couple.distance_answer_b : null,
       },
       programs: programs ?? [],
       ranks: ranks.data ?? [],

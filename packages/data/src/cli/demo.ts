@@ -49,7 +49,7 @@ const list = (xs: typeof a, salt: number): RankEntry[] =>
 const input: EngineInput = {
   programs: Object.fromEntries([...a, ...b].map((p) => [p.id, toEngineProgram(p)])),
   lists: [list(a, 0x1234), list(b, 0xbeef)],
-  settings: withDefaults({ tierAPriority: 'case_by_case' }),
+  settings: withDefaults(),
   pins: [],
   exclusions: [],
   exceptions: [],

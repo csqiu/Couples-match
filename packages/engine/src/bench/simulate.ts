@@ -13,7 +13,6 @@ import { mootWitnesses } from '../equivalence';
 import { PRIOR_LOG_SD, withDefaults } from '../defaults';
 import { buildLayout, pairFeatures, dot, paramsToTheta } from '../features';
 import { buildConstraintGraph } from '../graph';
-import type { TierARuleStatus } from '../tier-a';
 import { hardClosure, mustRankAbove } from '../closure';
 import { LATENT_DIM, fitModel, latentDim, latentToParams, priorPosterior } from '../learning';
 import { allOpenQuestions, nextQuestions, type EasyMode } from '../questions';
@@ -78,7 +77,7 @@ export function simulatedInput(seed: number, perPartner = 15, settings: Partial<
   return {
     programs,
     lists,
-    settings: withDefaults({ tierAPriority: 'case_by_case', ...settings }),
+    settings: withDefaults({ ...settings }),
     pins: [],
     exclusions: [],
     exceptions: [],
@@ -157,15 +156,8 @@ export interface SimulationOptions {
   topK?: number;
   /** true = the model also learns a value per program (off in the app; DECISIONS.md #119). */
   perProgram?: boolean;
-  /**
-   * Settings the engine uses, when different from the couple's true ones (input.settings,
-   * which build the true order). For comparing rule sets against the same hidden couple.
-   */
-  engineSettings?: Partial<CoupleSettings>;
   /** Which comparisons to ask (QuestionOptions.easy). Default: the engine's ('first'). */
   easy?: EasyMode;
-  /** false: the engine asks no Tier A probe questions (as before DECISIONS.md #166). */
-  tierAProbes?: boolean;
   /** Question window in list positions. Default: the engine's own (QUESTION_WINDOW). */
   window?: number;
   /** Called before each question (and once after the last answer) with the engine's state. */
@@ -194,9 +186,6 @@ export interface SimulationResult {
   hardAnswers: number;
   /** Mean time to choose a question, in ms. */
   pickMs: number;
-  /** Tier A probes asked, and where each partner's rule stood at the end. */
-  probesAsked: number;
-  tierA: [TierARuleStatus, TierARuleStatus];
 }
 
 export function simulateCouple(input: EngineInput, truth: ModelParams, opts: SimulationOptions): SimulationResult {
@@ -204,16 +193,12 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
   const rng = createRng(input.seed * 31 + (strategy === 'active' ? 1 : 2));
   const pairs = buildCandidates(input);
   const graph = buildConstraintGraph(pairs, input);
-  const engineInput: EngineInput = opts.engineSettings
-    ? { ...input, settings: { ...input.settings, ...opts.engineSettings } }
-    : input;
   const byId = new Map(pairs.map((p) => [p.id, p]));
   const layout = buildLayout(pairs);
 
   const trueTheta = paramsToTheta(truth, layout);
   const trueScore = (id: PairId) => {
-    const f = pairFeatures(byId.get(id)!, input.settings, layout);
-    return dot(trueTheta, f.phi) + f.bonus;
+    return dot(trueTheta, pairFeatures(byId.get(id)!, input.settings, layout).phi);
   };
   const truePosterior = { particles: [truth], weights: [1], layout };
   const trueOrder = rankPairs(graph, scorePairs(pairs, truePosterior, input.settings), { length: 10_000 }).order;
@@ -228,7 +213,7 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
   const listTau: number[] = [];
   const listRelevant: number[] = [];
   let pickMs = 0;
-  const fit = () => fitModel(prior, comparisons, { pairs, settings: engineInput.settings, seed: input.seed });
+  const fit = () => fitModel(prior, comparisons, { pairs, settings: input.settings, seed: input.seed });
   // The couple answers from their true scores, except where one of their own hard rules
   // orders the two pairs: then the rule speaks (it is part of their true list).
   const trueClosure = hardClosure(graph);
@@ -243,21 +228,18 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
           : 'right';
     return rng.next() < noise ? (winner === 'left' ? 'right' : 'left') : winner;
   };
-  let probesAsked = 0;
-  let tierA: [TierARuleStatus, TierARuleStatus] = graph.tierA;
 
   for (let q = 0; q <= questions; q++) {
     const posterior = fit();
     // As in the app, every answer so far holds in the list (answers are hard rules).
-    const answered = buildConstraintGraph(pairs, { ...engineInput, comparisons });
-    const list = rankPairs(answered, scorePairs(pairs, posterior, engineInput.settings), { length: 10_000 });
+    const answered = buildConstraintGraph(pairs, { ...input, comparisons });
+    const list = rankPairs(answered, scorePairs(pairs, posterior, input.settings), { length: 10_000 });
     tauByQuestion.push(kendallTau(trueOrder, list.position, topK));
     relevant.push(kendallTauRelevant(trueOrder, list.position, topK));
     listTau.push(kendallTau(trueOrder, list.position, LIST_ROWS));
     listRelevant.push(kendallTauRelevant(trueOrder, list.position, LIST_ROWS));
     if (doneAt === null && learningStatus(list, posterior, comparisons).done) doneAt = q;
     opts.observe?.({ q, list, posterior, comparisons });
-    tierA = answered.tierA;
     if (q === 0) poolSize = allOpenQuestions(list, posterior, { window, easy }).length;
     if (q === questions) break;
 
@@ -265,7 +247,7 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
     const t0 = performance.now();
     const pick =
       strategy === 'active'
-        ? nextQuestions(list, posterior, 1, { comparisons, window, easy, tierAProbes: opts.tierAProbes })[0]
+        ? nextQuestions(list, posterior, 1, { comparisons, window, easy })[0]
         : (() => {
             const open = allOpenQuestions(list, posterior, { comparisons, window, easy });
             return open.length ? open[Math.floor(rng.next() * open.length)] : undefined;
@@ -273,7 +255,6 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
     pickMs += performance.now() - t0;
     if (!pick) break;
     if (!pick.easy) hardAnswers++;
-    if (pick.kind === 'probe') probesAsked++;
 
     const winner = answer(pick.left, pick.right);
     comparisons.push({ id: `q${q + 1}`, left: pick.left, right: pick.right, winner, seq: q + 1 });
@@ -294,7 +275,5 @@ export function simulateCouple(input: EngineInput, truth: ModelParams, opts: Sim
     poolSize,
     hardAnswers,
     pickMs: comparisons.length ? pickMs / comparisons.length : 0,
-    probesAsked,
-    tierA,
   };
 }

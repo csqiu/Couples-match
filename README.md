@@ -51,13 +51,6 @@ The engine has two layers.
 - **Common sense ("dominance").** If pair X is at least as good for both of you as
   pair Y, and no farther apart, X goes above Y. Example: you both get your #1 program in
   the same city, versus you both get your #2 programs in that same city.
-- **Tier A rule.** Any pair that gives you a Tier A program, while your partner matches
-  somewhere, goes above every pair that doesn't give you Tier A. "This or that" checks
-  this with a question or two. If you pick the other pair, the rule is turned off for
-  that partner, and the page tells you.
-- **When your Tier A programs clash, you decide.** If one pair gives one of you Tier A and
-  another gives the other one Tier A, neither partner's rule wins. The score and your
-  "this or that" answers order them, and those questions are asked early.
 - **No Match goes last.** Every pair where you both match goes above every pair where one
   of you doesn't. This follows NRMP's guidance. You can turn it off, but you'll get a
   warning.
@@ -68,10 +61,12 @@ The engine has two layers.
   one it goes against.
 
 **2. A score for everything else.** Each program is worth something to each of you,
-based on its tier and where it sits in the tier. Being apart costs some points.
-"Commutable" costs a little, "drivable" more, and "apart" most. Apart is a flat cost:
-800 miles and 2,500 miles count the same. Your "this or that" answers tune those numbers
-to you.
+based on its tier and where it sits in the tier. Tiers are a starting point, not a rule:
+a close pair can go above a Tier A pair that is far apart, and your answers decide.
+Being apart costs some points. "Commutable" costs a little, "drivable" more, and "apart" most. Apart is a flat cost:
+800 miles and 2,500 miles count the same. How much each costs at first depends on what you
+each said at setup about how much being together matters. Your "this or that" answers then
+tune those numbers to you.
 
 **How it learns from your answers.** The engine doesn't keep one guess about how much
 distance matters to you. It keeps about 2,000 plausible guesses. Every answer makes the
@@ -82,6 +77,9 @@ engine also knows how *sure* it is. It uses that to:
   move the most rows. Questions that trade distance against program quality get a boost,
   because they teach it the most. The first 5 questions are standard "calibration"
   questions near the top of your list.
+- **Listen when you two disagree.** If your answers at setup were far apart, the engine
+  starts from the one that gives up less to be together, holds that guess loosely, and
+  asks about distance first.
 - **Ask easy questions first.** A question is easy when both pairs share a program, or
   when one pair is together and neither of you has to give way for the other. A question
   that sets you against each other is swapped for a simpler one that settles it whenever
@@ -104,16 +102,12 @@ identical:
 
 | | Before any questions | After 40 questions |
 |---|---|---|
-| Pairwise's question choice | 0.845 | 0.880 (lowest couple: 0.586) |
-| Random questions | 0.845 | 0.907 (lowest couple: 0.766) |
+| Pairwise's question choice | 0.635 | 0.885 (lowest couple: 0.813) |
+| Random questions | 0.635 | 0.841 (lowest couple: 0.722) |
 
 Counting only the orderings that can change where a couple matches (for the rest, the
-order never decides the match), the score is 0.892 before any questions and **0.975**
-after 40 of Pairwise's questions (lowest couple 0.902), against 0.963 with random ones.
-The first table is lower than random because of the Tier A check: these couples do hold
-the Tier A rule, and for 3 of the 12 a wrong answer turns it off. Most of what that
-moves is order that can't change the match. For couples who don't hold the rule, the
-check is what gets their list right (0.83 without it, 0.97 with it).
+order never decides the match), the score is 0.788 before any questions and **0.967**
+after 40 of Pairwise's questions (lowest couple 0.917), against 0.947 with random ones.
 Every answer holds in the list, including the 1 in 10 that are wrong on purpose.
 
 Run it yourself with `pnpm --filter @pairwise/engine bench`.
@@ -226,8 +220,7 @@ Inside `packages/engine/src`:
 | `candidates.ts` | Builds every possible pair |
 | `scoring.ts` | The score for each pair |
 | `graph.ts` | The hard rules as a graph of "X must be above Y" |
-| `tier-a.ts`, `tier-a-probes.ts` | Checks each partner's Tier A rule with a few questions; turns it off if an answer goes against it |
-| `conflicts.ts` | Finds circles, Tier A collisions, surprising answers and partner disagreements |
+| `conflicts.ts` | Finds circles, surprising answers and partner disagreements |
 | `rank.ts` | Produces the list, explains it, and checks manual drags |
 | `drags.ts` | Decides which drags are rules. A drag that can't change where you match isn't one |
 | `fees.ts` | NRMP fee estimate |

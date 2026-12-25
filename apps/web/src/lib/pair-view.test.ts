@@ -27,7 +27,7 @@ describe('pair views', () => {
   });
 
   it('“What you’re trading” names programs as sides, not sentences', () => {
-    const list = computeFinalList(couple({ settings: { tierAPriority: 'partner1' } }), { names, matchType: 'main' });
+    const list = computeFinalList(couple(), { names, matchType: 'main' });
     for (const t of list.trades) {
       expect(t.got?.short).toBeTruthy();
       expect(t.better?.short).toBeTruthy();
@@ -39,13 +39,9 @@ describe('pair views', () => {
   });
 
   it('labels where a conflict statement comes from', () => {
-    expect(linkSource({ reasons: [{ kind: 'answer', comparisonId: 'c1' }] }, names).label).toBe('Your answer');
-    expect(linkSource({ reasons: [{ kind: 'pin', source: 'manual_drag' }] }, names).label).toBe('You moved it');
-    expect(linkSource({ reasons: [{ kind: 'tier_a', partner: 1 }] }, names)).toEqual({
-      label: 'Tier A rule',
-      detail: 'Sam’s Tier A programs come first.',
-    });
-    expect(linkSource({ reasons: [{ kind: 'dominance' }, { kind: 'answer', comparisonId: 'c' }] }, names).label).toBe(
+    expect(linkSource({ reasons: [{ kind: 'answer', comparisonId: 'c1' }] }).label).toBe('Your answer');
+    expect(linkSource({ reasons: [{ kind: 'pin', source: 'manual_drag' }] }).label).toBe('You moved it');
+    expect(linkSource({ reasons: [{ kind: 'dominance' }, { kind: 'answer', comparisonId: 'c' }] }).label).toBe(
       'Rule + Your answer',
     );
   });
@@ -83,7 +79,7 @@ describe('pair views', () => {
 describe('explanations as parts', () => {
   it('every row’s “why” has parts, with pairs as views (for chips), not just a sentence', async () => {
     const { computeFinalList: compute } = await import('./final-list');
-    const list = compute(couple({ settings: { tierAPriority: 'partner1' } }), { names, matchType: 'main' });
+    const list = compute(couple(), { names, matchType: 'main' });
     for (const r of list.rows) expect(r.whyParts.length).toBeGreaterThan(0);
     const linked = list.rows.flatMap((r) => r.whyParts).filter((p) => p.kind === 'link' || p.kind === 'score');
     expect(linked.length).toBeGreaterThan(0);

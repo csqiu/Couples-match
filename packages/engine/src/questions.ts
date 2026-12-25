@@ -15,20 +15,11 @@ import {
 } from './defaults';
 import { THETA_DIM, pairFeatures, type PairFeatures } from './features';
 import { mootWitnesses } from './equivalence';
-import { tierAProbes } from './tier-a-probes';
 import type { Graph } from './graph';
 import { linearMoments, orderConfidence, posteriorMoments, predictiveApprox, type PosteriorMoments } from './posterior';
 import type { RankedList } from './rank';
 import { effectiveComparisons } from './conflicts';
-import {
-  type Band,
-  type Comparison,
-  type Pair,
-  type PairId,
-  type PartnerIndex,
-  type Pin,
-  type Posterior,
-} from './types';
+import { type Band, type Comparison, type Pair, type PairId, type Pin, type Posterior } from './types';
 
 // ---------------------------------------------------------------------------
 // Questions
@@ -45,14 +36,12 @@ export interface Question {
   impact: number;
   /** True when one pair is closer together and the other is better for at least one partner. */
   tradeoff: boolean;
-  /** One pair gives one partner Tier A, the other pair the other partner: left to the couple. */
+  /** One pair gives one partner Tier A, the other pair the other partner: asked early. */
   clash: boolean;
   /** The two pairs share a program, or one of them is Together (isEasyComparison). */
   easy: boolean;
   value: number;
-  kind: 'calibration' | 'active' | 'probe';
-  /** For a probe: the partner whose Tier A rule it tests (DECISIONS.md #166). */
-  probePartner?: PartnerIndex;
+  kind: 'calibration' | 'active';
 }
 
 export interface QuestionOptions {
@@ -72,8 +61,6 @@ export interface QuestionOptions {
    * question from its box that settles it, when there is one (boxShortcut).
    */
   easy?: EasyMode;
-  /** false: don't ask Tier A probe questions (for benchmarks). */
-  tierAProbes?: boolean;
 }
 
 export type EasyMode = 'first' | 'only' | 'off';
@@ -85,7 +72,7 @@ export function questionKey(a: PairId, b: PairId): string {
   return a < b ? `${a}#${b}` : `${b}#${a}`;
 }
 
-/** x gives one partner Tier A (and not the other) and y the reverse: the Tier A rules leave these to the couple. */
+/** x gives one partner Tier A (and not the other) and y the reverse. */
 export function isTierClash(x: Pair, y: Pair): boolean {
   const onlyA = (p: Pair, k: 0 | 1) => p.tier[k] === 'A' && p.tier[1 - k] !== 'A';
   return (onlyA(x, 0) && onlyA(y, 1)) || (onlyA(x, 1) && onlyA(y, 0));
@@ -162,7 +149,7 @@ function evaluate(ctx: Ctx, u: number, v: number, kind: Question['kind']): Quest
   const fv = ctx.features[v];
   const diff = ctx.diff;
   for (let i = 0; i < diff.length; i++) diff[i] = fu.phi[i] - fv.phi[i];
-  const { mean, variance } = linearMoments(ctx.moments, diff, fu.bonus - fv.bonus);
+  const { mean, variance } = linearMoments(ctx.moments, diff);
   // Display probability: what the couple is predicted to answer (includes answer noise).
   const pLeft = predictiveApprox(mean, variance);
   // Selection uses how sure the model is of the *order* itself (parameter uncertainty only):
@@ -193,7 +180,7 @@ function surelyAbove(ctx: Ctx, u: number, v: number): boolean {
   const fv = ctx.features[v];
   const diff = ctx.diff;
   for (let i = 0; i < diff.length; i++) diff[i] = fu.phi[i] - fv.phi[i];
-  const { mean, variance } = linearMoments(ctx.moments, diff, fu.bonus - fv.bonus);
+  const { mean, variance } = linearMoments(ctx.moments, diff);
   return orderConfidence(mean, variance) >= MOOT_CONFIDENCE;
 }
 
@@ -292,6 +279,8 @@ const byValue = (a: Question, b: Question) =>
  * for each (farther band, closer band) template, the open question where the
  * farther pair is better for someone and the model is least sure. Plus one
  * question that trades one partner's program against the other's at the same distance.
+ * When the partners described themselves very differently (distanceUnsure), all of
+ * them are about distance.
  */
 export function calibrationQuestions(list: RankedList, posterior: Posterior, opts: QuestionOptions = {}): Question[] {
   const ctx = makeCtx(list, posterior, opts.comparisons ?? [], opts.skip, opts.easy);
@@ -301,7 +290,7 @@ export function calibrationQuestions(list: RankedList, posterior: Posterior, opt
     ['drivable', 'together'],
     ['commutable', 'together'],
     ['apart', 'commutable'],
-    'partners',
+    ...(g.settings.distanceUnsure ? [] : ['partners' as const]),
     ['apart', 'drivable'],
   ];
   // Calibrate near the top of the list, where it matters: search the top 30 positions
@@ -377,16 +366,6 @@ export function nextQuestions(list: RankedList, posterior: Posterior, k = 1, opt
   if (out.length >= k) return out;
 
   const ctx = makeCtx(list, posterior, comparisons, opts.skip, opts.easy);
-  // Then the Tier A probes: each partner's hard rule is tested before it is relied on.
-  if (opts.tierAProbes !== false && answered >= CALIBRATION_QUESTIONS) {
-    for (const p of tierAProbes(list, comparisons, opts.skip)) {
-      if (out.length >= k) return out;
-      const q = evaluate(ctx, ctx.g.index.get(p.left)!, ctx.g.index.get(p.right)!, 'probe');
-      out.push({ ...q, probePartner: p.partner });
-      seen.add(questionKey(q.left, q.right));
-    }
-  }
-  if (out.length >= k) return out;
   const candidates = easyFirst(
     ctx,
     candidatePairs(list, ctx, opts.window ?? QUESTION_WINDOW)
