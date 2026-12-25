@@ -1884,3 +1884,14 @@ linked to the entries below. Later entries often change earlier ones; entries ma
        and This or that waits for one.
      - **Not tested on real couples.** The simulations assume people pick the level that fits
        them.
+178. **An invite link creates an account only if our server emailed it** (migration 27,
+     `send-invite`). `join-invite` (#146) takes the link as proof of owning the address, but
+     `create_invite` returns the token to whoever calls it. A signed-in person could call it
+     directly for any address without an account, and sign in as that person.
+     - **`invites.emailed_at`** is set by `send-invite` with the service role, once Resend has
+       accepted the email. `invite_for_join` calls every other link invalid.
+     - **Other links still work, after signing in** with an emailed code: ones sent before
+       this, ones made in local development, or if marking fails. `invite_preview` says
+       `has_account` for all of them, so it can't be used to look up who has an account.
+     - **Not chosen:** taking `create_invite` away from signed-in users. Safer still, but
+       `send-invite` runs it as the caller so its checks apply, and local development uses it.

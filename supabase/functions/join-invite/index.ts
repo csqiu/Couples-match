@@ -2,7 +2,8 @@
 // yet (DECISIONS #146).
 //
 // The invite email went to the invited address, so holding its link proves the person
-// owns that address, just as a sign-in link does. Given a valid invite token for an address
+// owns that address, just as a sign-in link does. invite_for_join refuses links our server
+// didn't email, which the inviter could be holding (DECISIONS #178). Given a valid invite token for an address
 // with no account, this creates the account and returns a one-time sign-in token for it.
 // The web app uses that token at once (verifyOtp), records the applicant statement and
 // accepts the invite, all in the one button press. Opening the invite link never calls this.
