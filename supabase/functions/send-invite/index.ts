@@ -3,12 +3,14 @@
 // The caller (partner A) is authenticated by their JWT. The invite token is
 // created by the `create_invite` database function *as the caller* (so all of
 // its checks apply) and is only ever sent by email — never returned to the
-// browser.
+// browser. Once the email is accepted, the invite is marked as emailed with the service
+// role: only those links can create an account (DECISIONS #178).
 //
 // POST { coupleId: string, email: string }  →  { inviteId, expiresAt }
 //
 // Secrets (set with `supabase secrets set`): RESEND_API_KEY, INVITE_FROM_EMAIL, APP_URL.
-// SUPABASE_URL and SUPABASE_PUBLISHABLE_KEYS (JSON, by key name) are provided by the platform.
+// SUPABASE_URL, SUPABASE_PUBLISHABLE_KEYS and SUPABASE_SECRET_KEYS (JSON, by key name; or the
+// legacy SUPABASE_SERVICE_ROLE_KEY) are provided by the platform.
 
 import { createClient } from 'npm:@supabase/supabase-js@2.119.2';
 import { inviteHtml, inviteSubject, inviteText } from './email.ts';
@@ -74,6 +76,18 @@ Deno.serve(async (req) => {
     // address still work (DECISIONS #155).
     await supabase.rpc('withdraw_unsent_invite', { p_invite: inviteId });
     return json(502, { error: 'email_failed' });
+  }
+  // The email is out, so a failure here isn't one for the inviter: the link still works, and
+  // their partner signs in with a code instead of joining in one press.
+  const secretKey =
+    (JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}').default as string | undefined) ??
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (secretKey) {
+    const admin = createClient(Deno.env.get('SUPABASE_URL')!, secretKey, { auth: { persistSession: false } });
+    const { error: markError } = await admin.rpc('mark_invite_emailed', { p_invite: inviteId });
+    if (markError) console.error('mark_invite_emailed failed:', markError.message);
+  } else {
+    console.error('mark_invite_emailed skipped: no secret key');
   }
   return json(200, { inviteId, expiresAt });
 });

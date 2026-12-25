@@ -95,7 +95,7 @@ the bullet here in the same PR. If it replaces an older entry, add a row to
   `docs/deploy.md`).
 - **Invites work like joining a party.** Accepting moves you out of your current couple,
   and your own list comes with you (#116, #152). New partners join in one press via the
-  `join-invite` edge function; existing accounts accept from an in-app banner (#146). Invites
+  `join-invite` edge function, only from a link our server emailed (#178); existing accounts accept from an in-app banner (#146). Invites
   can be declined (#154). There are no copyable invite links except in local development
   (#152). A couple ending closes its invites (#155).
 - **A program list belongs to its person**, saved when a couple ends (#116).

@@ -58,9 +58,12 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
             note={`This creates your Pairwise account for ${invite.invited_email}. Next time, sign in with that address.`}
           />
         ) : !ctx ? (
-          // Already has an account: sign in right here, then come back to accept.
+          // Has an account, or a link we didn't email (DECISIONS #178): sign in right here, then
+          // come back to accept. Signing in makes the account if there isn't one.
           <div className="flex flex-col gap-3">
-            <p className="text-sm text-muted">You already have a Pairwise account. Sign in to accept.</p>
+            <p className="text-sm text-muted">
+              Sign in to accept. We’ll email a code to the address this invite was sent to.
+            </p>
             <LoginForm next={`/invite/${token}`} email={invite.invited_email} devLogin={DEV_LOGIN_ENABLED} />
           </div>
         ) : signedInAs !== invite.invited_email.toLowerCase() ? (

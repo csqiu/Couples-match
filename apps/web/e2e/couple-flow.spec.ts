@@ -79,7 +79,7 @@ test('two partners: setup, invite, accept, choose programs, rank and tier, compa
   await expect(sam.getByText('Alex', { exact: true })).toBeVisible();
   await shot(sam, '03-invite-landing');
   // Sam already has an account, so the invite page offers sign-in right there (DECISIONS #146).
-  await expect(sam.getByText('You already have a Pairwise account')).toBeVisible();
+  await expect(sam.getByText('Sign in to accept')).toBeVisible();
   await devSignIn(sam, SAM);
   await expect(sam).toHaveURL(/\/invite\//);
   // Signed in, the invite also shows as a banner in the app. Accept from there: the banner

@@ -146,7 +146,7 @@ Email sign-in with a 6-digit code or a link; Google sign-in is optional.
 ### Invites
 - **By email link** (`/invite/[token]`, new partners): `app/invite/[token]/page.tsx`, `app/invite/[token]/actions.ts`; RPCs `invite_preview`, `accept_invite`, `decline_invite`; edge function `supabase/functions/join-invite/`
 - **Inside the app** (`/app/invite/[id]`, existing accounts): `app/app/invite/[id]/page.tsx`; RPCs `my_pending_invites`, `accept_my_invite`, `decline_my_invite`; banner `components/invite-banner.tsx`
-- **Sending:** `supabase/functions/send-invite/` (called from setup)
+- **Sending:** `supabase/functions/send-invite/` (called from setup); RPCs `create_invite`, `mark_invite_emailed` (service role)
 - **Logic:** `lib/invite-leaving.ts`, `lib/invite-messages.ts`, `lib/attestation.ts`
 - **Tests:** `lib/invite-leaving.test.ts`, `lib/invite-messages.test.ts`, `packages/db/test/invite-join.test.ts`, `packages/db/test/rls.test.ts`
 - **Decisions:** #40, #52, #56, #146, #152–156
