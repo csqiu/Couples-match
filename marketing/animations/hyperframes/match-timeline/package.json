@@ -1,0 +1,11 @@
+{
+  "name": "pairwise-match-timeline",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "node setup.mjs",
+    "dev": "npx --yes hyperframes@0.10.75 preview",
+    "check": "npx --yes hyperframes@0.10.75 check",
+    "render": "npx --yes hyperframes@0.10.75 render --fps 60 --quality high -o ../../out/match-timeline-108bpm/match-timeline-108bpm.mp4"
+  }
+}

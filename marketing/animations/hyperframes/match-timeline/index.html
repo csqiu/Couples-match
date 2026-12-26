@@ -1,0 +1,443 @@
+<!doctype html>
+<!-- The match calendar from January on, as one page, for a 108 bpm song. One event pops in
+     on the first beat of every bar and the look (a warm-up font and colour scheme) changes
+     with it, opening from the middle of the page outwards. Made with HyperFrames:
+     npm run setup, then npm run dev / check / render. See ../../README.md. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="vendor/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: 'Space Grotesk';
+        src: url('assets/fonts/space-grotesk-700.woff2') format('woff2');
+        font-weight: 100 900;
+        font-display: block;
+      }
+      @font-face {
+        font-family: 'IBM Plex Sans';
+        src: url('assets/fonts/ibm-plex-sans-500.woff2') format('woff2');
+        font-weight: 100 900;
+        font-display: block;
+      }
+      @font-face {
+        font-family: 'Bricolage Grotesque';
+        src: url('assets/fonts/bricolage-grotesque-700.woff2') format('woff2');
+        font-weight: 100 900;
+        font-display: block;
+      }
+      @font-face {
+        font-family: 'Inter';
+        src: url('assets/fonts/inter-500.woff2') format('woff2');
+        font-weight: 100 900;
+        font-display: block;
+      }
+      @font-face {
+        font-family: 'Young Serif';
+        src: url('assets/fonts/young-serif-400.woff2') format('woff2');
+        font-weight: 100 900;
+        font-display: block;
+      }
+      @font-face {
+        font-family: 'Karla';
+        src: url('assets/fonts/karla-500.woff2') format('woff2');
+        font-weight: 100 900;
+        font-display: block;
+      }
+      @font-face {
+        font-family: 'Unbounded';
+        src: url('assets/fonts/unbounded-700.woff2') format('woff2');
+        font-weight: 100 900;
+        font-display: block;
+      }
+      @font-face {
+        font-family: 'Albert Sans';
+        src: url('assets/fonts/albert-sans-500.woff2') format('woff2');
+        font-weight: 100 900;
+        font-display: block;
+      }
+      @font-face {
+        font-family: 'IBM Plex Mono';
+        src: url('assets/fonts/ibm-plex-mono-600.woff2') format('woff2');
+        font-weight: 100 900;
+        font-display: block;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #f5f5f0;
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+      }
+      .page {
+        position: absolute;
+        inset: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--sans), system-ui, sans-serif;
+      }
+      .page > * {
+        position: absolute;
+      }
+      .mark {
+        left: 100px;
+        top: 256px;
+        width: 72px;
+        height: 48px;
+      }
+      .mark i {
+        position: absolute;
+        top: 0;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        mix-blend-mode: var(--blend);
+      }
+      .mark i:first-child {
+        left: 0;
+        background: var(--partner-1);
+      }
+      .mark i:last-child {
+        right: 0;
+        background: var(--partner-2);
+      }
+      .brand {
+        left: 190px;
+        top: 256px;
+        height: 48px;
+        line-height: 48px;
+        font-family: var(--display), sans-serif;
+        font-weight: 700;
+        font-size: 42px;
+        letter-spacing: -0.02em;
+      }
+      .title {
+        left: 100px;
+        top: 326px;
+        width: 860px;
+        font-family: var(--display), sans-serif;
+        font-weight: 700;
+        font-size: calc(78px * var(--fit, 1));
+        line-height: 1.06;
+        letter-spacing: -0.02em;
+      }
+      .sub {
+        right: 120px;
+        left: auto;
+        top: 262px;
+        font-size: 30px;
+        font-weight: 500;
+        color: var(--muted);
+      }
+      .rail,
+      .fill {
+        left: 132px;
+        top: 552px;
+        width: 8px;
+        height: 800px;
+        border-radius: 4px;
+        background: var(--border);
+        transform-origin: center top;
+      }
+      .fill {
+        background: var(--partner-2);
+      }
+      .dot {
+        left: 114px;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--partner-1);
+        box-shadow: 0 0 0 10px var(--bg);
+      }
+      .ev {
+        left: 204px;
+        width: 760px;
+      }
+      .date {
+        display: inline-block;
+        padding: 6px 18px;
+        border-radius: 999px;
+        background: var(--action);
+        color: var(--action-fg);
+        font-family: 'IBM Plex Mono', monospace;
+        font-weight: 600;
+        font-size: 28px;
+      }
+      .name {
+        margin-top: 6px;
+        font-family: var(--display), sans-serif;
+        font-weight: 700;
+        font-size: calc(54px * var(--fit, 1));
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+        transform-origin: left center;
+      }
+      .todo {
+        margin-top: 4px;
+        font-size: 30px;
+        font-weight: 500;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .cta {
+        left: 100px;
+        top: 1478px;
+        width: 860px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .cta b {
+        font-family: var(--display), sans-serif;
+        font-size: calc(38px * var(--fit, 1));
+        letter-spacing: -0.02em;
+      }
+      .cta span {
+        padding: 12px 24px;
+        border-radius: 999px;
+        background: var(--action);
+        color: var(--action-fg);
+        font-family: 'IBM Plex Mono', monospace;
+        font-weight: 600;
+        font-size: 30px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="20"
+      data-width="1080"
+      data-height="1920"
+    ></div>
+    <script>
+      // 108 beats a minute, four beats to the bar.
+      const BEAT = 60 / 108;
+      const BAR = 4 * BEAT;
+      // Dates: NRMP 2027 Main Residency Match applicant calendar.
+      const EVENTS = [
+        ['JAN 29', 'Register', 'Both sign up. Link as a couple in R3.'],
+        ['FEB 1', 'Ranking opens', 'Turn your two lists into pairs.'],
+        ['MAR 3 · 9 PM ET', 'Lists due', 'Same length. Certify one at a time.'],
+        ['MAR 15', 'Match Week', 'Monday: did you both match?'],
+        ['MAR 19', 'Match Day', 'Friday at noon ET: where.'],
+        ['JULY', 'Residency starts', 'Day one.'],
+      ];
+      // One look per bar: the four warm-up fonts and colour schemes, light and dark.
+      const LOOKS = [
+        {
+          '--bg': '#f4f5f0',
+          '--surface': '#fdfdfa',
+          '--border': '#dcdfd2',
+          '--text': '#232620',
+          '--muted': '#585d51',
+          '--action': '#2b3529',
+          '--action-fg': '#f7f8f2',
+          '--partner-1': '#5f7d5a',
+          '--partner-2': '#6b4a7a',
+          '--display': "'Space Grotesk'",
+          '--sans': "'IBM Plex Sans'",
+          '--blend': 'multiply',
+        },
+        {
+          '--bg': '#f2f6fa',
+          '--surface': '#fcfdff',
+          '--border': '#d8e2ec',
+          '--text': '#10233b',
+          '--muted': '#4a5d74',
+          '--action': '#13263d',
+          '--action-fg': '#f4f8fc',
+          '--partner-1': '#2f6fa8',
+          '--partner-2': '#23786d',
+          '--display': "'Bricolage Grotesque'",
+          '--sans': "'Inter'",
+          '--blend': 'multiply',
+        },
+        {
+          '--bg': '#f6f6f3',
+          '--surface': '#fdfdfb',
+          '--border': '#e1e1dc',
+          '--text': '#202124',
+          '--muted': '#5b5c62',
+          '--action': '#202124',
+          '--action-fg': '#f6f6f3',
+          '--partner-1': '#2456c8',
+          '--partner-2': '#c8372d',
+          '--display': "'Young Serif'",
+          '--sans': "'Karla'",
+          '--blend': 'multiply',
+        },
+        {
+          '--bg': '#fff7f2',
+          '--surface': '#fffcfa',
+          '--border': '#f1e1da',
+          '--text': '#2a1630',
+          '--muted': '#67536b',
+          '--action': '#2a1630',
+          '--action-fg': '#fff7f2',
+          '--partner-1': '#c04a24',
+          '--partner-2': '#7a3fb8',
+          '--display': "'Unbounded'",
+          '--sans': "'Albert Sans'",
+          '--blend': 'multiply',
+          '--fit': '0.82',
+        },
+        {
+          '--bg': '#1a0f1d',
+          '--surface': '#251729',
+          '--border': '#3a2540',
+          '--text': '#f8ecf2',
+          '--muted': '#b8a1b9',
+          '--action': '#f6e6ee',
+          '--action-fg': '#1a0f1d',
+          '--partner-1': '#ff8a5c',
+          '--partner-2': '#c18bff',
+          '--display': "'Space Grotesk'",
+          '--sans': "'IBM Plex Sans'",
+          '--blend': 'screen',
+        },
+        {
+          '--bg': '#141612',
+          '--surface': '#1d201b',
+          '--border': '#2f342b',
+          '--text': '#eceee6',
+          '--muted': '#a2a797',
+          '--action': '#dfe6d4',
+          '--action-fg': '#1a2018',
+          '--partner-1': '#7fa278',
+          '--partner-2': '#9a74ab',
+          '--display': "'Bricolage Grotesque'",
+          '--sans': "'Inter'",
+          '--blend': 'screen',
+        },
+        {
+          '--bg': '#0c1520',
+          '--surface': '#13202e',
+          '--border': '#233446',
+          '--text': '#e6eef7',
+          '--muted': '#93a6bb',
+          '--action': '#dce7f2',
+          '--action-fg': '#0a1622',
+          '--partner-1': '#7fb6e6',
+          '--partner-2': '#5fd0c1',
+          '--display': "'Unbounded'",
+          '--sans': "'Albert Sans'",
+          '--blend': 'screen',
+          '--fit': '0.82',
+        },
+        {
+          '--bg': '#fff7f2',
+          '--surface': '#fffcfa',
+          '--border': '#f1e1da',
+          '--text': '#2a1630',
+          '--muted': '#67536b',
+          '--action': '#2a1630',
+          '--action-fg': '#fff7f2',
+          '--partner-1': '#c04a24',
+          '--partner-2': '#7a3fb8',
+          '--display': "'Young Serif'",
+          '--sans': "'Karla'",
+          '--blend': 'multiply',
+        },
+      ];
+      const ROW = (i) => 552 + i * 152;
+      const el = (cls, html = '') => Object.assign(document.createElement('div'), { className: cls, innerHTML: html });
+      const root = document.getElementById('root');
+      const DURATION = LOOKS.length * BAR + BAR;
+      root.dataset.duration = DURATION.toFixed(3);
+      LOOKS.forEach((look, k) => {
+        const page = el('page clip look-' + k);
+        page.dataset.start = '0';
+        page.dataset.duration = DURATION.toFixed(3);
+        page.dataset.trackIndex = String(k);
+        // The looks are the same page stacked; each one covers the last on purpose.
+        page.setAttribute('data-layout-allow-occlusion', '');
+        page.setAttribute('data-layout-allow-overlap', '');
+        for (const key in look) page.style.setProperty(key, look[key]);
+        page.style.zIndex = k;
+        page.append(
+          el('mark', '<i></i><i></i>'),
+          el('brand', 'Pairwise'),
+          el('title', 'The couples match, from here'),
+          el('sub', '2027 Main Residency Match'),
+          el('rail'),
+          el('fill'),
+        );
+        EVENTS.forEach(([date, name, todo], i) => {
+          const dot = el('dot dot-' + i);
+          dot.style.top = ROW(i) - 22 + 30 + 'px';
+          const ev = el(
+            'ev',
+            `<span class="date date-${i}">${date}</span><div class="name name-${i}">${name}</div><div class="todo todo-${i}">${todo}</div>`,
+          );
+          ev.style.top = ROW(i) - 12 + 'px';
+          page.append(dot, ev);
+        });
+        page.append(el('cta', '<b>Build your list together</b><span>getpairwise.app</span>'));
+        root.append(page);
+      });
+
+      const tl = gsap.timeline({ paused: true });
+      // Bar 1: the heading and the empty rail.
+      tl.from('.mark, .brand', { opacity: 0, y: 24, duration: 0.4, ease: 'power3.out' }, 0);
+      tl.from('.title', { opacity: 0, y: 40, duration: 0.45, ease: 'power3.out' }, BEAT);
+      tl.from('.sub', { opacity: 0, duration: 0.4 }, 2 * BEAT);
+      tl.from('.rail', { scaleY: 0, duration: 0.6, ease: 'power2.out' }, 2 * BEAT);
+      tl.set('.fill', { scaleY: 0 }, 0);
+      tl.set('.cta', { opacity: 0 }, 0);
+      const CENTRE = '540px 960px';
+      LOOKS.forEach((_, k) => {
+        if (!k) return;
+        const at = k * BAR;
+        // The new look opens from the middle of the page outwards.
+        tl.fromTo(
+          '.look-' + k,
+          { clipPath: `circle(0px at ${CENTRE})` },
+          { clipPath: `circle(1120px at ${CENTRE})`, duration: 0.55, ease: 'power2.out' },
+          at,
+        );
+        const i = k - 1;
+        if (i >= EVENTS.length) return;
+        tl.to('.fill', { scaleY: (i * 152 + 30) / 800, duration: 0.3, ease: 'power2.out' }, at);
+        tl.from('.dot-' + i, { scale: 0, duration: 0.4, ease: 'back.out(3)' }, at);
+        tl.from('.date-' + i, { opacity: 0, x: -30, duration: 0.3, ease: 'power3.out' }, at);
+        tl.from('.name-' + i, { opacity: 0, scale: 0.7, duration: 0.4, ease: 'back.out(2.4)' }, at);
+        tl.from('.todo-' + i, { opacity: 0, y: 16, duration: 0.35, ease: 'power2.out' }, at + BEAT);
+        // The newest dot bounces on the other three beats of its bar.
+        for (let b = 1; b < 4; b++) {
+          tl.to('.dot-' + i, { scale: 1.28, duration: 0.09, ease: 'power2.out' }, at + b * BEAT);
+          tl.to('.dot-' + i, { scale: 1, duration: 0.3, ease: 'power2.out' }, at + b * BEAT + 0.09);
+        }
+      });
+      // Last two bars: where to go.
+      const END = (LOOKS.length - 1) * BAR;
+      tl.to('.fill', { scaleY: 1, duration: 0.4, ease: 'power2.out' }, END);
+      tl.fromTo('.cta', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.45, ease: 'back.out(1.8)' }, END);
+      for (let b = 1; b < 8; b++) {
+        tl.to('.mark', { scale: 1.12, duration: 0.09, ease: 'power2.out' }, END + b * BEAT);
+        tl.to('.mark', { scale: 1, duration: 0.3, ease: 'power2.out' }, END + b * BEAT + 0.09);
+      }
+      tl.set({}, {}, DURATION);
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

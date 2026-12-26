@@ -241,3 +241,20 @@ downloads from huggingface.co the first time.
 - `palettes.js` is generated from `apps/web/src/app/globals.css`. If the app's colors
   change, run `node marketing/animations/gen-palettes.mjs`.
 - Program names and distances are made-up examples.
+
+## One page made with HyperFrames
+
+`hyperframes/match-timeline/` is a separate, smaller thing: the match calendar from January
+on as one page, made with [HyperFrames](https://hyperframes.heygen.com) (HTML and a GSAP
+timeline, rendered to MP4). It is cut for a 108 bpm song: one event pops in on the first
+beat of every bar, and the look changes with it, opening from the middle of the page. The
+events, the looks and the tempo are at the top of the script in `index.html`. The video
+has no sound; start the song on its first beat when posting.
+
+```bash
+cd marketing/animations/hyperframes/match-timeline
+npm run setup     # fetches GSAP and the fonts from npm (not kept in the repo)
+npm run dev       # preview
+npm run check
+npm run render    # out/match-timeline-108bpm/match-timeline-108bpm.mp4
+```
