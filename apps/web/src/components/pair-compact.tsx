@@ -103,6 +103,7 @@ export function PairCompact({
   );
 }
 
+<<<<<<< HEAD
 /** The "or" line between two compact cards. */
 export function PairOr() {
   return (
@@ -114,6 +115,8 @@ export function PairOr() {
   );
 }
 
+=======
+>>>>>>> origin/main
 /** The "Show maps and full names" switch for the compact cards (one for both cards). */
 export function PairDetailsToggle({
   show,
