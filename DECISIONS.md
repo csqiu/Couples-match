@@ -1927,7 +1927,6 @@ linked to the entries below. Later entries often change earlier ones; entries ma
        and not a tap on the distance chip.
      - **Tiers** follow the private-tiers rule (#168): a hidden tier is not shown.
      - `apps/web/src/components/pair-compact.tsx`.
-<<<<<<< HEAD
 
 181. **On phones, This or that and Resolve conflicts are one screen each, and a tap is the
      answer.** Steps 3 to 5 of `docs/phone-compare-conflicts-spec.md`. Below 640 px:
@@ -1966,5 +1965,3 @@ linked to the entries below. Later entries often change earlier ones; entries ma
      - **Desktop is unchanged**, apart from Undo on conflict choices.
      - `apps/web/src/app/app/compare/phone-compare.tsx`,
        `apps/web/src/app/app/conflicts/phone-conflicts.tsx`.
-=======
->>>>>>> origin/main
