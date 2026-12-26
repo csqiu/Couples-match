@@ -35,6 +35,24 @@ function pageNow(): string {
   return qs ? `${path}?${qs}` : path;
 }
 
+/** Pages where a phone taps pairs to answer: the floating button would sit on a card (DECISIONS #182). */
+const TAP_PAGES = ['/app/compare', '/app/conflicts'];
+const OPEN_EVENT = 'pairwise-feedback';
+
+/** "Feedback" as a link in the footer: opens the same panel. The way in where the floating button is hidden. */
+export function FeedbackLink({ className }: { className?: string }) {
+  return (
+    <button
+      type="button"
+      className={className}
+      onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}
+      data-testid="footer-feedback"
+    >
+      Feedback
+    </button>
+  );
+}
+
 /**
  * The "Feedback" button at the bottom left of every page (testing phase): a small panel
  * to report a bug or send an idea, with the page and some context attached.
@@ -52,6 +70,12 @@ export function FeedbackButton() {
   const lift = useFooterLift();
   const pathname = usePathname();
   const id = useId();
+
+  useEffect(() => {
+    const onOpen = () => setOpen(true);
+    window.addEventListener(OPEN_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_EVENT, onOpen);
+  }, []);
 
   useEffect(() => {
     const onError = (e: ErrorEvent) => remember(e.message || 'Error');
@@ -233,7 +257,11 @@ export function FeedbackButton() {
       <button
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className="glass flex min-h-10 items-center gap-2 rounded-full border border-glass-border bg-surface/90 px-3.5 text-sm font-medium shadow-glass hover:bg-surface"
+        className={cn(
+          'glass flex min-h-10 items-center gap-2 rounded-full border border-glass-border bg-surface/90 px-3.5 text-sm font-medium shadow-glass hover:bg-surface',
+          // On a phone these pages are answered by tapping: the footer's Feedback link opens the panel instead.
+          !open && TAP_PAGES.some((t) => pathname.startsWith(t)) && 'max-sm:hidden',
+        )}
         data-testid="feedback-button"
       >
         <MessageSquarePlus className="h-4 w-4" aria-hidden /> Feedback
