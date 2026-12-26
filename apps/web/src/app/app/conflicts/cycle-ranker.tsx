@@ -25,22 +25,8 @@ import type { LinkView, PairView } from '@/lib/analysis';
 import { cn } from '@/lib/cn';
 import { cyclePairs, planCycle } from '@/lib/cycle-order';
 
-/**
- * A circle of answers and rules (A above B above C above A) can't all hold. Instead of
- * picking a link to break, the couple drags the pairs into the order they want; the links
- * that order goes against are listed as they drag and set aside when they save.
- */
-export function CycleRanker({
-  links,
-  names,
-  disabled,
-  onSave,
-}: {
-  links: LinkView[];
-  names: [string, string];
-  disabled: boolean;
-  onSave: (plan: { order: string[]; drop: LinkView[]; keep: LinkView[] }) => void;
-}) {
+/** The pairs of a circle, the order the couple has them in, and what that order sets aside. */
+export function useCycleOrder(links: LinkView[]) {
   const views = useMemo(() => {
     const m = new Map<string, { pair: PairView; rank: number | null }>();
     for (const l of links) {
@@ -58,6 +44,26 @@ export function CycleRanker({
     return [...ring.slice(start), ...ring.slice(0, start)];
   });
   const plan = useMemo(() => planCycle(links, order), [links, order]);
+  return { views, order, setOrder, plan };
+}
+
+/**
+ * A circle of answers and rules (A above B above C above A) can't all hold. Instead of
+ * picking a link to break, the couple drags the pairs into the order they want; the links
+ * that order goes against are listed as they drag and set aside when they save.
+ */
+export function CycleRanker({
+  links,
+  names,
+  disabled,
+  onSave,
+}: {
+  links: LinkView[];
+  names: [string, string];
+  disabled: boolean;
+  onSave: (plan: { order: string[]; drop: LinkView[]; keep: LinkView[] }) => void;
+}) {
+  const { views, order, setOrder, plan } = useCycleOrder(links);
   const dndId = useId();
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),

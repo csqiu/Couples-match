@@ -5,6 +5,8 @@ interface ToastItem {
   id: number;
   message: string;
   action?: { label: string; onClick: () => void };
+  /** A new toast replaces any earlier one of the same group ("Saved. Undo" after each answer). */
+  group?: string;
 }
 
 const ToastContext = createContext<(t: Omit<ToastItem, 'id'>) => void>(() => {});
@@ -18,7 +20,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const next = useRef(1);
   const push = useCallback((t: Omit<ToastItem, 'id'>) => {
     const id = next.current++;
-    setItems((xs) => [...xs.slice(-2), { ...t, id }]);
+    setItems((xs) => [...xs.filter((x) => !t.group || x.group !== t.group).slice(-2), { ...t, id }]);
     setTimeout(() => setItems((xs) => xs.filter((x) => x.id !== id)), 6000);
   }, []);
   return (
@@ -26,7 +28,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex flex-col items-center gap-2 px-4"
+        // On phones toasts sit at the top: the bottom of the screen is where the answer buttons are (DECISIONS #181).
+        className="pointer-events-none fixed inset-x-0 z-50 flex flex-col items-center gap-2 px-4 max-sm:top-3 sm:bottom-4"
       >
         {items.map((t) => (
           <div

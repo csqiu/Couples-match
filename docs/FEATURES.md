@@ -53,19 +53,19 @@ Each partner drags their programs into order and into Tiers A, B and C.
 ### 4. This or that: `/app/compare`
 "This or that" questions that teach the engine your trade-offs, plus "Make a specific
 comparison" (the old Explore page, which now redirects here).
-- **UI:** `app/app/compare/compare-view.tsx`, `app/app/compare/question-block.tsx`, `app/app/compare/specific.tsx`, `app/app/compare/program-plate.tsx`, `app/app/compare/actions.ts`, `app/app/explore/page.tsx` (redirect)
+- **UI:** `app/app/compare/compare-view.tsx`, `app/app/compare/question-block.tsx`, `app/app/compare/phone-compare.tsx` (phones), `app/app/compare/how-to-answer.tsx`, `app/app/compare/specific.tsx`, `app/app/compare/program-plate.tsx`, `app/app/compare/actions.ts`, `app/app/explore/page.tsx` (redirect)
 - **Logic:** `lib/analysis.ts`, `lib/explore.ts`, `lib/specific.ts`, `lib/pair-view.ts`, `lib/use-analysis.ts` → `lib/engine.worker.ts`
 - **Data:** `comparisons`
 - **Tests:** `lib/analysis.test.ts`, `lib/explore.test.ts`, `lib/specific.test.ts`, `lib/pair-view.test.ts`
-- **Decisions:** #20–24, #65–68, #71, #112, #118, #122–124, #134, #157–158, #165
+- **Decisions:** #20–24, #65–68, #71, #112, #118, #122–124, #134, #157–158, #165, #181
 
 ### 5. Conflicts: `/app/conflicts`
 Answers that go in a circle or break a rule, explained in plain language, with ways to resolve them.
-- **UI:** `app/app/conflicts/conflicts-view.tsx`, `app/app/conflicts/cycle-ranker.tsx`, `app/app/conflicts/actions.ts`
+- **UI:** `app/app/conflicts/conflicts-view.tsx`, `app/app/conflicts/cycle-ranker.tsx`, `app/app/conflicts/phone-conflicts.tsx` (phones), `app/app/conflicts/actions.ts`
 - **Logic:** `lib/analysis.ts`, `lib/cycle-order.ts`; engine `packages/engine/src/conflicts.ts`, `packages/engine/src/text.ts`
 - **Data:** `comparisons`, `pins`, `rule_exceptions`
 - **Tests:** `lib/cycle-order.test.ts`, `packages/engine/test/engine.test.ts`
-- **Decisions:** #5, #9–11, #69, #137–138
+- **Decisions:** #5, #9–11, #69, #137–138, #181
 
 ### 6. Final list: `/app/list`
 The ordered list of pairs: drag to reorder, batch edit, "why is this here?", fees,
@@ -219,5 +219,5 @@ Builds `supabase/seed/programs.sql` from the NRMP directory. Never edit that fil
 - **Logo and browser icon:** `components/logo.tsx`; `app/icon.svg`, `app/favicon.ico`, `app/apple-icon.png` (the last two are drawn from the SVG by `apps/web/scripts/make-icons.mjs`) (#167)
 - **Primitives:** `components/ui/`
 - **Looks (fonts and palettes), theme toggle:** `lib/looks.ts`, `lib/use-saved-look.ts`, `components/theme-toggle.tsx`, `components/look-preview.tsx`
-- **Browser-only values** (after hydration, a ticking clock): `lib/use-hydrated.ts` (tested in `lib/use-hydrated.test.ts`) (#164)
+- **Browser-only values** (after hydration, a ticking clock): `lib/use-hydrated.ts` (tested in `lib/use-hydrated.test.ts`) (#164); phone-width layouts: `lib/use-is-phone.ts` (#181)
 - **Accessibility and phone layout:** e2e `layout-a11y.spec.ts`, `layout.spec.ts` (#96)

@@ -262,34 +262,119 @@ export async function flipAnswer(id: string): Promise<Result> {
   return done(error);
 }
 
+/** What a second look changed, so Undo can put the answer back as it was. */
+export interface AgainUndo {
+  id: string;
+  winner: 'left' | 'right' | 'tie';
+  locked: boolean;
+  /** Pins this second look added (the same pick again locks the answer in). */
+  addedPins: string[];
+  /** Pins it deleted (a different pick replaces the answer), with their original time. */
+  removedPins: Array<{
+    higher_pair: string;
+    lower_pair: string;
+    source: 'comparison' | 'manual_drag' | 'conflict_resolution';
+    moved_pair: string | null;
+    created_at: string;
+  }>;
+}
+
 /**
  * A second look at an answer that doesn't fit the others, asked as a plain "this or that":
  * the same pick again keeps it and locks it in (so it isn't asked again); a different one
- * (or too close to call) replaces it.
+ * (or too close to call) replaces it. Returns what changed, for Undo.
  */
-export async function answerAgain(id: string, winner: 'left' | 'right' | 'tie'): Promise<Result> {
+export async function answerAgain(
+  id: string,
+  winner: 'left' | 'right' | 'tie',
+): Promise<Result & { undo?: AgainUndo }> {
   const ctx = await requireCouple();
   const supabase = await createClient();
   const { data: c } = await supabase
     .from('comparisons')
-    .select('winner')
+    .select('winner, locked, pair_left, pair_right')
     .eq('id', id)
     .eq('couple_id', ctx.couple.id)
     .single();
   if (!c) return { error: 'Answer not found.' };
-  if (c.winner === winner) return confirmAnswer(id);
-  const { error: pinError } = await supabase
+  const undo: AgainUndo = { id, winner: c.winner, locked: c.locked, addedPins: [], removedPins: [] };
+  if (c.winner === winner) {
+    // The same answer again: lock it in and make it a hard ordering (as confirmAnswer).
+    const { error } = await supabase
+      .from('comparisons')
+      .update({ locked: true })
+      .eq('id', id)
+      .eq('couple_id', ctx.couple.id);
+    if (error) return { error: error.message };
+    if (winner !== 'tie') {
+      const [higher, lower] = winner === 'left' ? [c.pair_left, c.pair_right] : [c.pair_right, c.pair_left];
+      const { data: pin, error: e2 } = await supabase
+        .from('pins')
+        .insert({
+          couple_id: ctx.couple.id,
+          higher_pair: higher,
+          lower_pair: lower,
+          source: 'comparison',
+          comparison_id: id,
+          created_by: ctx.user.id,
+        })
+        .select('id')
+        .single();
+      if (e2) return { error: e2.message };
+      if (pin) undo.addedPins.push(pin.id);
+    }
+    done();
+    return { undo };
+  }
+  // The old answer's pin goes first: if it stayed, the new answer would clash with it.
+  const { data: gone, error: pinError } = await supabase
     .from('pins')
     .delete()
     .eq('comparison_id', id)
-    .eq('couple_id', ctx.couple.id);
+    .eq('couple_id', ctx.couple.id)
+    .select('higher_pair, lower_pair, source, moved_pair, created_at');
   if (pinError) return { error: pinError.message };
+  undo.removedPins = (gone ?? []) as AgainUndo['removedPins'];
   const { error } = await supabase
     .from('comparisons')
     .update({ winner, locked: false })
     .eq('id', id)
     .eq('couple_id', ctx.couple.id);
-  return done(error);
+  if (error) return { error: error.message };
+  done();
+  return { undo };
+}
+
+/** Undo of answerAgain: the answer, its lock and its pins go back to what they were. */
+export async function undoAnswerAgain(undo: AgainUndo): Promise<Result> {
+  const ctx = await requireCouple();
+  const supabase = await createClient();
+  if (undo.addedPins.length) {
+    const { error } = await supabase.from('pins').delete().in('id', undo.addedPins).eq('couple_id', ctx.couple.id);
+    if (error) return { error: error.message };
+  }
+  const { error } = await supabase
+    .from('comparisons')
+    .update({ winner: undo.winner, locked: undo.locked })
+    .eq('id', undo.id)
+    .eq('couple_id', ctx.couple.id);
+  if (error) return { error: error.message };
+  if (undo.removedPins.length) {
+    const { error: e2 } = await supabase.from('pins').insert(
+      undo.removedPins.map((p) => ({
+        couple_id: ctx.couple.id,
+        higher_pair: p.higher_pair,
+        lower_pair: p.lower_pair,
+        source: p.source,
+        comparison_id: undo.id,
+        moved_pair: p.moved_pair,
+        created_at: p.created_at,
+        created_by: ctx.user.id,
+      })),
+    );
+    if (e2) return { error: e2.message };
+  }
+  return done();
 }
 
 export async function removeAnswer(id: string): Promise<Result> {
@@ -304,16 +389,23 @@ export async function resolveDisagreement(
   left: string,
   right: string,
   winner: 'left' | 'right' | 'tie',
-): Promise<Result> {
+): Promise<Result & { id?: string }> {
   const ctx = await requireCouple();
   const supabase = await createClient();
-  const { error } = await supabase.from('comparisons').insert({
-    couple_id: ctx.couple.id,
-    pair_left: left,
-    pair_right: right,
-    winner,
-    answered_by: ctx.user.id,
-    both_agreed: true,
-  });
-  return done(error);
+  const { data, error } = await supabase
+    .from('comparisons')
+    .insert({
+      couple_id: ctx.couple.id,
+      pair_left: left,
+      pair_right: right,
+      winner,
+      answered_by: ctx.user.id,
+      both_agreed: true,
+    })
+    .select('id')
+    .single();
+  if (error || !data) return { error: error?.message ?? 'Could not save your answer.' };
+  done();
+  // The id is for Undo: taking the shared answer back (removeAnswer) reopens the disagreement.
+  return { id: data.id };
 }

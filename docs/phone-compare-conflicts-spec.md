@@ -1,6 +1,6 @@
 # Phone layout spec: This or that and Resolve conflicts
 
-Status: agreed direction, not built. Phone only (below 640 px, Tailwind `sm`). Desktop and
+Status: built (DECISIONS #179 to #181). Where the build differs from this page, #181 says how. Phone only (below 640 px, Tailwind `sm`). Desktop and
 tablet stay as they are.
 
 Wireframes (current state and proposals): the "Pairwise phone wireframes" canvas, boards
@@ -50,7 +50,7 @@ This row is used by Rank, This or that, Conflicts and Final list, and by Map and
 ## Part 2: compact pair card
 
 A new phone-size variant of the pair card: `PairCompact` in
-`apps/web/src/components/pair-compact.tsx` (built, DECISIONS #180; not on a page until step 3).
+`apps/web/src/components/pair-compact.tsx` (built, DECISIONS #180).
 
 What it shows, top to bottom, about 140 px tall:
 
