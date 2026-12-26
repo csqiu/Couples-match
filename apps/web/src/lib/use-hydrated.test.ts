@@ -3,6 +3,7 @@ import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_LOOK } from './looks';
 import { useHydrated, useNow } from './use-hydrated';
+import { useIsPhone } from './use-is-phone';
 import { useSavedLook } from './use-saved-look';
 
 // The server render (and so the first render while hydrating) must not depend on anything only
@@ -21,6 +22,10 @@ describe('browser-only values on the server', () => {
 
   it('useNow has no time yet', () => {
     expect(serverRender(useNow)).toContain('null');
+  });
+
+  it('useIsPhone is false, so the desktop layout is what the server sends', () => {
+    expect(serverRender(useIsPhone)).toContain('false');
   });
 
   it('useSavedLook gives the default look', () => {

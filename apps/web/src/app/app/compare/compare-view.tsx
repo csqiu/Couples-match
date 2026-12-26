@@ -1,18 +1,23 @@
 'use client';
 import type { ComparisonRow, CoupleData, StoredSettings } from '@pairwise/db';
 import { questionKey } from '@pairwise/engine';
-import { ArrowLeft, ChevronDown, Crosshair, Flag, Undo2 } from 'lucide-react';
+import { ArrowLeft, Crosshair, Flag, Undo2 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState, useTransition } from 'react';
 import { EngineError } from '@/components/engine-error';
 import { PairChip } from '@/components/pair';
+import { PairDetailsToggle } from '@/components/pair-compact';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { useToast } from '@/components/ui/toast';
 import { hiddenTierSlot } from '@/lib/private-tiers';
 import type { FlaggedView, QuestionView } from '@/lib/analysis';
 import { useAnalysis } from '@/lib/use-analysis';
-import { answer, deferQuestion, setQuestionFlag, undoAnswer } from './actions';
+import { useIsPhone } from '@/lib/use-is-phone';
+import { usePairDetails } from '@/lib/use-pair-details';
+import { answer, deferQuestion, setQuestionFlag, undeferQuestion, undoAnswer } from './actions';
+import { HowToAnswer } from './how-to-answer';
+import { PhoneCompareHeader, PhoneQuestion } from './phone-compare';
 import { QuestionBlock } from './question-block';
 import { SpecificComparison } from './specific';
 
@@ -65,6 +70,9 @@ export function CompareView({
   const [saving, setSaving] = useState(0);
   const [, startSave] = useTransition();
   const toast = useToast();
+  // Phones get their own layout: tap a pair to answer, and every answer can be undone (DECISIONS #181).
+  const phone = useIsPhone();
+  const [details, setDetails] = usePairDetails();
 
   // Server rows plus my answers that haven't come back from the server yet.
   const merged = useMemo<CoupleData>(() => {
@@ -102,7 +110,22 @@ export function CompareView({
       if (res.error) {
         setLocalDeferred((xs) => xs.filter((x) => x !== key));
         toast({ message: `Couldn’t save that: ${res.error}` });
-      } else toast({ message: flag ? 'Saved for later and flagged.' : 'Saved for later. We’ll come back to it.' });
+      } else
+        toast({
+          group: 'answer',
+          message: flag ? 'Saved for later and flagged.' : 'Saved for later. We’ll come back to it.',
+          action: phone
+            ? {
+                label: 'Undo',
+                onClick: async () => {
+                  setLocalDeferred((xs) => xs.filter((x) => x !== key));
+                  flagLocally(q.left.id, q.right.id, q.flagged);
+                  const back = await undeferQuestion(q.left.id, q.right.id, q.flagged);
+                  if (back.error) toast({ message: `Couldn’t undo: ${back.error}` });
+                },
+              }
+            : undefined,
+        });
     });
   }
 
@@ -148,7 +171,21 @@ export function CompareView({
       setLocal((xs) =>
         xs.map((x) => (x.tempId === tempId ? { ...x, realId: res.id, row: { ...x.row, id: res.id! } } : x)),
       );
+      // On phones a tap is the answer, so every answer says so and can be taken back.
+      if (phone)
+        toast({
+          group: 'answer',
+          message: winner === 'tie' ? 'Saved as too close to call.' : 'Saved.',
+          action: { label: 'Undo', onClick: () => void takeBack(tempId, res.id!) },
+        });
     });
+  }
+
+  /** Undo: the answer goes, and its question comes back. */
+  async function takeBack(tempId: string, id: string) {
+    setLocal((xs) => xs.filter((x) => x.tempId !== tempId));
+    const res = await undoAnswer(id);
+    if (res.error) toast({ message: res.error });
   }
 
   const lastMine = [...local].reverse().find((l) => l.realId);
@@ -176,6 +213,61 @@ export function CompareView({
 
   const q = result.question;
   const pct = Math.round(result.confidence * 100);
+  if (phone && !specific) {
+    return (
+      <div className="flex flex-col gap-3">
+        {error ? <EngineError error={error} onRetry={retry} stale /> : null}
+        <PhoneCompareHeader
+          pct={pct}
+          answered={result.answered}
+          done={result.done}
+          hasQuestion={!!q}
+          conflicts={result.conflicts.length}
+          saveStatus={local.length ? (saving > 0 ? 'Saving…' : 'All answers saved.') : null}
+          together={answerMode === 'together'}
+        />
+        {q ? (
+          <PhoneQuestion
+            key={`${q.left.id}#${q.right.id}`}
+            q={q}
+            names={names}
+            hideTierOf={hideTierOf}
+            partnerName={partnerName}
+            partnerSlot={role === 'a' ? 2 : 1}
+            busy={busy}
+            details={details}
+            onChoose={(winner, flag) => choose(q, winner, flag)}
+            onLater={(flag) => later(q, flag)}
+            onUndo={lastMine ? () => void takeBack(lastMine.tempId, lastMine.realId!) : null}
+          />
+        ) : (
+          <NoQuestions onSpecific={toggleSpecific} />
+        )}
+        <div className="-mt-1 flex flex-wrap items-center justify-between gap-x-2">
+          {q ? <PairDetailsToggle show={details} onChange={setDetails} /> : null}
+          {q ? (
+            <button
+              type="button"
+              onClick={toggleSpecific}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-[13.5px] font-semibold text-muted underline-offset-2 hover:text-text hover:underline"
+              data-testid="specific-toggle"
+            >
+              <Crosshair className="h-4 w-4" aria-hidden /> Make a Specific Comparison
+            </button>
+          ) : null}
+        </div>
+        {result.flagged.length ? (
+          <FlaggedList items={result.flagged} names={names} onUnflag={(f) => void unflag(f)} />
+        ) : null}
+        {q ? (
+          <p className="text-xs text-muted">
+            Every answer holds in your list. If one ever clashes with a rule or another answer, we’ll show you both and
+            you choose.
+          </p>
+        ) : null}
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-4">
       {error ? <EngineError error={error} onRetry={retry} stale /> : null}
@@ -269,31 +361,14 @@ export function CompareView({
           onLater={(flag) => later(q, flag)}
           undo={
             lastMine ? (
-              <Button
-                variant="ghost"
-                onClick={async () => {
-                  setLocal((xs) => xs.filter((x) => x !== lastMine));
-                  const res = await undoAnswer(lastMine.realId!);
-                  if (res.error) toast({ message: res.error });
-                }}
-              >
+              <Button variant="ghost" onClick={() => void takeBack(lastMine.tempId, lastMine.realId!)}>
                 <Undo2 className="h-4 w-4" aria-hidden /> Undo Last
               </Button>
             ) : null
           }
         />
       ) : (
-        <Empty
-          title="No more questions for now"
-          body="Nothing useful is left to ask. Your rules and answers settle your list, and the app is confident about the rest. You can still compare any two pairs yourself."
-        >
-          <Link href="/app/conflicts" className={buttonVariants()}>
-            Check Conflicts
-          </Link>
-          <Button variant="secondary" onClick={toggleSpecific}>
-            Make a Specific Comparison
-          </Button>
-        </Empty>
+        <NoQuestions onSpecific={toggleSpecific} />
       )}
 
       {!specific && result.flagged.length ? (
@@ -303,42 +378,19 @@ export function CompareView({
   );
 }
 
-/**
- * How to think about a question. Open until the 5 calibration answers are in (#71), then
- * folded away; the open state is the browser's, so it doesn't reset between questions.
- */
-function HowToAnswer({ defaultOpen }: { defaultOpen: boolean }) {
+function NoQuestions({ onSpecific }: { onSpecific: () => void }) {
   return (
-    <details open={defaultOpen} className="group glass" data-testid="how-to-answer">
-      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 py-2 font-medium sm:px-5">
-        <ChevronDown className="h-4 w-4 text-muted transition-transform group-open:rotate-180" aria-hidden />
-        How to answer these
-      </summary>
-      <ul className="flex list-disc flex-col gap-2 px-4 pb-4 pl-9 text-sm sm:px-5 sm:pl-10">
-        <li>
-          <strong>Imagine you were offered both.</strong> It’s Match Day and these two pairs are the only choices. Which
-          one would you open the envelope hoping for?
-        </li>
-        <li>
-          <strong>Ignore your chances.</strong> Don’t pick a pair because it feels safer. The Match only stops at a row
-          you can both get, and moves down the list when you can’t. Putting the safer pair first can only cost you the
-          one you wanted.
-        </li>
-        <li>
-          <strong>Ignore the rest of your list.</strong> You match into exactly one row, so the other programs don’t
-          change this choice. Pairwise tries to skip questions that can’t change where you match.
-        </li>
-        <li>
-          <strong>Picture a normal week,</strong> not the program names: where you’d live, the commute, how often you’d
-          see each other.
-        </li>
-        <li>
-          <strong>Still stuck?</strong> Ask: if we matched into one, would we wish we had the other? If you’d be just as
-          happy either way, choose Too Close to Call. Don’t guess, because every answer holds in your list. To talk it
-          over first, flag it or come back to it later.
-        </li>
-      </ul>
-    </details>
+    <Empty
+      title="No more questions for now"
+      body="Nothing useful is left to ask. Your rules and answers settle your list, and the app is confident about the rest. You can still compare any two pairs yourself."
+    >
+      <Link href="/app/conflicts" className={buttonVariants()}>
+        Check Conflicts
+      </Link>
+      <Button variant="secondary" onClick={onSpecific}>
+        Make a Specific Comparison
+      </Button>
+    </Empty>
   );
 }
 

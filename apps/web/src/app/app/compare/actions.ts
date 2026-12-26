@@ -65,6 +65,17 @@ export async function deferQuestion(left: string, right: string, flag: boolean):
   }));
 }
 
+/** Undo of "Later": the question is asked again now, with the flag it had before. */
+export async function undeferQuestion(left: string, right: string, flag: boolean): Promise<{ error?: string }> {
+  if (!PAIR.test(left) || !PAIR.test(right)) return { error: 'Unknown pair.' };
+  const key = questionKey(left, right);
+  return updateCoupleSettings((s) => ({
+    ...s,
+    deferredQuestions: withKey(s.deferredQuestions, key, false),
+    flaggedQuestions: withKey(s.flaggedQuestions, key, flag),
+  }));
+}
+
 /** Flags a question to discuss together, or unflags it. */
 export async function setQuestionFlag(left: string, right: string, flag: boolean): Promise<{ error?: string }> {
   if (!PAIR.test(left) || !PAIR.test(right)) return { error: 'Unknown pair.' };

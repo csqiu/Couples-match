@@ -8,12 +8,24 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useToast } from '@/components/ui/toast';
 import { hiddenTierSlot } from '@/lib/private-tiers';
-import type { ConflictView, SetAsideView } from '@/lib/analysis';
+import type { ConflictView, LinkView, SetAsideView } from '@/lib/analysis';
 import { cn } from '@/lib/cn';
 import { useAnalysis } from '@/lib/use-analysis';
 import { EngineError } from '@/components/engine-error';
 import { PairChip, PairLarge } from '@/components/pair';
-import { answerAgain, bringBackLinks, resolveCycle, resolveDisagreement, undoCycle } from './actions';
+import { PairDetailsToggle } from '@/components/pair-compact';
+import { useIsPhone } from '@/lib/use-is-phone';
+import { usePairDetails } from '@/lib/use-pair-details';
+import {
+  answerAgain,
+  bringBackLinks,
+  removeAnswer,
+  resolveCycle,
+  resolveDisagreement,
+  undoAnswerAgain,
+  undoCycle,
+} from './actions';
+import { PhoneChoice, PhoneConflictHeader, PhoneCycle } from './phone-conflicts';
 import { CycleRanker } from './cycle-ranker';
 
 const TITLES: Record<ConflictView['kind'], string> = {
@@ -51,6 +63,10 @@ export function ConflictsView({
   }, [result, focus]);
   const [pending, setPending] = useState<string | null>(null);
   const toast = useToast();
+  // Phones show one conflict at a time (DECISIONS #181).
+  const phone = useIsPhone();
+  const [details, setDetails] = usePairDetails();
+  const [index, setIndex] = useState(0);
   const hideTierOf = hiddenTierSlot(privateTiers, role);
   const partnerName = role === 'a' ? names[1] : names[0];
 
@@ -100,9 +116,38 @@ export function ConflictsView({
   /** "Which would you rather?" on a conflicting or doubtful answer, answered like any this or that. */
   function choose(c: ConflictView, winner: 'left' | 'right' | 'tie') {
     const said = winner === 'tie' ? 'Saved as too close to call.' : 'Saved.';
-    if (c.kind === 'disagreement') return run(c.id, () => resolveDisagreement(c.left!.id, c.right!.id, winner), said);
-    return run(c.id, () => answerAgain(c.comparisonIds![0], winner), said);
+    if (c.kind === 'disagreement')
+      return run(
+        c.id,
+        () => resolveDisagreement(c.left!.id, c.right!.id, winner),
+        said,
+        // Taking the shared answer back reopens the disagreement.
+        (res) => (res.id ? () => removeAnswer(res.id!) : undefined),
+      );
+    return run(
+      c.id,
+      () => answerAgain(c.comparisonIds![0], winner),
+      said,
+      (res) => (res.undo ? () => undoAnswerAgain(res.undo!) : undefined),
+    );
   }
+
+  const saveOrder = (c: ConflictView, plan: { order: string[]; drop: LinkView[]; keep: LinkView[] }) =>
+    run(
+      c.id,
+      () =>
+        resolveCycle({
+          order: plan.order,
+          drop: plan.drop.map((l) => ({ from: l.from, to: l.to, reasons: l.reasons })),
+          keep: plan.keep.map((l) => ({ from: l.from, to: l.to })),
+        }),
+      'Saved your order.',
+      (res) => (res.undo ? () => undoCycle(res.undo!) : undefined),
+    );
+  const choiceText = (c: ConflictView, tap: boolean) =>
+    c.kind === 'disagreement'
+      ? `You and ${partnerName} answered this one differently. ${tap ? 'Tap the pair you’d' : 'Which would you'} rather match into, together${tap ? '.' : '?'}`
+      : `One more look at this one: ${tap ? 'tap the pair you’d rather match into.' : 'which would you rather match into?'}`;
 
   if (!result)
     return error ? (
@@ -110,6 +155,64 @@ export function ConflictsView({
     ) : (
       <div className="glass h-64 animate-pulse" aria-label="Loading" />
     );
+
+  const exceptions = (collapsed: boolean) =>
+    result.setAside.length ? (
+      <ExceptionsCard
+        items={result.setAside}
+        names={names}
+        partnerName={partnerName}
+        disabled={!!pending}
+        run={run}
+        collapsed={collapsed}
+      />
+    ) : null;
+
+  if (phone && conflicts.length) {
+    // Resolving a conflict takes it off the list, so the same place now holds the next one.
+    const at = Math.min(index, conflicts.length - 1);
+    const c = conflicts[at];
+    const locked = !!pending;
+    const choice = (c.kind === 'surprising_answer' || c.kind === 'disagreement') && c.left && c.right;
+    return (
+      <div className="flex flex-col gap-3" data-testid="conflicts">
+        {error ? <EngineError error={error} onRetry={retry} stale /> : null}
+        <PhoneConflictHeader
+          title={TITLES[c.kind]}
+          at={at}
+          count={conflicts.length}
+          justMoved={involves(c)}
+          onGo={setIndex}
+        />
+        <div className={cn('transition-opacity', (busy || pending === c.id) && 'opacity-60')}>
+          {c.kind === 'cycle' && c.links ? (
+            <PhoneCycle
+              key={c.id}
+              links={c.links}
+              names={names}
+              disabled={locked}
+              onSave={(plan) => saveOrder(c, plan)}
+            />
+          ) : null}
+          {choice ? (
+            <PhoneChoice
+              key={c.id}
+              text={choiceText(c, true)}
+              left={c.left!}
+              right={c.right!}
+              names={names}
+              hideTierOf={hideTierOf}
+              details={details}
+              disabled={locked}
+              onChoose={(winner) => void choose(c, winner)}
+            />
+          ) : null}
+        </div>
+        {choice ? <PairDetailsToggle show={details} onChange={setDetails} className="-my-1 self-start" /> : null}
+        {exceptions(true)}
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -122,7 +225,7 @@ export function ConflictsView({
             changed without you.
           </p>
         </div>
-        <Link href="/app/compare" className={buttonVariants({ variant: 'secondary' })}>
+        <Link href="/app/compare" className={buttonVariants({ variant: 'secondary', className: 'max-sm:hidden' })}>
           Back to Questions
         </Link>
       </div>
@@ -153,30 +256,14 @@ export function ConflictsView({
                     links={c.links}
                     names={names}
                     disabled={!!pending}
-                    onSave={(plan) =>
-                      run(
-                        c.id,
-                        () =>
-                          resolveCycle({
-                            order: plan.order,
-                            drop: plan.drop.map((l) => ({ from: l.from, to: l.to, reasons: l.reasons })),
-                            keep: plan.keep.map((l) => ({ from: l.from, to: l.to })),
-                          }),
-                        'Saved your order.',
-                        (res) => (res.undo ? () => undoCycle(res.undo!) : undefined),
-                      )
-                    }
+                    onSave={(plan) => saveOrder(c, plan)}
                   />
                 ) : null}
 
                 {(c.kind === 'surprising_answer' || c.kind === 'disagreement') && c.left && c.right ? (
                   // A plain "this or that": no "you picked this" tags, just the two pairs again.
                   <div className="flex flex-col gap-4">
-                    <p className="text-sm text-muted">
-                      {c.kind === 'disagreement'
-                        ? `You and ${partnerName} answered this one differently. Which would you rather match into, together?`
-                        : 'One more look at this one: which would you rather match into?'}
-                    </p>
+                    <p className="text-sm text-muted">{choiceText(c, false)}</p>
                     <div className="grid gap-4 md:grid-cols-[1fr_auto_1fr] md:items-stretch">
                       {(['left', 'right'] as const).map((side, i) => (
                         <Fragment key={side}>
@@ -217,15 +304,7 @@ export function ConflictsView({
         </ul>
       )}
 
-      {result.setAside.length ? (
-        <ExceptionsCard
-          items={result.setAside}
-          names={names}
-          partnerName={partnerName}
-          disabled={!!pending}
-          run={run}
-        />
-      ) : null}
+      {exceptions(false)}
     </div>
   );
 }
@@ -241,28 +320,25 @@ function ExceptionsCard({
   partnerName,
   disabled,
   run,
+  collapsed = false,
 }: {
   items: SetAsideView[];
   names: [string, string];
   partnerName: string;
   disabled: boolean;
   run: (id: string, fn: () => Promise<{ error?: string }>, ok: string) => Promise<void>;
+  /** Phones: one closed row that opens to the same list. */
+  collapsed?: boolean;
 }) {
   const groups = new Map<string, SetAsideView[]>();
   for (const a of items) groups.set(a.rule, [...(groups.get(a.rule) ?? []), a]);
   const who = (a: SetAsideView) => (a.by === 'me' ? 'you' : a.by === 'partner' ? partnerName : null);
   const when = (iso: string | null) =>
     iso ? new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : null;
-  return (
-    <Card className="flex flex-col gap-3" data-testid="set-aside">
-      <div>
-        <h2 className="card-title">Exceptions you’ve made</h2>
-        <p className="mt-0.5 text-sm text-muted">
-          While resolving conflicts, you let these pairs break a rule or an answer. Each exception applies only to the
-          two pairs shown. Bring one back to apply the rule again; if it still clashes with something, the conflict
-          comes back above.
-        </p>
-      </div>
+  const intro =
+    'While resolving conflicts, you let these pairs break a rule or an answer. Each exception applies only to the two pairs shown. Bring one back to apply the rule again; if it still clashes with something, the conflict comes back above.';
+  const rules = (
+    <>
       {[...groups].map(([rule, list]) => (
         <details key={rule} className="group rounded-[16px] border border-border bg-surface/60">
           <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center justify-between gap-2 px-4 py-2">
@@ -324,6 +400,28 @@ function ExceptionsCard({
           </ul>
         </details>
       ))}
+    </>
+  );
+  if (collapsed)
+    return (
+      <details className="group glass" data-testid="set-aside">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 text-sm font-medium">
+          <ChevronDown className="h-4 w-4 text-muted transition-transform group-open:rotate-180" aria-hidden />
+          Exceptions you’ve made <span className="font-normal text-muted">({items.length})</span>
+        </summary>
+        <div className="flex flex-col gap-3 px-4 pb-4">
+          <p className="text-sm text-muted">{intro}</p>
+          {rules}
+        </div>
+      </details>
+    );
+  return (
+    <Card className="flex flex-col gap-3" data-testid="set-aside">
+      <div>
+        <h2 className="card-title">Exceptions you’ve made</h2>
+        <p className="mt-0.5 text-sm text-muted">{intro}</p>
+      </div>
+      {rules}
     </Card>
   );
 }

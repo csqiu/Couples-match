@@ -63,7 +63,8 @@ the bullet here in the same PR. If it replaces an older entry, add a row to
   Hand-written shadcn-style UI (#54). Branding in `apps/web/src/brand.ts` (#55).
 - **Flow:** Setup and Programs once, then a dashboard of lists; inside a list: Rank,
   This or that, Conflicts, Final list (#130). On phones the list bar and the steps are
-  one row (#179).
+  one row (#179), This or that and Conflicts fit one screen each, a tap on a pair is the
+  answer, every answer can be undone, and toasts sit at the top (#181).
 - **Lists and versions:** one open list per couple, shared by both partners; other lists
   are parked as JSON drafts (#132). Versions are numbered X.Y and frozen; saving runs the
   engine on the server (#77, #131). Restore saves the current state first (#78).

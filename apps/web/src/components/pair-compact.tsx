@@ -103,6 +103,17 @@ export function PairCompact({
   );
 }
 
+/** The "or" line between two compact cards. */
+export function PairOr() {
+  return (
+    <div className="flex items-center gap-3 px-2" aria-hidden>
+      <span className="h-px flex-1 bg-border" />
+      <span className="font-display text-sm font-semibold text-muted">or</span>
+      <span className="h-px flex-1 bg-border" />
+    </div>
+  );
+}
+
 /** The "Show maps and full names" switch for the compact cards (one for both cards). */
 export function PairDetailsToggle({
   show,

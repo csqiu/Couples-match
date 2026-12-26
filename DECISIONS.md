@@ -1927,3 +1927,41 @@ linked to the entries below. Later entries often change earlier ones; entries ma
        and not a tap on the distance chip.
      - **Tiers** follow the private-tiers rule (#168): a hidden tier is not shown.
      - `apps/web/src/components/pair-compact.tsx`.
+
+181. **On phones, This or that and Resolve conflicts are one screen each, and a tap is the
+     answer.** Steps 3 to 5 of `docs/phone-compare-conflicts-spec.md`. Below 640 px:
+     - **This or that:** the title with a "?" (opens "How to answer these" in a panel), one
+       line of prompt, "List confidence" as one thin line (tap it for the full sentence),
+       two compact cards (#180), then "Too Close to Call", "Later", a flag toggle and, after
+       an answer, an undo icon. At 390 px wide the cards and the answer row end at about
+       660 px. "Show Maps and Full Names" and "Make a Specific Comparison" sit just below.
+     - **A tap on a card saves at once.** The card fills for 300 ms (not with "reduce
+       motion"), then the next question shows. Nothing takes a tap while a card is filled
+       or the list is recalculating, so a double tap is one answer.
+     - **Every answer shows "Saved. Undo"**, also for Too Close to Call and Later, because a
+       tap is easy to make by mistake. Undo of Later is new (`undeferQuestion`). A new one
+       of these toasts replaces the last (`group` on a toast), so they don't pile up.
+     - **Toasts sit at the top on phones.** At the bottom they covered the answer buttons
+       for six seconds after every answer. 640 px and up is unchanged.
+     - **Resolve conflicts:** one conflict per screen with "Conflict 1 of 2" and Previous
+       and Next. A circle is ordered with two 44 px arrows per row, with no dragging: a drag
+       fights the page scroll on a phone, and a circle is three to five rows. What the
+       order sets aside is one line (`dropSummary`) that opens to the detail. A disagreement
+       or a second look is two compact cards you tap, and "Too Close to Call".
+       "Exceptions you’ve made" is one closed row. "Back to Questions" is left off; step 2 in
+       the list bar goes there.
+     - **Conflict choices can now be undone, at every width.** There was Undo only for a
+       saved order. Settling a disagreement adds one shared answer, so Undo deletes it and
+       the disagreement comes back. A second look returns what it changed (the old answer,
+       its lock and its pins), and `undoAnswerAgain` puts that back. No schema change.
+     - **One copy in the page, picked by width** (`lib/use-is-phone.ts`), not two with one
+       hidden: these layouts are different controls, and two copies would mean two maps
+       and doubled test ids. It is false on the server and while hydrating; both pages
+       show a loading block until the engine answers, so the desktop layout doesn't flash.
+       Plain styling still uses `sm:` classes (as #179).
+     - **Not from the spec:** the help opens in its own panel, not the header's Help; the
+       conflict counter is a line above the title, where it doesn't force a wrap; the "or"
+       between cards is a thin line. Below 360 px "Later" is its icon only.
+     - **Desktop is unchanged**, apart from Undo on conflict choices.
+     - `apps/web/src/app/app/compare/phone-compare.tsx`,
+       `apps/web/src/app/app/conflicts/phone-conflicts.tsx`.
