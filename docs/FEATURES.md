@@ -126,7 +126,7 @@ One R3 entry table per partner, for printing or saving as PDF.
 - **Decisions:** #80
 
 ### Feedback button
-The floating button on every page; admins read it at `/admin/feedback`.
+The floating button on every page, and a "Feedback" link in the footer (on phones the button is off This or that and Conflicts, #182); admins read it at `/admin/feedback`.
 - **UI:** `components/feedback-button.tsx`, `app/feedback-actions.ts`
 - **Data:** `feedback`
 - **Tests:** `packages/db/test/feedback.test.ts`

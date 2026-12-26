@@ -2,6 +2,7 @@ import { NRMP_RULES } from '@pairwise/engine';
 import Link from 'next/link';
 import { BRAND } from '@/brand';
 import { CoffeeButton } from '@/components/coffee-button';
+import { FeedbackLink } from '@/components/feedback-button';
 
 /** The persistent disclaimer required by the spec, plus links to the NRMP's rules, the guides and the policies. */
 export function SiteFooter() {
@@ -22,6 +23,7 @@ export function SiteFooter() {
           <Link className="underline underline-offset-2" href="/guides">
             Guides
           </Link>
+          <FeedbackLink className="underline underline-offset-2" />
           <Link className="underline underline-offset-2" href="/privacy">
             Privacy
           </Link>

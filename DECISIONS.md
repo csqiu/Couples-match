@@ -1965,3 +1965,9 @@ linked to the entries below. Later entries often change earlier ones; entries ma
      - **Desktop is unchanged**, apart from Undo on conflict choices.
      - `apps/web/src/app/app/compare/phone-compare.tsx`,
        `apps/web/src/app/app/conflicts/phone-conflicts.tsx`.
+
+182. **On phones, the floating Feedback button is off This or that and Resolve conflicts.**
+     There a tap on a pair is the answer (#181), and the button sat on the second card or
+     the answer row, so a tap could open Feedback. The footer now has a "Feedback" link on
+     every page that opens the same panel. 640 px and up, and every other page, keep the
+     floating button. `apps/web/src/components/feedback-button.tsx` (`FeedbackLink`).
