@@ -1895,3 +1895,35 @@ linked to the entries below. Later entries often change earlier ones; entries ma
        `has_account` for all of them, so it can't be used to look up who has an account.
      - **Not chosen:** taking `create_invite` away from signed-in users. Safer still, but
        `send-invite` runs it as the caller so its checks apply, and local development uses it.
+
+179. **On phones, the list bar and the step rail are one row.** Inside a list, a phone
+     now shows a back arrow, "List N" and the four steps as numbered circles in a single
+     54 px row. Only the current step shows its name.
+     - **Why.** The two bars took about 150 px (the list bar wrapped to two or three
+       lines, and the rail scrolled sideways with "Final list" cut off). On This or that
+       this pushed the question off the first screen. It is step 1 of
+       `docs/phone-compare-conflicts-spec.md`.
+     - **Left out on phones:** the list name, the "last saved" chip and the Versions
+       link. The dashboard shows all three, and the final list links to Versions.
+     - **Sizes.** The back arrow and the current step are 44 px tall and wide. The other
+       steps are 44 px tall and 36 px wide: four at 44 px, plus "List N", do not fit in
+       358 px next to the current step's name.
+     - **640 px and up** is unchanged. Both versions are in the page; the one not shown is
+       `display: none`, so screen readers and tests see one.
+     - `apps/web/src/components/progress-rail.tsx` (`PhoneListBar`).
+
+180. **A phone-size pair card that is the button.** `PairCompact` shows a pair in about
+     140 px: per partner the short name, "Name · City" and "#rank · tier", with the
+     distance chip between. Step 2 of `docs/phone-compare-conflicts-spec.md`; no page uses
+     it yet.
+     - **Why.** Two large cards are about 920 px on a phone, so answering a question means
+       scrolling. Two compact cards are 280 px.
+     - **Left off the card:** the map and the full program name. "Show maps and full
+       names" puts both back on both cards and is remembered on the device
+       (`lib/use-pair-details.ts`, the same pattern as the saved look, #164).
+     - **The whole card is the button.** A real `<button>` covers the card and is named
+       "Choose this pair: X and Y". The card's content sits under it, not inside it, since
+       a button can't hold a map. That is also why the details switch is its own control
+       and not a tap on the distance chip.
+     - **Tiers** follow the private-tiers rule (#168): a hidden tier is not shown.
+     - `apps/web/src/components/pair-compact.tsx`.
