@@ -240,6 +240,7 @@ export type Database = {
           created_by: string | null
           declined_at: string | null
           email: string
+          emailed_at: string | null
           expires_at: string
           id: string
           revoked_at: string | null
@@ -252,6 +253,7 @@ export type Database = {
           created_by?: string | null
           declined_at?: string | null
           email: string
+          emailed_at?: string | null
           expires_at: string
           id?: string
           revoked_at?: string | null
@@ -264,6 +266,7 @@ export type Database = {
           created_by?: string | null
           declined_at?: string | null
           email?: string
+          emailed_at?: string | null
           expires_at?: string
           id?: string
           revoked_at?: string | null
@@ -837,6 +840,7 @@ export type Database = {
       start_list: { Args: { p_name?: string | null; p_from_version?: string | null }; Returns: string }
       restore_saved_rank_list: { Args: { p_couple: string }; Returns: number }
       list_draft_counts: { Args: { p_couple: string }; Returns: { list_id: string; programs: Json; answers: number; resolved: number }[] }
+      mark_invite_emailed: { Args: { p_invite: string }; Returns: undefined }
       import_programs: { Args: { p_programs: Json }; Returns: { inserted: number; updated: number }[] }
       merge_programs: { Args: { p_from: string; p_to: string }; Returns: undefined }
       program_duplicates: { Args: never; Returns: { program_a: string; program_b: string; distance_mi: number }[] }

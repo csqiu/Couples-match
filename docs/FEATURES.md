@@ -146,7 +146,7 @@ Email sign-in with a 6-digit code or a link; Google sign-in is optional.
 ### Invites
 - **By email link** (`/invite/[token]`, new partners): `app/invite/[token]/page.tsx`, `app/invite/[token]/actions.ts`; RPCs `invite_preview`, `accept_invite`, `decline_invite`; edge function `supabase/functions/join-invite/`
 - **Inside the app** (`/app/invite/[id]`, existing accounts): `app/app/invite/[id]/page.tsx`; RPCs `my_pending_invites`, `accept_my_invite`, `decline_my_invite`; banner `components/invite-banner.tsx`
-- **Sending:** `supabase/functions/send-invite/` (called from setup)
+- **Sending:** `supabase/functions/send-invite/` (called from setup); RPCs `create_invite`, `mark_invite_emailed` (service role)
 - **Logic:** `lib/invite-leaving.ts`, `lib/invite-messages.ts`, `lib/attestation.ts`
 - **Tests:** `lib/invite-leaving.test.ts`, `lib/invite-messages.test.ts`, `packages/db/test/invite-join.test.ts`, `packages/db/test/rls.test.ts`
 - **Decisions:** #40, #52, #56, #146, #152–156
@@ -213,7 +213,7 @@ Builds `supabase/seed/programs.sql` from the NRMP directory. Never edit that fil
 
 ## Shared UI
 
-- **Pairs** (one component, four sizes): `components/pair.tsx`, `lib/pair-view.ts` (#128). The phone-size card you tap to pick, and its "Show maps and full names" switch: `components/pair-compact.tsx`, `lib/use-pair-details.ts` (#179)
+- **Pairs** (one component, four sizes): `components/pair.tsx`, `lib/pair-view.ts` (#128). The phone-size card you tap to pick, and its "Show maps and full names" switch: `components/pair-compact.tsx`, `lib/use-pair-details.ts` (#180)
 - **Proximity colours:** `components/proximity.tsx` (#75)
 - **App shell and progress rail:** `components/app-shell.tsx`, `components/progress-rail.tsx`
 - **Logo and browser icon:** `components/logo.tsx`; `app/icon.svg`, `app/favicon.ico`, `app/apple-icon.png` (the last two are drawn from the SVG by `apps/web/scripts/make-icons.mjs`) (#167)

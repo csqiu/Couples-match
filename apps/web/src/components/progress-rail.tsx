@@ -66,7 +66,7 @@ export function ProgressRail({ done, locked, list }: { done: string[]; locked: b
 /**
  * Phones only: the list bar and the steps in one row, so a list page starts higher up.
  * Only the current step shows its name. The list name, "last saved" and Versions are
- * left out here; they are on the dashboard and the final list. DECISIONS #178.
+ * left out here; they are on the dashboard and the final list. DECISIONS #179.
  */
 function PhoneListBar({ page, done, list }: { page: string; done: string[]; list: OpenList }) {
   return (

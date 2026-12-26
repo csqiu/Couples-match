@@ -63,7 +63,7 @@ the bullet here in the same PR. If it replaces an older entry, add a row to
   Hand-written shadcn-style UI (#54). Branding in `apps/web/src/brand.ts` (#55).
 - **Flow:** Setup and Programs once, then a dashboard of lists; inside a list: Rank,
   This or that, Conflicts, Final list (#130). On phones the list bar and the steps are
-  one row (#178).
+  one row (#179).
 - **Lists and versions:** one open list per couple, shared by both partners; other lists
   are parked as JSON drafts (#132). Versions are numbered X.Y and frozen; saving runs the
   engine on the server (#77, #131). Restore saves the current state first (#78).
@@ -78,7 +78,7 @@ the bullet here in the same PR. If it replaces an older entry, add a row to
   on distance is hidden the same way until both have answered (#177).
 - **One way to show a pair**, in four sizes (#128). Short names are derived, and each
   person can set their own (#115, #129). A fifth, phone-size card is the button itself
-  and leaves out the map and full names unless asked (#179).
+  and leaves out the map and full names unless asked (#180).
 - **Looks:** 16 font and colour combinations, picked in the warm-up, saved on the device
   (#140). The default is Sage & Plum (#127). Landing page: #142.
 - **Accessibility:** axe on every page in light and dark mode; colour is never the only
@@ -97,7 +97,7 @@ the bullet here in the same PR. If it replaces an older entry, add a row to
   `docs/deploy.md`).
 - **Invites work like joining a party.** Accepting moves you out of your current couple,
   and your own list comes with you (#116, #152). New partners join in one press via the
-  `join-invite` edge function; existing accounts accept from an in-app banner (#146). Invites
+  `join-invite` edge function, only from a link our server emailed (#178); existing accounts accept from an in-app banner (#146). Invites
   can be declined (#154). There are no copyable invite links except in local development
   (#152). A couple ending closes its invites (#155).
 - **A program list belongs to its person**, saved when a couple ends (#116).
