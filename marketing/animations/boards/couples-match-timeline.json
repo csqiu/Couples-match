@@ -1,0 +1,88 @@
+{
+  "name": "couples-match-timeline",
+  "count": 3,
+  "hold": 0,
+  "scenes": [
+    {
+      "scene": "opener",
+      "text": "The couples match, step by step",
+      "small": "2027 Main Residency Match",
+      "length": 2.8
+    },
+    {
+      "scene": "step",
+      "date": "SEPT",
+      "word": "Apply",
+      "lines": ["Aim for cities where you both have programs."],
+      "look": ["tech", "sageplum"],
+      "n": 1,
+      "of": 7,
+      "length": 3.0
+    },
+    {
+      "scene": "step",
+      "date": "OCT – JAN",
+      "word": "Interview",
+      "lines": ["Each of you keeps a running rank of your own programs."],
+      "look": ["quirky", "scrubs"],
+      "n": 2,
+      "of": 7,
+      "length": 3.0
+    },
+    {
+      "scene": "step",
+      "date": "BY JAN 29",
+      "word": "Register",
+      "lines": ["Both sign up with NRMP. Then link as a couple in R3."],
+      "look": ["bookish", "paperpencil"],
+      "n": 3,
+      "of": 7,
+      "length": 3.0
+    },
+    {
+      "scene": "step",
+      "date": "FEB 1",
+      "word": "Ranking opens",
+      "lines": ["Turn two lists into one list of pairs."],
+      "look": ["wide", "sunset"],
+      "n": 4,
+      "of": 7,
+      "length": 3.0
+    },
+    {
+      "scene": "step",
+      "date": "FEBRUARY",
+      "word": "Test your list",
+      "lines": ["Make up results. Check where you would land."],
+      "look": ["tech", "sunset", true],
+      "n": 5,
+      "of": 7,
+      "length": 3.0
+    },
+    {
+      "scene": "step",
+      "date": "MAR 3 · 9 PM ET",
+      "word": "Certify",
+      "lines": ["Same number of ranks. One of you certifies first."],
+      "look": ["quirky", "sageplum", true],
+      "n": 6,
+      "of": 7,
+      "length": 3.0
+    },
+    {
+      "scene": "step",
+      "date": "MAR 15 – 19",
+      "word": "Match Week",
+      "lines": ["Monday: did you match. Friday: where."],
+      "look": ["wide", "scrubs"],
+      "n": 7,
+      "of": 7,
+      "length": 3.0,
+      "exit": true
+    },
+    {
+      "scene": "ending",
+      "look": ["bookish", "sunset"]
+    }
+  ]
+}
