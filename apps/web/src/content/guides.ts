@@ -39,7 +39,7 @@ Building that list by hand took many weeks, an Excel simulator and at least a do
 
 This is the first Match cycle with Pairwise, so expect some bumpy starts. If you run into any bugs or have suggestions, please shoot me an email at [support@getpairwise.app](mailto:support@getpairwise.app).
 
-**Pairwise is free in beta testing for the first 50 couples.** Your personal information and rank lists will always be kept private. It has been a labor of love and geeky joy to create this tool. If it helps you, we'd be grateful for a donation. It goes toward our daughter's birthday fund. ◡̈
+**Pairwise is free for the 2027 Match.** Your personal information and rank lists will always be kept private. It has been a labor of love and geeky joy to create this tool. If it helps you, we'd be grateful for a donation. It goes toward our daughter's birthday fund. ◡̈
 
 [☕ Buy us a coffee](${DONATE})
 `,

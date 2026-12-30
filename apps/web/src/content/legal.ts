@@ -119,7 +119,7 @@ We may update this policy. If a change is material, especially any change to how
 Privacy questions or requests: [support@getpairwise.app](mailto:support@getpairwise.app)
 `;
 
-export const TERMS_OF_USE = `**Effective date:** December 10, 2026
+export const TERMS_OF_USE = `**Effective date:** December 30, 2026
 
 These Terms of Use ("Terms") govern your use of Pairwise at getpairwise.app (the "Service"), operated by Cecil Qiu ("Pairwise", "we", "us"). By creating an account or using the Service, you agree to these Terms and to our [Privacy Policy](/privacy). If you don't agree, please don't use the Service.
 
@@ -186,11 +186,11 @@ We may suspend or close accounts that break these rules.
 ## 7. Feedback and voluntary support
 
 - **Feedback.** If you send suggestions or bug reports, we may use them freely without owing you anything.
-- **Tips.** Pairwise is free during beta testing for the first 50 couples. You may choose to send a voluntary tip to support hosting and development. Tips are not charitable donations and are not tax-deductible. They don't buy extra features, priority, or influence, and they are non-refundable except where the law requires. Payments are handled by Buy Me a Coffee and Stripe under their own terms.
+- **Tips.** Pairwise is free for the 2027 Match. You may choose to send a voluntary tip to support hosting and development. Tips are not charitable donations and are not tax-deductible. They don't buy extra features, priority, or influence, and they are non-refundable except where the law requires. Payments are handled by Buy Me a Coffee and Stripe under their own terms.
 
 ## 8. Availability and changes to the Service
 
-During beta testing we provide the Service free of charge to the first 50 couples. We may add paid features later. We may change, pause, or discontinue features at any time. If we plan to shut the Service down, we will try to give reasonable notice so you can export your list. Keep your own copy (checklist, PDF, or CSV) of your final list; don't rely on the Service being available at the certification deadline.
+We provide the Service free of charge for the 2027 Match. We may add paid features later. We may change, pause, or discontinue features at any time. If we plan to shut the Service down, we will try to give reasonable notice so you can export your list. Keep your own copy (checklist, PDF, or CSV) of your final list; don't rely on the Service being available at the certification deadline.
 
 ## 9. Disclaimers
 

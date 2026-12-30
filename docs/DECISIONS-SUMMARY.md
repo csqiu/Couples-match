@@ -94,8 +94,8 @@ the bullet here in the same PR. If it replaces an older entry, add a row to
   The link opens a page with a button, so mail scanners can't use it up (#143).
 - Sign-out is per device (#150). The sign-in address is remembered on the device (#151).
   We recommend personal email addresses (#148).
-- **Beta cap:** new accounts are limited; invited partners always get in (#144,
-  `docs/deploy.md`).
+- **No beta cap:** anyone can sign up (#183). The switch is kept; with a cap set, invited
+  partners still always get in (#144, `docs/deploy.md`).
 - **Invites work like joining a party.** Accepting moves you out of your current couple,
   and your own list comes with you (#116, #152). New partners join in one press via the
   `join-invite` edge function, only from a link our server emailed (#178); existing accounts accept from an in-app banner (#146). Invites

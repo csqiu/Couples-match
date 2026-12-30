@@ -20,20 +20,22 @@ Supabase where it lives. About 20 minutes, mostly clicking.
 
 ## Beta signup limit
 
-New accounts are capped at **25 couples** (set on Dec 1; the migration starts it at 50) (migrations 16 and 17). The cap counts the
-people who start a couple; anyone with a pending partner invite can always sign up and
-never takes a place. People who already have an account can always sign in. New
-sign-ups past the cap see "closed beta, all places taken". The e2e test accounts
-(`@example.test`) don't count. Change it in the Supabase SQL editor:
-
-When the cap is reached, the sign-in page says new sign-ups are closed until January
-2027 (the wording is `BETA_FULL_MESSAGE` in `apps/web/src/lib/beta.ts`); existing users
-and invited partners can still sign in.
+**No cap right now** (removed Dec 30, 2026; it was 50). Anyone can sign up. The switch is
+still in the database (migrations 16 and 17), so sign-ups can be closed again without a
+deploy. In the Supabase SQL editor:
 
 ```sql
-update public.beta_settings set signup_limit = 100;   -- raise it
-update public.beta_settings set signup_limit = null;  -- remove the cap at launch
+update public.beta_settings set signup_limit = 100;   -- cap new accounts at 100
+update public.beta_settings set signup_limit = null;  -- no cap (the setting now)
 ```
+
+With a cap set, it counts the people who start a couple. Anyone with a pending partner
+invite can always sign up and never takes a place, people who already have an account can
+always sign in, and the e2e test accounts (`@example.test`) don't count. Once it is
+reached, the sign-in page shows `BETA_FULL_MESSAGE` (`apps/web/src/lib/beta.ts`). That
+message says "Check back in January 2027", so update it before setting a cap again.
+
+A new database (from the migrations) starts with a cap of 50.
 
 ## What it costs
 
