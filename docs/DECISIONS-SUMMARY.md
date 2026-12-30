@@ -47,6 +47,8 @@ the bullet here in the same PR. If it replaces an older entry, add a row to
 - **Conflicts:** circles and rule breaks are shown, never block the list (#10), and are
   resolved with rule exceptions (#69, #118). Disagreements between partners don't count
   until settled (#9, #68). An answer set aside in a circle isn't asked about again (#170).
+  The final checklist counts everything open on the Conflicts step, not only circles; a
+  disagreement about a removed program isn't a conflict (#184).
   The dashboard and This or that count answers the same way: one per question (#169).
 - **The list** is the engine's full order, up to 300 rows (#72, #73), shown in a
   readable order that matches exactly the same way (#120). Unreachable rows are flagged
@@ -82,6 +84,7 @@ the bullet here in the same PR. If it replaces an older entry, add a row to
   and leaves out the map and full names unless asked (#180).
 - **Looks:** 16 font and colour combinations, picked in the warm-up, saved on the device
   (#140). The default is Sage & Plum (#127). Landing page: #142.
+- **Dropdowns** use `Select`, which keeps its value when React resets a form (#183).
 - **Accessibility:** axe on every page in light and dark mode; colour is never the only
   signal (#75, #93, #96).
 - **Security headers:** strict CSP, no third-party scripts (#98). One exception: the landing

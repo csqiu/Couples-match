@@ -168,6 +168,8 @@ export function findConflicts(
   }
 
   for (const d of disagreements) {
+    // About a program since removed: there's nothing left to decide (DECISIONS #184).
+    if (!g.index.has(d[0].left) || !g.index.has(d[0].right)) continue;
     conflicts.push({ kind: 'disagreement', id: `disagree:${unorderedKey(d[0].left, d[0].right)}`, comparisons: d });
   }
   return conflicts;
