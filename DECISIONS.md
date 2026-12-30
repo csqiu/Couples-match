@@ -1971,3 +1971,11 @@ linked to the entries below. Later entries often change earlier ones; entries ma
      the answer row, so a tap could open Feedback. The footer now has a "Feedback" link on
      every page that opens the same panel. 640 px and up, and every other page, keep the
      floating button. `apps/web/src/components/feedback-button.tsx` (`FeedbackLink`).
+
+183. **The beta signup cap is off.** `beta_settings.signup_limit` is now null in production
+     (it was 50, with 31 places used), so anyone can create an account.
+     - **A setting, not a migration.** The cap was built to be changed this way (migration
+       16). The trigger, `beta_is_full()` and the "not accepting new users" message stay,
+       so sign-ups can be closed again in one line (`docs/deploy.md`).
+     - **"Free in beta for the first 50 couples" (#174) is unchanged.** That is a promise
+       about price, not a limit on accounts.
