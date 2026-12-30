@@ -1759,7 +1759,7 @@ linked to the entries below. Later entries often change earlier ones; entries ma
        list)" columns. Speed (`src/bench/scale.ts`): the status takes 2–8 ms up to 40
        programs each and 23 ms at 60.
 
-174. **"Free" becomes "free in beta for the first 50 couples".** The landing page, the
+174. *(Wording replaced by #184.)* **"Free" becomes "free in beta for the first 50 couples".** The landing page, the
      thank-you card, the About page and the Terms no longer say Pairwise is simply free.
      - **Why.** A paid unlock is planned (idea so far: a few programs each for free, one
        payment per couple for the rest). Copy that promises "free" would be a broken
@@ -1977,5 +1977,14 @@ linked to the entries below. Later entries often change earlier ones; entries ma
      - **A setting, not a migration.** The cap was built to be changed this way (migration
        16). The trigger, `beta_is_full()` and the "not accepting new users" message stay,
        so sign-ups can be closed again in one line (`docs/deploy.md`).
-     - **"Free in beta for the first 50 couples" (#174) is unchanged.** That is a promise
-       about price, not a limit on accounts.
+     - The "first 50 couples" price wording went with it (#184).
+
+184. **"Free for the 2027 Match" replaces "free in beta for the first 50 couples".** The
+     landing page, the thank-you card, the About page and the Terms (new effective date).
+     Replaces the wording in #174.
+     - **Why.** With no signup cap (#183), couple 51 would use the app free while the Terms
+       said only the first 50 could, and nothing records who the first 50 are.
+     - **What it commits us to.** No charge to anyone for the 2027 Match. The Terms still
+       say paid features may come later, so a paywall can start with the 2028 Match.
+     - Couples who joined before this change were told the first 50 were free, with no end
+       date. Decide how to honor that before charging them.
