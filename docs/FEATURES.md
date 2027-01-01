@@ -75,7 +75,7 @@ The ordered list of pairs: drag to reorder, batch edit, "why is this here?", fee
 - **Logic:** `lib/final-list.ts`, `lib/list-order.ts` (the shown order; how far a row can move freely), `lib/list-ties.ts`, `lib/batch-filter.ts`, `lib/csv-export.ts`, `lib/server-list.ts`, `lib/private-tiers.ts` (whose tiers to hide; also used by This or that and Conflicts); engine `packages/engine/src/tidy.ts`, `packages/engine/src/equivalence.ts`, `packages/engine/src/drags.ts`, `packages/engine/src/fees.ts`
 - **Data:** `list_versions`, `pins`
 - **Tests:** `lib/final-list.test.ts`, `lib/list-order.test.ts`, `lib/list-ties.test.ts`, `lib/batch-filter.test.ts`, `lib/private-tiers.test.ts`, `app/app/list/simulator.test.ts`, `packages/engine/test/list-shape.test.ts`, `packages/engine/test/equivalence.test.ts`, `packages/engine/test/drags.test.ts`
-- **Decisions:** #72–76, #80–81, #113–114, #117, #120–121, #136, #168
+- **Decisions:** #72–76, #80–81, #113–114, #117, #120–121, #136, #168, #184
 
 ## Around the flow
 
@@ -217,7 +217,7 @@ Builds `supabase/seed/programs.sql` from the NRMP directory. Never edit that fil
 - **Proximity colours:** `components/proximity.tsx` (#75)
 - **App shell and progress rail:** `components/app-shell.tsx`, `components/progress-rail.tsx`
 - **Logo and browser icon:** `components/logo.tsx`; `app/icon.svg`, `app/favicon.ico`, `app/apple-icon.png` (the last two are drawn from the SVG by `apps/web/scripts/make-icons.mjs`) (#167)
-- **Primitives:** `components/ui/`
+- **Primitives:** `components/ui/` (`Select` tested in `components/ui/field.test.ts`, #183)
 - **Looks (fonts and palettes), theme toggle:** `lib/looks.ts`, `lib/use-saved-look.ts`, `components/theme-toggle.tsx`, `components/look-preview.tsx`
 - **Browser-only values** (after hydration, a ticking clock): `lib/use-hydrated.ts` (tested in `lib/use-hydrated.test.ts`) (#164); phone-width layouts: `lib/use-is-phone.ts` (#181)
 - **Accessibility and phone layout:** e2e `layout-a11y.spec.ts`, `layout.spec.ts` (#96)

@@ -160,6 +160,8 @@ export interface FinalList {
   noMatchLocked: boolean;
   trades: Trade[];
   hasCycles: boolean;
+  /** Everything open on the Conflicts step: circles, disagreements and second looks. */
+  conflicts: number;
   /** How the rows are shown (see StoredSettings.listOrder). */
   order: ListOrder;
   /** Rows shown in a different place than the engine's own order, without changing any outcome. */
@@ -220,7 +222,7 @@ export function feesFor(rows: ListRow[], n: number): Fees {
 }
 
 /** The pre-certification checklist for the first n rows. */
-export function checklistFor(rows: ListRow[], n: number, names: [string, string], hasCycles: boolean): ChecklistItem[] {
+export function checklistFor(rows: ListRow[], n: number, names: [string, string], conflicts: number): ChecklistItem[] {
   const top = rows.slice(0, n);
   const missing = (k: 0 | 1) => [
     ...new Set(
@@ -253,9 +255,9 @@ export function checklistFor(rows: ListRow[], n: number, names: [string, string]
     },
     unreachableItem(top),
     {
-      ok: !hasCycles,
+      ok: conflicts === 0,
       label: 'No unresolved conflicts',
-      detail: hasCycles ? 'Resolve them on the Conflicts step.' : undefined,
+      detail: conflicts ? `${conflicts} to resolve on the Conflicts step.` : undefined,
     },
     ...(rows.length > RANK_LIMIT
       ? [
@@ -543,6 +545,7 @@ export function computeFinalList(data: CoupleData, opts: ListOptions): FinalList
     noMatchLocked,
     trades,
     hasCycles: list.hasCycles,
+    conflicts: result.conflicts.length,
     order,
     tidied,
     programs,

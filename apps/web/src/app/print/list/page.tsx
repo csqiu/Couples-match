@@ -29,7 +29,7 @@ export default async function PrintList({ searchParams }: { searchParams: Promis
   let rows: VersionRow[];
   let title = ctx.list ? `List ${ctx.list.number} · as it is now` : 'Current list';
   let savedAt: string | null = null;
-  let hasCycles = false;
+  let conflicts = 0;
   if (version) {
     const supabase = await createClient();
     const { data } = await supabase
@@ -46,12 +46,12 @@ export default async function PrintList({ searchParams }: { searchParams: Promis
     savedAt = data?.created_at ?? null;
   } else {
     rows = current.snapshot.pairs;
-    hasCycles = current.list.hasCycles;
+    conflicts = current.list.conflicts;
   }
 
   // The checklist and fees for exactly what's printed, current list or saved version alike.
   const asRows = versionAsListRows(rows);
-  const checklist = checklistFor(asRows, asRows.length, names, hasCycles).filter(
+  const checklist = checklistFor(asRows, asRows.length, names, conflicts).filter(
     (c) => !version || c.label !== 'No unresolved conflicts',
   );
   const fees = feesFor(asRows, asRows.length);

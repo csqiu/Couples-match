@@ -2,7 +2,7 @@ import { matchOutcome, NO_MATCH, type ProgramRef } from '@pairwise/engine';
 import { describe, expect, it } from 'vitest';
 import { toCsv } from './csv-export';
 import { checkMove, checklistFor, computeFinalList, feesFor, RANK_LIMIT, type ListRow } from './final-list';
-import { couple, names } from './test-fixtures';
+import { A, B, couple, names } from './test-fixtures';
 
 const opts = { names, matchType: 'main' as const };
 
@@ -57,13 +57,34 @@ describe('final list', () => {
   });
 
   it('the checklist flags missing NRMP codes per partner', () => {
-    const items = checklistFor(list.rows, list.length, names, false);
+    const items = checklistFor(list.rows, list.length, names, 0);
     expect(items.find((i) => i.label.startsWith('Alex'))?.ok).toBe(false);
     const withCodes = list.rows.map((r) => ({
       ...r,
       sides: r.sides.map((s) => ({ ...s, code: s.code || '1234140C0' })) as ListRow['sides'],
     }));
-    expect(checklistFor(withCodes, list.length, names, false).every((i) => i.ok)).toBe(true);
+    expect(checklistFor(withCodes, list.length, names, 0).every((i) => i.ok)).toBe(true);
+  });
+
+  it('the checklist counts disagreements as unresolved conflicts, not only circles', () => {
+    const d = couple({ settings: { answerMode: 'separately' } });
+    const matched = list.rows.filter((r) => r.band !== 'no_match');
+    const [left, right] = [matched[0].pairId, matched[5].pairId];
+    const answer = { pair_left: left, pair_right: right, both_agreed: false, locked: false };
+    d.comparisons = [
+      { ...answer, id: 'x1', winner: 'left', answered_by: A, seq: 1 },
+      { ...answer, id: 'x2', winner: 'right', answered_by: B, seq: 2 },
+    ];
+    const l = computeFinalList(d, opts);
+    expect(l.hasCycles).toBe(false);
+    expect(l.conflicts).toBe(1);
+    const item = checklistFor(l.rows, l.length, names, l.conflicts).find((i) => i.label === 'No unresolved conflicts');
+    expect(item).toMatchObject({ ok: false, detail: '1 to resolve on the Conflicts step.' });
+
+    // Once one of its programs is removed there is nothing to decide, so it can't block the check.
+    const gone = left.split('|')[0];
+    d.ranks = d.ranks.filter((r) => r.program_id !== gone);
+    expect(computeFinalList(d, opts).conflicts).toBe(0);
   });
 
   it('a drag that breaks a hard rule is blocked with a reason; an allowed one becomes a pin', () => {
@@ -125,13 +146,13 @@ describe('final list', () => {
 
   it('the checklist flags rows that can never be the match', () => {
     expect(
-      checklistFor(list.rows, list.length, names, false).find((i) => i.label === 'Every row can be your match')?.ok,
+      checklistFor(list.rows, list.length, names, 0).find((i) => i.label === 'Every row can be your match')?.ok,
     ).toBe(true);
     // Move a (program, No Match) row above a both-match row with the same program for partner 1.
     const nm = list.rows.find((r) => r.sides[1].id === NO_MATCH && r.sides[0].id !== NO_MATCH)!;
     const victim = list.rows.find((r) => r.band !== 'no_match' && r.sides[0].id === nm.sides[0].id)!;
     const rows = [nm, ...list.rows.filter((r) => r !== nm)].map((r, i) => ({ ...r, rank: i + 1 }));
-    const item = checklistFor(rows, rows.length, names, false).find((i) => i.label === 'Every row can be your match')!;
+    const item = checklistFor(rows, rows.length, names, 0).find((i) => i.label === 'Every row can be your match')!;
     expect(item.ok).toBe(false);
     expect(item.detail).toContain(
       `(${victim.sides[0].short} + ${victim.sides[1].short}) can’t be reached, because #1 (${nm.sides[0].short} + No Match) always works first`,
@@ -141,7 +162,7 @@ describe('final list', () => {
   it('pairs added past the limit make the list longer than 300; only the first 300 count', () => {
     const fake = (i: number): ListRow => ({ ...list.rows[0], rank: i + 1, pairId: `p${i}` });
     const rows = Array.from({ length: RANK_LIMIT + 12 }, (_, i) => fake(i));
-    const items = checklistFor(rows, RANK_LIMIT, names, false);
+    const items = checklistFor(rows, RANK_LIMIT, names, 0);
     expect(items.find((i) => i.label.includes(`${RANK_LIMIT}-rank limit`))).toMatchObject({ ok: false });
     expect(feesFor(rows, RANK_LIMIT).ranks).toBe(RANK_LIMIT);
   });

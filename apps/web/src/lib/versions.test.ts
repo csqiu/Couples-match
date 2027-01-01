@@ -56,7 +56,7 @@ describe('printing a saved version', () => {
       },
     ];
     const asRows = versionAsListRows(rows);
-    const items = checklistFor(asRows, asRows.length, ['Alex', 'Sam'], false);
+    const items = checklistFor(asRows, asRows.length, ['Alex', 'Sam'], 0);
     expect(items.find((i) => i.label.startsWith('Sam'))?.ok).toBe(false);
     expect(items.find((i) => i.label.startsWith('Alex'))?.ok).toBe(true);
     expect(feesFor(asRows, asRows.length).ranks).toBe(2);

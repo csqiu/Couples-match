@@ -1971,3 +1971,21 @@ linked to the entries below. Later entries often change earlier ones; entries ma
      the answer row, so a tap could open Feedback. The footer now has a "Feedback" link on
      every page that opens the same panel. 640 px and up, and every other page, keep the
      floating button. `apps/web/src/components/feedback-button.tsx` (`FeedbackLink`).
+
+183. **A dropdown keeps its value when React resets the form.** React resets a form after its
+     action runs. Controlled text fields and radios come through that, but a `<select>` goes
+     back to the option marked `selected` in the page, or the first one that can be picked. On
+     Setup, saving your specialty switched the box to the first specialty in the list, and
+     pressing Save again stored it. `Select` now keeps the option that matches `value` marked,
+     so a reset changes nothing, in every form. Use `Select`, not a bare `<select>`.
+     - `apps/web/src/components/ui/field.tsx`; its test needs a DOM, so `jsdom` is a dev
+       dependency, turned on for that file only.
+
+184. **"No unresolved conflicts" means everything on the Conflicts step.** The final list's
+     checklist (and the printed one) only looked for circles, so a couple with 20 open
+     disagreements saw a green check. It now counts what the Conflicts step shows: circles,
+     disagreements and second looks (`FinalList.conflicts`). The floating notice about a clash
+     is still only about circles.
+     - A disagreement about a program since removed is no longer a conflict. It showed as a
+       card with nothing to choose, and would have kept the check from ever passing. The
+       answers are kept, so it comes back if the program does.

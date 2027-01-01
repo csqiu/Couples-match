@@ -127,7 +127,7 @@ export function ListView({
   const simRows = useMemo(() => rows.slice(0, n), [rows, n]);
   const sim = useMemo(() => (scenario ? simulate(simRows, scenario) : null), [simRows, scenario]);
   const checklist = useMemo(
-    () => (result ? checklistFor(result.rows, n, names, result.hasCycles) : []),
+    () => (result ? checklistFor(result.rows, n, names, result.conflicts) : []),
     [result, n, names],
   );
 
